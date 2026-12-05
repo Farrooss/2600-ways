@@ -189,6 +189,10 @@ Read this first when you pick the project up. Update it at the end of every work
   (AppImage, deb, tar.gz built fine). Check the first CI run.
 - Social preview image: upload docs/media/social-preview.png in Settings → General → Social preview.
 - Difficulty is tuned only by automated bots. It still needs real playtests, with 1 and with 4 players.
+- **Gamepad can't reach the Quit ✕ button** in the top-left of the hub header (found 2026-12-05 with a
+  Steam Controller on a Steam Machine, size-check Tauri build). Make it reachable by d-pad/stick focus.
+- **Gamepad B should act like Esc** (found the same day): game list → back to *Who is playing?* →
+  clears the players → "Quit 2600 Ways?". Right now B doesn't step back like Esc does (src/main.js Esc chain).
 
 ## Ideas for next steps
 
