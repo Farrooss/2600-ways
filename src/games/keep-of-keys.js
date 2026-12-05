@@ -12,6 +12,7 @@ const DRAGON = [
   '..XXXX..',
   '.XX..XX.',
 ];
+const DRAGON2 = [...DRAGON.slice(0, 3), '..XX.X.X', '..XXXXX.', '..XXXX..', '..XXXX..']; // wings up, legs together
 
 export class KeepGame extends Game {
   constructor(s, variant = 1) {
@@ -267,7 +268,8 @@ export class KeepGame extends Game {
       if (d.room !== this.room) continue;
       if (!d.alive) { g.sprite(DRAGON.map((s) => s.replace(/o/g, 'X')), d.x, d.y + 6, 4, { X: P.dim }, { flip: true }); continue; }
       g.glow(P[d.color], 8);
-      g.sprite(DRAGON, d.x, d.y, 4, { X: P[d.color], o: P.bg }, { flip: (d.face || 1) < 0 });
+      const stride = Math.floor(this.t * 6 + d.x * 0.01) % 2 ? DRAGON2 : DRAGON;
+      g.sprite(stride, d.x, d.y, 4, { X: P[d.color], o: P.bg }, { flip: (d.face || 1) < 0 });
       g.noGlow();
     }
     for (const p of this.players) {

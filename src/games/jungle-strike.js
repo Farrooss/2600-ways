@@ -240,6 +240,8 @@ class JungleStrike extends Game {
     }
     for (const e of this.enemies) {
       const y = this.sy(e.wy);
+      const es = e.vx || e.vy ? (Math.floor(this.t * 8 + e.x) % 2 ? 2 : -2) : 0;
+      g.rect(e.x - 5, y + 6 + Math.max(0, es), 4, 3, P.red); g.rect(e.x + 1, y + 6 + Math.max(0, -es), 4, 3, P.red);
       g.rect(e.x - 5, y - 7, 10, 14, P.red);
       g.rect(e.x - 4, y - 10, 8, 4, P.orange);
     }
@@ -252,6 +254,8 @@ class JungleStrike extends Game {
       if (this.hidden(p)) continue;
       const y = this.sy(p.wy);
       g.glow(p.color, 8);
+      const ps = Math.hypot(p.input?.x || 0, p.input?.y || 0) > 0.2 ? (Math.floor(this.t * 10) % 2 ? 2 : -2) : 0;
+      g.rect(p.x - 6, y + 5 + Math.max(0, ps), 4, 3, p.color); g.rect(p.x + 2, y + 5 + Math.max(0, -ps), 4, 3, p.color);
       g.circle(p.x, y, 7, p.color);
       g.line(p.x, y, p.x + p.ax * 12, y + p.ay * 12, P.fg, 3);
       g.rect(p.x - 7, y - 3, 14, 2, P.red);

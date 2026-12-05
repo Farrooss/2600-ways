@@ -120,7 +120,8 @@ class CrossingRush extends Game {
       if (this.hidden(p)) continue;
       const y = rowY(p.row) + TS / 2 - (p.hop > 0 ? 4 : 0);
       g.glow(p.color, 8);
-      g.sprite(['X.XX.X', '.XXXX.', 'XXooXX', '.XXXX.', 'X....X'], p.x, y, 3, { X: p.color, o: P.fg });
+      const legs = p.hop > 0 ? ['.XXXX.', '.X..X.', 'X....X'] : ['.XXXX.', 'X....X'];
+      g.sprite(['X.XX.X', '.XXXX.', 'XXooXX', ...legs], p.x, y, 3, { X: p.color, o: P.fg });
     }
     g.noGlow();
   }

@@ -186,7 +186,8 @@ class VoltMaze extends Game {
       g.rect(r.x - 6, r.y - 9, 12, 8, P.yellow);
       g.rect(r.x - 4, r.y - 7, 8, 2, blink ? P.red : P.bg);
       g.rect(r.x - 4, r.y - 1, 8, 6, P.yellow);
-      g.rect(r.x - 6, r.y + 5, 4, 5, P.yellow); g.rect(r.x + 2, r.y + 5, 4, 5, P.yellow);
+      const step = r.vx || r.vy ? (Math.floor(this.t * 6 + r.x) % 2 ? 1 : -1) : 0;
+      g.rect(r.x - 6, r.y + 5, 4, step > 0 ? 3 : 5, P.yellow); g.rect(r.x + 2, r.y + 5, 4, step < 0 ? 3 : 5, P.yellow);
     }
     for (const s of this.shots) g.line(s.x, s.y, s.x - s.vx * 0.02, s.y - s.vy * 0.02, s.owner.color, 2);
     for (const s of this.rshots) g.line(s.x, s.y, s.x - s.vx * 0.03, s.y - s.vy * 0.03, P.orange, 2);
@@ -204,7 +205,8 @@ class VoltMaze extends Game {
       g.glow(p.color, 8);
       g.circle(p.x, p.y - 7, 3, p.color);
       g.rect(p.x - 3, p.y - 4, 6, 8, p.color);
-      g.rect(p.x - 4, p.y + 4, 3, 5, p.color); g.rect(p.x + 1, p.y + 4, 3, 5, p.color);
+      const pi = p.input || {}, walk = (pi.x || pi.y) && !pi.a ? (Math.floor(this.t * 10) % 2 ? 1 : -1) : 0; // legs take turns
+      g.rect(p.x - 4, p.y + 4, 3, walk > 0 ? 3 : 5, p.color); g.rect(p.x + 1, p.y + 4, 3, walk < 0 ? 3 : 5, p.color);
       g.rect(p.x + p.fx * 5 - 1, p.y - 3 + p.fy * 3, 3, 3, p.color);
     }
     g.noGlow();
