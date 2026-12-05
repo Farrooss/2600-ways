@@ -2,13 +2,19 @@
 
 Read this first when you pick the project up. Update it at the end of every work session.
 
-## State (2026-12-05)
+## State (2026-12-06)
+
+- **Repo is public since 2026-12-06** (so is.gd/2600ways and the README download links work for everyone,
+  and GitHub's arm64 runners are free).
+- **Desktop app is Tauri since 2026-12-06** (merged from `size-check`; dev/TAURI.md). Not released yet: v0.5.0
+  is still Electron. Next release: say downloads are ~97% smaller and that saved settings/best scores start
+  fresh after upgrading from v0.5.0 (the web view storage moved).
 
 - v0.5.0 released 2026-12-05 (Brick Rain, Firefly Hedge with part two, Esc steps back, animation pass). v0.3.0 released 2026-12-05 (computer players, Maze Dash race kinds). v0.4.0 prepared (see below):
   split screen, touch menus, Esc/quit, game preview, menu music, controls help. All 20 games play with 1–4 players in co-op at five
   difficulties; 13 also have a competitive mode (versus or take turns); 16 have computer players.
-- **Packages** (Build workflow): Windows installer + portable exe; macOS universal dmg + zip (ad-hoc signed);
-  Linux deb, rpm, pacman, AppImage, tar.gz (x64, plus arm64 for deb/AppImage/tar.gz); Android APK;
+- **Packages** (Build workflow): Windows installer, MSI + portable exe; macOS universal dmg + zip (ad-hoc signed);
+  Linux deb, rpm, pacman, AppImage, tar.gz (x64, plus arm64 for deb/rpm/AppImage/tar.gz); Android APK;
   single-file HTML and a web zip. Files get stable names, so the README's `releases/latest/download/…` links work.
 - **Releases:** push a `v*` tag, or Actions → Build → Run workflow with a version. See dev/RELEASING.md.
 - **Player docs:** README.md (front page), docs/install.md, docs/guide.md, docs/controls.md, docs/faq.md,
@@ -19,9 +25,9 @@ Read this first when you pick the project up. Update it at the end of every work
   Crossing Rush (water is now darker); the pause screen's controls hint ran off the screen (now wrapped);
   long game descriptions overlapped the CONTROLS heading in the game list (now sized to fit).
 
-## Tauri prototype (branch `size-check`, not released; 2026-12-05)
+## Tauri desktop app (prototype 2026-12-05 on `size-check`, merged to main 2026-12-06, not released)
 
-- Replaces Electron with Tauri 2 (details in dev/TAURI.md on that branch). CI builds it and a `sizes` job
+- Replaces Electron with Tauri 2 (details in dev/TAURI.md). CI builds it and a `sizes` job
   compares every package with the latest release. Tauri sizes: AppImage 88.1 MB (was 77.5 MB before
   0c2810b), deb/rpm 2.6 MB, tar.gz 1.6 MB, dmg 4.2 MB, Windows setup 2.2 MB. v0.5.0 Electron: AppImage
   121 MB, dmg 214 MB, Windows setup 116 MB.
@@ -38,6 +44,11 @@ Read this first when you pick the project up. Update it at the end of every work
   build. Name it `2600-ways-steamos-x64.AppImage`; is.gd/2600ways must stay on the full AppImage.
   Risk: Valve can change system libraries in any update, so add a start-up check with a kdialog message.
 - is.gd/2600size (can't be deleted) pointed to a temporary copy that has been removed; it now 404s.
+- 2026-12-06: arm64 Linux builds (ubuntu-22.04-arm runner) and a pacman package (the .deb repacked with
+  makepkg in an Arch container) restored every v0.5.0 download; new: arm64 .rpm and Windows .msi.
+  Linux packages depend on GStreamer base + good plugins. Add to Steam uses artwork built into the program
+  when there's no resource folder (portable .exe, .tar.gz). electron/ and tests/steam.cjs removed; the Rust
+  tests cover Add to Steam. macOS bundle ad-hoc signed (`signingIdentity: "-"`).
 
 ## v0.4.0 work (2026-12-05): exit, preview, music, controls help
 
@@ -189,24 +200,23 @@ Read this first when you pick the project up. Update it at the end of every work
 - `src/gamepads.js`: when Steam Virtual Gamepads (28de:11ff) are present, only those are used, so a
   controller doesn't join twice under Steam Input (Chromium still sees the physical devices on Linux).
   All gamepad slots are scanned (Steam's pads are often at index 4+); pad ids are `gp<index>`.
-- `electron/steam.js`: Add to Steam writes `userdata/<id>/config/shortcuts.vdf` (binary VDF) for every
+- Add to Steam (`src-tauri/src/steam.rs` since 2026-12-06; was `electron/steam.js`) writes `userdata/<id>/config/shortcuts.vdf` (binary VDF) for every
   Steam account and copies artwork from `assets/steam/` into `config/grid/`. Refuses while Steam runs
   (Steam would overwrite the file). Settings-row item "Add to Steam" (desktop only, hidden when launched by
   Steam) and `--add-to-steam` CLI. Fullscreen automatically on Steam Deck / gamescope / Big Picture.
-- Tested: unit tests (tests/gamepads.mjs, tests/steam.cjs), the packaged Linux app under xvfb (CLI and
-  menu item with a fake Steam folder). Not tested with a real Steam client or Steam Deck: check that the
-  shortcut, artwork and Steam Input work on real hardware.
+- Tested: unit tests (tests/gamepads.mjs, Rust tests in steam.rs), and on 2026-12-05 on a real Steam
+  Machine (SteamOS) with a Steam Controller: Add to Steam and Steam Input work. Not yet tried on a Steam Deck.
 
 ## Not done yet
 
 - Steam Deck short link: https://is.gd/2600ways (made 2026-12-05) redirects to
   `releases/latest/download/2600-ways-linux-x64.AppImage`; used in docs/install.md. is.gd links can't be
-  edited or deleted, so keep that asset name. It only works for others once the repo is public.
+  edited or deleted, so keep that asset name. Works for everyone since the repo went public (2026-12-06).
 - **Android signing key** isn't set, so the APK is debug-signed and updates need an uninstall. Add the
   three `ANDROID_*` secrets (dev/RELEASING.md).
 - macOS build is ad-hoc signed only (Gatekeeper warns on first open). Windows build is unsigned (SmartScreen warns).
-- The new package targets (deb/rpm/pacman/arm64/nsis/universal dmg) only had a local Linux test build
-  (AppImage, deb, tar.gz built fine). Check the first CI run.
+- Tauri builds not yet tried on real machines: Windows, macOS, arm64 Linux, the pacman package, SteamOS
+  Game Mode; and listen for sound on SteamOS with the GStreamer AppImage (dev/TAURI.md "Tested so far").
 - Social preview image: upload docs/media/social-preview.png in Settings → General → Social preview.
 - Difficulty is tuned only by automated bots. It still needs real playtests, with 1 and with 4 players.
 - **Gamepad can't reach the Quit ✕ button** in the top-left of the hub header (found 2026-12-05 with a
@@ -225,7 +235,7 @@ Read this first when you pick the project up. Update it at the end of every work
 
 - Playtest each game on Story and Arcade, then adjust speeds and quotas.
 - Show a gamepad button map on the join screen.
-- Flathub / AUR packages once the repo is public.
+- Flathub / AUR packages (the repo is public now).
 - Online play is out of scope for now (local only).
 - Versus modes are balanced only by bots; playtest them with real people (especially Four Walls and Maze Dash).
 - Playtest the computer players against people at each difficulty; Story bots may still be too good in
