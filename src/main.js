@@ -284,7 +284,7 @@ const Hub = {
     gm.players.forEach((q, i) => {
       if (def.bot) { q.input = v.brains[i].think(gm, q); return; }
       const d = v.demo[i];
-      if (!(d.t > gm.t)) { d.t = gm.t + 0.5 + Math.random(); d.x = Math.random() < 0.6 ? (i ? -1 : 1) : Math.round(Math.random() * 2 - 1); d.y = Math.round(Math.random() * 2 - 1); }
+      if (!(d.t > gm.t)) { d.t = gm.t + 0.5 + Math.random(); d.x = Math.random() < 0.6 ? 1 : Math.round(Math.random() * 2 - 1); d.y = Math.round(Math.random() * 2 - 1); } // both mostly head right, so screen-flip games don't bounce between rooms
       const a = Math.random() < 0.08;
       q.input = { x: d.x, y: d.y, a, ap: a, b: false, bp: false, left: d.x < 0, right: d.x > 0, up: d.y < 0, down: d.y > 0, leftP: false, rightP: false, upP: false, downP: false, start: false, startP: false };
     });
