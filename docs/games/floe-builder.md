@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/floe-builder.gif" alt="Floe Builder being played by four players" width="640"></p>
 
-**Arctic hopper** · Game 12 of 20 · 1–4 players in co-op
+**Arctic hopper** · Game 12 of 20 · 1–4 players · Co-op · Take turns
 
 > Hop across drifting ice to build an igloo before you freeze.
 
@@ -10,7 +10,21 @@
 
 Build the igloo on the shore (16 blocks) by landing on ice rows, then walk inside before the temperature drops to zero.
 
-## How to play
+## How to play, step by step
+
+**1. Press down to jump onto the ice. Each white row you land on turns blue and adds a block to your igloo.**
+
+<img src="../media/howto/floe-builder-1.gif" alt="Step 1: Press down to jump onto the ice" width="400">
+
+**2. Hop up and down the rows as they drift. Miss a floe and you fall in. A reverses your row, but costs a block.**
+
+<img src="../media/howto/floe-builder-2.gif" alt="Step 2: Hop up and down the rows as they drift" width="400">
+
+**3. When the igloo is complete, go back up to the shore and walk in through the door before the temperature hits zero.**
+
+<img src="../media/howto/floe-builder-3.gif" alt="Step 3: When the igloo is complete, go back up to the shore and walk in through the door before the temperature hits zero" width="400">
+
+## The rules in detail
 
 - Rows of ice floes drift across the water. Jump up or down from row to row. Falling in the water costs a life.
 - Every **white** row you land on adds a block to the igloo and turns blue. When all rows are blue, they turn white again.
@@ -27,6 +41,7 @@ Build the igloo on the shore (16 blocks) by landing on ice rows, then walk insid
 | Walk | Left / right |
 | Reverse your row | A (costs one igloo block) |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
+| Back to the games (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Back to the games*) |
 
 Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
 
@@ -42,10 +57,20 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 Levels keep coming: play for score. The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
 
-## Playing together
+## Modes: co-op and competitive
+
+With two or more players, choosing this game asks **how you want to play**. The choice is remembered for next time. See [Game modes](../guide.md#game-modes).
+
+### Co-op (1–4 players)
+
+Everyone is on one team, with one score and one pool of lives.
 
 - The igloo is shared: every player's jumps add blocks.
 - Spread over different rows to turn them blue faster.
+
+### Take turns (2–4 players)
+
+For a contest the classic way: **each player plays a full one-player game, one after another**. Between turns the screen shows whose turn is next and the scores so far: hand over the controls and press A. When everyone has played, the highest score wins. Every turn is a normal one-player game with one-player lives, so it's fair, and a good turn can set a new best score.
 
 ## Difficulty
 

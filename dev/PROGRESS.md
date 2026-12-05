@@ -4,7 +4,8 @@ Read this first when you pick the project up. Update it at the end of every work
 
 ## State (2026-12-05)
 
-- v1.0.0 code is on `main`. All 20 games are playable by 1–4 players in co-op, with five difficulties.
+- v0.1.0 released; `main` has more since. All 20 games play with 1–4 players in co-op at five
+  difficulties; 13 also have a competitive mode (versus or take turns).
 - **Packages** (Build workflow): Windows installer + portable exe; macOS universal dmg + zip (ad-hoc signed);
   Linux deb, rpm, pacman, AppImage, tar.gz (x64, plus arm64 for deb/AppImage/tar.gz); Android APK;
   single-file HTML and a web zip. Files get stable names, so the README's `releases/latest/download/…` links work.
@@ -16,6 +17,21 @@ Read this first when you pick the project up. Update it at the end of every work
 - Fixed this session: player 1's blue was invisible on the blue water in Fuel River, Floe Builder and
   Crossing Rush (water is now darker); the pause screen's controls hint ran off the screen (now wrapped);
   long game descriptions overlapped the CONTROLS heading in the game list (now sized to fit).
+
+## Competitive modes, how-to docs, touch back (added 2026-12-05)
+
+- **Modes:** with 2+ players, games that had competitive play in the arcade era ask *Co-op / Versus /
+  Take turns* (choice remembered per game). Versus: Iron Yard (tank duel), Four Walls (last wall
+  standing), Maze Dash (5-maze race), Rink Rally (left vs right teams), Descent Wave and Drift Field
+  (score battles; Drift Field has friendly fire). Take turns: Fuel River, Skyguard, Fuse Catch, Floe
+  Builder, Crossing Rush, Volt Maze, Hive Breaker. The other seven are co-op only. See dev/BUILDING.md
+  "Game modes". Best scores record only for co-op and turn games.
+- **Touch:** back button top-left (opens pause with "Back to the games" selected; again leaves); all
+  menus tappable; tap a game once to select, twice to play. Corner taps are latched in src/input.js.
+- **Docs:** every docs/games page has "How to play, step by step" (3–5 GIF steps from tools/howto.mjs)
+  and a Modes section; guide.md has "Game modes"; controls/faq/install/README cover modes and touch back.
+- Fixed: Keep of Keys II magpie could re-steal an item the instant it was tagged.
+- Tests: tests/modes.mjs added (also in CI).
 
 ## Steam (added 2026-12-05, v0.1.0)
 
@@ -45,4 +61,5 @@ Read this first when you pick the project up. Update it at the end of every work
 - Playtest each game on Story and Arcade, then adjust speeds and quotas.
 - Show a gamepad button map on the join screen.
 - Flathub / AUR packages once the repo is public.
-- Online play is out of scope for now (local co-op only).
+- Online play is out of scope for now (local only).
+- Versus modes are balanced only by bots; playtest them with real people (especially Four Walls and Maze Dash).

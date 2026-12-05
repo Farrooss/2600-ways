@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/iron-yard.gif" alt="Iron Yard being played by four players" width="640"></p>
 
-**Tank arena** · Game 7 of 20 · 1–4 players in co-op
+**Tank arena** · Game 7 of 20 · 1–4 players · Co-op · Versus
 
 > Lead a tank platoon against enemy squads in a walled yard where shells bounce.
 
@@ -10,7 +10,21 @@
 
 Destroy every enemy tank in each squad. Each new squad is bigger.
 
-## How to play
+## How to play, step by step
+
+**1. Up drives forward, down backs up, left and right turn your tank.**
+
+<img src="../media/howto/iron-yard-1.gif" alt="Step 1: Up drives forward, down backs up, left and right turn your tank" width="400">
+
+**2. Fire with A, two shells at a time. Shells bounce once off walls, so you can shoot around corners.**
+
+<img src="../media/howto/iron-yard-2.gif" alt="Step 2: Fire with A, two shells at a time" width="400">
+
+**3. Destroy every tank in the squad. The next squad brings a new yard and more tanks.**
+
+<img src="../media/howto/iron-yard-3.gif" alt="Step 3: Destroy every tank in the squad" width="400">
+
+## The rules in detail
 
 - Drive like a tank: up and down move forward and back, left and right turn.
 - Shells **bounce once** off walls, so you can hit a tank around a corner. So can the enemy.
@@ -25,6 +39,7 @@ Destroy every enemy tank in each squad. Each new squad is bigger.
 | Turn | Left / right |
 | Fire | A |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
+| Back to the games (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Back to the games*) |
 
 Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
 
@@ -39,10 +54,25 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 Squads keep coming: play for score. The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
 
-## Playing together
+## Modes: co-op and competitive
+
+With two or more players, choosing this game asks **how you want to play**. The choice is remembered for next time. See [Game modes](../guide.md#game-modes).
+
+### Co-op (1–4 players)
+
+Everyone is on one team, with one score and one pool of lives.
 
 - Advance together: two tanks aiming at one enemy win the duel.
 - Use the walls as cover while a teammate draws fire.
+
+### Versus (2–4 players): Tank duel
+
+<img src="../media/versus/iron-yard.gif" alt="Iron Yard in versus mode" width="400">
+
+- No enemy squads: it is you against each other, in a random yard. Each player starts in a corner.
+- Every hit on a rival scores **1**. You always come back after being hit, with 2 seconds of safety.
+- Two minutes on the clock (top right). Most hits at the bell wins; **10 hits** ends it early.
+- The top bar shows how each player is doing, in their own colour. At the end you see who won and the full standings.
 
 ## Difficulty
 

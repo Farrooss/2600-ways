@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/apex-gp.gif" alt="Apex Grand Prix being played by four players" width="640"></p>
 
-**Overhead racer** · Game 15 of 20 · 1–4 players in co-op
+**Overhead racer** · Game 15 of 20 · 1–4 players · Co-op
 
 > Race flat out along a side-scrolling circuit and beat the clock to every checkpoint.
 
@@ -10,7 +10,21 @@
 
 Reach each **checkpoint** before the clock runs out, and finish the race. The team finishes when its **last car** crosses the line.
 
-## How to play
+## How to play, step by step
+
+**1. Hold A (or right) to speed up, B (or left) to brake. Up and down change lanes.**
+
+<img src="../media/howto/apex-gp-1.gif" alt="Step 1: Hold A (or right) to speed up, B (or left) to brake" width="400">
+
+**2. Steer around the other cars and the oil spills: a bump or a skid slows you right down.**
+
+<img src="../media/howto/apex-gp-2.gif" alt="Step 2: Steer around the other cars and the oil spills: a bump or a skid slows you right down" width="400">
+
+**3. Pass each checkpoint for more time on the clock. On narrow bridges, touching the rail is a crash.**
+
+<img src="../media/howto/apex-gp-3.gif" alt="Step 3: Pass each checkpoint for more time on the clock" width="400">
+
+## The rules in detail
 
 - The road scrolls from left to right. Dodge slower traffic.
 - Hitting a car makes you crash, which costs time.
@@ -26,6 +40,7 @@ Reach each **checkpoint** before the clock runs out, and finish the race. The te
 | Brake | B or left |
 | Steer | Up / down |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
+| Back to the games (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Back to the games*) |
 
 Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
 
@@ -40,10 +55,16 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 Races keep coming: play for score. The game ends when the clock runs out. There are no lives here.
 
-## Playing together
+## Modes: co-op and competitive
+
+### Co-op (1–4 players)
+
+Everyone is on one team, with one score and one pool of lives.
 
 - Your team is only as fast as its slowest car. Help stragglers by clearing the way, not racing off.
 - Cars that fall far behind the leader come back next to them.
+
+Apex Grand Prix is co-op only: there's no competitive mode.
 
 ## Difficulty
 

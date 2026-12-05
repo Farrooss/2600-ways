@@ -8,7 +8,9 @@ A 20-game arcade collection, vanilla JS + Canvas 2D, no runtime dependencies. Re
 - Never use the names, characters, art, sounds or level layouts of real existing games, and
   never mention the old console brand. Every game is an original take on a genre.
 - Each game is one file in `src/games/`, extends `Game` from `src/game.js`, and must work for
-  1–4 players in co-op at all five difficulties. Colours come only from the theme palette
+  1–4 players in co-op at all five difficulties. Games whose genre had competitive local play declare
+  `versus: '<rules>'` (simultaneous, see dev/BUILDING.md "Game modes") or `turns: true` (one game each);
+  keep `tools/gen_game_docs.py` VERSUS/TURNS and tests/modes.mjs in step. Colours come only from the theme palette
   (`this.pal`), never hard-coded hex. Every player colour (blue, red, green, yellow) must stay
   visible on the game's backgrounds in every theme.
 - Gamepads go through `src/gamepads.js` (Steam Input: use only Steam's virtual pads when present).
@@ -16,10 +18,12 @@ A 20-game arcade collection, vanilla JS + Canvas 2D, no runtime dependencies. Re
 - Logical screen is 640x360; the HUD takes the top 22 px (`TOP`).
 - Dev: `npm run serve` (source, ES modules). Build: `npm run build` → `dist/`.
 - Test before pushing: serve `dist/` on :8123 and run
-  `NODE_PATH=$(npm root -g) node tests/smoke.mjs`, `tests/mechanics.mjs` and `tests/flow.mjs`
+  `NODE_PATH=$(npm root -g) node tests/smoke.mjs`, `tests/mechanics.mjs`, `tests/flow.mjs` and `tests/modes.mjs`
   (in cloud sessions Playwright is preinstalled globally; don't install another copy).
 - When a game's rules, controls or scoring change, update its page in `docs/games/` (and
-  `docs/controls.md` if buttons change). Re-make screenshots and GIFs with `tools/capture.mjs`
-  and `tools/banner.mjs` (see dev/BUILDING.md).
+  `docs/controls.md` if buttons change). Game pages are generated: edit `tools/gen_game_docs.py`
+  (and steps in `tools/howto.mjs`), then run it. Re-make media with `tools/capture.mjs`,
+  `tools/howto.mjs` and `tools/banner.mjs` (see dev/BUILDING.md). Every game page keeps a step-by-step
+  how-to with a GIF per step.
 - CI (`.github/workflows/build.yml`) builds every package; a release is made by tag `v*` or by
   running the workflow with a version (see dev/RELEASING.md).

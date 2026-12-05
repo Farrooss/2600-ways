@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/vine-runners.gif" alt="Vine Runners being played by four players" width="640"></p>
 
-**Jungle platformer** · Game 1 of 20 · 1–4 players in co-op
+**Jungle platformer** · Game 1 of 20 · 1–4 players · Co-op
 
 > Run through a 24-screen jungle, swing over tar pits and grab every treasure before the clock runs out.
 
@@ -10,7 +10,21 @@
 
 Find and pick up **every treasure** in the jungle before the timer reaches zero. The jungle is 24 screens wide and loops around, so you can run left or right.
 
-## How to play
+## How to play, step by step
+
+**1. Run with left and right. Run off the edge of the screen to reach the next part of the jungle; the bar at the bottom is a map of all 24 screens.**
+
+<img src="../media/howto/vine-runners-1.gif" alt="Step 1: Run with left and right" width="400">
+
+**2. Jump with A (or up) over logs, fires and snakes.**
+
+<img src="../media/howto/vine-runners-2.gif" alt="Step 2: Jump with A (or up) over logs, fires and snakes" width="400">
+
+**3. At a tar pit, jump into the swinging vine to grab it. Ride it across, let go with A or down, and pick up the treasure.**
+
+<img src="../media/howto/vine-runners-3.gif" alt="Step 3: At a tar pit, jump into the swinging vine to grab it" width="400">
+
+## The rules in detail
 
 - Run off the edge of the screen to flip to the next one. The whole team moves to the new screen together.
 - The bar at the bottom is a map of all 24 screens. Lit squares are screens that still hold a treasure.
@@ -28,6 +42,7 @@ Find and pick up **every treasure** in the jungle before the timer reaches zero.
 | Grab a vine | Jump into it |
 | Let go of a vine | A or down |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
+| Back to the games (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Back to the games*) |
 
 Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
 
@@ -44,11 +59,17 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 You win when the last treasure is picked up. The game ends when the clock reaches zero or the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
 
-## Playing together
+## Modes: co-op and competitive
+
+### Co-op (1–4 players)
+
+Everyone is on one team, with one score and one pool of lives.
 
 - The screen flips when any player runs off the edge, and the others come along.
 - Split up on tricky screens: one player can wait on safe ground while another tries the vine.
 - A treasure counts for the team, whoever picks it up.
+
+Vine Runners is co-op only: there's no competitive mode.
 
 ## Difficulty
 

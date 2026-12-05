@@ -1,0 +1,495 @@
+#!/usr/bin/env python3
+"""Writes docs/games/*.md (and docs/.games.json) from the data below. Maintainer tool.
+Usage: python3 tools/gen_game_docs.py   (run tools/howto.mjs first: it writes tools/howto.json,
+the captions of the step-by-step clips)."""
+import os, sys, json
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'docs', 'games')
+os.makedirs(OUT, exist_ok=True)
+STEPS = json.load(open(os.path.join(HERE, 'howto.json')))
+
+LIVES = "The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning))."
+
+G = [
+dict(id='vine-runners', title='Vine Runners', genre='Jungle platformer',
+ tag='Run through a 24-screen jungle, swing over tar pits and grab every treasure before the clock runs out.',
+ goal='Find and pick up **every treasure** in the jungle before the timer reaches zero. The jungle is 24 screens wide and loops around, so you can run left or right.',
+ how=['Run off the edge of the screen to flip to the next one. The whole team moves to the new screen together.',
+      'The bar at the bottom is a map of all 24 screens. Lit squares are screens that still hold a treasure.',
+      '**Tar pits:** a vine swings above them. Jump into the vine to grab it, ride it across, then press A or down to let go.',
+      '**Crocodile ponds:** hop across on the crocodile heads, but only while their jaws are shut.',
+      '**Rolling logs:** jump them. A log that hits you stops you for a moment and costs 100 points.',
+      '**Fires and snakes:** jump over them; touching one costs a life.'],
+ controls=[('Run', 'Left / right'), ('Jump', 'A or up'), ('Grab a vine', 'Jump into it'), ('Let go of a vine', 'A or down')],
+ score=[('Gold bar', '2,000'), ('Ring', '3,000'), ('Gem', '5,000'), ('Every treasure found', '50 per second left on the clock')],
+ winlose='You win when the last treasure is picked up. The game ends when the clock reaches zero or the team runs out of lives. ' + LIVES,
+ coop=['The screen flips when any player runs off the edge, and the others come along.',
+       'Split up on tricky screens: one player can wait on safe ground while another tries the vine.',
+       'A treasure counts for the team, whoever picks it up.'],
+ diff=['**Story, Easy:** about 7½ and 6½ minutes on the clock.', '**Normal:** 4 minutes. **Hard / Arcade:** about 3½ minutes.',
+       'Higher levels also make logs roll faster and crocodiles snap more often.'],
+ tips=['Look at the map bar before you choose a direction: the nearest treasure might be to the left.',
+       'On a vine, wait until it swings toward where you want to go, then let go.',
+       'Crocodile jaws open and close on a steady beat. Watch one cycle before you jump.'],
+ faq=[('I keep falling off the vine.', 'Jump *into* the vine while it swings toward you, not away. You hold on automatically until you press A or down.'),
+      ('Which way should I go first?', 'Either. The jungle loops, so running left from the first screen takes you to the last one.')]),
+
+dict(id='keep-of-keys', title='Keep of Keys', genre='Castle quest I',
+ tag='Search the land for keys, slay the dragons and bring the grail home.',
+ goal='Someone stole the **golden grail**. It is locked inside the **black keep**. Find the black key, open the black keep, take the grail and carry it back into your own **golden keep**.',
+ how=['The land is a grid of rooms. Walk off any edge to go to the next room; the whole team moves together.',
+      'Walk over an item to pick it up. **Each player can carry one item.** Press B to put it down.',
+      'Carry a key into the gate of the keep of the same colour and the gate opens.',
+      'Dragons roam the land and bite. Pick up the **sword** and touch a dragon with it to slay it.',
+      'The golden key opens your own keep, where the grail must go.'],
+ controls=[('Move', 'Stick, arrows or WASD (your zone)'), ('Pick up', 'Walk over an item'), ('Drop', 'B'), ('Open a gate', 'Walk into it holding its key')],
+ score=[('Pick up an item', '50'), ('Open a gate', '500'), ('Slay a dragon', '1,000'), ('Bring the grail home', '5,000 plus a speed bonus (faster = more)')],
+ winlose='You win as soon as the grail is inside the golden keep. The game ends when the team runs out of lives. ' + LIVES,
+ coop=['Since each player holds one item, share the work: one carries the sword and guards, another carries keys.',
+       'Hand items over by dropping them where a teammate can pick them up.',
+       'A dragon chases the nearest player, so one player can lure it away from the others.'],
+ diff=['Higher levels add more dragons and make them faster.', 'On Story and Easy the dragons are slower and there are fewer of them.'],
+ tips=['Grab the sword first. With it the rest of the quest is much safer.',
+       'Items stay where you drop them. If you need both hands free, park the sword just outside a gate.',
+       'The faster you finish, the bigger the bonus.'],
+ faq=[('The gate will not open.', 'Make sure the key colour matches the keep, and walk straight into the gate while carrying the key.'),
+      ('I cannot pick something up.', 'You are already carrying an item. Drop it first with B.')]),
+
+dict(id='fuel-river', title='Fuel River', genre='Scrolling river shooter',
+ tag='Fly a squadron up a winding river, blow up bridges and keep the shared fuel tank topped up.',
+ goal='Fly as far up the river as you can. Shoot what is in your way, blow up each **bridge** to reach the next section, and never let the **fuel** run dry.',
+ how=['The river scrolls toward you. Touching a riverbank destroys your jet.',
+      'Boats, helicopters and jets cross the river. Shoot them or fly around them; a collision costs a life.',
+      'Fly over a red **FUEL** depot to refill the tank. Shooting a depot destroys it.',
+      'The whole team shares **one fuel tank**. The gauge is at the bottom of the screen. When it is empty, every jet goes down.',
+      'Speed is shared and follows the squad\'s average: the more players hold up, the faster everyone goes; holding down slows the squad.'],
+ controls=[('Steer', 'Left / right'), ('Speed up / slow down', 'Up / down (the squad\'s average counts)'), ('Fire', 'A')],
+ score=[('Boat', '30'), ('Helicopter', '60'), ('Jet', '100'), ('Fuel depot', '80'), ('Bridge', '500')],
+ winlose='The river never ends: play for the highest score. The game ends when the team runs out of lives. ' + LIVES,
+ coop=['Spread across the river so everything gets shot before it reaches you.',
+       'Agree on who flies over each depot. Everyone shooting at once can blow up the fuel you need.',
+       'Flying fast burns fuel faster.'],
+ diff=['Higher levels: faster scrolling, more enemies, fuel burns faster.', 'The river also speeds up a little with every bridge.'],
+ tips=['Watch the gauge, not just the enemies. Most runs end in an empty tank.',
+       'Where the river splits around an island, choose your side early.',
+       'Slow down before narrow sections.'],
+ faq=[('Why did everyone crash at once?', 'The shared fuel tank ran empty. Fly over the red FUEL depots.'),
+      ('Can I shoot the fuel depots?', 'Yes, for points, but then nobody can refuel there.')]),
+
+dict(id='descent-wave', title='Descent Wave', genre='Fixed shooter',
+ tag='Shoot down a marching formation of drones before it lands.',
+ goal='Destroy every drone in the formation before any of them reaches the ground, wave after wave.',
+ how=['The formation marches side to side and steps down every time it hits the edge of the screen.',
+      'The fewer drones are left, the faster the formation moves.',
+      'Drones drop bombs aimed near you. Hide under the **bunkers**: they block shots, but crumble as they are hit.',
+      'A saucer sometimes crosses the top of the screen. Hit it for a surprise bonus.',
+      'Bunkers are rebuilt every three waves.'],
+ controls=[('Move', 'Left / right'), ('Fire', 'A')],
+ score=[('Bottom-row drone', '10'), ('Middle-row drone', '20'), ('Top-row drone', '30'), ('Saucer', '50, 100, 150 or 300'), ('Wave cleared', '500 × wave number')],
+ winlose='Waves keep coming: play for score. The game ends if a drone lands, or when the team runs out of lives. ' + LIVES,
+ coop=['Each player has a cannon. Split the formation into columns: one player per side.',
+       'Clear the edge columns first: the formation then has further to march before it turns and steps down.'],
+ diff=['**Story, Easy:** each cannon can have two shots in the air instead of one.', 'Higher levels: faster march, more bombs, better aim.'],
+ tips=['The last few drones move very fast. Stay under them rather than chasing.',
+       'A bunker you shoot through yourself gives you a slot to fire from while staying covered.'],
+ faq=[('Why can I not fire?', 'Your previous shot is still in the air. On Normal and harder, each cannon has one shot at a time.')]),
+
+dict(id='skyguard', title='Skyguard', genre='Missile defence',
+ tag='Protect six towns from falling warheads with well-placed interceptor bursts.',
+ goal='Keep at least one of the **six towns** standing. Warheads fall toward them; stop them with interceptors.',
+ how=['Move your crosshair and press A. An interceptor flies from a base to the crosshair and bursts there.',
+      'The burst destroys any warhead that flies into it, so aim a little **ahead** of the warhead.',
+      'Each base has limited ammo per wave. If your base is empty, the nearest base with ammo fires for you.',
+      'From wave 3 some warheads split into several.',
+      'Every 10,000 points, a destroyed town is rebuilt.'],
+ controls=[('Move crosshair', 'Stick or arrows'), ('Fire interceptor', 'A')],
+ score=[('Warhead destroyed', '25'), ('End of wave', '100 per standing town + 5 per unused interceptor'), ('Every 10,000 points', 'A bonus town')],
+ winlose='Waves keep coming: play for score. The game ends when every town is gone. Here the HUD shows **TOWNS** instead of lives.',
+ coop=['Each player has a crosshair and a base. Divide the sky: left, middle, right.',
+       'Bases lend each other ammo, so don\'t waste shots: a teammate may need them later in the wave.'],
+ diff=['Higher levels: more warheads per wave, falling faster. More players also means more warheads.'],
+ tips=['One well-placed burst can catch several warheads.', 'Save some ammo for the end of the wave, when the last warheads are low.'],
+ faq=[('My interceptor did nothing.', 'The burst only lasts a moment. Aim where the warhead will be, not where it is.')]),
+
+dict(id='drift-field', title='Drift Field', genre='Vector space shooter',
+ tag='Drift through a wrap-around asteroid belt, splitting rocks into smaller and faster pieces.',
+ goal='Clear every rock from the field to move on to the next, bigger field.',
+ how=['Your ship turns and thrusts, and keeps drifting after you let go. The screen wraps at every edge.',
+      'Big rocks split into medium rocks, medium into small. Small rocks are fast but worth the most.',
+      'A saucer sometimes flies across and shoots. From field 3 a small, accurate saucer can appear.',
+      '**Hyperspace** (B) jumps you to a random spot. It is a last resort: on Normal and harder it sometimes destroys your ship.'],
+ controls=[('Turn', 'Left / right'), ('Thrust', 'Up'), ('Brake', 'Down'), ('Fire', 'A'), ('Hyperspace', 'B')],
+ score=[('Big rock', '20'), ('Medium rock', '50'), ('Small rock', '100'), ('Large saucer', '200'), ('Small saucer', '1,000'), ('Field cleared', '250 × field number')],
+ winlose='Fields keep coming: play for score. The game ends when the team runs out of lives. ' + LIVES,
+ coop=['Spread out across the field and cover each other\'s blind spots.', 'Don\'t split every big rock at once: a screen full of small rocks is hard to survive.'],
+ diff=['**Story, Easy:** hyperspace is always safe.', 'Higher levels: more and faster rocks, and the saucer aims better.'],
+ tips=['Use the brake. Most losses come from drifting into a rock.', 'Finish off small pieces before splitting the next big rock.'],
+ faq=[('I pressed hyperspace and exploded.', 'On Normal and harder a jump has a small chance of failing. Story and Easy jumps are always safe.')]),
+
+dict(id='iron-yard', title='Iron Yard', genre='Tank arena',
+ tag='Lead a tank platoon against enemy squads in a walled yard where shells bounce.',
+ goal='Destroy every enemy tank in each squad. Each new squad is bigger.',
+ how=['Drive like a tank: up and down move forward and back, left and right turn.',
+      'Shells **bounce once** off walls, so you can hit a tank around a corner. So can the enemy.',
+      'You can have two shells in the air at a time.',
+      'From squad 5 some enemy tanks are armoured and take two hits.'],
+ controls=[('Drive forward / back', 'Up / down'), ('Turn', 'Left / right'), ('Fire', 'A')],
+ score=[('Enemy tank', '100 × squad number'), ('Squad cleared', '300 × squad number')],
+ winlose='Squads keep coming: play for score. The game ends when the team runs out of lives. ' + LIVES,
+ coop=['Advance together: two tanks aiming at one enemy win the duel.', 'Use the walls as cover while a teammate draws fire.'],
+ diff=['Higher levels: more enemy tanks, faster, firing more often and aiming better.'],
+ tips=['A bank shot off a wall reaches a tank hiding behind cover.', 'Keep moving: enemies aim at where you are.'],
+ faq=[('My shell came back and hit me?', 'Yes, it can: shells bounce once and can hit any tank, including yours. Mind your angles.')]),
+
+dict(id='fuse-catch', title='Fuse Catch', genre='Reflex catcher',
+ tag='Catch every lit bomb a grinning bomber drops, faster and faster.',
+ goal='Catch every bomb in each wave. Waves get longer and faster.',
+ how=['The bomber runs along the rooftop dropping bombs. Slide your buckets under them.',
+      'Each player has their own set of buckets on the field, so more players cover more ground.',
+      'If one bomb reaches the ground, all the bombs still falling explode, the team loses a bucket and play drops back one wave.',
+      'The HUD shows **BUCKETS**: the team\'s shared stock.'],
+ controls=[('Move buckets', 'Left / right')],
+ score=[('Bomb caught', 'The wave number (1 in wave 1, 2 in wave 2...)'), ('Wave cleared', '100 × wave number')],
+ winlose='Waves keep coming: play for score. The game ends when the team runs out of buckets.',
+ coop=['Split the rooftop into zones: each player covers their own stretch.', 'Don\'t all chase the same bomb.'],
+ diff=['Bucket stock: Story 6, Easy 5, Normal and Hard 4, Arcade 3, plus 1 for every extra player.', 'Higher levels: bombs fall faster and the bomber drops them more often.'],
+ tips=['Watch the bomber, not the bombs: bombs fall straight down from where he is.', 'Move in short taps, not long slides.'],
+ faq=[('Why did the whole wave explode?', 'One bomb was missed. That sets off every bomb still falling.')]),
+
+dict(id='four-walls', title='Four Walls', genre='Paddle and bricks',
+ tag='Guard the walls of the arena with paddles and break into the brick fortress in the middle.',
+ goal='Break every brick of the fortress, then hit the **gem** at its heart.',
+ how=['Each player guards one wall with a paddle. Walls without a player bounce the ball back on their own.',
+      'Player 1 guards the bottom, player 2 the top, player 3 the left and player 4 the right.',
+      'Where the ball hits your paddle sets its angle: the edges send it off sharply.',
+      'Some bricks hold a power-up that adds a second ball (**MULTI-BALL**).',
+      'Every ball that gets past a paddle costs the team one life, and that player serves again.'],
+ controls=[('Move paddle', 'Left / right (bottom and top walls), up / down (side walls)'), ('Serve', 'A')],
+ score=[('Brick', '10 × ring × fortress number (inner rings are worth more)'), ('Gem', '2,000'), ('Fortress cleared', '1,000 × fortress number')],
+ winlose='Fortresses keep coming: play for score. The game ends when the team runs out of lives. ' + LIVES,
+ coop=['Talk about where the ball is heading: the player it\'s coming at needs to know.', 'With multi-ball, each player watches their own wall only.', 'Every lost ball costs a shared life, so a weak wall hurts everyone: move the steadiest player there.'],
+ diff=['**Story, Easy:** paddles are 30% longer.', 'Higher levels and later fortresses: faster ball.'],
+ tips=['Hit the ball with a paddle edge to steer it into a gap in the bricks.', 'Once the gem is exposed, aim for it: that ends the fortress at once.'],
+ faq=[('Nobody guards my side.', 'With fewer than 4 players, the empty walls bounce the ball back by themselves.')]),
+
+dict(id='shaft-rescue', title='Shaft Rescue', genre='Cave flyer',
+ tag='Fly down a collapsing mine shaft on rotor-packs to rescue a trapped miner.',
+ goal='Reach the **miner** at the bottom of each shaft before your rotor power runs out.',
+ how=['Hold up to run your rotor and rise; let go to drop. Left and right fly sideways.',
+      'The **glowing walls** are deadly. Never touch them.',
+      'Your helmet laser (A) burns critters, and slowly burns through wooden walls.',
+      'Dynamite (B) blasts a wooden wall at once. Drop it and **get away**: the blast hurts you too.',
+      'The team shares one power gauge (POWER in the HUD) that drains over time. If it runs out, every player loses a life and the gauge recharges.',
+      'The camera follows the deepest player; anyone left behind is pulled along.'],
+ controls=[('Move', 'Left / right'), ('Rotor lift', 'Hold up'), ('Laser', 'A'), ('Dynamite', 'B (6 sticks per shaft)')],
+ score=[('Critter', '50 (laser) or 75 (dynamite)'), ('Wooden wall blasted', '75'), ('Miner rescued', '1,000 + power left × 1,000 × shaft + 50 per unused stick')],
+ winlose='Shafts keep coming: play for score. The game ends when the team runs out of lives. ' + LIVES,
+ coop=['Every player has their own dynamite. Take turns, so you don\'t blow each other up.',
+       'One player clears critters with the laser while another handles walls.'],
+ diff=['Higher levels: more critters, moving faster, and power drains a little faster.'],
+ tips=['Lasering a wall is slow but safe. Save dynamite for when power is low.',
+       'Fall instead of flying where you can: gravity is free.'],
+ faq=[('I blew myself up.', 'Dynamite has a short fuse. Drop it, then fly sideways or up straight away.')]),
+
+dict(id='maze-dash', title='Maze Dash', genre='Maze race',
+ tag='Get the whole team through a new maze every round, past hunters and into the dark.',
+ goal='Get **every player** out through the green exit on the right before time runs out.',
+ how=['Each round is a freshly generated maze. You start on the left; the exit is on the right.',
+      'Hunters roam the maze. Touching one costs a life.',
+      'Players who reach the exit wait there safely until the rest arrive.',
+      'Gems in the corridors are optional points.',
+      'From maze 3 the lights go out: you only see the area around each player.'],
+ controls=[('Run', 'Stick or arrows (turns happen at junctions, so you can press early)')],
+ score=[('Gem', '100'), ('Player escapes', '500 + 20 per second left'), ('Maze cleared', '1,000 × maze number')],
+ winlose='Mazes keep coming: play for score. The game ends if the time runs out or the team runs out of lives. ' + LIVES,
+ coop=['In the dark, staying close shares your light.', 'Send a scout ahead; the others follow the path they found.'],
+ diff=['**Story, Easy:** a bigger circle of light in dark mazes.', 'Higher levels: more hunters, moving faster and chasing more cleverly.'],
+ tips=['Hold the direction you want before you reach a junction: you turn the moment you get there.', 'Hunters lose interest when you are far away.'],
+ faq=[('The round did not end when I escaped.', 'Everyone has to get out. Escaped players wait at the exit.')]),
+
+dict(id='floe-builder', title='Floe Builder', genre='Arctic hopper',
+ tag='Hop across drifting ice to build an igloo before you freeze.',
+ goal='Build the igloo on the shore (16 blocks) by landing on ice rows, then walk inside before the temperature drops to zero.',
+ how=['Rows of ice floes drift across the water. Jump up or down from row to row. Falling in the water costs a life.',
+      'Every **white** row you land on adds a block to the igloo and turns blue. When all rows are blue, they turn white again.',
+      'When the igloo is finished, jump back up to the shore and walk into the door.',
+      'The temperature (TEMP) keeps falling. At zero you freeze and lose a life.',
+      'Geese ride the floes and shove you; crabs bite. Fish are a free snack for points.',
+      'From level 5 a bear patrols the shore.'],
+ controls=[('Jump between rows', 'Up / down'), ('Walk', 'Left / right'), ('Reverse your row', 'A (costs one igloo block)')],
+ score=[('Igloo block', '10 × level'), ('Fish', '200'), ('Entering the igloo', '1,000 + 15 × degrees left × level')],
+ winlose='Levels keep coming: play for score. The game ends when the team runs out of lives. ' + LIVES,
+ coop=['The igloo is shared: every player\'s jumps add blocks.', 'Spread over different rows to turn them blue faster.'],
+ diff=['**Story, Easy:** the temperature falls 30% slower.', 'Higher levels: faster floes and more critters.'],
+ tips=['Reversing a row (A) can save you from drifting off screen, but it costs a block.', 'Grab fish when they pass on your row: easy points.'],
+ faq=[('The igloo is done, but nothing happens.', 'Jump up to the shore and walk into the igloo\'s door.')]),
+
+dict(id='jungle-strike', title='Jungle Strike', genre='Run-and-gun commando',
+ tag='Push north through enemy jungle, free prisoners and destroy the fort at the end of each stage.',
+ goal='Fight your way north through each stage and destroy the **fort gun** at the end.',
+ how=['Move in 8 directions; you fire in the direction you move.',
+      'Enemy soldiers and gun turrets shoot at you. Rocks block the way.',
+      'Shoot open the **cages** to free prisoners. A freed prisoner runs to the nearest player and gives them a grenade.',
+      'Grenades (B) blow up rocks, bunkers and groups of enemies. You start each stage with 3 and can carry up to 9.',
+      'The screen scrolls up when someone pushes ahead.'],
+ controls=[('Move and aim', 'Stick or arrows (8 directions)'), ('Fire', 'A'), ('Throw grenade', 'B')],
+ score=[('Soldier', '100'), ('Gun turret', '400'), ('Prisoner freed', '500 + a grenade'), ('Stage cleared', '3,000 × stage')],
+ winlose='Stages keep coming: play for score. The game ends when the team runs out of lives. ' + LIVES,
+ coop=['Move up as a line, each player covering a lane.', 'Pass the grenade work to whoever has the most.'],
+ diff=['Higher levels: more soldiers, firing more often and aiming better.'],
+ tips=['Save a couple of grenades for the fort.', 'Free every prisoner you pass: the grenades are worth it.'],
+ faq=[('I can\'t get past the rocks.', 'Throw a grenade at them (B).')]),
+
+dict(id='keep-of-keys-2', title='Keep of Keys II', genre='Castle quest II',
+ tag='A bigger, darker realm with three keeps locked one inside another, and a magpie that steals.',
+ goal='Get the **grail** back to your golden keep. This time the keeps are nested: the **white key** opens the white keep, inside it is the **black key**, and inside the black keep is the grail.',
+ how=['Everything from [Keep of Keys](keep-of-keys.md) applies: one item per player, B to drop, keys open gates of their colour, the sword slays dragons.',
+      'Many rooms are **dark**: you only see what is close to a player.',
+      'A **magpie** flies through the rooms and steals any item it touches, even from your hands. Touch the magpie to make it drop the item.',
+      'The **bridge** item lets its holder hop through a wall: press A while holding it.',
+      'There are three dragons instead of two.'],
+ controls=[('Move', 'Stick or arrows'), ('Pick up', 'Walk over an item'), ('Drop', 'B'), ('Hop through a wall', 'A while holding the bridge')],
+ score=[('Pick up an item', '50'), ('Open a gate', '500'), ('Slay a dragon', '1,000'), ('Take an item back from the magpie', '200'), ('Bring the grail home', '5,000 plus a speed bonus')],
+ winlose='You win as soon as the grail is inside the golden keep. The game ends when the team runs out of lives. ' + LIVES,
+ coop=['In dark rooms, stay together so you can see more.', 'Have one player chase the magpie while the others keep going.'],
+ diff=['Higher levels: more and faster dragons, and a faster magpie.'],
+ tips=['The bridge is a shortcut: hop through walls instead of walking around.', 'Don\'t leave keys lying near where the magpie flies.'],
+ faq=[('My key disappeared!', 'The magpie took it. Touch the magpie to get it back.')]),
+
+dict(id='apex-gp', title='Apex Grand Prix', genre='Overhead racer',
+ tag='Race flat out along a side-scrolling circuit and beat the clock to every checkpoint.',
+ goal='Reach each **checkpoint** before the clock runs out, and finish the race. The team finishes when its **last car** crosses the line.',
+ how=['The road scrolls from left to right. Dodge slower traffic.',
+      'Hitting a car makes you crash, which costs time.',
+      '**Oil slicks** spin you around.',
+      'Narrow **bridges** squeeze the road: line up before you get there.',
+      'Every checkpoint adds time to the clock. The HUD shows the time left and how far along the race you are.'],
+ controls=[('Gas', 'A or right'), ('Brake', 'B or left'), ('Steer', 'Up / down')],
+ score=[('Car overtaken', '50'), ('Race finished', '100 per second left + 2,000 × race number')],
+ winlose='Races keep coming: play for score. The game ends when the clock runs out. There are no lives here.',
+ coop=['Your team is only as fast as its slowest car. Help stragglers by clearing the way, not racing off.',
+       'Cars that fall far behind the leader come back next to them.'],
+ diff=['**Story, Easy:** each checkpoint adds 20 seconds instead of 14.', 'Higher levels: more traffic and oil.'],
+ tips=['Brake a little before bridges: crashing costs far more time.', 'Stay out of traffic lanes when there\'s a gap.'],
+ faq=[('Why did the race not end when I crossed the line?', 'Everyone has to finish. The race ends when the last car crosses.')]),
+
+dict(id='night-drive', title='Night Drive', genre='Endurance racer',
+ tag='Drive as a convoy from morning, through snow and dusk, into the night.',
+ goal='Overtake enough cars before the day ends. Each day has a **quota** shown as CARS in the HUD.',
+ how=['A day lasts 80 seconds (the bar at the top left). It goes from day to snow to dusk to night to fog.',
+      '**Snow** makes the road slippery. At **night** you only see tail lights. In **fog** you only see cars close to you.',
+      'Hitting a car slows the whole convoy almost to a stop.',
+      'Driving on the shoulder slows you down.',
+      'The convoy shares one speed: anyone can accelerate or brake. Each player steers their own car.'],
+ controls=[('Gas', 'A or up (anyone)'), ('Brake', 'B or down (anyone)'), ('Steer your car', 'Left / right')],
+ score=[('Car overtaken', '20 × day'), ('Day survived', '1,000 × day')],
+ winlose='Days keep coming: play for score. If the quota isn\'t met when the day ends, the game is over. There are no lives here.',
+ coop=['Spread across the lanes, but stay out of each other\'s way: cars bump each other sideways.',
+       'One crash slows everyone, so call out traffic.'],
+ diff=['Quota for day 1: 30 cars on Story, 36 on Normal, 45 on Arcade. It grows by about 10 every day.', 'Higher levels: faster and denser traffic.'],
+ tips=['Keep the gas down: speed is what passes cars.', 'Slow down a little in snow and fog rather than crashing.'],
+ faq=[('Who controls the speed?', 'Everyone. If anyone holds gas, the convoy speeds up; braking slows it.')]),
+
+dict(id='crossing-rush', title='Crossing Rush', genre='Lane crosser',
+ tag='Hop across a busy road and a river, and park in all five docks.',
+ goal='Fill all **five docks** at the top of the screen. Then the next, faster level starts.',
+ how=['Each press moves you one hop.',
+      'Hop into an empty dock. Hopping into a full dock, or onto the bank between docks, costs a life.',
+      'The bottom half is a road: don\'t get run over.',
+      'The top half is a river: you must stand on logs or rafts. Falling in costs a life.',
+      'Some rafts **sink** for a moment; get off before they go under.',
+      'Each player has their own countdown clock. If yours runs out, you lose a life.'],
+ controls=[('Hop', 'Stick or arrows (one hop per press)')],
+ score=[('Each new row reached', '10'), ('Reaching a dock', '200 + 10 per second left on your clock'), ('All docks filled', '1,000 × level')],
+ winlose='Levels keep coming: play for score. The game ends when the team runs out of lives. ' + LIVES,
+ coop=['Each dock only takes one player, so aim for different docks.', 'Several players on one log is fine.'],
+ diff=['**Story, Easy:** each clock starts at 45 seconds instead of 30.', 'Higher levels: faster traffic and logs, and more traffic with more players.'],
+ tips=['On the river, ride a log sideways toward your dock before hopping up.', 'Wait for a gap: timing beats speed.'],
+ faq=[('A log carried me off screen.', 'Hop off before the edge: logs don\'t wait for you.')]),
+
+dict(id='volt-maze', title='Volt Maze', genre='Maze shooter',
+ tag='Shoot through rooms of robots where every wall is electrified, before the grinner arrives.',
+ goal='Clear rooms of robots and keep going through the doors for as long as you can.',
+ how=['Every wall is **electrified**: touching one costs a life.',
+      'Robots wander and shoot at you. They also fry on walls and blow up when they bump into each other.',
+      'Hold A to stop and fire in the direction you face.',
+      'Leave through any open door to enter a new room. The door you came in by is sealed.',
+      'Stay too long in a room and the **grinner** bounces in and chases the nearest player. It cannot be destroyed; a shot only stuns it for a moment. Leave.'],
+ controls=[('Move', 'Stick or arrows (8 directions)'), ('Fire', 'Hold A (you stop while firing)')],
+ score=[('Robot shot', '50'), ('Robot fried on a wall', '50'), ('Two robots collide', '100'), ('Room cleared', '10 × robots in the room × room number')],
+ winlose='Rooms keep coming: play for score. The game ends when the team runs out of lives. ' + LIVES,
+ coop=['Spread out so the robots split their fire.', 'Agree on which door to take; the room changes when anyone leaves.'],
+ diff=['Higher levels: more robots, firing more and aiming better, and the grinner arrives sooner.'],
+ tips=['Lure robots into walls and into each other: free points.', 'You don\'t have to clear a room. When the grinner comes, just go.'],
+ faq=[('I touched a wall and died.', 'Every wall is electrified. Give them a wide berth.')]),
+
+dict(id='rink-rally', title='Rink Rally', genre='Air hockey',
+ tag='Your team against the machine on an air-hockey rink. First to seven wins.',
+ goal='Score **7 goals** in the right-hand goal before the machine scores 7 in yours.',
+ how=['Your team guards the left half of the rink. Each player has a striker.',
+      'The machine plays one skater for each of you.',
+      'Hit the puck by moving into it. The faster you move, the harder you hit.',
+      'Press A next to the puck for a power shot straight at the goal.',
+      'Win a match and the next one is faster.'],
+ controls=[('Move striker', 'Stick or arrows (in your half)'), ('Power shot', 'A next to the puck')],
+ score=[('Goal', '1,000 × match'), ('Match won', '5,000 × match')],
+ winlose='Matches keep coming. The game ends when the machine wins a match. There are no lives here.',
+ coop=['One player defends the goal mouth, the others attack.', 'Don\'t crowd the puck: you block each other.'],
+ diff=['Higher levels: faster, sharper machine skaters.'],
+ tips=['Power shots are strongest from straight in front of the goal.', 'Bank the puck off the side walls to get past defenders.'],
+ faq=[('Can I cross the middle line?', 'No, strikers stay in their own half.')]),
+
+dict(id='hive-breaker', title='Hive Breaker', genre='Shield-chewing shooter',
+ tag='Chew through a living shield, charge your cannon and blast the hive core.',
+ goal='Destroy the **hive core** behind its shield with your cannon, hive after hive.',
+ how=['Fly into the shield to chew away cells. Each eaten cell gives the team **1 energy**. Bumping the core directly gives 2.',
+      'You can also shoot cells away, for points but no energy.',
+      'With 5 energy, press B to call the **cannon** to the left edge of the screen. It follows your height. Press B again to fire it across.',
+      'The cannon shot destroys the core if it reaches it through a hole in the shield. It also hits anyone in its path, so dodge!',
+      'The core sometimes spits a **swirl** that flies at you. Hitting it with the cannon in mid-flight is worth a lot.',
+      'A **mine** hunts you everywhere except the shimmering **neutral zone**. Inside the zone you are safe, but you can\'t shoot.',
+      'The screen wraps from top to bottom.'],
+ controls=[('Fly', 'Stick or arrows (8 directions)'), ('Shoot', 'A'), ('Call cannon (5 energy)', 'B'), ('Fire cannon', 'B again')],
+ score=[('Shield cell shot', '10'), ('Shield cell eaten', '50 + 1 energy'), ('Bumping the core', '100 + 2 energy'), ('Core destroyed', '1,000 (2,000 while it spins)'), ('Swirl hit in flight', '6,000')],
+ winlose='Hives keep coming: play for score. The game ends when the team runs out of lives. ' + LIVES,
+ coop=['Energy is shared. Anyone can call the cannon, and whoever called it aims it.',
+       'Call out before firing: on Normal and harder the cannon shot hits teammates too.'],
+ diff=['**Story, Easy:** the cannon shot never hurts teammates.', 'Higher levels: faster swirl and mine.'],
+ tips=['Chew a tunnel straight toward the core, then line the cannon up with it.', 'Duck into the neutral zone when the mine gets close.'],
+ faq=[('B does nothing.', 'The cannon needs 5 energy (the ENERGY dots in the HUD). Eat more shield cells.')]),
+]
+
+# Competitive modes. Versus = everyone at once; turns = one full solo game each, best score wins.
+VERSUS = {
+ 'iron-yard': ('Tank duel', [
+   'No enemy squads: it is you against each other, in a random yard. Each player starts in a corner.',
+   'Every hit on a rival scores **1**. You always come back after being hit, with 2 seconds of safety.',
+   'Two minutes on the clock (top right). Most hits at the bell wins; **10 hits** ends it early.']),
+ 'four-walls': ('Last wall standing', [
+   'P1 guards the bottom wall, P2 the top, P3 the left and P4 the right. Unguarded walls are solid.',
+   'Each wall has **5 shields** (7 on Story and Easy). A ball that gets past your paddle breaks one, whoever hit it last.',
+   'At zero shields you are out, and your wall turns solid. An extra ball joins about every 20 seconds.',
+   'The last player with shields wins. Bricks and the gem still score points, but they don\'t decide the winner.']),
+ 'maze-dash': ('Maze race', [
+   'Everyone starts on the same square and races for the green exit. There are no gems in a race.',
+   'First out scores **3**, second **2**, third **1**. The race ends when only one player is still in the maze, or when time runs out.',
+   'A hunter doesn\'t cost a life: it sends you back to the start.',
+   'Five races; most points wins.']),
+ 'rink-rally': ('Left against right', [
+   '**P1 and P3 play on the left**, attacking the right goal. **P2 and P4 play on the right**, attacking the left goal.',
+   'With three players the machine joins P2 on the right, so it is two against two.',
+   'Everyone can use the power shot (A next to the puck). First team to **7 goals** wins.']),
+ 'descent-wave': ('Score battle', [
+   'Everyone shoots at the same formation. Each drone counts for the player who hit it.',
+   'Each player has **their own lives** (the ♥ number next to your score). Run out and you are out.',
+   'Highest score wins. The game ends when the drones land, or when only one player is left and is ahead. A last survivor who is behind keeps playing until they take the lead or lose their last life.']),
+ 'drift-field': ('Score battle with friendly fire', [
+   'Everyone shoots the same rocks. Each rock counts for the player who broke it.',
+   'Your shots also hit rival ships: hitting a rival scores **300** and costs them a life.',
+   'Each player has **their own lives**. Highest score wins, with the same last-survivor rule as Descent Wave.']),
+}
+TURNS = {'fuel-river', 'skyguard', 'fuse-catch', 'floe-builder', 'crossing-rush', 'volt-maze', 'hive-breaker'}
+
+def modes_of(g):
+    m = ['Co-op']
+    if g['id'] in VERSUS: m.append('Versus')
+    if g['id'] in TURNS: m.append('Take turns')
+    return m
+
+order = [g['id'] for g in G]
+for n, g in enumerate(G):
+    prev_ = G[n - 1] if n else None
+    next_ = G[n + 1] if n + 1 < len(G) else None
+    L = []
+    L.append(f"# {g['title']}\n")
+    L.append(f"<p align=\"center\"><img src=\"../media/games/{g['id']}.gif\" alt=\"{g['title']} being played by four players\" width=\"640\"></p>\n")
+    L.append(f"**{g['genre']}** · Game {n + 1} of 20 · 1–4 players · " + " · ".join(modes_of(g)) + "\n")
+    L.append(f"> {g['tag']}\n")
+    L.append("## The goal\n")
+    L.append(g['goal'] + "\n")
+    L.append("## How to play, step by step\n")
+    for k, cap in enumerate(STEPS[g['id']]):
+        L.append(f"**{k + 1}. {cap}**\n")
+        L.append(f"<img src=\"../media/howto/{g['id']}-{k + 1}.gif\" alt=\"Step {k + 1}: {cap.split('.')[0]}\" width=\"400\">\n")
+    L.append("## The rules in detail\n")
+    L += [f"- {x}" for x in g['how']]
+    L.append("")
+    L.append("## Controls\n")
+    L.append("| Action | Control |\n|---|---|")
+    L += [f"| {a} | {c} |" for a, c in g['controls']]
+    L.append("| Pause | Esc · Start / Select on a gamepad · top-right corner on touch |")
+    L.append("| Back to the games (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Back to the games*) |")
+    L.append("\nKeyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).\n")
+    L.append("## Scoring\n")
+    L.append("| What | Points |\n|---|---|")
+    L += [f"| {a} | {c} |" for a, c in g['score']]
+    L.append("")
+    L.append("## Winning and losing\n")
+    L.append(g['winlose'] + "\n")
+    L.append("## Modes: co-op and competitive\n")
+    if len(modes_of(g)) > 1:
+        L.append("With two or more players, choosing this game asks **how you want to play**. The choice is remembered for next time. "
+                 "See [Game modes](../guide.md#game-modes).\n")
+    L.append("### Co-op (1–4 players)\n")
+    L.append("Everyone is on one team, with one score and one pool of lives.\n")
+    L += [f"- {x}" for x in g['coop']]
+    L.append("")
+    if g['id'] in VERSUS:
+        name, rules = VERSUS[g['id']]
+        L.append(f"### Versus (2–4 players): {name}\n")
+        L.append(f"<img src=\"../media/versus/{g['id']}.gif\" alt=\"{g['title']} in versus mode\" width=\"400\">\n")
+        L += [f"- {x}" for x in rules]
+        L.append("- The top bar shows how each player is doing, in their own colour. At the end you see who won and the full standings.")
+        L.append("")
+    elif g['id'] in TURNS:
+        L.append("### Take turns (2–4 players)\n")
+        L.append("For a contest the classic way: **each player plays a full one-player game, one after another**. "
+                 "Between turns the screen shows whose turn is next and the scores so far: hand over the controls and press A. "
+                 "When everyone has played, the highest score wins. Every turn is a normal one-player game with one-player lives, so it's fair, "
+                 "and a good turn can set a new best score.\n")
+    else:
+        L.append(f"{g['title']} is co-op only: there's no competitive mode.\n")
+    L.append("## Difficulty\n")
+    L += [f"- {x}" for x in g['diff']]
+    L.append("- More players also means more enemies (about a third more per extra player) and one extra team life per player.")
+    L.append("")
+    L.append("## Tips\n")
+    L += [f"- {x}" for x in g['tips']]
+    L.append("")
+    L.append("## FAQ\n")
+    for q, a in g['faq']:
+        L.append(f"**{q}**  \n{a}\n")
+    L.append("**Where is my best score?**  \nOn the game's info panel in the game list, one for each difficulty.\n")
+    nav = []
+    if prev_: nav.append(f"← [{prev_['title']}]({prev_['id']}.md)")
+    nav.append("[All games](README.md)")
+    if next_: nav.append(f"[{next_['title']}]({next_['id']}.md) →")
+    L.append("---\n\n" + " · ".join(nav) + "\n")
+    open(os.path.join(OUT, g['id'] + '.md'), 'w').write("\n".join(L))
+
+# Index page with a picture grid.
+I = ["# The games\n", "Twenty games for 1 to 4 people. Every game can be played together in **co-op**; thirteen also have a "
+     "**competitive** mode: **Versus** (everyone at once) or **Take turns** (one full game each, best score wins). "
+     "Click a game for its full guide, with a step-by-step *How to play*.\n",
+     "| Mode | Games |\n|---|---|",
+     "| Co-op (1–4 players) | All 20 |",
+     "| Versus (2–4 players, at the same time) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in G if g['id'] in VERSUS) + " |",
+     "| Take turns (2–4 players, one after another) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in G if g['id'] in TURNS) + " |",
+     ""]
+rows = [G[i:i + 2] for i in range(0, len(G), 2)]
+I.append("<table>")
+for r in rows:
+    I.append("<tr>")
+    for g in r:
+        n = order.index(g['id']) + 1
+        I.append(f"<td width=\"50%\" valign=\"top\"><a href=\"{g['id']}.md\"><img src=\"../media/games/{g['id']}.png\" alt=\"{g['title']}\"></a><br><b>{n}. <a href=\"{g['id']}.md\">{g['title']}</a></b> · <i>{g['genre']}</i><br>{g['tag']}<br><sub>Modes: {' · '.join(modes_of(g))}</sub></td>")
+    I.append("</tr>")
+I.append("</table>\n")
+I.append("Back to the [main page](../../README.md) · [How to play](../guide.md) · [Controls](../controls.md) · [FAQ](../faq.md)\n")
+open(os.path.join(OUT, 'README.md'), 'w').write("\n".join(I))
+
+# Machine-readable list for the main README.
+import json
+json.dump([{**{k: g[k] for k in ('id', 'title', 'genre', 'tag')}, 'modes': modes_of(g)} for g in G], open(os.path.join(OUT, '..', '.games.json'), 'w'))
+print('wrote', len(G), 'game pages')

@@ -197,7 +197,8 @@ This works too, just without the artwork.
 4. Open **2600 Ways** from your home screen. It always plays in landscape.
 
 **Touch controls:** drag on the left half of the screen to move. Tap the lower right for **A**,
-the upper right for **B**, and the top-right corner to pause. One person plays on the touchscreen.
+the upper right for **B**, the top-right corner to pause, and the top-left corner (◀) to go back. Menus
+can be tapped. One person plays on the touchscreen.
 More players can join with Bluetooth or USB controllers. See the [controls guide](controls.md#touch).
 
 **Updating:** install the new APK over the old one. If Android says *"App not installed"* or

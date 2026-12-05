@@ -32,7 +32,7 @@ const banner = `<style>${css}
   .grid { position: absolute; right: 56px; top: 52px; width: 610px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; transform: rotate(-3deg); }
 </style><div class="stars"></div>
 <div class="left"><div class="logo">2600</div><div class="sub">WAYS TO FEEL NOSTALGIC</div>
-<div class="tag">20 arcade classics, reimagined for <b class="p1">1</b>–<b class="p4">4</b> players in co-op</div>
+<div class="tag">20 arcade classics for <b class="p1">1</b>–<b class="p4">4</b> players · co-op &amp; versus</div>
 <div class="pills"><span>Windows</span><span>macOS</span><span>Linux</span><span>Android</span><span>Browser</span></div></div>
 <div class="grid">${['fuel-river', 'four-walls', 'night-drive', 'keep-of-keys-2'].map((g) => `<img class="shot" src="${img(g)}">`).join('')}</div>`;
 
@@ -45,7 +45,7 @@ const social = `<style>${css}
   .grid { position: absolute; left: 60px; right: 60px; top: 300px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 </style><div class="stars"></div>
 <div class="head"><div class="logo">2600</div><div class="sub">WAYS TO FEEL NOSTALGIC</div>
-<div class="tag">20 arcade classics · 1–4 players co-op · Windows · macOS · Linux · Android · Browser</div></div>
+<div class="tag">20 arcade classics · 1–4 players · co-op &amp; versus · Windows · macOS · Linux · Android · Browser</div></div>
 <div class="grid">${['fuel-river', 'four-walls', 'night-drive', 'skyguard', 'keep-of-keys-2', 'rink-rally', 'drift-field', 'apex-gp'].map((g) => `<img class="shot" src="${img(g)}">`).join('')}</div>`;
 
 // Steam library artwork (assets/steam, shipped with the desktop app and copied by "Add to Steam").
@@ -57,7 +57,7 @@ const capsule = `<style>${css}
   .sub { font-size: 30px; margin-top: 16px; line-height: 1.35; }
   .tag { font-size: 20px; margin-top: 16px; }
   .grid { position: absolute; left: 40px; right: 40px; top: 430px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-</style><div class="stars"></div><div class="head"><div class="logo">2600</div><div class="sub">WAYS TO FEEL<br>NOSTALGIC</div><div class="tag">20 games · 1–4 players co-op</div></div>
+</style><div class="stars"></div><div class="head"><div class="logo">2600</div><div class="sub">WAYS TO FEEL<br>NOSTALGIC</div><div class="tag">20 games · 1–4 players · co-op &amp; versus</div></div>
 <div class="grid">${shots(['fuel-river', 'four-walls', 'night-drive', 'keep-of-keys-2', 'skyguard', 'rink-rally'])}</div>`;
 const wide = `<style>${css}
   body { width: 920px; height: 430px; position: relative; }
@@ -66,7 +66,7 @@ const wide = `<style>${css}
   .sub { font-size: 24px; margin-top: 16px; }
   .tag { font-size: 17px; margin-top: 12px; }
   .grid { position: absolute; right: 36px; top: 40px; width: 330px; display: grid; grid-template-columns: 1fr; gap: 14px; transform: rotate(-3deg); }
-</style><div class="stars"></div><div class="left"><div class="logo">2600</div><div class="sub">WAYS TO FEEL NOSTALGIC</div><div class="tag">20 arcade classics · 1–4 players co-op</div></div>
+</style><div class="stars"></div><div class="left"><div class="logo">2600</div><div class="sub">WAYS TO FEEL NOSTALGIC</div><div class="tag">20 arcade classics · 1–4 players · co-op &amp; versus</div></div>
 <div class="grid">${shots(['fuel-river', 'night-drive', 'four-walls'])}</div>`;
 const hero = `<style>${css}
   body { width: 1920px; height: 620px; position: relative; }

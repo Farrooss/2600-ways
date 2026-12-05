@@ -83,7 +83,7 @@ const Title = {
     g.text('2600', W / 2, 70, { size: 72, color: p.purple, align: 'center', bold: true });
     g.noGlow();
     g.text('WAYS TO FEEL NOSTALGIC', W / 2, 152, { size: 20, color: p.fg, align: 'center', bold: true });
-    g.text('20 arcade classics, reimagined for 1-4 players in co-op', W / 2, 184, { size: 11, color: p.dim, align: 'center' });
+    g.text('20 arcade classics for 1-4 players: co-op, versus and take turns', W / 2, 184, { size: 11, color: p.dim, align: 'center' });
     // little parade of icons
     const n = GAMES.length;
     for (let i = 0; i < n; i++) {
@@ -122,7 +122,7 @@ const Join = {
     const p = pal();
     g.clear();
     g.text('WHO IS PLAYING?', W / 2, 26, { size: 20, color: p.fg, align: 'center', bold: true });
-    g.text('Press A on your controller or keys to join.  B leaves.  1 to 4 players, all in co-op.', W / 2, 56, { size: 10, color: p.dim, align: 'center' });
+    g.text('Press A on your controller or keys to join.  B leaves.  1 to 4 players.', W / 2, 56, { size: 10, color: p.dim, align: 'center' });
     for (let i = 0; i < 4; i++) {
       const x = 28 + i * 150, y = 82, w = 134, h = 150;
       const s = slots[i];
@@ -492,7 +492,7 @@ const Over = {
     const p = pal();
     g.clear();
     game.draw(g);
-    g.alpha(0.82); g.rect(0, 0, W, H, p.bg); g.alpha(1);
+    g.alpha(this.result ? 0.92 : 0.82); g.rect(0, 0, W, H, p.bg); g.alpha(1);
     if (this.result) {
       const r = this.result;
       g.glow(r.color, 12);

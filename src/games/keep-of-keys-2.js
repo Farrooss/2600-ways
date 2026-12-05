@@ -20,7 +20,8 @@ class KeepTwo extends KeepGame {
     th.x += th.vx * dt; th.y += th.vy * dt;
     if (th.y < 50 || th.y > 340) th.vy *= -1;
     if (this.r() < dt) th.vy = this.r.range(-80, 80);
-    if (!th.carry) {
+    if (th.grab > 0) th.grab -= dt;
+    if (!th.carry && !(th.grab > 0)) {
       for (const it of this.items) {
         if (it.room === this.room && Math.hypot(it.x - th.x, it.y - th.y) < 18) {
           if (it.holder) it.holder = null;
@@ -28,11 +29,12 @@ class KeepTwo extends KeepGame {
           break;
         }
       }
-    } else { th.carry.x = th.x; th.carry.y = th.y + 12; }
+    } else if (th.carry) { th.carry.x = th.x; th.carry.y = th.y + 12; }
     for (const p of this.alive()) {
       // tag the magpie to make it drop what it holds
       if (th.carry && Math.hypot(p.x - th.x, p.y - th.y) < 16) {
-        th.carry.room = this.room; th.carry = null; th.vx *= -1; this.add(200); this.sfx('pick');
+        // it lets go and can't grab again until it has flown off a little
+        th.carry.room = this.room; th.carry = null; th.vx *= -1; th.grab = 2; this.add(200); this.sfx('pick');
       }
     }
     if (th.x < -20 || th.x > 660) {

@@ -1,0 +1,108 @@
+{
+ "vine-runners": [
+  "Run with left and right. Run off the edge of the screen to reach the next part of the jungle; the bar at the bottom is a map of all 24 screens.",
+  "Jump with A (or up) over logs, fires and snakes.",
+  "At a tar pit, jump into the swinging vine to grab it. Ride it across, let go with A or down, and pick up the treasure."
+ ],
+ "keep-of-keys": [
+  "Walk off any edge of a room to go to the next one. The whole team moves together.",
+  "Walk over an item to pick it up. Each player carries one item; B puts it down again.",
+  "Carry a key into the gate of the keep of the same colour. The gate opens; walk in.",
+  "Dragons bite. Hold the sword and touch a dragon with it to slay it.",
+  "Find the grail in the black keep and carry it into your golden keep to win."
+ ],
+ "fuel-river": [
+  "Steer left and right up the river and keep off the banks. Up speeds the squad up, down slows it.",
+  "Shoot boats, helicopters and jets with A, or fly around them.",
+  "Fly over a FUEL depot to refill the shared tank (the FUEL bar, top right). Shooting a depot destroys it.",
+  "Blow up the bridge at the end of each section to fly on to the next one."
+ ],
+ "descent-wave": [
+  "Move left and right and fire with A. You have one shot on screen at a time (two on Story and Easy).",
+  "Take cover under the bunkers. Bombs and shots chip them away, so they don't last.",
+  "The formation steps down at each edge and speeds up as it thins out. Shoot every drone to start the next wave."
+ ],
+ "skyguard": [
+  "Missiles fall on your towns. Move your crosshair across the sky with the stick or arrows.",
+  "Press A to fire: an interceptor flies from your base to the crosshair and explodes. The blast stops any missile it touches.",
+  "Stop the last missiles to end the wave. Every town and interceptor left over earns bonus points."
+ ],
+ "drift-field": [
+  "Turn with left and right, thrust with up, brake with down. Fly off one edge and you come back on the other.",
+  "Fire with A. Big rocks split into two smaller, faster ones; the smallest break up for good.",
+  "In a tight spot, press B to jump into hyperspace: you reappear somewhere random."
+ ],
+ "iron-yard": [
+  "Up drives forward, down backs up, left and right turn your tank.",
+  "Fire with A, two shells at a time. Shells bounce once off walls, so you can shoot around corners.",
+  "Destroy every tank in the squad. The next squad brings a new yard and more tanks."
+ ],
+ "fuse-catch": [
+  "The bomber drops fuses from the roof. Move your buckets left and right to catch them.",
+  "Every fuse you catch scores. Miss one and every fuse on screen goes off, and you lose a bucket.",
+  "Catch the whole wave and the next one comes faster."
+ ],
+ "four-walls": [
+  "Your paddle guards your wall. Press A to serve the ball.",
+  "Keep the ball from passing your paddle. Where it hits the paddle sets its angle, so aim at the bricks.",
+  "Once every brick is gone, hit the gem in the middle to clear the fortress."
+ ],
+ "shaft-rescue": [
+  "Hold up to spin your rotor and fly; let go to sink. Steer with left and right.",
+  "Hold A for your helmet laser. It zaps bats and spiders, and slowly burns through orange walls.",
+  "Or press B to drop dynamite, which blasts a wall in one go. Get well clear before it goes off!",
+  "Find the trapped miner at the bottom of the shaft to finish it. Watch the shared POWER: it runs down all the time."
+ ],
+ "maze-dash": [
+  "Run through the maze with the stick or arrows. You keep running until a wall stops you, and you turn at junctions.",
+  "Grab the yellow gems for points, and stay away from the red hunters.",
+  "Leave through the green exit on the right. When every player is out, the next maze starts."
+ ],
+ "floe-builder": [
+  "Press down to jump onto the ice. Each white row you land on turns blue and adds a block to your igloo.",
+  "Hop up and down the rows as they drift. Miss a floe and you fall in. A reverses your row, but costs a block.",
+  "When the igloo is complete, go back up to the shore and walk in through the door before the temperature hits zero."
+ ],
+ "jungle-strike": [
+  "Move in any direction. The screen scrolls up as the team pushes ahead.",
+  "A fires the way you are moving. Shoot the soldiers before they shoot you.",
+  "B throws a grenade over trees and rocks. Grenades take out gun turrets and break open prisoner cages."
+ ],
+ "keep-of-keys-2": [
+  "Walk off any edge of a room to go to the next one. The whole team moves together.",
+  "Walk over an item to pick it up. Each player carries one item; B puts it down again.",
+  "Some halls are dark: you only see what is close to you. Stay together to see more.",
+  "The magpie steals items, even from your hands. Touch it to make it drop what it carries.",
+  "Three keeps this time: the white key opens the white keep, where the black key waits. The grail still goes home to the golden keep."
+ ],
+ "apex-gp": [
+  "Hold A (or right) to speed up, B (or left) to brake. Up and down change lanes.",
+  "Steer around the other cars and the oil spills: a bump or a skid slows you right down.",
+  "Pass each checkpoint for more time on the clock. On narrow bridges, touching the rail is a crash."
+ ],
+ "night-drive": [
+  "Hold A (or up) to speed up and B (or down) to brake. Your whole convoy shares one speed.",
+  "Steer to pass the cars ahead. Bumping into one slows everyone down.",
+  "Pass enough cars before the day ends (CARS, top right). Snow makes the road slippery; at night you only see tail lights."
+ ],
+ "crossing-rush": [
+  "Hop one square per press. Cross the road in the gaps between the cars.",
+  "On the river, hop from log to raft. Never step in the water, and watch the rafts: they sink now and then.",
+  "Hop into an empty dock at the top before your own clock runs out. Fill all five docks to clear the level."
+ ],
+ "volt-maze": [
+  "Move in eight directions. The walls are electric: touching one is fatal.",
+  "Hold A to stop and fire the way you face. Robots also blow up on walls and on each other.",
+  "Leave through any open door to enter the next room. Clear the room first for a bonus, and don't dawdle: the grinner comes for slowpokes."
+ ],
+ "rink-rally": [
+  "Move your striker anywhere in your half of the rink (the left half).",
+  "Hit the puck by moving into it. Next to the puck, A gives a power shot at the goal.",
+  "Score in the goal on the right. First team to seven wins the match."
+ ],
+ "hive-breaker": [
+  "Fly in any direction (the screen wraps top to bottom). Fly into the shield on the right to chew cells and build ENERGY.",
+  "A shoots small holes in the shield. In the grey neutral zone you can't fire, but the mine can't reach you either.",
+  "With 5 energy, press B to call the cannon, line it up with the core, and press B again to fire. Hit the core to break the hive."
+ ]
+}

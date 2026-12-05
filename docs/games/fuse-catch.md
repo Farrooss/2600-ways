@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/fuse-catch.gif" alt="Fuse Catch being played by four players" width="640"></p>
 
-**Reflex catcher** · Game 8 of 20 · 1–4 players in co-op
+**Reflex catcher** · Game 8 of 20 · 1–4 players · Co-op · Take turns
 
 > Catch every lit bomb a grinning bomber drops, faster and faster.
 
@@ -10,7 +10,21 @@
 
 Catch every bomb in each wave. Waves get longer and faster.
 
-## How to play
+## How to play, step by step
+
+**1. The bomber drops fuses from the roof. Move your buckets left and right to catch them.**
+
+<img src="../media/howto/fuse-catch-1.gif" alt="Step 1: The bomber drops fuses from the roof" width="400">
+
+**2. Every fuse you catch scores. Miss one and every fuse on screen goes off, and you lose a bucket.**
+
+<img src="../media/howto/fuse-catch-2.gif" alt="Step 2: Every fuse you catch scores" width="400">
+
+**3. Catch the whole wave and the next one comes faster.**
+
+<img src="../media/howto/fuse-catch-3.gif" alt="Step 3: Catch the whole wave and the next one comes faster" width="400">
+
+## The rules in detail
 
 - The bomber runs along the rooftop dropping bombs. Slide your buckets under them.
 - Each player has their own set of buckets on the field, so more players cover more ground.
@@ -23,6 +37,7 @@ Catch every bomb in each wave. Waves get longer and faster.
 |---|---|
 | Move buckets | Left / right |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
+| Back to the games (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Back to the games*) |
 
 Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
 
@@ -37,10 +52,20 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 Waves keep coming: play for score. The game ends when the team runs out of buckets.
 
-## Playing together
+## Modes: co-op and competitive
+
+With two or more players, choosing this game asks **how you want to play**. The choice is remembered for next time. See [Game modes](../guide.md#game-modes).
+
+### Co-op (1–4 players)
+
+Everyone is on one team, with one score and one pool of lives.
 
 - Split the rooftop into zones: each player covers their own stretch.
 - Don't all chase the same bomb.
+
+### Take turns (2–4 players)
+
+For a contest the classic way: **each player plays a full one-player game, one after another**. Between turns the screen shows whose turn is next and the scores so far: hand over the controls and press A. When everyone has played, the highest score wins. Every turn is a normal one-player game with one-player lives, so it's fair, and a good turn can set a new best score.
 
 ## Difficulty
 

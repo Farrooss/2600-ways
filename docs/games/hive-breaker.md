@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/hive-breaker.gif" alt="Hive Breaker being played by four players" width="640"></p>
 
-**Shield-chewing shooter** · Game 20 of 20 · 1–4 players in co-op
+**Shield-chewing shooter** · Game 20 of 20 · 1–4 players · Co-op · Take turns
 
 > Chew through a living shield, charge your cannon and blast the hive core.
 
@@ -10,7 +10,21 @@
 
 Destroy the **hive core** behind its shield with your cannon, hive after hive.
 
-## How to play
+## How to play, step by step
+
+**1. Fly in any direction (the screen wraps top to bottom). Fly into the shield on the right to chew cells and build ENERGY.**
+
+<img src="../media/howto/hive-breaker-1.gif" alt="Step 1: Fly in any direction (the screen wraps top to bottom)" width="400">
+
+**2. A shoots small holes in the shield. In the grey neutral zone you can't fire, but the mine can't reach you either.**
+
+<img src="../media/howto/hive-breaker-2.gif" alt="Step 2: A shoots small holes in the shield" width="400">
+
+**3. With 5 energy, press B to call the cannon, line it up with the core, and press B again to fire. Hit the core to break the hive.**
+
+<img src="../media/howto/hive-breaker-3.gif" alt="Step 3: With 5 energy, press B to call the cannon, line it up with the core, and press B again to fire" width="400">
+
+## The rules in detail
 
 - Fly into the shield to chew away cells. Each eaten cell gives the team **1 energy**. Bumping the core directly gives 2.
 - You can also shoot cells away, for points but no energy.
@@ -29,6 +43,7 @@ Destroy the **hive core** behind its shield with your cannon, hive after hive.
 | Call cannon (5 energy) | B |
 | Fire cannon | B again |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
+| Back to the games (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Back to the games*) |
 
 Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
 
@@ -46,10 +61,20 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 Hives keep coming: play for score. The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
 
-## Playing together
+## Modes: co-op and competitive
+
+With two or more players, choosing this game asks **how you want to play**. The choice is remembered for next time. See [Game modes](../guide.md#game-modes).
+
+### Co-op (1–4 players)
+
+Everyone is on one team, with one score and one pool of lives.
 
 - Energy is shared. Anyone can call the cannon, and whoever called it aims it.
 - Call out before firing: on Normal and harder the cannon shot hits teammates too.
+
+### Take turns (2–4 players)
+
+For a contest the classic way: **each player plays a full one-player game, one after another**. Between turns the screen shows whose turn is next and the scores so far: hand over the controls and press A. When everyone has played, the highest score wins. Every turn is a normal one-player game with one-player lives, so it's fair, and a good turn can set a new best score.
 
 ## Difficulty
 

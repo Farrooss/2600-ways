@@ -1,16 +1,16 @@
 <p align="center">
-  <img src="docs/media/banner.png" alt="2600 Ways to Feel Nostalgic: 20 arcade classics for 1 to 4 players in co-op" width="100%">
+  <img src="docs/media/banner.png" alt="2600 Ways to Feel Nostalgic: 20 arcade classics for 1 to 4 players, together or against each other" width="100%">
 </p>
 
 <p align="center">
-  <b>Twenty arcade classics, rebuilt from scratch for 1 to 4 players on one screen.</b><br>
+  <b>Twenty arcade classics, rebuilt from scratch for 1 to 4 players on one screen: as a team, or against each other.</b><br>
   Five difficulty levels · nine colour themes · keyboard, gamepad and touch · no ads, no accounts, no internet needed
 </p>
 
 <p align="center">
   <a href="https://github.com/Farrooss/2600-ways/releases/latest"><img alt="Latest release" src="https://img.shields.io/badge/download-latest%20release-bb9af7?style=for-the-badge"></a>
   <img alt="Windows, macOS, Linux, Android, Browser" src="https://img.shields.io/badge/runs%20on-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux%20%C2%B7%20Android%20%C2%B7%20Browser-7aa2f7?style=for-the-badge">
-  <img alt="1 to 4 players co-op" src="https://img.shields.io/badge/players-1%E2%80%934%20co--op-9ece6a?style=for-the-badge">
+  <img alt="1 to 4 players, co-op and versus" src="https://img.shields.io/badge/players-1%E2%80%934%20co--op%20%26%20versus-9ece6a?style=for-the-badge">
   <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-e0af68?style=for-the-badge"></a>
 </p>
 
@@ -38,7 +38,8 @@ system step by step, including the one-time security prompts on Windows, macOS a
 
 1. **Install** the file for your system and open **2600 Ways**.
 2. **Join:** everyone presses **A** on their own keys or gamepad. Up to 4 players.
-3. **Pick a game** and press **A**. Pause any time with **Esc** or **Start**.
+3. **Pick a game** and press **A**. With two or more players, choose **Co-op**, **Versus** or **Take turns**.
+   Pause any time with **Esc** or **Start** (on a touchscreen, the corners: ⏸ top right, ◀ back top left).
 
 <p align="center">
   <img src="docs/media/menu.gif" alt="Joining with four players, choosing a game and playing" width="640">
@@ -46,27 +47,28 @@ system step by step, including the one-time security prompts on Windows, macOS a
 
 ## The games
 
-All twenty are playable alone or together. Click a game for its guide: rules, controls, scoring, tips
-and FAQ.
+All twenty are playable alone or together. Click a game for its guide: a step-by-step *how to play* with
+animated clips, rules, controls, scoring, modes, tips and FAQ. ⚔️ marks games with a **Versus** mode, 🔁 games
+you can play **in turns**.
 
 <table>
 <tr>
 <td align="center" width="25%"><a href="docs/games/vine-runners.md"><img src="docs/media/games/vine-runners.png" alt="Vine Runners"></a><br><b><a href="docs/games/vine-runners.md">Vine Runners</a></b><br><sub>Jungle platformer</sub></td>
 <td align="center" width="25%"><a href="docs/games/keep-of-keys.md"><img src="docs/media/games/keep-of-keys.png" alt="Keep of Keys"></a><br><b><a href="docs/games/keep-of-keys.md">Keep of Keys</a></b><br><sub>Castle quest I</sub></td>
-<td align="center" width="25%"><a href="docs/games/fuel-river.md"><img src="docs/media/games/fuel-river.png" alt="Fuel River"></a><br><b><a href="docs/games/fuel-river.md">Fuel River</a></b><br><sub>Scrolling river shooter</sub></td>
-<td align="center" width="25%"><a href="docs/games/descent-wave.md"><img src="docs/media/games/descent-wave.png" alt="Descent Wave"></a><br><b><a href="docs/games/descent-wave.md">Descent Wave</a></b><br><sub>Fixed shooter</sub></td>
+<td align="center" width="25%"><a href="docs/games/fuel-river.md"><img src="docs/media/games/fuel-river.png" alt="Fuel River"></a><br><b><a href="docs/games/fuel-river.md">Fuel River</a></b> 🔁<br><sub>Scrolling river shooter</sub></td>
+<td align="center" width="25%"><a href="docs/games/descent-wave.md"><img src="docs/media/games/descent-wave.png" alt="Descent Wave"></a><br><b><a href="docs/games/descent-wave.md">Descent Wave</a></b> ⚔️<br><sub>Fixed shooter</sub></td>
 </tr>
 <tr>
-<td align="center" width="25%"><a href="docs/games/skyguard.md"><img src="docs/media/games/skyguard.png" alt="Skyguard"></a><br><b><a href="docs/games/skyguard.md">Skyguard</a></b><br><sub>Missile defence</sub></td>
-<td align="center" width="25%"><a href="docs/games/drift-field.md"><img src="docs/media/games/drift-field.png" alt="Drift Field"></a><br><b><a href="docs/games/drift-field.md">Drift Field</a></b><br><sub>Vector space shooter</sub></td>
-<td align="center" width="25%"><a href="docs/games/iron-yard.md"><img src="docs/media/games/iron-yard.png" alt="Iron Yard"></a><br><b><a href="docs/games/iron-yard.md">Iron Yard</a></b><br><sub>Tank arena</sub></td>
-<td align="center" width="25%"><a href="docs/games/fuse-catch.md"><img src="docs/media/games/fuse-catch.png" alt="Fuse Catch"></a><br><b><a href="docs/games/fuse-catch.md">Fuse Catch</a></b><br><sub>Reflex catcher</sub></td>
+<td align="center" width="25%"><a href="docs/games/skyguard.md"><img src="docs/media/games/skyguard.png" alt="Skyguard"></a><br><b><a href="docs/games/skyguard.md">Skyguard</a></b> 🔁<br><sub>Missile defence</sub></td>
+<td align="center" width="25%"><a href="docs/games/drift-field.md"><img src="docs/media/games/drift-field.png" alt="Drift Field"></a><br><b><a href="docs/games/drift-field.md">Drift Field</a></b> ⚔️<br><sub>Vector space shooter</sub></td>
+<td align="center" width="25%"><a href="docs/games/iron-yard.md"><img src="docs/media/games/iron-yard.png" alt="Iron Yard"></a><br><b><a href="docs/games/iron-yard.md">Iron Yard</a></b> ⚔️<br><sub>Tank arena</sub></td>
+<td align="center" width="25%"><a href="docs/games/fuse-catch.md"><img src="docs/media/games/fuse-catch.png" alt="Fuse Catch"></a><br><b><a href="docs/games/fuse-catch.md">Fuse Catch</a></b> 🔁<br><sub>Reflex catcher</sub></td>
 </tr>
 <tr>
-<td align="center" width="25%"><a href="docs/games/four-walls.md"><img src="docs/media/games/four-walls.png" alt="Four Walls"></a><br><b><a href="docs/games/four-walls.md">Four Walls</a></b><br><sub>Paddle and bricks</sub></td>
+<td align="center" width="25%"><a href="docs/games/four-walls.md"><img src="docs/media/games/four-walls.png" alt="Four Walls"></a><br><b><a href="docs/games/four-walls.md">Four Walls</a></b> ⚔️<br><sub>Paddle and bricks</sub></td>
 <td align="center" width="25%"><a href="docs/games/shaft-rescue.md"><img src="docs/media/games/shaft-rescue.png" alt="Shaft Rescue"></a><br><b><a href="docs/games/shaft-rescue.md">Shaft Rescue</a></b><br><sub>Cave flyer</sub></td>
-<td align="center" width="25%"><a href="docs/games/maze-dash.md"><img src="docs/media/games/maze-dash.png" alt="Maze Dash"></a><br><b><a href="docs/games/maze-dash.md">Maze Dash</a></b><br><sub>Maze race</sub></td>
-<td align="center" width="25%"><a href="docs/games/floe-builder.md"><img src="docs/media/games/floe-builder.png" alt="Floe Builder"></a><br><b><a href="docs/games/floe-builder.md">Floe Builder</a></b><br><sub>Arctic hopper</sub></td>
+<td align="center" width="25%"><a href="docs/games/maze-dash.md"><img src="docs/media/games/maze-dash.png" alt="Maze Dash"></a><br><b><a href="docs/games/maze-dash.md">Maze Dash</a></b> ⚔️<br><sub>Maze race</sub></td>
+<td align="center" width="25%"><a href="docs/games/floe-builder.md"><img src="docs/media/games/floe-builder.png" alt="Floe Builder"></a><br><b><a href="docs/games/floe-builder.md">Floe Builder</a></b> 🔁<br><sub>Arctic hopper</sub></td>
 </tr>
 <tr>
 <td align="center" width="25%"><a href="docs/games/jungle-strike.md"><img src="docs/media/games/jungle-strike.png" alt="Jungle Strike"></a><br><b><a href="docs/games/jungle-strike.md">Jungle Strike</a></b><br><sub>Run-and-gun commando</sub></td>
@@ -75,17 +77,27 @@ and FAQ.
 <td align="center" width="25%"><a href="docs/games/night-drive.md"><img src="docs/media/games/night-drive.png" alt="Night Drive"></a><br><b><a href="docs/games/night-drive.md">Night Drive</a></b><br><sub>Endurance racer</sub></td>
 </tr>
 <tr>
-<td align="center" width="25%"><a href="docs/games/crossing-rush.md"><img src="docs/media/games/crossing-rush.png" alt="Crossing Rush"></a><br><b><a href="docs/games/crossing-rush.md">Crossing Rush</a></b><br><sub>Lane crosser</sub></td>
-<td align="center" width="25%"><a href="docs/games/volt-maze.md"><img src="docs/media/games/volt-maze.png" alt="Volt Maze"></a><br><b><a href="docs/games/volt-maze.md">Volt Maze</a></b><br><sub>Maze shooter</sub></td>
-<td align="center" width="25%"><a href="docs/games/rink-rally.md"><img src="docs/media/games/rink-rally.png" alt="Rink Rally"></a><br><b><a href="docs/games/rink-rally.md">Rink Rally</a></b><br><sub>Air hockey</sub></td>
-<td align="center" width="25%"><a href="docs/games/hive-breaker.md"><img src="docs/media/games/hive-breaker.png" alt="Hive Breaker"></a><br><b><a href="docs/games/hive-breaker.md">Hive Breaker</a></b><br><sub>Shield-chewing shooter</sub></td>
+<td align="center" width="25%"><a href="docs/games/crossing-rush.md"><img src="docs/media/games/crossing-rush.png" alt="Crossing Rush"></a><br><b><a href="docs/games/crossing-rush.md">Crossing Rush</a></b> 🔁<br><sub>Lane crosser</sub></td>
+<td align="center" width="25%"><a href="docs/games/volt-maze.md"><img src="docs/media/games/volt-maze.png" alt="Volt Maze"></a><br><b><a href="docs/games/volt-maze.md">Volt Maze</a></b> 🔁<br><sub>Maze shooter</sub></td>
+<td align="center" width="25%"><a href="docs/games/rink-rally.md"><img src="docs/media/games/rink-rally.png" alt="Rink Rally"></a><br><b><a href="docs/games/rink-rally.md">Rink Rally</a></b> ⚔️<br><sub>Air hockey</sub></td>
+<td align="center" width="25%"><a href="docs/games/hive-breaker.md"><img src="docs/media/games/hive-breaker.png" alt="Hive Breaker"></a><br><b><a href="docs/games/hive-breaker.md">Hive Breaker</a></b> 🔁<br><sub>Shield-chewing shooter</sub></td>
 </tr>
 </table>
 
-## Play together
+## Play together, or against each other
 
-Everyone is on the **same team**, with one shared score and one shared pool of lives. More players
-means more enemies, so a full team gets a busier screen, not an easier one.
+With two or more players, choosing a game asks how you want to play:
+
+| Mode | How it works | Games |
+|---|---|---|
+| 🤝 **Co-op** | Everyone on the **same team**: one score, one pool of lives. More players means more enemies, so a full team gets a busier screen, not an easier one. | all 20 |
+| ⚔️ **Versus** | Everyone **at the same time, against each other**: a tank duel, last wall standing, maze races, 2-on-2 air hockey and score battles. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field |
+| 🔁 **Take turns** | **One full game each**, handing over the controls in between. Highest score wins. | Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker |
+
+<p align="center">
+  <img src="docs/media/versus/rink-rally.gif" alt="Rink Rally in versus mode: two against two" width="360">
+  <img src="docs/media/versus/iron-yard.gif" alt="Iron Yard in versus mode: a tank duel" width="360">
+</p>
 
 | Player | Keyboard (move · A · B) | Or |
 |---|---|---|
@@ -108,7 +120,7 @@ library with full artwork. Steam Input then handles all four controllers, the St
 |---|---|---|---|---|---|
 | Speed | 🐢 65% | 82% | 100% | 118% | 🔥 135% |
 | Enemies | 55% | 75% | 100% | 130% | 160% |
-| Team lives (+1 per extra player) | 9 | 6 | 4 | 3 | 2 |
+| Lives (co-op team: +1 per extra player) | 9 | 6 | 4 | 3 | 2 |
 | Helpful assists | ✓ | ✓ | | | |
 
 Every game keeps a separate best score for each difficulty.
@@ -127,9 +139,9 @@ recolour every menu, game and player.
 | | |
 |---|---|
 | 📦 **[Install guide](docs/install.md)** | Step-by-step for Windows, macOS, every major Linux family, Steam Deck, Android and the browser |
-| 🎮 **[How to play](docs/guide.md)** | Menus, settings, difficulty, lives, scores and themes |
+| 🎮 **[How to play](docs/guide.md)** | Menus, game modes, settings, difficulty, lives, scores and themes |
 | 🕹️ **[Controls](docs/controls.md)** | Keyboard zones, gamepads, touch, and every game's buttons |
-| 📖 **[The games](docs/games/README.md)** | A full guide to each of the twenty games |
+| 📖 **[The games](docs/games/README.md)** | A full guide to each of the twenty games, with step-by-step clips |
 | ❓ **[FAQ](docs/faq.md)** | Answers to common questions and fixes for common problems |
 | 🐞 **[Report a problem](https://github.com/Farrooss/2600-ways/issues/new/choose)** | Something broken, too hard, or an idea? Tell us |
 

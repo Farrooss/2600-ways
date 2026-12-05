@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/skyguard.gif" alt="Skyguard being played by four players" width="640"></p>
 
-**Missile defence** · Game 5 of 20 · 1–4 players in co-op
+**Missile defence** · Game 5 of 20 · 1–4 players · Co-op · Take turns
 
 > Protect six towns from falling warheads with well-placed interceptor bursts.
 
@@ -10,7 +10,21 @@
 
 Keep at least one of the **six towns** standing. Warheads fall toward them; stop them with interceptors.
 
-## How to play
+## How to play, step by step
+
+**1. Missiles fall on your towns. Move your crosshair across the sky with the stick or arrows.**
+
+<img src="../media/howto/skyguard-1.gif" alt="Step 1: Missiles fall on your towns" width="400">
+
+**2. Press A to fire: an interceptor flies from your base to the crosshair and explodes. The blast stops any missile it touches.**
+
+<img src="../media/howto/skyguard-2.gif" alt="Step 2: Press A to fire: an interceptor flies from your base to the crosshair and explodes" width="400">
+
+**3. Stop the last missiles to end the wave. Every town and interceptor left over earns bonus points.**
+
+<img src="../media/howto/skyguard-3.gif" alt="Step 3: Stop the last missiles to end the wave" width="400">
+
+## The rules in detail
 
 - Move your crosshair and press A. An interceptor flies from a base to the crosshair and bursts there.
 - The burst destroys any warhead that flies into it, so aim a little **ahead** of the warhead.
@@ -25,6 +39,7 @@ Keep at least one of the **six towns** standing. Warheads fall toward them; stop
 | Move crosshair | Stick or arrows |
 | Fire interceptor | A |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
+| Back to the games (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Back to the games*) |
 
 Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
 
@@ -40,10 +55,20 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 Waves keep coming: play for score. The game ends when every town is gone. Here the HUD shows **TOWNS** instead of lives.
 
-## Playing together
+## Modes: co-op and competitive
+
+With two or more players, choosing this game asks **how you want to play**. The choice is remembered for next time. See [Game modes](../guide.md#game-modes).
+
+### Co-op (1–4 players)
+
+Everyone is on one team, with one score and one pool of lives.
 
 - Each player has a crosshair and a base. Divide the sky: left, middle, right.
 - Bases lend each other ammo, so don't waste shots: a teammate may need them later in the wave.
+
+### Take turns (2–4 players)
+
+For a contest the classic way: **each player plays a full one-player game, one after another**. Between turns the screen shows whose turn is next and the scores so far: hand over the controls and press A. When everyone has played, the highest score wins. Every turn is a normal one-player game with one-player lives, so it's fair, and a good turn can set a new best score.
 
 ## Difficulty
 

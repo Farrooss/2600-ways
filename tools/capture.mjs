@@ -140,7 +140,8 @@ if (!only) {
   for (const k of ['KeyD', 'KeyD']) await press(k, 8); // Fuel River
   await step(p, 20);
   await p.screenshot({ path: media + 'hub.png' });
-  await press('KeyF', 240);
+  await press('KeyF', 20); // four players: the mode picker opens
+  await press('KeyF', 240); // co-op
   await press('Escape', 20);
   await press('KeyS', 10);
   await press('KeyS', 10);
@@ -178,7 +179,8 @@ if (!only) {
   await shot(10);
   await a.evaluate(BOTS);
   await a.evaluate(() => { window.__botId = 'four-walls'; }); // the 9th tile, where the moves above end
-  await tap('KeyF', 1);
+  await tap('KeyF', 8); // the mode picker
+  await tap('KeyF', 1); // co-op
   await shot(40);
   gif(fdir, media + 'menu.gif', 12, 640);
 

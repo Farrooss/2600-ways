@@ -1,14 +1,14 @@
 # How to play
 
-This page explains the whole app: getting started, the game list, settings, difficulty, lives, scores
-and themes. For buttons see the [controls guide](controls.md); for each game's rules see
+This page explains the whole app: getting started, the game list, game modes (co-op and competitive),
+settings, difficulty, lives, scores and themes. For buttons see the [controls guide](controls.md); for each game's rules see
 [the games](games/README.md).
 
 - [Getting started](#getting-started)
 - [The game list](#the-game-list)
 - [Settings](#settings)
 - [Difficulty](#difficulty)
-- [Playing together](#playing-together)
+- [Game modes](#game-modes): [Co-op](#co-op), [Versus](#versus), [Take turns](#take-turns)
 - [Lives and respawning](#lives-and-respawning)
 - [The top bar](#the-top-bar)
 - [Pausing and game over](#pausing-and-game-over)
@@ -23,6 +23,8 @@ and themes. For buttons see the [controls guide](controls.md); for each game's r
 2. **Join.** Everyone who wants to play presses **A** on their own keys or controller. 1 to 4 players.
 3. **Continue.** Player 1 presses **A** again.
 4. **Pick a game** from the list and press **A**.
+5. **Choose a mode** (only with two or more players, in games that have more than co-op): **Co-op**,
+   **Versus** or **Take turns**. See [Game modes](#game-modes).
 
 ![Title, join, game list and play](media/menu.gif)
 
@@ -33,8 +35,8 @@ and themes. For buttons see the [controls guide](controls.md); for each game's r
 ![The game list](media/hub.png)
 
 All 20 games are in a 5 × 4 grid. Move with the arrows or stick; the panel on the right shows the
-selected game's description, its controls, and your **best score** at the current difficulty.
-Press **A** to play.
+selected game's description, its controls, the **modes** it offers, and your **best score** at the
+current difficulty. Press **A** to play. On a touchscreen, tap a game to select it and tap it again to play.
 
 The row of buttons at the top is the **settings row**: press **up** from the top row of games to reach it.
 
@@ -80,9 +82,26 @@ Each difficulty has its own best-score table, so a Story score never competes wi
 
 ---
 
-## Playing together
+## Game modes
 
-Every game is **co-operative**: all players are on the same team.
+Every game can be played **together** (co-op). Thirteen games can also be played **against each other**:
+
+| Mode | Players | How it works | Games |
+|---|---|---|---|
+| **Co-op** | 1–4 | One team, one score, one pool of lives. | All 20 |
+| **Versus** | 2–4 | Everyone plays **at the same time**, against each other. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field |
+| **Take turns** | 2–4 | **One full game each**, one after another. Highest score wins. | Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker |
+
+When two or more players have joined and you pick a game with a competitive mode, the game asks
+**how you want to play**. Choose with up/down and press **A** (or tap the mode). Your choice is
+remembered for that game, so next time it's already selected. **B** goes back to the list. Playing
+alone always starts co-op straight away.
+
+![Choosing between co-op and versus](media/modes.png)
+
+### Co-op
+
+All players are on the same team.
 
 - **One shared score.** Everything anyone does adds to the team score.
 - **One shared pool of lives** (see below).
@@ -95,11 +114,48 @@ Some games share more than lives: one fuel tank (Fuel River), one convoy speed (
 (Floe Builder), one energy meter (Hive Breaker), one power gauge (Shaft Rescue). The game pages explain
 how.
 
+### Versus
+
+Everyone plays at once, each for themselves (or, in Rink Rally, left team against right team).
+
+| Game | The contest |
+|---|---|
+| [Iron Yard](games/iron-yard.md) | **Tank duel.** No enemy squads. Two minutes; every hit on a rival scores 1; most hits wins, and 10 hits ends it early. You always come back after a hit. |
+| [Four Walls](games/four-walls.md) | **Last wall standing.** Each wall has 5 shields; a ball past your paddle breaks one. At zero you're out and your wall turns solid. More balls join over time. |
+| [Maze Dash](games/maze-dash.md) | **Maze race.** Five mazes. First out scores 3, second 2, third 1. A hunter sends you back to the start. |
+| [Rink Rally](games/rink-rally.md) | **Left against right.** P1 and P3 play left, P2 and P4 right (with three players the machine joins P2). First team to 7 goals. |
+| [Descent Wave](games/descent-wave.md) | **Score battle.** Same formation, own lives. Highest score wins. |
+| [Drift Field](games/drift-field.md) | **Score battle with friendly fire.** Your shots hit rivals too (+300). Own lives. Highest score wins. |
+
+- The top bar shows **each player in their own colour**: their score (or hits, shields or team) and
+  their own lives (♥).
+- In the score battles, a game ends when only one player is left **and** that player is ahead. A last
+  survivor who is behind keeps playing until they take the lead, or lose their last life.
+- At the end you see **who won** and the full standings. **Play again** starts another versus game.
+
+![The end of a versus game](media/versus-result.png)
+
+### Take turns
+
+The classic way to compete in games where players can't share the screen fairly: **each player plays a
+full one-player game, one after another.**
+
+1. P1 plays first, alone, with P1's controls.
+2. When P1's game ends, the screen shows **whose turn is next** and the scores so far. Hand over the
+   controls (or keyboard keys) and press **A**.
+3. When everyone has played, the highest score wins.
+
+![Whose turn is next](media/turns.png)
+
+Each turn is an ordinary one-player game with one-player lives, so the contest is fair, and a good turn
+can set a new best score. Pausing and choosing **Restart** replays only the current player's turn.
+
 ---
 
 ## Lives and respawning
 
-The team has **one pool of lives**, shown as **LIVES** in the top bar:
+In **co-op** the team has **one pool of lives**, shown as **LIVES** in the top bar (in **versus** each player has
+their own lives instead, and in **take turns** each player's game is a normal one-player game):
 
 > lives = the difficulty's lives (Story 9, Easy 6, Normal 4, Hard 3, Arcade 2) **+ 1 for every extra player**
 
@@ -126,7 +182,7 @@ From left to right:
 | | |
 |---|---|
 | **Game name** | What you're playing. |
-| **SCORE** | The team's score. |
+| **SCORE** | The team's score. In versus: each player's own score, in their colour. In take turns: whose turn it is (P1, P2…) and their score. |
 | **LIVES** (or TOWNS, BUCKETS) | What the team has left. |
 | **LEVEL** (or WAVE, ROOM, SCREEN, BRIDGE…) | How far you've got. |
 | **Right side** | Game-specific: time, fuel, temperature, cars to pass, energy and so on. |
@@ -139,17 +195,27 @@ what just happened.
 ## Pausing and game over
 
 **Any** player can pause with **Esc**, **Start** or the **top-right corner** of a touchscreen. The pause
-menu shows the current game's controls and lets you **Resume**, **Restart**, or go **Back to the games**.
+menu shows the current game's controls (and, in versus, its rules) and lets you **Resume**, **Restart**,
+or go **Back to the games**.
+
+**On a touchscreen** there's also a **back button** (◀) in the **top-left corner**. Tap it during a game
+and the pause menu opens with **Back to the games** already selected; tap it again to leave, or tap
+**Resume** to carry on. In the game list it takes you back to *Who is playing?*. Every menu item can be
+tapped.
+
+![The touch back button opens the pause menu](media/touch-back.png)
 
 When a game ends you see **GAME OVER** (or **YOU MADE IT** if you completed it), your score, and
-**NEW BEST!** if you beat your record. Choose **Play again** or **Back to the games**.
+**NEW BEST!** if you beat your record. After a versus or take-turns game you see the winner and the
+standings instead. Choose **Play again** or **Back to the games**.
 
 ---
 
 ## Best scores
 
 The best score for every game and every difficulty is saved on your device and shown in the game
-list's info panel. Scores are kept between sessions and survive updates. There's no online leaderboard:
+list's info panel. Co-op games and every turn of a take-turns game count; versus games don't, because
+their scores are about beating each other. Scores are kept between sessions and survive updates. There's no online leaderboard:
 the game never uses the internet.
 
 Best scores are stored separately for each device and, in the browser version, for each browser.

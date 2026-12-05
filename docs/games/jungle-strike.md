@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/jungle-strike.gif" alt="Jungle Strike being played by four players" width="640"></p>
 
-**Run-and-gun commando** · Game 13 of 20 · 1–4 players in co-op
+**Run-and-gun commando** · Game 13 of 20 · 1–4 players · Co-op
 
 > Push north through enemy jungle, free prisoners and destroy the fort at the end of each stage.
 
@@ -10,7 +10,21 @@
 
 Fight your way north through each stage and destroy the **fort gun** at the end.
 
-## How to play
+## How to play, step by step
+
+**1. Move in any direction. The screen scrolls up as the team pushes ahead.**
+
+<img src="../media/howto/jungle-strike-1.gif" alt="Step 1: Move in any direction" width="400">
+
+**2. A fires the way you are moving. Shoot the soldiers before they shoot you.**
+
+<img src="../media/howto/jungle-strike-2.gif" alt="Step 2: A fires the way you are moving" width="400">
+
+**3. B throws a grenade over trees and rocks. Grenades take out gun turrets and break open prisoner cages.**
+
+<img src="../media/howto/jungle-strike-3.gif" alt="Step 3: B throws a grenade over trees and rocks" width="400">
+
+## The rules in detail
 
 - Move in 8 directions; you fire in the direction you move.
 - Enemy soldiers and gun turrets shoot at you. Rocks block the way.
@@ -26,6 +40,7 @@ Fight your way north through each stage and destroy the **fort gun** at the end.
 | Fire | A |
 | Throw grenade | B |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
+| Back to the games (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Back to the games*) |
 
 Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
 
@@ -42,10 +57,16 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 Stages keep coming: play for score. The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
 
-## Playing together
+## Modes: co-op and competitive
+
+### Co-op (1–4 players)
+
+Everyone is on one team, with one score and one pool of lives.
 
 - Move up as a line, each player covering a lane.
 - Pass the grenade work to whoever has the most.
+
+Jungle Strike is co-op only: there's no competitive mode.
 
 ## Difficulty
 

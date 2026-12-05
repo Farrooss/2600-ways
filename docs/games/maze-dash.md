@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/maze-dash.gif" alt="Maze Dash being played by four players" width="640"></p>
 
-**Maze race** · Game 11 of 20 · 1–4 players in co-op
+**Maze race** · Game 11 of 20 · 1–4 players · Co-op · Versus
 
 > Get the whole team through a new maze every round, past hunters and into the dark.
 
@@ -10,7 +10,21 @@
 
 Get **every player** out through the green exit on the right before time runs out.
 
-## How to play
+## How to play, step by step
+
+**1. Run through the maze with the stick or arrows. You keep running until a wall stops you, and you turn at junctions.**
+
+<img src="../media/howto/maze-dash-1.gif" alt="Step 1: Run through the maze with the stick or arrows" width="400">
+
+**2. Grab the yellow gems for points, and stay away from the red hunters.**
+
+<img src="../media/howto/maze-dash-2.gif" alt="Step 2: Grab the yellow gems for points, and stay away from the red hunters" width="400">
+
+**3. Leave through the green exit on the right. When every player is out, the next maze starts.**
+
+<img src="../media/howto/maze-dash-3.gif" alt="Step 3: Leave through the green exit on the right" width="400">
+
+## The rules in detail
 
 - Each round is a freshly generated maze. You start on the left; the exit is on the right.
 - Hunters roam the maze. Touching one costs a life.
@@ -24,6 +38,7 @@ Get **every player** out through the green exit on the right before time runs ou
 |---|---|
 | Run | Stick or arrows (turns happen at junctions, so you can press early) |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
+| Back to the games (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Back to the games*) |
 
 Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
 
@@ -39,10 +54,26 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 Mazes keep coming: play for score. The game ends if the time runs out or the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
 
-## Playing together
+## Modes: co-op and competitive
+
+With two or more players, choosing this game asks **how you want to play**. The choice is remembered for next time. See [Game modes](../guide.md#game-modes).
+
+### Co-op (1–4 players)
+
+Everyone is on one team, with one score and one pool of lives.
 
 - In the dark, staying close shares your light.
 - Send a scout ahead; the others follow the path they found.
+
+### Versus (2–4 players): Maze race
+
+<img src="../media/versus/maze-dash.gif" alt="Maze Dash in versus mode" width="400">
+
+- Everyone starts on the same square and races for the green exit. There are no gems in a race.
+- First out scores **3**, second **2**, third **1**. The race ends when only one player is still in the maze, or when time runs out.
+- A hunter doesn't cost a life: it sends you back to the start.
+- Five races; most points wins.
+- The top bar shows how each player is doing, in their own colour. At the end you see who won and the full standings.
 
 ## Difficulty
 

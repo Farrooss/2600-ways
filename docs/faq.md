@@ -16,7 +16,9 @@ Questions about one game are answered on that game's page: see [the games](games
 
 **What is 2600 Ways to Feel Nostalgic?**
 A collection of 20 arcade-style games, from shooters and racers to castle quests and air hockey. All of
-them are rebuilt from scratch for **1 to 4 players in co-op**, with five difficulty levels.
+them are rebuilt from scratch for **1 to 4 players**, with five difficulty levels. Every game can be
+played in **co-op**, and 13 of them also **competitively**: six in **versus** (everyone at once) and
+seven by **taking turns**.
 
 **Is it free?**
 Yes. It's free software under the GPL-3.0 licence. There are no ads, no purchases and no accounts.
@@ -27,6 +29,21 @@ anywhere and collects no data.
 
 **Can I play online with friends?**
 Not at the moment. All multiplayer is **local**: everyone plays on the same screen.
+
+**Can we play against each other?**
+Yes, in 13 games. With two or more players, picking one of them asks how you want to play: **Co-op**,
+**Versus** (Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field) or **Take turns**
+(Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker). See
+[Game modes](guide.md#game-modes). The game list shows each game's modes.
+
+**What's the difference between versus and take turns?**
+In **versus** everyone plays at the same time, each with their own score and lives. In **take turns**
+each player plays a full one-player game, one after another, and the highest score wins. Take turns is
+used where sharing the screen wouldn't be fair.
+
+**How do I change the mode?**
+Pick the game again from the list: the mode question comes up each time (your last choice is
+pre-selected). Playing alone is always co-op.
 
 **Can I play alone?**
 Of course. Every game works with one player. With one player, enemy counts are lower and the lives
@@ -121,7 +138,8 @@ Any of them. A solo keyboard player can move with WASD, arrows, IJKL or the nump
 for **A**, and X or G for **B**.
 
 **How do I get back to the game list?**
-Pause (**Esc**, **Start** or the **top-right corner** on touch) and choose **Back to the games**.
+Pause (**Esc**, **Start** or the **top-right corner** on touch) and choose **Back to the games**. On a
+touchscreen you can also tap the **back button** (◀) in the **top-left corner**, then tap it again.
 
 **How do I add or remove players without restarting?**
 In the game list, press **B** (or choose **Players** in the settings row) to go back to the join screen.
@@ -185,7 +203,8 @@ alike, try another theme until the four player colours are easy for you to tell 
 ## Scores and settings
 
 **Where are my best scores?**
-In the info panel next to each game in the game list. There's one best score per game per difficulty.
+In the info panel next to each game in the game list. There's one best score per game per difficulty. Co-op games and take-turns games count; versus games
+don't.
 
 **Where is my data saved?**
 On your device, in the app's own storage (or the browser's, for the web version). Nothing leaves your

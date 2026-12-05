@@ -1,0 +1,511 @@
+// Makes the step-by-step "How to play" GIFs in docs/media/howto/ and the versus GIFs in
+// docs/media/versus/. Maintainer tool, not part of the game.
+// Usage: serve dist/ on :8123, then  NODE_PATH=$(npm root -g) node tools/howto.mjs [only-id]
+// Needs Playwright and ffmpeg. Also writes tools/howto.json (the captions) for tools/gen_game_docs.py.
+//
+// Each step: a setup that puts the game in the right situation, and a bot that plays it,
+// so the clip shows exactly what the caption says. Functions run inside the page.
+import { createRequire } from 'node:module';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const url = process.env.URL || 'http://localhost:8123/';
+const only = process.argv[2] || null;
+const OUT = root + 'docs/media/howto/';
+const VS = root + 'docs/media/versus/';
+const tmp = root + '.capture/howto/';
+
+// Helpers available to setups and bots as H.
+const HELPERS = `
+window.H = {
+  to(p, x, y, dead = 4) { return { x: x == null || Math.abs(x - p.x) < dead ? 0 : Math.sign(x - p.x), y: y == null || Math.abs(y - p.y) < dead ? 0 : Math.sign(y - p.y) }; },
+  near(p, list, key = (o) => [o.x, o.y]) { let b = null, bd = 1e9; for (const o of list || []) { const [x, y] = key(o); const d = Math.hypot(x - p.x, y - p.y); if (d < bd) { bd = d; b = o; } } return b; },
+  // steer a rotating vehicle (angle p.a) toward a point: returns turn sign and the angle error
+  turn(p, x, y) { let d = Math.atan2(y - p.y, x - p.x) - p.a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return { x: Math.abs(d) < 0.06 ? 0 : Math.sign(d), err: Math.abs(d) }; },
+  // breadth-first distances on a tile grid (0 = open) from a target cell
+  bfs(tiles, tx, ty) {
+    const h = tiles.length, w = tiles[0].length, D = tiles.map((r) => r.map(() => 1e9));
+    const q = [[tx, ty]]; D[ty][tx] = 0;
+    while (q.length) { const [x, y] = q.shift(); for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const nx = x + dx, ny = y + dy; if (ny >= 0 && ny < h && nx >= 0 && nx < w && !tiles[ny][nx] && D[ny][nx] > D[y][x] + 1) { D[ny][nx] = D[y][x] + 1; q.push([nx, ny]); } } }
+    return D;
+  },
+  downhill(D, p) { const cx = Math.round(p.x), cy = Math.round(p.y); let best = null, bd = D[cy] ? D[cy][cx] : 1e9; for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const v = D[cy + dy] && D[cy + dy][cx + dx]; if (v != null && v < bd) { bd = v; best = { x: dx, y: dy }; } } return best || { x: 0, y: 0 }; },
+  pulse(t, n = 8) { return t % n < n / 2; },
+  mem: {},
+};
+`;
+
+const S = {}; // id -> [{ cap, players, setup, bot, warm, rec }]
+const step = (id, cap, o = {}) => (S[id] ||= []).push({ cap, ...o });
+
+// ---------------- Vine Runners ----------------
+step('vine-runners', 'Run with left and right. Run off the edge of the screen to reach the next part of the jungle; the bar at the bottom is a map of all 24 screens.', {
+  setup: (g) => { g.players[0].x = 470; },
+  bot: () => ({ x: 1 }), rec: 150,
+});
+step('vine-runners', 'Jump with A (or up) over logs, fires and snakes.', {
+  setup: (g) => { g.world[1].kind = 'fire'; g.world[1].treasure = null; g.enter(1, 1); g.players[0].x = 170; },
+  bot: (i, g, p) => ({ x: 1, a: p.x > 268 && p.x < 280 }), rec: 140,
+});
+step('vine-runners', 'At a tar pit, jump into the swinging vine to grab it. Ride it across, let go with A or down, and pick up the treasure.', {
+  setup: (g) => { g.world[1].kind = 'pit'; g.world[1].treasure = { x: 540, got: false, kind: 'gem' }; g.enter(1, 1); g.players[0].x = 180; },
+  bot: (i, g, p, t) => {
+    const tip = g.vineTip();
+    if (p.vine) return { a: tip.x > 425 && tip.vx > 0 };
+    if (p.x < 226 && p.ground) return { x: 1 };
+    if (p.ground && p.x < 300) return { x: 0, a: tip.vx < 0 && tip.x > 300 && tip.x < 318 };
+    return { x: p.ground && p.x > 400 ? 1 : p.ground ? 0 : 1 };
+  }, rec: 280,
+});
+
+// ---------------- Keep of Keys ----------------
+const keepSteps = (id) => {
+  step(id, 'Walk off any edge of a room to go to the next one. The whole team moves together.', {
+    bot: (i, g, p) => ({ x: 1, y: Math.abs(p.y - 194) < 6 ? 0 : Math.sign(194 - p.y) }), rec: 150,
+  });
+  step(id, 'Walk over an item to pick it up. Each player carries one item; B puts it down again.', {
+    setup: (g) => { const p = g.players[0], s = g.items.find((i) => i.name === 'sword'); s.room = g.room; s.holder = null; s.x = p.x + 120; s.y = p.y; },
+    bot: (i, g, p, t) => (t < 60 ? { x: 1 } : t < 80 ? {} : t < 83 ? { b: true } : t < 130 ? { x: -1 } : {}), rec: 150,
+  });
+};
+keepSteps('keep-of-keys');
+step('keep-of-keys', 'Carry a key into the gate of the keep of the same colour. The gate opens; walk in.', {
+  setup: (g) => { const p = g.players[0], k = g.items.find((i) => i.name === 'gold'); k.holder = p; k.room = g.room; p.x = 320; p.y = 270; },
+  bot: (i, g, p) => ({ x: Math.abs(p.x - 320) > 4 ? Math.sign(320 - p.x) : 0, y: -1 }), rec: 150,
+});
+step('keep-of-keys', 'Dragons bite. Hold the sword and touch a dragon with it to slay it.', {
+  setup: (g) => { const p = g.players[0], s = g.items.find((i) => i.name === 'sword'); s.holder = p; s.room = g.room; const d = g.dragons[0]; d.room = g.room; d.x = 520; d.y = p.y; d.alive = true; d.bite = 0; },
+  bot: (i, g, p) => { const d = g.dragons.find((d) => d.alive && d.room === g.room); return d ? window.H.to(p, d.x - 10, d.y) : {}; }, rec: 120,
+});
+step('keep-of-keys', 'Find the grail in the black keep and carry it into your golden keep to win.', {
+  setup: (g) => { const p = g.players[0], gr = g.items.find((i) => i.name === 'grail'); g.gates[g.goldRoom] = true; g.enterRoom(g.goldRoom); gr.holder = p; gr.room = g.room; p.x = 320; p.y = 270; },
+  bot: () => ({ y: -1 }), rec: 150,
+});
+
+// ---------------- Fuel River ----------------
+const riverBot = (fire) => (i, g, p) => {
+  const row = g.rowAt(p.wy + 50);
+  const lanes = row.il != null ? [(row.l + row.il) / 2, (row.ir + row.r) / 2] : [(row.l + row.r) / 2];
+  const tx = lanes.sort((a, b) => Math.abs(a - p.x) - Math.abs(b - p.x))[0];
+  const fuel = fire ? null : g.ents.find((e) => e.type === 'fuel' && e.wy > p.wy && e.wy < p.wy + 200);
+  const gx = fuel ? fuel.x : tx;
+  return { x: Math.abs(gx - p.x) < 4 ? 0 : Math.sign(gx - p.x), a: fire && window.H.pulse(g.t * 60 | 0, 6) };
+};
+step('fuel-river', 'Steer left and right up the river and keep off the banks. Up speeds the squad up, down slows it.', { bot: 'riverBot(false)', warm: 30, rec: 150 });
+step('fuel-river', 'Shoot boats, helicopters and jets with A, or fly around them.', { bot: 'riverBot(true)', warm: 260, rec: 150 });
+step('fuel-river', 'Fly over a FUEL depot to refill the shared tank (the FUEL bar, top right). Shooting a depot destroys it.', {
+  setup: (g) => { const p = g.players[0]; g.fuel = 0.3; const wy = p.wy + 150, row = g.rowAt(wy); g.ents.push({ type: 'fuel', wy, x: row.il != null ? (row.l + row.il) / 2 : (row.l + row.r) / 2, dir: 1, active: false }); },
+  bot: 'riverBot(false)', rec: 160,
+});
+step('fuel-river', 'Blow up the bridge at the end of each section to fly on to the next one.', {
+  setup: (g) => { const e = g.ents.find((e) => e.type === 'bridge'); g.scroll = e.wy - 300; for (const p of g.players) g.spawn(p); },
+  bot: 'riverBot(true)', rec: 120,
+});
+
+// ---------------- Descent Wave ----------------
+const waveBot = (i, g, p, t) => {
+  const al = g.aliens.filter((a) => a.alive);
+  // lead the target: the formation's speed depends on how many are left
+  const interval = Math.max(0.03, (0.05 + 0.6 * (al.length / 55)) / (g.diff.speed * (1 + g.level * 0.08)));
+  const aimX = (a) => a.x + g.dir * (6 / interval) * ((p.y - a.y) / 420);
+  const a = al.filter((a) => !al.some((o) => o !== a && Math.abs(o.x - a.x) < 4 && o.y > a.y)).sort((x, y) => Math.abs(aimX(x) - p.x) - Math.abs(aimX(y) - p.x))[0];
+  if (!a) return {};
+  const ax = aimX(a);
+  return { x: Math.abs(ax - p.x) > 4 ? Math.sign(ax - p.x) : 0, a: Math.abs(ax - p.x) < 8 };
+};
+step('descent-wave', 'Move left and right and fire with A. You have one shot on screen at a time (two on Story and Easy).', { bot: waveBot, warm: 40, rec: 150 });
+step('descent-wave', 'Take cover under the bunkers. Bombs and shots chip them away, so they don\'t last.', {
+  bot: (i, g, p, t) => ({ x: Math.abs(p.x - 260) > 3 ? Math.sign(260 - p.x) : 0, a: t % 50 === 0 }), warm: 300, rec: 150,
+});
+step('descent-wave', 'The formation steps down at each edge and speeds up as it thins out. Shoot every drone to start the next wave.', {
+  setup: (g) => { g.aliens.forEach((a, k) => { a.alive = k === 46 || k === 49 || k === 52; }); },
+  bot: waveBot, rec: 320,
+});
+
+// ---------------- Skyguard ----------------
+const skyBot = (fire) => (i, g, p, t) => {
+  const ms = g.missiles.slice().sort((a, b) => b.y - a.y), m = ms[0];
+  if (!m) return { x: 0, y: 0 };
+  const tx = m.x + m.vx * 45, ty = m.y + m.vy * 45, d = Math.hypot(tx - p.x, ty - p.y);
+  return { ...window.H.to(p, tx, ty, 8), a: fire && d < 24 && t % 20 === 0 };
+};
+step('skyguard', 'Missiles fall on your towns. Move your crosshair across the sky with the stick or arrows.', { bot: 'skyBot(false)', warm: 200, rec: 120 });
+step('skyguard', 'Press A to fire: an interceptor flies from your base to the crosshair and explodes. The blast stops any missile it touches.', { bot: 'skyBot(true)', warm: 200, rec: 160 });
+step('skyguard', 'Stop the last missiles to end the wave. Every town and interceptor left over earns bonus points.', {
+  setup: (g) => { g.toSpawn = 0; g.launch(220, 24); g.launch(430, 24); },
+  bot: 'skyBot(true)', rec: 300,
+});
+
+// ---------------- Drift Field ----------------
+const driftAim = (i, g, p, t) => {
+  const r = window.H.near(p, g.rocks);
+  if (!r) return {};
+  const s = window.H.turn(p, r.x, r.y);
+  return { x: s.x, y: Math.hypot(r.x - p.x, r.y - p.y) > 200 && s.err < 0.4 ? -1 : 0, a: s.err < 0.15 && t % 8 === 0 };
+};
+step('drift-field', 'Turn with left and right, thrust with up, brake with down. Fly off one edge and you come back on the other.', {
+  bot: (i, g, p, t) => ({ x: t % 60 < 20 ? 1 : 0, y: t % 60 >= 20 ? -1 : 0 }), rec: 150,
+});
+step('drift-field', 'Fire with A. Big rocks split into two smaller, faster ones; the smallest break up for good.', { bot: driftAim, warm: 20, rec: 160 });
+step('drift-field', 'In a tight spot, press B to jump into hyperspace: you reappear somewhere random.', {
+  setup: (g) => { const p = g.players[0]; g.rocks.slice(0, 3).forEach((r, k) => { const a = k * 2.1; r.x = p.x + Math.cos(a) * 140; r.y = p.y + Math.sin(a) * 110; r.vx = -Math.cos(a) * 70; r.vy = -Math.sin(a) * 70; }); },
+  bot: (i, g, p, t) => ({ b: t === 50 || t === 51 }), rec: 120,
+});
+
+// ---------------- Iron Yard ----------------
+const tankAim = (rivals) => (i, g, p, t) => {
+  const list = rivals ? g.players.filter((q) => q !== p && !q.dead) : g.enemies;
+  const e = window.H.near(p, list);
+  if (!e) return {};
+  // no clear shot: drive around the walls for a bit
+  if (rivals && !g.lineOfSight(p, e)) return { x: (t + i * 40) % 90 < 22 ? 1 : 0, y: -1 };
+  const s = window.H.turn(p, e.x, e.y), d = Math.hypot(e.x - p.x, e.y - p.y);
+  return { x: s.x, y: s.err < 0.5 && d > 140 ? -1 : 0, a: s.err < 0.12 && t % 14 === 0 };
+};
+step('iron-yard', 'Up drives forward, down backs up, left and right turn your tank.', {
+  bot: (i, g, p, t) => ({ x: t > 40 && t < 70 ? 1 : t > 110 && t < 130 ? -1 : 0, y: -1 }), rec: 160,
+});
+step('iron-yard', 'Fire with A, two shells at a time. Shells bounce once off walls, so you can shoot around corners.', { bot: 'tankAim(false)', warm: 20, rec: 170 });
+step('iron-yard', 'Destroy every tank in the squad. The next squad brings a new yard and more tanks.', {
+  setup: (g) => { const p = g.players[0]; g.enemies = g.enemies.slice(0, 1); const e = g.enemies[0]; e.x = p.x + 200; e.y = p.y; e.hp = 1; e.cool = 5; },
+  bot: 'tankAim(false)', rec: 170,
+});
+
+// ---------------- Fuse Catch ----------------
+const catchBot = (miss) => (i, g, p, t) => {
+  const bs = g.bombs.slice().sort((a, b) => b.y - a.y), b = bs[0];
+  if (miss && t > 90 && t < 160) return { x: b && b.x > 320 ? -1 : 1 };
+  return { x: b ? (Math.abs(b.x - p.x) < 6 ? 0 : Math.sign(b.x - p.x)) : 0 };
+};
+step('fuse-catch', 'The bomber drops fuses from the roof. Move your buckets left and right to catch them.', { bot: 'catchBot(false)', warm: 120, rec: 150 });
+step('fuse-catch', 'Every fuse you catch scores. Miss one and every fuse on screen goes off, and you lose a bucket.', { bot: 'catchBot(true)', warm: 120, rec: 260 });
+step('fuse-catch', 'Catch the whole wave and the next one comes faster.', {
+  setup: (g) => { g.toDrop = 4; }, bot: 'catchBot(false)', warm: 60, rec: 330,
+});
+
+// ---------------- Four Walls ----------------
+const paddleBot = (i, g, p) => {
+  const b = window.H.near(p.side < 2 ? { x: p.pos, y: p.side === 0 ? 330 : 30 } : { x: p.side === 2 ? 20 : 620, y: p.pos }, g.balls.filter((b) => !b.held));
+  const held = g.balls.some((b) => b.held === p);
+  if (!b) return { a: held };
+  const want = p.side < 2 ? b.x : b.y, s = Math.abs(want - p.pos) < 6 ? 0 : Math.sign(want - p.pos);
+  return p.side < 2 ? { x: s, a: held } : { y: s, a: held };
+};
+step('four-walls', 'Your paddle guards your wall. Press A to serve the ball.', { bot: (i, g, p, t) => ({ a: t === 40 || t === 41, ...(t > 41 ? paddleBot(i, g, p) : {}) }), rec: 150 });
+step('four-walls', 'Keep the ball from passing your paddle. Where it hits the paddle sets its angle, so aim at the bricks.', { bot: paddleBot, warm: 200, rec: 170 });
+step('four-walls', 'Once every brick is gone, hit the gem in the middle to clear the fortress.', {
+  setup: (g) => { const p = g.players[0]; g.bricks = []; g.balls = [{ x: 300, y: 300, vx: 30, vy: -240, owner: p }]; },
+  bot: paddleBot, rec: 150,
+});
+
+// ---------------- Shaft Rescue ----------------
+const firstWall = (g) => { for (let y = 1; y < g.rows; y++) for (let x = 2; x < 30; x++) if (g.map[y][x] === 2 && g.map[y - 1][x] !== 2) return { x, y }; return null; };
+const placeBeside = (g, w) => { const p = g.players[0]; let y = w.y; while (g.map[y + 1] && g.map[y + 1][w.x] === 2) y++; p.x = (w.x - 3) * 20 + 10; p.y = (y + 1) * 20 - 2; p.vy = 0; p.face = 1; g.cam = Math.max(0, Math.min(p.y - 200, g.rows * 20 - 338)); };
+step('shaft-rescue', 'Hold up to spin your rotor and fly; let go to sink. Steer with left and right.', {
+  bot: (i, g, p, t) => ({ x: t < 60 ? 1 : t < 100 ? 0 : -1, y: t % 50 < 20 ? -1 : 0 }), rec: 160,
+});
+step('shaft-rescue', 'Hold A for your helmet laser. It zaps bats and spiders, and slowly burns through orange walls.', {
+  setup: (g) => { const w = firstWall(g); if (w) placeBeside(g, w); }, bot: () => ({ a: true }), rec: 150,
+});
+step('shaft-rescue', 'Or press B to drop dynamite, which blasts a wall in one go. Get well clear before it goes off!', {
+  setup: (g) => { const w = firstWall(g); if (w) { placeBeside(g, w); g.players[0].x += 30; } },
+  bot: (i, g, p, t) => ({ b: t === 10 || t === 11, x: t > 14 && t < 60 ? -1 : 0 }), rec: 160,
+});
+step('shaft-rescue', 'Find the trapped miner at the bottom of the shaft to finish it. Watch the shared POWER: it runs down all the time.', {
+  setup: (g) => { const p = g.players[0], m = g.miner; p.x = m.x + (m.x > 320 ? -70 : 70); p.y = m.y + 10; p.vy = 0; g.critters = []; g.cam = Math.max(0, Math.min(p.y - 200, g.rows * 20 - 338)); },
+  bot: (i, g, p) => (g.miner ? { x: Math.sign(g.miner.x - p.x) } : {}), rec: 120,
+});
+
+// ---------------- Maze Dash ----------------
+const mazeBot = (target) => (i, g, p) => {
+  const tg = target(g, p);
+  if (!tg) return {};
+  const key = tg.x + ',' + tg.y + ',' + g.level;
+  const m = window.H.mem;
+  if (m.mazeKey !== key) { m.mazeKey = key; m.D = window.H.bfs(g.tiles, tg.x, tg.y); }
+  return window.H.downhill(m.D, p);
+};
+const toExit = (g) => ({ x: g.tw - 1, y: g.exitRow });
+step('maze-dash', 'Run through the maze with the stick or arrows. You keep running until a wall stops you, and you turn at junctions.', {
+  bot: 'mazeBot((g, p) => g.gems.find((m) => !m.got) || toExit(g))', rec: 150,
+});
+step('maze-dash', 'Grab the yellow gems for points, and stay away from the red hunters.', {
+  bot: 'mazeBot((g, p) => { const left = g.gems.filter((m) => !m.got); return left.sort((a, b) => Math.abs(a.x - p.x) + Math.abs(a.y - p.y) - Math.abs(b.x - p.x) - Math.abs(b.y - p.y))[0] || toExit(g); })', warm: 60, rec: 170,
+});
+step('maze-dash', 'Leave through the green exit on the right. When every player is out, the next maze starts.', {
+  setup: (g) => { const p = g.players[0], D = window.H.bfs(g.tiles, g.tw - 1, g.exitRow); let best = null; for (let y = 0; y < g.th; y++) for (let x = 0; x < g.tw; x++) if (D[y][x] >= 14 && D[y][x] <= 18 && !best) best = { x, y }; if (best) { p.x = best.x; p.y = best.y; } g.hunters.forEach((h) => { h.x = 1; h.y = 1; }); },
+  bot: 'mazeBot(toExit)', rec: 230,
+});
+
+// ---------------- Floe Builder ----------------
+const floeBot = (i, g, p, t) => {
+  const m = window.H.mem;
+  if (p.jump) return {};
+  if (m.dir == null) m.dir = 1;
+  const go = (to) => { if (to < 0) return true; const row = g.rows[to], dx = row.dir * row.speed * 0.38; return [-8, 0, 8].every((o) => g.onFloe({ ...row, off: row.off + 0 }, p.x - dx + o)); };
+  if (m.wait > 0) { m.wait--; return {}; }
+  if (p.row === 3) m.dir = -1;
+  if (p.row < 0 && m.dir < 0) m.dir = 1;
+  const to = p.row + m.dir;
+  if (go(to)) { m.wait = 6; return m.dir > 0 ? { y: 1 } : { y: -1 }; }
+  return {};
+};
+step('floe-builder', 'Press down to jump onto the ice. Each white row you land on turns blue and adds a block to your igloo.', {
+  setup: () => { window.H.mem.dir = 1; }, bot: floeBot, rec: 170,
+});
+step('floe-builder', 'Hop up and down the rows as they drift. Miss a floe and you fall in. A reverses your row, but costs a block.', {
+  setup: () => { window.H.mem.dir = 1; }, bot: floeBot, warm: 150, rec: 170,
+});
+step('floe-builder', 'When the igloo is complete, go back up to the shore and walk in through the door before the temperature hits zero.', {
+  setup: (g) => { const p = g.players[0]; g.blocks = 16; p.x = 430; }, bot: () => ({ x: 1 }), rec: 120,
+});
+
+// ---------------- Jungle Strike ----------------
+const strikeBot = (i, g, p, t) => {
+  const e = window.H.near(p, g.enemies, (o) => [o.x, o.wy]);
+  const up = { x: 0, y: t % 40 < 30 ? -1 : 0 };
+  if (!e || Math.hypot(e.x - p.x, e.wy - p.wy) > 220) return { ...up, a: false };
+  const dx = e.x - p.x, dy = e.wy - p.wy;
+  return { x: Math.abs(dx) > 20 ? Math.sign(dx) : 0, y: Math.abs(dy) > 20 ? Math.sign(dy) : 0, a: true };
+};
+step('jungle-strike', 'Move in any direction. The screen scrolls up as the team pushes ahead.', { bot: (i, g, p, t) => ({ x: t % 80 < 40 ? 0.6 : -0.6, y: -1 }), rec: 150 });
+step('jungle-strike', 'A fires the way you are moving. Shoot the soldiers before they shoot you.', { bot: strikeBot, warm: 200, rec: 170 });
+step('jungle-strike', 'B throws a grenade over trees and rocks. Grenades take out gun turrets and break open prisoner cages.', {
+  setup: (g) => { const p = g.players[0], tr = g.turrets.slice().sort((a, b) => b.wy - a.wy)[0]; if (!tr) return; g.cam = tr.wy - 120; p.x = tr.x; p.wy = tr.wy + 110; p.ax = 0; p.ay = -1; g.unblock(p); g.enemies = []; },
+  bot: (i, g, p, t) => ({ b: t === 20 || t === 21 || t === 70 || t === 71, y: t === 10 ? -1 : 0 }), rec: 150,
+});
+
+// ---------------- Keep of Keys II ----------------
+keepSteps('keep-of-keys-2');
+step('keep-of-keys-2', 'Some halls are dark: you only see what is close to you. Stay together to see more.', {
+  setup: (g) => { const id = Object.keys(g.rooms).find((k) => g.rooms[k].dark); if (id) { g.enterRoom(id); for (const p of g.players) { p.x = 120; p.y = 194; } } },
+  bot: (i, g, p, t) => ({ x: 1, y: t % 60 < 30 ? -0.5 : 0.5 }), rec: 150,
+});
+step('keep-of-keys-2', 'The magpie steals items, even from your hands. Touch it to make it drop what it carries.', {
+  setup: (g) => { const p = g.players[0], s = g.items.find((i) => i.name === 'sword'); s.room = g.room; s.holder = null; const th = g.thief; th.present = true; th.x = 600; th.y = p.y; th.vx = -110; th.vy = 0; th.carry = s; th.cool = 99; },
+  bot: (i, g, p) => (g.thief.carry ? window.H.to(p, g.thief.x, g.thief.y) : {}), rec: 130,
+});
+step('keep-of-keys-2', 'Three keeps this time: the white key opens the white keep, where the black key waits. The grail still goes home to the golden keep.', {
+  setup: (g) => { const p = g.players[0], k = g.items.find((i) => i.name === 'white'); g.enterRoom(g.whiteRoom); k.holder = p; k.room = g.room; p.x = 320; p.y = 270; g.dragons.forEach((d) => { if (d.room === g.room) d.room = 'r_3_3'; }); },
+  bot: (i, g, p) => ({ x: Math.abs(p.x - 320) > 4 ? Math.sign(320 - p.x) : 0, y: -1 }), rec: 150,
+});
+
+// ---------------- Apex Grand Prix ----------------
+const raceBot = (i, g, p) => {
+  const ahead = g.traffic.filter((c) => c.wx - p.wx > -10 && c.wx - p.wx < 170 && Math.abs(c.y - p.y) < 26).sort((a, b) => a.wx - b.wx)[0];
+  const [lo, hi] = g.bounds(p.wx + 120), mid = (lo + hi) / 2;
+  let ty = mid;
+  if (ahead) ty = ahead.y > p.y ? Math.max(lo + 14, ahead.y - 40) : Math.min(hi - 14, ahead.y + 40);
+  return { a: true, y: Math.abs(ty - p.y) < 5 ? 0 : Math.sign(ty - p.y) };
+};
+step('apex-gp', 'Hold A (or right) to speed up, B (or left) to brake. Up and down change lanes.', { bot: raceBot, rec: 150 });
+step('apex-gp', 'Steer around the other cars and the oil spills: a bump or a skid slows you right down.', { bot: raceBot, warm: 300, rec: 170 });
+step('apex-gp', 'Pass each checkpoint for more time on the clock. On narrow bridges, touching the rail is a crash.', {
+  setup: (g) => { const p = g.players[0]; p.wx = g.nextCP - 420; p.v = 300; g.cam = p.wx - 60; g.traffic = []; g.spawnX = g.cam + 700; },
+  bot: raceBot, rec: 120,
+});
+
+// ---------------- Night Drive ----------------
+const driveBot = (i, g, p) => {
+  const c = g.traffic.filter((c) => c.z > 0 && c.z < 180).sort((a, b) => a.z - b.z)[0];
+  let x = 0;
+  if (c && Math.abs(c.lat - p.lat) < 0.3) x = c.lat > p.lat ? -1 : 1;
+  else x = Math.abs(p.lat) > 0.6 ? -Math.sign(p.lat) : 0;
+  return { x, a: true };
+};
+step('night-drive', 'Hold A (or up) to speed up and B (or down) to brake. Your whole convoy shares one speed.', { bot: driveBot, rec: 150 });
+step('night-drive', 'Steer to pass the cars ahead. Bumping into one slows everyone down.', { bot: driveBot, warm: 360, rec: 170 });
+step('night-drive', 'Pass enough cars before the day ends (CARS, top right). Snow makes the road slippery; at night you only see tail lights.', {
+  setup: (g) => { g.dayT = 80 * 0.66; g.speed = 260; }, bot: driveBot, rec: 160,
+});
+
+// ---------------- Crossing Rush ----------------
+const crossBot = (i, g, p) => {
+  const m = window.H.mem, TS = 24;
+  if (p.hop > 0 || m.cool > 0) { m.cool = (m.cool || 0) - 1; return {}; }
+  const safe = (row, x) => {
+    if (row === 0) return g.docks.some((k) => Math.abs(k.x - x) < 12 && !k.full);
+    const l = g.laneFor(row);
+    if (!l) return true;
+    const sp = g.spans(l);
+    if (l.row <= 5) return l.items.some((it, k) => { const [a, b] = sp[k]; return [0, 0.15].every((dt) => x > a + l.speed * dt + 6 && x < b + l.speed * dt - 6) && !g.sinking(l, it); });
+    return sp.every(([a, b]) => [0, 0.15, 0.3].every((dt) => x < a + l.speed * dt - 14 || x > b + l.speed * dt + 14));
+  };
+  if (p.row === 1) { const d = g.docks.filter((k) => !k.full).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0]; if (d && Math.abs(d.x - p.x) > 12) { const dx = Math.sign(d.x - p.x); if (safe(1, p.x + dx * TS)) { m.cool = 6; return { x: dx }; } } }
+  if (safe(p.row - 1, p.x)) { m.cool = 6; return { y: -1 }; }
+  return {};
+};
+step('crossing-rush', 'Hop one square per press. Cross the road in the gaps between the cars.', { bot: crossBot, rec: 220 });
+step('crossing-rush', 'On the river, hop from log to raft. Never step in the water, and watch the rafts: they sink now and then.', {
+  setup: (g) => { g.players[0].row = 6; }, bot: crossBot, rec: 260,
+});
+step('crossing-rush', 'Hop into an empty dock at the top before your own clock runs out. Fill all five docks to clear the level.', {
+  setup: (g) => { g.docks.forEach((d, k) => { if (k !== 2) d.full = g.pal.dim; }); const p = g.players[0]; p.row = 6; p.x = 320; }, bot: crossBot, rec: 400,
+});
+
+// ---------------- Volt Maze ----------------
+const voltBot = (i, g, p) => {
+  const r = window.H.near(p, g.robots);
+  if (!r) return { x: 1 };
+  const dx = r.x - p.x, dy = r.y - p.y, ax = Math.abs(dx), ay = Math.abs(dy);
+  const aligned = ax < 8 || ay < 8 || Math.abs(ax - ay) < 10;
+  if (aligned) return { x: ax < 8 ? 0 : Math.sign(dx), y: ay < 8 ? 0 : Math.sign(dy), a: true };
+  return ax < ay ? { x: Math.sign(dx) * 0.7 } : { y: Math.sign(dy) * 0.7 };
+};
+step('volt-maze', 'Move in eight directions. The walls are electric: touching one is fatal.', { bot: (i, g, p, t) => ({ x: t < 70 ? 1 : 0, y: t >= 70 && t < 110 ? -1 : t >= 110 ? 1 : 0 }), rec: 150 });
+step('volt-maze', 'Hold A to stop and fire the way you face. Robots also blow up on walls and on each other.', { bot: voltBot, warm: 30, rec: 170 });
+step('volt-maze', 'Leave through any open door to enter the next room. Clear the room first for a bonus, and don\'t dawdle: the grinner comes for slowpokes.', {
+  setup: (g) => { const p = g.players[0]; g.robots = []; p.x = 540; p.y = 190; }, bot: () => ({ x: 1 }), rec: 120,
+});
+
+// ---------------- Rink Rally ----------------
+const rinkBot = (i, g, p) => {
+  // get behind the puck on the line from the goal you attack, then push through it
+  const pk = g.puck, gx = g.versus && p.team === 1 ? 20 : 620, dx = gx - pk.x, dy = 190 - pk.y, m = Math.hypot(dx, dy) || 1;
+  const bx = pk.x - (dx / m) * 26, by = pk.y - (dy / m) * 26;
+  const lined = Math.hypot(p.x - bx, p.y - by) < 8;
+  return { ...window.H.to(p, lined ? pk.x : bx, lined ? pk.y : by, 3), a: Math.hypot(pk.x - p.x, pk.y - p.y) < 30 };
+};
+step('rink-rally', 'Move your striker anywhere in your half of the rink (the left half).', { bot: (i, g, p, t) => ({ x: t % 80 < 40 ? 1 : -1, y: t % 50 < 25 ? 1 : -1 }), rec: 150 });
+step('rink-rally', 'Hit the puck by moving into it. Next to the puck, A gives a power shot at the goal.', { bot: rinkBot, warm: 60, rec: 170 });
+step('rink-rally', 'Score in the goal on the right. First team to seven wins the match.', {
+  setup: (g) => { const p = g.players[0]; g.pause = 0; g.puck = { x: 296, y: 186, vx: 0, vy: 0 }; p.x = 262; p.y = 188; g.ai.forEach((a) => { a.x = 600; a.y = 330; }); },
+  bot: (i, g, p, t) => (t < 12 ? { x: 1, a: t > 3 } : {}), rec: 120,
+});
+
+// ---------------- Hive Breaker ----------------
+step('hive-breaker', 'Fly in any direction (the screen wraps top to bottom). Fly into the shield on the right to chew cells and build ENERGY.', {
+  bot: (i, g, p) => { const c = window.H.near(p, g.cells.map((c) => g.cellPos(c)).map((q) => ({ x: q.x + 4, y: q.y + 4 }))); return c ? window.H.to(p, c.x, c.y, 3) : {}; }, rec: 160,
+});
+step('hive-breaker', 'A shoots small holes in the shield. In the grey neutral zone you can\'t fire, but the mine can\'t reach you either.', {
+  bot: (i, g, p, t) => (t < 90 ? { ...window.H.to(p, 400, g.hiveY, 4), a: true } : window.H.to(p, 230, p.y)), rec: 170,
+});
+step('hive-breaker', 'With 5 energy, press B to call the cannon, line it up with the core, and press B again to fire. Hit the core to break the hive.', {
+  setup: (g) => { const p = g.players[0]; g.energy = 5; g.cells = g.cells.filter((c) => c.r < 5 || c.r > 16); p.x = 120; p.y = g.hiveY; g.mine.x = 20; g.mine.y = 340; g.swirl.t = 99; },
+  bot: (i, g, p, t) => {
+    // lead the moving hive: the shot takes about a second to get there
+    const ty = g.hiveY + g.hiveDir * 26 * 1.1, m = window.H.mem;
+    const fire = !m.fired && t > 30 && Math.abs(ty - p.y) < 3 && Math.abs(ty - g.hiveY) < 30;
+    if (fire) m.fired = t;
+    return { y: Math.abs(ty - p.y) < 2 ? 0 : Math.sign(ty - p.y), b: t === 10 || t === 11 || (m.fired && t - m.fired < 2) };
+  }, rec: 140,
+});
+
+// ---------------- Versus clips ----------------
+const VERSUS = {
+  'iron-yard': { players: 2, bot: 'tankAim(true)', setup: (g) => { const [a, b] = g.players; a.x = 60; a.y = 338; a.a = 0; b.x = 580; b.y = 338; b.a = Math.PI; }, warm: 10 },
+  'four-walls': { players: 4, bot: paddleBot, warm: 120 },
+  'maze-dash': { players: 3, bot: 'mazeBot(toExit)', setup: (g) => { g.hunters = g.hunters.slice(0, 1); }, warm: 200 },
+  'rink-rally': { players: 4, bot: rinkBot, warm: 60 },
+  'descent-wave': { players: 2, bot: waveBot, warm: 60 },
+  'drift-field': { players: 3, bot: (i, g, p, t) => { const r = window.H.near(p, [...g.rocks, ...g.players.filter((q) => q !== p && !q.dead)]); if (!r) return {}; const s = window.H.turn(p, r.x, r.y); return { x: s.x, a: s.err < 0.15 && t % 8 === 0 }; }, warm: 60 },
+};
+
+// ---------------- runner ----------------
+// Shared bots and helpers, sent to the page as globals (their source must not use closures).
+const LIB = { firstWall, placeBeside, riverBot, waveBot, skyBot, driftAim, tankAim, catchBot, paddleBot, mazeBot, toExit, floeBot, strikeBot, raceBot, driveBot, crossBot, voltBot, rinkBot };
+function gif(dir, out, fps, width) {
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', dir + '%04d.png',
+    '-vf', `scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=80:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`,
+    '-loop', '0', out]);
+}
+
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
+page.on('pageerror', (e) => console.log('pageerror', e.message));
+await page.goto(url);
+await page.waitForFunction(() => window.__w2600);
+await page.evaluate(HELPERS);
+await page.evaluate((lib) => { for (const [k, src] of Object.entries(lib)) window[k] = new Function('return ' + src)(); }, Object.fromEntries(Object.entries(LIB).map(([k, f]) => [k, f.toString()])));
+
+async function run(id, sc, mode, out) {
+  const dir = tmp + out.split('/').pop() + '/';
+  rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
+  await page.evaluate(({ id, players, mode, setup, bot, seed }) => {
+    const w = window.__w2600;
+    w.manual = true; w.setTheme(0); w.setDiff(2);
+    window.H.mem = {};
+    // repeatable runs: fix the clock and Math.random while the game is created
+    const realRandom = Math.random, realNow = Date.now; let s = seed;
+    Math.random = () => ((s = (s * 16807) % 2147483647) / 2147483647); Date.now = () => 1767225600000;
+    w.start(id, ['k1', 'k2', 'k3', 'k4'].slice(0, players), mode);
+    Math.random = realRandom; Date.now = realNow;
+    const g = w.game;
+    if (setup) new Function('return ' + setup)()(g);
+    g.banner = null;
+    const B = new Function('return ' + bot)();
+    let t = 0;
+    const prev = {};
+    w.bot = (i, g, p) => {
+      if (i === 0) t++;
+      let r = {};
+      try { r = B(i, g, p, t) || {}; } catch (e) { r = {}; }
+      const st = { x: r.x || 0, y: r.y || 0, a: !!r.a, b: !!r.b, start: false };
+      st.left = st.x < -0.5; st.right = st.x > 0.5; st.up = st.y < -0.5; st.down = st.y > 0.5;
+      const q = prev[i] || {};
+      st.ap = st.a && !q.a; st.bp = st.b && !q.b; st.startP = false;
+      st.leftP = st.left && !q.left; st.rightP = st.right && !q.right; st.upP = st.up && !q.up; st.downP = st.down && !q.down;
+      prev[i] = st;
+      return st;
+    };
+  }, { id, players: sc.players || 1, mode, setup: sc.setup ? sc.setup.toString() : null, bot: typeof sc.bot === 'string' ? sc.bot : sc.bot.toString(), seed: sc.seed || 12345 });
+  if (sc.warm) await page.evaluate((n) => window.__w2600.step(n), sc.warm);
+  const frames = Math.round((sc.rec || 150) / 4);
+  for (let k = 0; k < frames; k++) {
+    await page.evaluate(() => { window.__w2600.step(4); const g = window.__w2600.game; if (g && g.banner && g.banner.t > 50) g.banner = null; });
+    await page.screenshot({ path: `${dir}${String(k).padStart(4, '0')}.png` });
+  }
+  await page.evaluate(() => { window.__w2600.bot = null; });
+  gif(dir, out, 15, 400);
+}
+
+mkdirSync(OUT, { recursive: true }); mkdirSync(VS, { recursive: true });
+const captions = {};
+for (const [id, steps] of Object.entries(S)) {
+  captions[id] = steps.map((s) => s.cap);
+  if (only && only !== id && only !== 'versus') continue;
+  if (only === 'versus') continue;
+  for (let n = 0; n < steps.length; n++) {
+    await run(id, steps[n], 'coop', `${OUT}${id}-${n + 1}.gif`);
+    console.log('step', id, n + 1);
+  }
+}
+writeFileSync(root + 'tools/howto.json', JSON.stringify(captions, null, 1) + '\n');
+if (!only || only === 'versus' || VERSUS[only]) {
+  for (const [id, sc] of Object.entries(VERSUS)) {
+    if (only && only !== 'versus' && only !== id) continue;
+    await run(id, { ...sc, rec: 240 }, 'versus', `${VS}${id}.gif`);
+    console.log('versus', id);
+  }
+}
+
+// Screens for the guide: mode picker, take-turns screen, versus results, touch back button.
+if (!only || only === 'screens') {
+  const M = root + 'docs/media/';
+  const sp = await browser.newPage({ viewport: { width: 640, height: 360 }, deviceScaleFactor: 2, hasTouch: true });
+  await sp.goto(url);
+  await sp.waitForFunction(() => window.__w2600);
+  await sp.evaluate(() => { const w = window.__w2600; w.manual = true; w.setTheme(0); w.setDiff(2); });
+  await sp.evaluate(() => { const w = window.__w2600; w.start('fuel-river', ['k1', 'k2', 'gp0']); w.hub(); w.pick('iron-yard'); w.step(2); });
+  await sp.screenshot({ path: M + 'modes.png' });
+  await sp.evaluate(() => { const w = window.__w2600; w.start('skyguard', ['k1', 'k2'], 'turns'); w.step(30); });
+  await sp.keyboard.down('Space'); await sp.evaluate(() => window.__w2600.step(2)); await sp.keyboard.up('Space');
+  await sp.evaluate(() => { const w = window.__w2600; w.step(200); w.game.score = 2350; w.game.end(false); w.step(120); w.step(20); });
+  await sp.screenshot({ path: M + 'turns.png' });
+  await sp.evaluate(() => { const w = window.__w2600; w.start('descent-wave', ['k1', 'k2', 'k3'], 'versus'); w.step(400); const g = w.game; g.players[0].score = 1240; g.players[1].score = 1810; g.players[2].score = 960; g.end(true); w.step(120); });
+  await sp.screenshot({ path: M + 'versus-result.png' });
+  await sp.evaluate(() => { const w = window.__w2600; w.start('descent-wave', ['touch']); w.step(200); });
+  await sp.touchscreen.tap(300, 300);
+  await sp.evaluate(() => window.__w2600.step(2));
+  await sp.screenshot({ path: M + 'touch-play.png' });
+  await sp.touchscreen.tap(20, 20);
+  await sp.evaluate(() => window.__w2600.step(2));
+  await sp.screenshot({ path: M + 'touch-back.png' });
+  console.log('screens');
+}
+await browser.close();
+console.log('done');
