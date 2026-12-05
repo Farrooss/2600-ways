@@ -346,6 +346,8 @@ const noise = (k) => { const v = Math.sin(k * 12.9898) * 43758.5453; return v - 
 export function brickBot(g, p, m) {
   const pc = p.piece;
   if (!pc) return {};
+  // a computer acts on one look in four: a quarter of the speed it could play at, so people can follow
+  if ((m.look = (m.look || 0) + 1) % 4) return {};
   const w = p.well;
   const n = w.owners.length, lane = w.cols / n;
   // plan once per brick; again while it is still near the top if the stack changed, and whenever a
