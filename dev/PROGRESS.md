@@ -43,6 +43,17 @@ Read this first when you pick the project up. Update it at the end of every work
   player's keys in their colour. The settings row shrinks its text when it would overflow.
 - tools/capture.mjs `menus` re-makes only the menu pictures (now incl. controls-help.png).
 
+## Animation pass (2026-12-05, after v0.4.2)
+
+- Vine Runners: after a room change both edges stay shut for 1.2 s (`settle`), so the team can't be
+  dragged back and forth between rooms (the preview flipped ~24 times in its first 10 s). Runners have a
+  3-frame run cycle and a jump pose. The preview's demo players (people-only games) both mostly head right.
+- Walking figures no longer slide: Volt Maze (players, robots), Jungle Strike (commandos, soldiers), Floe
+  Builder (run + jump), Crossing Rush (hop), Fuse Catch (bomber bobs), Shaft Rescue (miner waves), Keep of
+  Keys I/II (dragon second frame `DRAGON2`); Iron Yard treads roll (`t.tread`). All docs media re-captured.
+- On the laptop (no global Playwright): `NODE_PATH=/usr/lib/node_modules/@playwright/cli/node_modules` and
+  a `-r` preload that makes `chromium.launch` use `/usr/bin/chromium` runs the tests and tools.
+
 ## Touch menus (2026-12-05, after v0.3.0)
 
 - The user found touch on the menus confusing (tap or joystick?). Menus are now tap-only: `input.touch.pad`
