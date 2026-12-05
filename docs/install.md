@@ -35,11 +35,20 @@ Pick your system below.
    This appears because the game is not signed with a paid certificate. It's safe to continue.
 3. Follow the installer. It adds a **2600 Ways** shortcut to the Start menu and the desktop.
 
+The game uses **Microsoft Edge WebView2** to draw its screen. It's already part of Windows 11 and of
+an up-to-date Windows 10. If your PC doesn't have it, the installer downloads it for you (this needs an
+internet connection once).
+
+**MSI package:** **`2600-ways-windows-x64.msi`** installs the same game, for people who manage PCs with
+MSI files.
+
 **Portable (no install)**
 
 Download **`2600-ways-windows-x64-portable.exe`** and double-click it. It runs straight away and changes
 nothing on your PC. Put it on a USB stick to take your game anywhere.
-Your best scores are still saved on the PC you play on.
+Your best scores are still saved on the PC you play on. The portable version needs WebView2 to be on the
+PC already (see above); if it doesn't start, use the installer once, or get WebView2 from Microsoft's
+website.
 
 **Uninstall:** Settings → Apps → Installed apps → *2600 Ways* → Uninstall.
 
@@ -75,6 +84,8 @@ Then open it again.
 ## Linux
 
 Choose the package for your distribution. All of them add **2600 Ways** to your app menu, with an icon.
+The packages are small (about 3 MB) because they use your system's own WebKitGTK web engine; your
+package manager installs it, and the GStreamer sound plugins, if they're missing.
 
 ### Debian, Ubuntu, Linux Mint, Pop!_OS
 
@@ -126,7 +137,10 @@ sudo pacman -S fuse2           # Arch
 
 On **NixOS**, run it with `appimage-run 2600-ways-linux-x64.AppImage`.
 
-There's also a plain **`.tar.gz`**: unpack it anywhere and run the `2600-ways` program inside the folder.
+There's also a plain **`.tar.gz`** that holds just the `2600-ways` program: unpack it anywhere and run
+it. Unlike the AppImage, it needs WebKitGTK 4.1 and the GStreamer base and good plugins from your
+distribution (for example `webkit2gtk-4.1 gst-plugins-base gst-plugins-good` on Arch, or
+`libwebkit2gtk-4.1-0 gstreamer1.0-plugins-good` on Ubuntu).
 
 ### Steam Deck
 
@@ -146,9 +160,9 @@ all of them (see [Steam Input](controls.md#steam-input)).
 
 ### Raspberry Pi and other ARM Linux
 
-Use the **arm64** files: `2600-ways-linux-arm64.deb` (Raspberry Pi OS and other Debian-based systems)
-or `2600-ways-linux-arm64.AppImage`. You need a 64-bit system; a Raspberry Pi 4 or 5 runs the game
-well. If it stutters, turn **Glow** off in the settings.
+Use the **arm64** files: `2600-ways-linux-arm64.deb` (Raspberry Pi OS and other Debian-based systems),
+`2600-ways-linux-arm64.rpm` (Fedora and others) or `2600-ways-linux-arm64.AppImage`. You need a 64-bit
+system and a Raspberry Pi 4 or 5. If it stutters, turn **Glow** off in the settings.
 
 ---
 

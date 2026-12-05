@@ -58,7 +58,6 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
       - run: npm ci
-        env: { ELECTRON_SKIP_BINARY_DOWNLOAD: '1' }
       - run: npm run build
       - run: npm i --no-save playwright && npx playwright install --with-deps chromium
       - name: Smoke, mechanics and menu tests
@@ -70,7 +69,7 @@ jobs:
           node tests/modes.mjs http://localhost:8123/
           node tests/bots.mjs http://localhost:8123/
       - name: Controller and Steam unit tests
-        run: node tests/gamepads.mjs && node tests/steam.cjs
+        run: node tests/gamepads.mjs
 
   web:
     needs: version
@@ -80,7 +79,6 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
       - run: npm ci
-        env: { ELECTRON_SKIP_BINARY_DOWNLOAD: '1' }
       - run: npm version --no-git-tag-version --allow-same-version ${{ needs.version.outputs.version }}
       - run: npm run build
       - name: Package
@@ -220,7 +218,6 @@ jobs:
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '21' }
       - run: npm ci
-        env: { ELECTRON_SKIP_BINARY_DOWNLOAD: '1' }
       - run: npm version --no-git-tag-version --allow-same-version ${{ needs.version.outputs.version }}
       - run: npm run build
       - name: Create the Android project

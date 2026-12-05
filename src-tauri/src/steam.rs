@@ -1,5 +1,5 @@
 // Steam integration for the desktop app: detect a Steam launch, and add the game to the Steam
-// library as a non-Steam game (with artwork). A port of electron/steam.js. GPL-3.0-or-later.
+// library as a non-Steam game (with artwork). GPL-3.0-or-later.
 use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -225,6 +225,18 @@ pub struct AddResult {
     pub message: String,
 }
 
+// Steam artwork built into the program, for packages without a resource folder.
+fn embedded_art(name: &str) -> Option<&'static [u8]> {
+    Some(match name {
+        "capsule.png" => include_bytes!("../../assets/steam/capsule.png"),
+        "wide.png" => include_bytes!("../../assets/steam/wide.png"),
+        "hero.png" => include_bytes!("../../assets/steam/hero.png"),
+        "logo.png" => include_bytes!("../../assets/steam/logo.png"),
+        "icon.png" => include_bytes!("../../assets/steam/icon.png"),
+        _ => return None,
+    })
+}
+
 pub struct Art {
     pub dir: PathBuf, // holds capsule.png, wide.png, hero.png, logo.png, icon.png
 }
@@ -272,7 +284,9 @@ pub fn add_to_steam(exe: &str, art: &Art, roots: Option<Vec<PathBuf>>, force: bo
             let copy = |src: &str, name: String| -> String {
                 let from = art.dir.join(src);
                 let to = grid.join(name);
-                if from.exists() && fs::copy(&from, &to).is_ok() { to.to_string_lossy().to_string() } else { String::new() }
+                // The portable .exe and the .tar.gz carry no resource folder: fall back to the built-in copy.
+                let ok = if from.exists() { fs::copy(&from, &to).is_ok() } else { embedded_art(src).is_some_and(|b| fs::write(&to, b).is_ok()) };
+                if ok { to.to_string_lossy().to_string() } else { String::new() }
             };
             copy("capsule.png", format!("{id}p.png"));
             copy("wide.png", format!("{id}.png"));
@@ -376,7 +390,44 @@ mod tests {
         let Some(Vdf::Int(id)) = mine.get("appid") else { panic!() };
         assert_eq!(*id, shortcut_app_id(&format!("\"{exe}\""), APP_NAME));
         assert!(cfg.join(format!("grid/{id}p.png")).exists());
-        assert_eq!(add_to_steam(&exe, &art, Some(vec![root]), true).status, "already");
+        assert_eq!(add_to_steam(&exe, &art, Some(vec![root.clone()]), true).status, "already");
+        // No resource folder (portable .exe, .tar.gz): the built-in artwork is used.
+        fs::remove_dir_all(cfg.join("grid")).unwrap();
+        let none = Art { dir: home.join("no-such-folder") };
+        assert_eq!(add_to_steam(&exe, &none, Some(vec![root.clone()]), true).status, "already");
+        assert!(cfg.join(format!("grid/{id}p.png")).exists());
+        assert!(cfg.join(format!("grid/{id}_icon.png")).exists());
+        assert!(cfg.join("shortcuts.vdf.bak-2600ways").exists());
+
+        // The player sets launch options, then the AppImage moves: updated, same id, options kept.
+        let mut d = read_vdf(&fs::read(cfg.join("shortcuts.vdf")).unwrap()).unwrap();
+        if let Vdf::Map(top) = &mut d {
+            if let Vdf::Map(list) = &mut top[0].1 {
+                if let Vdf::Map(e) = &mut list[1].1 {
+                    for (k, v) in e.iter_mut() {
+                        if k == "LaunchOptions" { *v = Vdf::Str("--windowed".into()); }
+                    }
+                }
+            }
+        }
+        fs::write(cfg.join("shortcuts.vdf"), write_vdf(&d)).unwrap();
+        let moved = format!("{exe}2");
+        let r = add_to_steam(&moved, &art, Some(vec![root.clone()]), true);
+        assert_eq!(r.status, "updated", "{r:?}");
+        let d2 = read_vdf(&fs::read(cfg.join("shortcuts.vdf")).unwrap()).unwrap();
+        let list = d2.get("shortcuts").unwrap();
+        let mine = list.get("1").unwrap();
+        assert!(list.get("2").is_none(), "no duplicate entry");
+        assert_eq!(mine.str_of("LaunchOptions"), "--windowed");
+        assert_eq!(mine.str_of("Exe"), format!("\"{moved}\""));
+        assert!(matches!(mine.get("appid"), Some(Vdf::Int(x)) if x == id));
+
+        // No Steam at all.
+        assert_eq!(add_to_steam(&exe, &art, Some(vec![]), true).status, "no-steam");
+
+        // A second account with no shortcuts.vdf yet: both accounts get the game.
+        fs::create_dir_all(root.join("userdata/999")).unwrap();
+        assert_eq!(add_to_steam(&exe, &art, Some(vec![root.clone()]), true).accounts, 2);
         fs::remove_dir_all(home).ok();
     }
 }

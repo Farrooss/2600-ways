@@ -58,7 +58,7 @@ fn main() {
                 println!("{}", r.message);
                 std::process::exit(if matches!(r.status, "added" | "updated" | "already") { 0 } else { 1 });
             }
-            // The same small bridge the Electron preload gave the game page (window.w2600Desktop).
+            // A small bridge for the game page (window.w2600Desktop).
             let info = format!(
                 r#"{{"platform":"{}","steam":{{"launched":{},"canAdd":{}}}}}"#,
                 platform(),

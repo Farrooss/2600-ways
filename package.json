@@ -12,7 +12,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "serve": "python3 -m http.server 8123",
-    "test": "node tests/gamepads.mjs && node tests/steam.cjs && node tests/smoke.mjs && node tests/mechanics.mjs",
+    "test": "node tests/gamepads.mjs && node tests/smoke.mjs && node tests/mechanics.mjs",
     "desktop": "npm run build && tauri dev",
     "dist:desktop": "npm run build && tauri build",
     "android": "npm run build && npx cap sync android"
