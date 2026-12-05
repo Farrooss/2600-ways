@@ -68,7 +68,8 @@ The workflow renames the files to stable names (`2600-ways-<os>-<arch>.<ext>`), 
 index.html, css/        page shell
 src/main.js             title, join, hub, pause, game over, HUD, main loop, test hooks
 src/input.js            keyboard zones, gamepads, touch
-src/audio.js            synthesized sound effects
+src/audio.js            synthesized sound effects and the music player (menu loops)
+src/music.js            per-game music: a style per game id, composed into a loop on first play
 src/themes.js           colour themes (every game colour comes from here)
 src/game.js             base class: team lives, respawns, difficulty presets, particles
 src/games/*.js          one file per game, listed in src/games/index.js

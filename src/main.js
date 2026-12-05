@@ -936,8 +936,9 @@ function tick(dt) {
   const solo = scene !== Join && scene !== Title && hs.length === 1 && /^k\d$/.test(hs[0].device) ? hs[0].device : null;
   input.touch.pad = scene === Play && !Play.paused && !!game && !game.over;
   input.poll(solo);
-  // menu music: a lively loop on the title and join screens, a calmer one in the game list
-  audio.music(scene === Title || scene === Join ? 'title' : scene === Hub ? 'menu' : null);
+  // music: a lively loop on the title and join screens, a calmer one in the game list, each game's own tune in play
+  audio.music(scene === Title || scene === Join ? 'title' : scene === Hub ? 'menu'
+    : (scene === Play || scene === Turn) && currentDef && !(game && game.over) ? 'game:' + currentDef.id : null);
   if (Quit.open) { Quit.update(); input.anyKey = false; return; }
   const hk = input.pressedKey('KeyH') || input.pressedKey('F1'), hEdge = hk && !helpKey;
   helpKey = hk;
@@ -1000,6 +1001,7 @@ window.__w2600 = {
   hubSel(i) { Hub.sel = i; Hub.row = 1; },
   get quitOpen() { return Quit.open; },
   get helpOpen() { return Help.open; },
+  get music() { return audio.playing; },
   setTheme(i) { settings.theme = i; },
   setDiff(i) { settings.diff = i; },
   bot: null, // (playerIndex, game, player) => input state, for screenshots and GIFs

@@ -15,8 +15,10 @@ the day's quota and you're out. Computer players get a view too.
 **See a game before you play it.** The game list now plays the selected game by itself in the
 details panel, so you can see what it's like before you pick it.
 
-**Menu music.** The title, join screen and game list have their own (original) chiptune tunes. The
-**Sound** setting now cycles *on*, *no music* and *off*.
+**Music.** The title, join screen and game list have their own (original) chiptune tunes, and now
+**every game has its own tune** in the mood of its genre: a jungle groove, a slow tune for the castle
+quests, a march for the tanks, a night-time synth drive and more. The **Sound** setting cycles *on*,
+*no music* and *off*.
 
 **Quitting and Esc make sense now.** Esc no longer starts the selected game. In the desktop app, press
 **Esc** in the game list and then **Enter** to quit (or use **Quit ✕** at the top right of the game

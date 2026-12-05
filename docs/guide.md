@@ -54,7 +54,7 @@ The row of buttons at the top is the **settings row**: press **up** from the top
 | **Difficulty** | Story, Easy, Normal, Hard or Arcade. See [Difficulty](#difficulty). |
 | **Theme** | Changes every colour in the game. Nine themes, including a light one. See [Themes](#themes). |
 | **Glow** | Soft neon glow around players and effects. Turn it off on slow computers or if you prefer a crisper look. |
-| **Sound** | **on** (effects and menu music), **no music** (effects only) or **off**. The title, join screen and game list each have their own tune; games themselves have only sound effects. |
+| **Sound** | **on** (effects and music), **no music** (effects only) or **off**. The title, join screen and game list each have their own tune, and every game has its own music in the mood of its genre, played a little quieter so the sound effects stay clear. |
 | **Fullscreen** | Switch fullscreen on or off (F11 also works in the desktop app). |
 | **Controls ?** | Shows every player's keys, the gamepad and touch basics, and the keys that work everywhere. **H** (or F1) opens it too, from the title, the join screen and the game list. |
 | **Add to Steam** | Desktop app only: adds the game to your Steam library, with artwork. Quit Steam first. See [Add to Steam](install.md#add-to-steam). |

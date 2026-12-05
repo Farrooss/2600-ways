@@ -1,4 +1,6 @@
-// Synthesized sound effects and menu music (WebAudio, nothing loaded from disk). GPL-3.0-or-later.
+// Synthesized sound effects, menu music and per-game music (src/music.js) (WebAudio, nothing loaded from disk). GPL-3.0-or-later.
+
+import { gameTrack } from './music.js';
 
 let ac = null;
 let master = null;
@@ -33,6 +35,7 @@ export const audio = {
   // Menu music: call every frame with the track that should play ('title', 'menu') or null.
   // Tracks are original loops, written below as note strings and played on the synth.
   musicOn: true,
+  get playing() { return mus.name; },
   music(name) {
     if (!ac || ac.state !== 'running') return;
     const want = this.enabled && this.musicOn ? name : null;
@@ -42,12 +45,13 @@ export const audio = {
       musicBus.gain.cancelScheduledValues(now);
       musicBus.gain.setValueAtTime(musicBus.gain.value, now);
       musicBus.gain.linearRampToValueAtTime(0, now + 0.4);
-      if (want) { mus.track = TRACKS[want]; mus.step = 0; mus.next = now + 0.45; mus.fadeIn = mus.next; }
+      if (want && !trackOf(want)) mus.name = null;
+      else if (want) { mus.track = trackOf(want); mus.step = 0; mus.next = now + 0.45; mus.fadeIn = mus.next; }
     }
     if (!mus.name) return;
     if (mus.fadeIn) {
       musicBus.gain.setValueAtTime(0, mus.fadeIn);
-      musicBus.gain.linearRampToValueAtTime(0.32, mus.fadeIn + 0.6);
+      musicBus.gain.linearRampToValueAtTime(mus.track.gain ?? 0.32, mus.fadeIn + 0.6);
       mus.fadeIn = 0;
     }
     if (mus.next < now - 0.5) mus.next = now + 0.05; // came back from a hidden tab: don't catch up
@@ -135,12 +139,18 @@ function track(bpm, parts) {
 function playStep(T, i, t, dt) {
   const at = (arr) => (arr ? arr[i % arr.length] : 0);
   const lead = at(T.lead), bass = at(T.bass), arp = at(T.arp), dr = at(T.drums);
-  if (lead) tone(t, lead, lead, dt * 1.7, 'square', 0.07, musicBus);
+  if (lead) tone(t, lead, lead, dt * (T.leadLen || 1.7), T.leadWave || 'square', T.leadWave === 'sawtooth' ? 0.05 : 0.07, musicBus);
   if (arp) tone(t, arp, arp, dt * 0.9, 'triangle', 0.08, musicBus);
-  if (bass) tone(t, bass, bass, dt * 1.6, 'triangle', 0.2, musicBus);
+  if (bass) tone(t, bass, bass, dt * (T.drone ? 15 : 1.6), 'triangle', 0.2, musicBus);
   if (dr === 'k') tone(t, 150, 45, 0.12, 'sine', 0.35, musicBus);
   if (dr === 's') noise(t, 0.1, 0.12, 3000, musicBus);
   if (dr === 'h') noise(t, 0.03, 0.05, 8000, musicBus);
+  if (dr === 't') tone(t, 220, 110, 0.12, 'triangle', 0.2, musicBus);
+}
+// 'title', 'menu' or 'game:<id>' (composed on first use)
+function trackOf(name) {
+  if (!TRACKS[name] && name.startsWith('game:')) TRACKS[name] = gameTrack(name.slice(5));
+  return TRACKS[name];
 }
 const bar = (...notes) => notes.join(' ');
 const TRACKS = {

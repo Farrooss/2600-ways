@@ -61,6 +61,11 @@ await dpress('Escape'); expect(await dp.evaluate(() => window.__w2600.scene), 'p
 await dpress('Escape'); expect(await dp.evaluate(() => window.__w2600.scene), 'play', 'desktop: Esc again resumes');
 await dpress('Escape'); await dpress('ArrowDown'); await dpress('ArrowDown'); await dpress('ArrowDown'); await dpress('Enter', 300);
 expect(await dp.evaluate(() => window.__w2600.quitOpen), true, 'desktop: pause menu "Quit the game" asks to quit');
+// Music: menus have their loops, every game its own tune (sound starts after the key presses above).
+const mus = await dp.evaluate(async () => { const w = window.__w2600, bad = [];
+  for (const id of w.games) { w.start(id, ['k1']); await new Promise((f) => setTimeout(f, 80)); if (w.music !== 'game:' + id) bad.push(id + '=' + w.music); }
+  w.hub(); await new Promise((f) => setTimeout(f, 80)); return bad.join(' ') + '|' + w.music; });
+expect(mus, '|menu', 'music: each game plays its own tune, the game list its menu loop');
 expect(errors.length, 0, 'no page errors');
 await browser.close();
 if (fails.length) process.exit(1);

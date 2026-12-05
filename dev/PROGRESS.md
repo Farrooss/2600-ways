@@ -33,6 +33,12 @@ Read this first when you pick the project up. Update it at the end of every work
 - **Menu music** (src/audio.js `audio.music(name)`, called every tick): two original loops written as
   note strings, 'title' (title + join) and 'menu' (hub), on their own gain bus with fades. Sound setting
   cycles on / no music / off (`settings.music`). Untested by ear in the cloud session: needs a listen.
+- **Game music** (after v0.4.0 was dispatched; for v0.4.1): src/music.js has a STYLES entry per game id
+  (tempo, key, scale, 4-bar chord progression, bass/arp/drum patterns, lead density and wave). `gameTrack(id)`
+  composes an 8-bar loop with a seeded motif (same tune every time); audio.js plays it as `'game:<id>'`
+  at gain 0.2 (menus 0.32) during Play and Turn, off on game over. All tunes are original, in the genre's
+  mood; never copy a real game's tune. tests/flow.mjs checks each game switches to its own track
+  (`__w2600.music`). A new game needs a STYLES entry or it plays silently. Needs a listen too.
 - **Controls help** (`Help`, H/F1 or the settings row's "Controls ?"): a drawn keyboard with each
   player's keys in their colour. The settings row shrinks its text when it would overflow.
 - tools/capture.mjs `menus` re-makes only the menu pictures (now incl. controls-help.png).
