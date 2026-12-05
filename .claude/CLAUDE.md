@@ -17,7 +17,8 @@ A 20-game arcade collection, vanilla JS + Canvas 2D, no runtime dependencies. Re
 - Give every game a computer player (`bot(g, p, m)` in its def, see dev/BUILDING.md "Computer players")
   unless its genre can't sensibly have one (the adventure games don't); tests/bots.mjs lists those.
 - Gamepads go through `src/gamepads.js` (Steam Input: use only Steam's virtual pads when present).
-  Steam library support lives in `electron/steam.js`; keep tests/gamepads.mjs and tests/steam.cjs passing.
+  The desktop app is Tauri (`src-tauri/`, see dev/TAURI.md); Add to Steam lives in `src-tauri/src/steam.rs`.
+  Keep tests/gamepads.mjs and the Rust tests (`cargo test --manifest-path src-tauri/Cargo.toml`) passing.
 - Logical screen is 640x360; the HUD takes the top 22 px (`TOP`).
 - Dev: `npm run serve` (source, ES modules). Build: `npm run build` → `dist/`.
 - Test before pushing: serve `dist/` on :8123 and run
