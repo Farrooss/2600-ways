@@ -191,38 +191,116 @@ class VoltMaze extends Game {
     }
   }
   draw(g) {
-    const P = this.pal;
-    const flick = Math.floor(this.t * 20) % 7 === 0;
-    g.glow(P.blue, 8);
-    for (const w of this.walls) g.rect(w.x, w.y, w.w, w.h, flick ? P.cyan : P.blue);
-    g.noGlow();
-    for (const r of this.robots) {
-      const blink = Math.floor(this.t * 6 + r.x) % 2;
-      g.rect(r.x - 6, r.y - 9, 12, 8, P.yellow);
-      g.rect(r.x - 4, r.y - 7, 8, 2, blink ? P.red : P.bg);
-      g.rect(r.x - 4, r.y - 1, 8, 6, P.yellow);
-      const step = r.vx || r.vy ? (Math.floor(this.t * 6 + r.x) % 2 ? 1 : -1) : 0;
-      g.rect(r.x - 6, r.y + 5, 4, step > 0 ? 3 : 5, P.yellow); g.rect(r.x + 2, r.y + 5, 4, step < 0 ? 3 : 5, P.yellow);
+    const P = this.pal, C = this.C, t = this.t, ctx = g.ctx;
+    // floor: dark tiles inside the room, with open doors marked by pulsing arrows
+    g.rect(X0, Y0, X1 - X0, Y1 - Y0, C.floor);
+    for (let x = X0 + 30; x < X1; x += 30) g.rect(x, Y0, 1, Y1 - Y0, P.bg);
+    for (let y = Y0 + 30; y < Y1; y += 30) g.rect(X0, y, X1 - X0, 1, P.bg);
+    const clear = !this.robots.length, pulse = 0.35 + 0.3 * Math.sin(t * 5);
+    g.alpha(clear ? 0.6 + 0.4 * Math.sin(t * 8) : pulse);
+    const arrow = P.fg, my = (Y0 + Y1) / 2;
+    for (const d of ['n', 's', 'e', 'w']) {
+      if (d === this.from) continue;
+      for (let k = 0; k < 2; k++) {
+        const o = 4 + k * 7;
+        if (d === 'w') g.poly([X0 + 2 - o, my - 5, X0 - 3 - o, my, X0 + 2 - o, my + 5], arrow, true, 1.5);
+        if (d === 'e') g.poly([X1 - 2 + o, my - 5, X1 + 3 + o, my, X1 - 2 + o, my + 5], arrow, true, 1.5);
+        if (d === 'n') g.poly([314, Y0 + 2 - o, 320, Y0 - 3 - o, 326, Y0 + 2 - o], arrow, true, 1.5);
+        if (d === 's') g.poly([314, Y1 + 4 + o, 320, Y1 + 9 + o, 326, Y1 + 4 + o], arrow, true, 1.5);
+      }
     }
-    for (const s of this.shots) g.line(s.x, s.y, s.x - s.vx * 0.02, s.y - s.vy * 0.02, s.owner.color, 2);
-    for (const s of this.rshots) g.line(s.x, s.y, s.x - s.vx * 0.03, s.y - s.vy * 0.03, P.orange, 2);
+    g.alpha(1);
+    // electrified walls: dark casing, a live core that hums, and sparks running along it
+    const flick = Math.floor(t * 20) % 7 === 0;
+    for (const w of this.walls) g.rect(w.x - 1, w.y - 1, w.w + 2, w.h + 2, C.wall);
+    g.glow(C.core, 8);
+    for (const w of this.walls) {
+      if (w.w > w.h) g.rect(w.x, w.y + w.h / 2 - 1, w.w, 2, flick ? C.hot : C.core);
+      else g.rect(w.x + w.w / 2 - 1, w.y, 2, w.h, flick ? C.hot : C.core);
+    }
+    g.glow(C.spark, 6);
+    for (let i = 0; i < this.walls.length; i++) {
+      const w = this.walls[i], long = Math.max(w.w, w.h), hz = w.w > w.h;
+      const s = ((t * 140 + i * 97) % (long + 40)) - 20;
+      if (s < 0 || s > long) continue;
+      const cx = hz ? w.x + s : w.x + w.w / 2, cy = hz ? w.y + w.h / 2 : w.y + s, j = (Math.floor(t * 30) % 2) * 2 - 1;
+      if (hz) g.poly([cx - 6, cy, cx - 2, cy - 3 * j, cx + 2, cy + 3 * j, cx + 6, cy], C.spark, true, 1.5);
+      else g.poly([cx, cy - 6, cx - 3 * j, cy - 2, cx + 3 * j, cy + 2, cx, cy + 6], C.spark, true, 1.5);
+    }
+    g.noGlow();
+    // robots: boxy walkers with a scanning eye and an antenna
+    for (const r of this.robots) {
+      const ph = Math.floor(t * 6 + r.x) % 2, step = r.vx || r.vy ? (ph ? 1 : -1) : 0;
+      const bob = step ? (ph ? 0 : 1) : 0, y = r.y + bob;
+      g.line(r.x, y - 9, r.x, y - 13, C.botDark, 1);
+      g.rect(r.x - 1, y - 14, 2, 2, ph ? C.eye : C.bot);
+      g.rect(r.x - 6, y - 9, 12, 8, C.bot);
+      g.rect(r.x - 5, y - 7, 10, 3, P.bg);
+      const ex = r.vx ? (r.vx > 0 ? 2 : -4) : Math.round(Math.sin(t * 3 + r.y) * 3) - 1;
+      g.glow(C.eye, 5); g.rect(r.x + ex, y - 7, 2, 3, C.eye); g.noGlow();
+      g.rect(r.x - 5, y - 1, 10, 6, C.botDark);
+      g.rect(r.x - 3, y, 6, 1, C.bot); g.rect(r.x - 3, y + 2, 6, 1, C.bot);
+      g.rect(r.x - 8, y - 1, 2, 4 + bob, C.bot); g.rect(r.x + 6, y - 1, 2, 5 - bob, C.bot);
+      g.rect(r.x - 6, r.y + 5, 4, step > 0 ? 3 : 5, C.bot); g.rect(r.x + 2, r.y + 5, 4, step < 0 ? 3 : 5, C.bot);
+    }
+    // shots: players fire bolts in their own colour, robots fire pink pulses
+    for (const s of this.shots) {
+      g.glow(s.owner.color, 6);
+      g.line(s.x, s.y, s.x - s.vx * 0.025, s.y - s.vy * 0.025, s.owner.color, 2);
+      g.rect(s.x - 1.5, s.y - 1.5, 3, 3, s.owner.color);
+    }
+    g.glow(C.shot, 6);
+    for (const s of this.rshots) {
+      const n = Math.hypot(s.vx, s.vy) || 1, ux = s.vx / n, uy = s.vy / n, w = Math.sin(t * 40) * 2;
+      g.line(s.x, s.y, s.x - ux * 5 - uy * w, s.y - uy * 5 + ux * w, C.shot, 2);
+      g.line(s.x - ux * 5 - uy * w, s.y - uy * 5 + ux * w, s.x - ux * 10, s.y - uy * 10, C.shot, 2);
+    }
+    g.noGlow();
+    // blasts
+    for (const b of this.booms) {
+      const k = b.t / 0.35;
+      g.alpha(1 - k);
+      g.ring(b.x, b.y, (4 + 14 * k) * b.size, C.spark, 2);
+      if (k < 0.4) g.circle(b.x, b.y, 5 * b.size * (1 - k), P.fg);
+    }
+    g.alpha(1);
+    // the grinner: a bouncing ball with a wide grin and a shadow on the floor
     const gr = this.grinner;
     if (gr) {
-      const y = gr.y - Math.abs(Math.sin(gr.ph)) * 10;
-      g.glow(P.yellow, 12);
-      g.circle(gr.x, y, 10, P.yellow);
+      const hop = Math.abs(Math.sin(gr.ph)), y = gr.y - hop * 10, sq = hop < 0.15 ? 1.5 : 0;
+      g.alpha(0.35);
+      ctx.fillStyle = P.bg; ctx.beginPath(); ctx.ellipse(gr.x, gr.y + 9, 10 - hop * 3, 3, 0, 0, Math.PI * 2); ctx.fill();
+      g.alpha(1);
+      g.glow(C.grin, 14);
+      ctx.fillStyle = C.grin; ctx.beginPath(); ctx.ellipse(gr.x, y + sq / 2, 10 + sq, 10 - sq, 0, 0, Math.PI * 2); ctx.fill();
       g.noGlow();
-      g.rect(gr.x - 5, y - 4, 3, 3, P.bg); g.rect(gr.x + 2, y - 4, 3, 3, P.bg);
-      g.rect(gr.x - 5, y + 3, 10, 2, P.bg);
+      g.ring(gr.x, y, 9, C.grinRim, 1.5);
+      if (gr.stun > 0) {
+        g.line(gr.x - 6, y - 6, gr.x - 2, y - 2, P.bg, 1.5); g.line(gr.x - 2, y - 6, gr.x - 6, y - 2, P.bg, 1.5);
+        g.line(gr.x + 2, y - 6, gr.x + 6, y - 2, P.bg, 1.5); g.line(gr.x + 6, y - 6, gr.x + 2, y - 2, P.bg, 1.5);
+        for (let k = 0; k < 3; k++) { const a = t * 6 + k * 2.1; g.rect(gr.x + Math.cos(a) * 12 - 1, y - 13 + Math.sin(a) * 3, 2, 2, P.fg); }
+      } else {
+        g.rect(gr.x - 6, y - 6, 4, 4, P.bg); g.rect(gr.x + 2, y - 6, 4, 4, P.bg);
+        g.rect(gr.x - 5, y - 5, 1, 1, P.fg); g.rect(gr.x + 3, y - 5, 1, 1, P.fg);
+      }
+      ctx.strokeStyle = P.bg; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(gr.x, y - 1, 6, 0.35, Math.PI - 0.35); ctx.stroke();
+      for (let k = -1; k <= 1; k++) g.rect(gr.x + k * 3 - 0.5, y + 3.5, 1, 2, P.bg);
     }
+    // players: little helmeted runners holding a blaster the way they face
     for (const p of this.players) {
       if (this.hidden(p)) continue;
-      g.glow(p.color, 8);
-      g.circle(p.x, p.y - 7, 3, p.color);
-      g.rect(p.x - 3, p.y - 4, 6, 8, p.color);
-      const pi = p.input || {}, walk = (pi.x || pi.y) && !pi.a ? (Math.floor(this.t * 10) % 2 ? 1 : -1) : 0; // legs take turns
-      g.rect(p.x - 4, p.y + 4, 3, walk > 0 ? 3 : 5, p.color); g.rect(p.x + 1, p.y + 4, 3, walk < 0 ? 3 : 5, p.color);
-      g.rect(p.x + p.fx * 5 - 1, p.y - 3 + p.fy * 3, 3, 3, p.color);
+      const pi = p.input || {}, walk = (pi.x || pi.y) && !pi.a ? (Math.floor(t * 10) % 2 ? 1 : -1) : 0; // legs take turns
+      const c = p.color, lite = mix(c, P.fg, 0.45);
+      g.glow(c, 8);
+      g.circle(p.x, p.y - 7, 3.2, c);
+      g.rect(p.x - 3, p.y - 4, 6, 8, c);
+      g.rect(p.x - 4, p.y + 4, 3, walk > 0 ? 3 : 5, c); g.rect(p.x + 1, p.y + 4, 3, walk < 0 ? 3 : 5, c);
+      g.noGlow();
+      g.rect(p.x - 1 + p.fx * 1.5, p.y - 8 + Math.max(0, p.fy), 3, 2, P.bg); // visor
+      g.rect(p.x - 2, p.y - 3, 4, 1, lite); // belt of light
+      const gx = p.x + p.fx * 5, gy = p.y - 2 + p.fy * 3;
+      g.line(p.x + p.fx * 2, p.y - 2 + p.fy, gx + p.fx * 2, gy + p.fy * 2, lite, 2.5);
+      if (pi.a && p.cool > 0.17) { g.glow(c, 10); g.circle(gx + p.fx * 4, gy + p.fy * 4, 3, lite); g.noGlow(); }
     }
     g.noGlow();
   }

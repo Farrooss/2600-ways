@@ -62,7 +62,8 @@ class FourWalls extends Game {
   }
   serve(p) {
     this.balls = this.balls.filter((b) => b.held !== p);
-    this.balls.push({ x: 0, y: 0, vx: 0, vy: 0, held: p, owner: p });
+    // co-op team: a new ball sits on the paddle for a moment before it can go, and starts slower
+    this.balls.push({ x: 0, y: 0, vx: 0, vy: 0, held: p, owner: p, wait: this.ramp ? 1.5 : 0 });
   }
   // co-op ramp: how many balls may be in play now, and serve the next one in turn
   allowance() { return Math.min(this.n, 1 + Math.floor(this.ballT / this.gap)); }
@@ -112,8 +113,9 @@ class FourWalls extends Game {
         if (p.side === 1) { b.x = p.pos; b.y = r.y + r.h + 6; }
         if (p.side === 2) { b.x = r.x + r.w + 6; b.y = p.pos; }
         if (p.side === 3) { b.x = r.x - 6; b.y = p.pos; }
+        if (b.wait > 0) { b.wait -= dt; p.autoT = 0; continue; }
         if (p.input.ap || p.autoT > 3) {
-          const sp = this.speed();
+          const sp = this.speed() * (this.ramp ? 0.75 : 1);
           const dirs = [[0.4, -1], [0.4, 1], [1, 0.4], [-1, 0.4]][p.side];
           const m = Math.hypot(dirs[0], dirs[1]);
           b.vx = (dirs[0] / m) * sp * (this.r() < 0.5 && p.side < 2 ? -1 : 1);
@@ -177,7 +179,7 @@ class FourWalls extends Game {
       if (p.out) continue;
       const r = this.paddleRect(p);
       if (b.x > r.x - 4 && b.x < r.x + r.w + 4 && b.y > r.y - 4 && b.y < r.y + r.h + 4) {
-        const sp = Math.min(this.speed() * 1.6, Math.hypot(b.vx, b.vy) * 1.02);
+        const sp = Math.min(this.speed() * 1.6, Math.max(this.speed(), Math.hypot(b.vx, b.vy) * 1.02));
         let off, ang;
         if (p.side < 2) {
           off = clamp((b.x - p.pos) / (r.w / 2), -1, 1);
