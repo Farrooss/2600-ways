@@ -4,12 +4,10 @@
   "Jump with A (or up) over logs, fires and snakes.",
   "At a tar pit, jump into the swinging vine to grab it. Ride it across, let go with A or down, and pick up the treasure."
  ],
- "keep-of-keys": [
-  "Walk off any edge of a room to go to the next one. The whole team moves together.",
-  "Walk over an item to pick it up. Each player carries one item; B puts it down again.",
-  "Carry a key into the gate of the keep of the same colour. The gate opens; walk in.",
-  "Dragons bite. Hold the sword and touch a dragon with it to slay it.",
-  "Find the grail in the black keep and carry it into your golden keep to win."
+ "firefly-hedge": [
+  "Fly along the paths and gather every drop of dew. Press a direction early: your firefly turns at the next opening.",
+  "Spiders creep out of the web and hunt you. Eat a moonflower: for a few seconds they turn pale and flee, and you can catch them for 200, 400, 800 and 1,600 points.",
+  "The side tunnels lead round to the other edge of the garden."
  ],
  "fuel-river": [
   "Steer left and right up the river and keep off the banks. Up speeds the squad up, down slows it.",
@@ -68,12 +66,11 @@
   "A fires the way you are moving. Shoot the soldiers before they shoot you.",
   "B throws a grenade over trees and rocks. Grenades take out gun turrets and break open prisoner cages."
  ],
- "keep-of-keys-2": [
-  "Walk off any edge of a room to go to the next one. The whole team moves together.",
-  "Walk over an item to pick it up. Each player carries one item; B puts it down again.",
-  "Some halls are dark: you only see what is close to you. Stay together to see more.",
-  "The magpie steals items, even from your hands. Touch it to make it drop what it carries.",
-  "Three keeps this time: the white key opens the white keep, where the black key waits. The grail still goes home to the golden keep."
+ "firefly-hedge-2": [
+  "Fly along the paths and gather every drop of dew. Press a direction early: your firefly turns at the next opening.",
+  "Spiders creep out of the web and hunt you. Eat a moonflower: for a few seconds they turn pale and flee, and you can catch them for 200, 400, 800 and 1,600 points.",
+  "Four gardens: a new one comes on gardens 3, 6 and 9, and the spiders leave the web sooner and never rest.",
+  "A beetle wanders in through a side tunnel carrying a berry. Catch it before it leaves for a big bonus."
  ],
  "apex-gp": [
   "Hold A (or right) to speed up, B (or left) to brake. Up and down change lanes.",

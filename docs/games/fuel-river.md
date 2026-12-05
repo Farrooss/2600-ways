@@ -109,4 +109,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-← [Keep of Keys](keep-of-keys.md) · [All games](README.md) · [Descent Wave](descent-wave.md) →
+← [Firefly Hedge](firefly-hedge.md) · [All games](README.md) · [Descent Wave](descent-wave.md) →

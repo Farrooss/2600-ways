@@ -103,4 +103,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-← [Keep of Keys II](keep-of-keys-2.md) · [All games](README.md) · [Night Drive](night-drive.md) →
+← [Firefly Hedge II](firefly-hedge-2.md) · [All games](README.md) · [Night Drive](night-drive.md) →

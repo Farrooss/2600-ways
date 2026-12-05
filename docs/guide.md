@@ -95,7 +95,7 @@ Every game can be played **together** (co-op). Fifteen games can also be played 
 |---|---|---|---|
 | **Co-op** | 1–4 | One team, one score, one pool of lives. | All 20 |
 | **Versus** | 2–4 | Everyone plays **at the same time**, against each other. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field |
-| **Take turns** | 2–4 | **One full game each**, one after another. Highest score wins. | Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker |
+| **Take turns** | 2–4 | **One full game each**, one after another. Highest score wins. | Firefly Hedge, Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Firefly Hedge II |
 | **Split screen** | 2–4 | The screen splits into **a view for each player**; everyone races on their own. | Apex Grand Prix, Night Drive |
 
 When two or more players have joined and you pick a game with a competitive mode, the game asks
@@ -193,13 +193,13 @@ against you, in every mode.
   one computer is a proper match.
 - **Take turns:** a computer's turn starts by itself after a moment (press **A** to start it at once),
   so you can watch it play. Its score counts in the standings, but never as a best score.
-- **The four adventure games** (Vine Runners, Keep of Keys, Keep of Keys II and Shaft Rescue) have no
-  computer players: their puzzles and treasure hunts are for people. If you have added computer
+- **The two adventure games** (Vine Runners and Shaft Rescue) have no computer players: their
+  treasure hunts and rescues are for people. If you have added computer
   players they sit those games out, and the game list says so.
 
 | Has computer players | No computer players |
 |---|---|
-| Fuel River, Descent Wave, Skyguard, Drift Field, Iron Yard, Fuse Catch, Four Walls, Maze Dash, Floe Builder, Jungle Strike, Apex Grand Prix, Night Drive, Crossing Rush, Volt Maze, Rink Rally, Hive Breaker | Vine Runners, Keep of Keys, Keep of Keys II, Shaft Rescue |
+| Firefly Hedge, Fuel River, Descent Wave, Skyguard, Drift Field, Iron Yard, Fuse Catch, Four Walls, Maze Dash, Floe Builder, Jungle Strike, Firefly Hedge II, Apex Grand Prix, Night Drive, Crossing Rush, Volt Maze, Rink Rally, Hive Breaker | Vine Runners, Shaft Rescue |
 
 ---
 

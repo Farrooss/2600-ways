@@ -1,6 +1,6 @@
 // The game list, in hub order. GPL-3.0-or-later.
 import vineRunners from './vine-runners.js';
-import keepOfKeys from './keep-of-keys.js';
+import fireflyHedge from './firefly-hedge.js';
 import fuelRiver from './fuel-river.js';
 import descentWave from './descent-wave.js';
 import skyguard from './skyguard.js';
@@ -12,7 +12,7 @@ import shaftRescue from './shaft-rescue.js';
 import mazeDash from './maze-dash.js';
 import floeBuilder from './floe-builder.js';
 import jungleStrike from './jungle-strike.js';
-import keepOfKeys2 from './keep-of-keys-2.js';
+import fireflyHedge2 from './firefly-hedge-2.js';
 import apexGP from './apex-gp.js';
 import nightDrive from './night-drive.js';
 import crossingRush from './crossing-rush.js';
@@ -21,8 +21,8 @@ import rinkRally from './rink-rally.js';
 import hiveBreaker from './hive-breaker.js';
 
 export const GAMES = [
-  vineRunners, keepOfKeys, fuelRiver, descentWave, skyguard,
+  vineRunners, fireflyHedge, fuelRiver, descentWave, skyguard,
   driftField, ironYard, fuseCatch, fourWalls, shaftRescue,
-  mazeDash, floeBuilder, jungleStrike, keepOfKeys2, apexGP,
+  mazeDash, floeBuilder, jungleStrike, fireflyHedge2, apexGP,
   nightDrive, crossingRush, voltMaze, rinkRally, hiveBreaker,
 ];

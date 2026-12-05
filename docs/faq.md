@@ -15,7 +15,7 @@ Questions about one game are answered on that game's page: see [the games](games
 ## About the game
 
 **What is 2600 Ways to Feel Nostalgic?**
-A collection of 20 arcade-style games, from shooters and racers to castle quests and air hockey. All of
+A collection of 20 arcade-style games, from shooters and racers to maze chases and air hockey. All of
 them are rebuilt from scratch for **1 to 4 players**, with five difficulty levels. Every game can be
 played in **co-op**, and 15 of them also **competitively**: six in **versus** (everyone at once),
 seven by **taking turns** and the two driving games in **split screen** (a view for each player).
@@ -33,7 +33,7 @@ Not at the moment. All multiplayer is **local**: everyone plays on the same scre
 **Can we play against each other?**
 Yes, in 15 games. With two or more players, picking one of them asks how you want to play: **Co-op**,
 **Versus** (Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field) or **Take turns**
-(Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker) or **Split screen**
+(Firefly Hedge, Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Firefly Hedge II) or **Split screen**
 (Apex Grand Prix, Night Drive). See
 [Game modes](guide.md#game-modes). The game list shows each game's modes.
 
@@ -160,21 +160,21 @@ No. The touchscreen is one player. Others can join with Bluetooth or USB control
 
 **Which game should we start with?**
 Good first games for a group: **Fuse Catch**, **Four Walls**, **Rink Rally** and **Night Drive**. They
-are easy to understand and everyone is busy at once. For something deeper, try **Keep of Keys**.
+are easy to understand and everyone is busy at once. For something to master, try **Firefly Hedge**.
 
 **We keep losing. Is it too hard?**
 Try **Easy** or **Story** in the settings row. They slow everything down, add lives and turn on
 assists. With more players there are also more enemies, so a group may prefer one level lower.
 
 **Can I play alone against the computer, or with it?**
-Yes, in sixteen of the twenty games. On *Who is playing?* press **right** to add a computer player (or
+Yes, in eighteen of the twenty games. On *Who is playing?* press **right** to add a computer player (or
 use the **Computer** setting in the game list). Computers play as your team-mates in co-op and as rivals
 in versus and take turns, and they get better as you raise the difficulty. See
 [Computer players](guide.md#computer-players).
 
-**Why don't the computer players join Keep of Keys?**
-The four adventure games (Vine Runners, Keep of Keys, Keep of Keys II and Shaft Rescue) are about
-exploring and puzzles, so they have no computer players. Any you have added sit those games out.
+**Why don't the computer players join Vine Runners?**
+The two adventure games (Vine Runners and Shaft Rescue) are about exploring and rescues, so they have
+no computer players. Any you have added sit those games out.
 
 **What happens when I die?**
 You come back after a moment, blinking and safe for two seconds, as long as the team has lives left.
@@ -183,8 +183,7 @@ When the team runs out, players who die are out for the rest of the game. See
 
 **Do the games end?**
 Most games go on with harder waves, levels or days until the team runs out of lives, so play for the
-best score. **Vine Runners**, **Keep of Keys** and **Keep of Keys II** have an ending: find all the
-treasure, or bring the grail home.
+best score. **Vine Runners** has an ending: find all the treasure before the clock runs out.
 
 **Why does player 1's colour sometimes look different?**
 Player colours come from the theme: P1 is always that theme's blue, P2 red, P3 green, P4 yellow.

@@ -1,0 +1,509 @@
+// Firefly Hedge — fireflies gather dew in a night-garden hedge maze while spiders hunt them.
+// A moonflower turns the tables for a while. Original game; the gardens are drawn below.
+// GPL-3.0-or-later.
+import { Game } from '../game.js';
+import { Bot } from '../bots.js';
+
+const TX = 16, TY = 21, OX = 8, OY = 23; // tile size and where the garden starts on screen
+const DIRS = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] };
+const BACK = { l: 'r', r: 'l', u: 'd', d: 'u' };
+
+// Left halves of the gardens (column 19 is the middle column; the right half is a mirror).
+// # hedge  . dew  o moonflower  ' ' path  = web wall  - web door  n inside the web  T tunnel  S start
+export const GARDENS = {
+  A: [
+    '####################',
+    '#o.......#..........',
+    '#.#####..#.#######..',
+    '#.#...............#.',
+    '#.#.###.#####.###.#.',
+    '#.....#.......#.....',
+    '###.#.#.#####.#.#=--',
+    '  #.#.....#...#.#=nn',
+    'T.....##..#.###.#=nn',
+    '  #.#...........#===',
+    '###.#.####.####.....',
+    '#.......#....#...#.#',
+    '#.#####.#.##.#.#.#.#',
+    '#o.............#.S..',
+    '####################',
+  ],
+  B: [
+    '####################',
+    '#..o......#.........',
+    '#.####.##.#.######.#',
+    '#.#.......#......#.#',
+    '#.#.#####.###.##.#.#',
+    '#.....#.............',
+    '#.###.#.#######.#=--',
+    'T...#.#...#...#.#=nn',
+    '###.#.###.#.#.#.#=nn',
+    'T.....#.....#...#===',
+    '#.###.#.#####.#.....',
+    '#.#.....#...#.#.##.#',
+    '#.#.###.#.#.#.#....#',
+    '#o........#...#..S..',
+    '####################',
+  ],
+  C: [
+    '####################',
+    '#....#....o.........',
+    '#.##.#.######.##.##.',
+    '#.#..............#..',
+    '#.#.####.####.##.#.#',
+    '#...#...............',
+    '###.#.##.####.##.=--',
+    'T.....#....#...#.=nn',
+    '###.#.#.##.#.#.#.=nn',
+    '#...#...#....#...===',
+    '#.#####.#.####.#....',
+    '#o..............#.#.',
+    '#.####.#.######.#.#.',
+    '#......#........#S..',
+    '####################',
+  ],
+  D: [
+    '####################',
+    '#o.............#....',
+    '#.###.#.#.####.#.##.',
+    '#.#...#.#....#......',
+    '#.#.###.####.#.####.',
+    '#..............#....',
+    '#.#####.##.###.#.=--',
+    'T.#.........#....=nn',
+    '#.#.#.#####.#.##.=nn',
+    'T...#.......#....===',
+    '#.#.#.####.##.#.....',
+    '#.#...#......o#.#.#.',
+    '#.###.#.####.##.#.#.',
+    '#...............#S..',
+    '####################',
+  ],
+};
+
+// Hedge colour per garden, from the theme palette.
+const HEDGE = { A: 'green', B: 'orange', C: 'purple', D: 'blue' };
+const SPIDERS = ['purple', 'orange', 'cyan', 'pink'];
+const CHAIN = [200, 400, 800, 1600];
+
+export class HedgeGame extends Game {
+  constructor(s, variant = 1) {
+    super(s);
+    this.variant2 = variant === 2;
+    this.levelLabel = 'GARDEN';
+    this.newGarden(1);
+  }
+  gardenFor(level) {
+    if (!this.variant2) return 'A';
+    if (level <= 2) return 'B';
+    if (level <= 5) return 'C';
+    if (level <= 8) return 'D';
+    return ['B', 'C', 'D'][Math.floor((level - 9) / 3) % 3];
+  }
+  newGarden(level) {
+    this.level = level;
+    this.garden = this.gardenFor(level);
+    const rows = GARDENS[this.garden].map((r) => r + r.slice(0, 19).split('').reverse().join(''));
+    this.th = rows.length; this.tw = rows[0].length;
+    this.tiles = []; this.dew = []; this.starts = []; this.nest = []; this.tunnelRows = new Set();
+    this.dewLeft = 0;
+    for (let y = 0; y < this.th; y++) {
+      const tr = [], dr = [];
+      for (let x = 0; x < this.tw; x++) {
+        const c = rows[y][x];
+        tr.push(c === '#' ? 1 : c === '=' ? 2 : c === '-' ? 3 : c === 'n' ? 4 : 0);
+        dr.push(c === '.' ? 1 : c === 'o' ? 2 : 0);
+        if (c === '.' || c === 'o') this.dewLeft++;
+        if (c === 'S') this.starts.push(x);
+        if (c === 'n') this.nest.push({ x, y });
+        if (c === 'T') this.tunnelRows.add(y);
+        if (c === 'S') this.startRow = y;
+      }
+      this.tiles.push(tr); this.dew.push(dr);
+    }
+    this.dewTotal = this.dewLeft;
+    this.eaten = 0;
+    // the web: its door row, and the open square just above the door where spiders come out
+    this.doorY = this.tiles.findIndex((r) => r.includes(3));
+    this.outX = Math.floor(this.tw / 2); this.outY = this.doorY - 1;
+    const nc = this.nest[Math.floor(this.nest.length / 2)];
+    this.nestC = { x: nc.x, y: nc.y };
+    this.homeDist = Bot.bfs(this.tw, this.th, (x, y) => this.tiles[y][x] !== 1 && this.tiles[y][x] !== 2, nc.x, nc.y);
+    const corners = [{ x: 1, y: 1 }, { x: this.tw - 2, y: 1 }, { x: 1, y: this.th - 2 }, { x: this.tw - 2, y: this.th - 2 }];
+    const ns = Math.min(4, Math.max(2, Math.round((2 + Math.min(2, Math.floor(level / 2))) * Math.sqrt(this.diff.density))));
+    this.spiders = [];
+    for (let i = 0; i < ns; i++) {
+      const home = this.nest[(i * 2) % this.nest.length];
+      this.spiders.push({ kind: i, color: SPIDERS[i], gx: home.x, gy: home.y, dir: null, state: 'nest', wait: 1.5 + i * (this.variant2 ? 2.2 : 3), corner: corners[i], bob: i });
+    }
+    this.scareT = 0; this.chain = 0;
+    this.huntClock = 0;
+    this.berry = null; this.berriesShown = 0;
+    this.beetle = null; this.beetleT = this.variant2 ? 10 + this.r() * 8 : 1e9;
+    this.clearT = 0;
+    this.freeze = 1.6; // everybody holds still for a moment at the start of a garden
+    this.dewSfx = 0;
+    for (const p of this.players) if (!p.out) { p.dead = false; this.spawn(p); p.inv = 1; }
+    this.say('GARDEN ' + level + (this.variant2 && level > 1 && this.garden !== this.gardenFor(level - 1) ? ' — A NEW GARDEN' : ''), 1.6);
+  }
+  spawn(p) {
+    const xs = [this.starts[0], this.starts[1], this.starts[0] + 1, this.starts[1] - 1];
+    p.gx = xs[p.i % 4]; p.gy = this.startRow; p.dir = null; p.want = p.i % 2 ? 'r' : 'l';
+    this.sync(p);
+  }
+  sync(m) { m.x = OX + m.gx * TX + TX / 2; m.y = OY + m.gy * TY + TY / 2; }
+  wrapX(x) { return ((x % this.tw) + this.tw) % this.tw; }
+  // can a mover enter this square? Fireflies keep to the paths; spiders may use the web door.
+  open(x, y, spider = false) {
+    if (y < 0 || y >= this.th) return false;
+    if (x < 0 || x >= this.tw) { if (!this.tunnelRows.has(y)) return false; x = this.wrapX(x); }
+    const t = this.tiles[y][x];
+    return t === 0 || (spider && (t === 3 || t === 4));
+  }
+  // Grid movement: turns only on square centres; reversing is allowed at any time.
+  stepMover(m, want, speed, dt, spider = false) {
+    let left = speed * dt;
+    for (let guard = 0; left > 1e-9 && guard < 8; guard++) {
+      const cx = Math.round(m.gx), cy = Math.round(m.gy);
+      if (Math.abs(m.gx - cx) < 1e-6 && Math.abs(m.gy - cy) < 1e-6) {
+        m.gx = cx; m.gy = cy;
+        if (want && this.open(cx + DIRS[want][0], cy + DIRS[want][1], spider)) m.dir = want;
+        if (!m.dir || !this.open(cx + DIRS[m.dir][0], cy + DIRS[m.dir][1], spider)) { m.dir = null; return; }
+      } else if (want && m.dir && want === BACK[m.dir]) m.dir = want;
+      const [dx, dy] = DIRS[m.dir];
+      const tx = dx > 0 ? Math.floor(m.gx + 1e-6) + 1 : dx < 0 ? Math.ceil(m.gx - 1e-6) - 1 : m.gx;
+      const ty = dy > 0 ? Math.floor(m.gy + 1e-6) + 1 : dy < 0 ? Math.ceil(m.gy - 1e-6) - 1 : m.gy;
+      const d = Math.abs(tx - m.gx) + Math.abs(ty - m.gy);
+      const mv = Math.min(d, left);
+      m.gx += dx * mv; m.gy += dy * mv; left -= mv;
+      if (mv === d) { m.gx = Math.round(m.gx); m.gy = Math.round(m.gy); }
+      // through a side tunnel to the other edge
+      if (m.gx < -0.5) m.gx += this.tw;
+      if (m.gx > this.tw - 0.5) m.gx -= this.tw;
+    }
+  }
+  gap(a, b) { const dx = Math.abs(a.gx - b.gx); return Math.hypot(Math.min(dx, this.tw - dx), a.gy - b.gy); }
+  inTunnel(m) { return this.tunnelRows.has(Math.round(m.gy)) && (m.gx < 4 || m.gx > this.tw - 5); }
+  hunting() { return this.huntClock % 27 >= 7; } // 7 s of rest (spiders go to their corners), 20 s of hunting
+  spiderTarget(s, targets) {
+    if (!this.hunting() && !this.variant2) return s.corner;
+    let near = targets[0], bd = 1e9;
+    for (const p of targets) { const d = this.gap(s, p); if (d < bd) { bd = d; near = p; } }
+    if (!near) return s.corner;
+    if (s.kind === 1 && near.dir) return { x: near.gx + DIRS[near.dir][0] * 4, y: near.gy + DIRS[near.dir][1] * 4 }; // cuts you off
+    if (s.kind === 2 && this.r() < (this.variant2 ? 0.25 : 0.5)) return null; // wanders
+    if (s.kind === 3 && bd < 7) return s.corner; // shy: comes close, then backs off
+    return { x: near.gx, y: near.gy };
+  }
+  moveSpider(s, targets, dt) {
+    if (s.state === 'nest') {
+      s.bob += dt;
+      if (this.freeze > 0) return;
+      s.wait -= dt;
+      if (s.wait <= 0) { s.state = 'out'; s.gx = this.outX; s.gy = this.outY; s.dir = this.r() < 0.5 ? 'l' : 'r'; }
+      return;
+    }
+    if (this.freeze > 0) return;
+    const lvl = Math.min(1.25, 1 + 0.04 * (this.level - 1)) * (this.variant2 ? 1.05 : 1);
+    let speed = 5.6 * this.diff.speed * lvl;
+    if (s.state === 'scared') speed *= 0.55;
+    if (s.state === 'home') speed = 12;
+    if (this.inTunnel(s) && s.state !== 'home') speed *= 0.6;
+    const cx = Math.round(s.gx), cy = Math.round(s.gy);
+    const atC = Math.abs(s.gx - cx) < 1e-6 && Math.abs(s.gy - cy) < 1e-6;
+    let want = s.dir;
+    if (atC) {
+      const opts = Object.keys(DIRS).filter((k) => k !== BACK[s.dir] && this.open(cx + DIRS[k][0], cy + DIRS[k][1], s.state === 'home'));
+      if (s.state === 'home') {
+        // roll back into the web along the shortest way
+        let best = null, bv = 1e9;
+        for (const k of Object.keys(DIRS)) {
+          const nx = this.wrapX(cx + DIRS[k][0]), ny = cy + DIRS[k][1];
+          if (ny < 0 || ny >= this.th) continue;
+          const v = this.homeDist[ny * this.tw + nx];
+          if (v < bv && this.open(cx + DIRS[k][0], ny, true)) { bv = v; best = k; }
+        }
+        want = best;
+        if (cx === this.nestC.x && cy === this.nestC.y) { s.state = 'nest'; s.wait = 1.2; s.dir = null; return; }
+      } else if (s.state === 'scared' || !opts.length) {
+        want = opts.length ? this.r.pick(opts) : BACK[s.dir];
+      } else {
+        const t = this.spiderTarget(s, targets);
+        if (!t) want = this.r.pick(opts);
+        else {
+          let bv = 1e9;
+          for (const k of opts) {
+            const nx = cx + DIRS[k][0], ny = cy + DIRS[k][1];
+            const v = Math.hypot(nx - t.x, ny - t.y);
+            if (v < bv) { bv = v; want = k; }
+          }
+        }
+      }
+    }
+    this.stepMover(s, want, speed, dt, s.state === 'home');
+    if (!s.dir && s.state !== 'home') {
+      const opts = Object.keys(DIRS).filter((k) => this.open(cx + DIRS[k][0], cy + DIRS[k][1]));
+      s.dir = opts.length ? this.r.pick(opts) : null;
+    }
+    this.sync(s);
+  }
+  eat(p) {
+    const x = this.wrapX(Math.round(p.gx)), y = Math.round(p.gy);
+    if (Math.abs(p.gx - Math.round(p.gx)) > 0.35 || Math.abs(p.gy - y) > 0.35) return;
+    const d = this.dew[y] && this.dew[y][x];
+    if (!d) return;
+    this.dew[y][x] = 0; this.dewLeft--; this.eaten++;
+    if (d === 1) {
+      this.add(10, p);
+      if (this.dewSfx <= 0) { this.sfx('tick', 1.6); this.dewSfx = 0.12; }
+    } else {
+      this.add(50, p);
+      this.sfx('power');
+      this.burst(p.x, p.y, this.pal.fg, 14);
+      // moonlight: the spiders curl up their courage and flee
+      this.scareT = Math.max(2, 7.5 - this.level * 0.6) * (this.diff.assist ? 1.3 : 1);
+      this.chain = 0;
+      for (const s of this.spiders) if (s.state === 'out' || s.state === 'scared') { s.state = 'scared'; if (s.dir) s.dir = BACK[s.dir]; }
+    }
+    // a berry appears below the web twice per garden (the second garden game has a beetle instead)
+    if (!this.variant2 && !this.berry && this.berriesShown < 2 && this.eaten >= (this.berriesShown ? 170 : 70)) {
+      this.berriesShown++;
+      this.berry = { gx: this.outX, gy: this.doorY + 4, t: 9 };
+    }
+  }
+  bonus() { return [100, 300, 500, 700, 1000, 2000, 3000, 5000][Math.min(7, this.level - 1)]; }
+  update(dt) {
+    if (this.over) return;
+    if (this.clearT > 0) { this.clearT -= dt; if (this.clearT <= 0) this.newGarden(this.level + 1); return; }
+    if (this.freeze > 0) this.freeze -= dt;
+    if (this.dewSfx > 0) this.dewSfx -= dt;
+    this.extra = 'DEW ' + this.dewLeft + (this.scareT > 0 ? '   MOONLIGHT ' + Math.ceil(this.scareT) : '');
+    if (this.scareT > 0 && this.freeze <= 0) {
+      this.scareT -= dt;
+      if (this.scareT <= 0) for (const s of this.spiders) if (s.state === 'scared') s.state = 'out';
+    } else if (this.freeze <= 0) this.huntClock += dt;
+    for (const p of this.players) {
+      if (p.dead) continue;
+      const i = p.input || {};
+      let want = null;
+      if (Math.abs(i.x || 0) > Math.abs(i.y || 0)) want = i.x < 0 ? 'l' : 'r';
+      else if (i.y) want = i.y < 0 ? 'u' : 'd';
+      if (want) p.want = want;
+      if (this.freeze <= 0) this.stepMover(p, p.want, 7, dt);
+      this.sync(p);
+      this.eat(p);
+      if (this.berry && this.gap(p, this.berry) < 0.7) {
+        this.add(this.bonus(), p); this.sfx('coin'); this.say('+' + this.bonus(), 1); this.berry = null;
+      }
+      if (this.beetle && !this.beetle.gone && this.gap(p, this.beetle) < 0.7) {
+        this.add(this.bonus(), p); this.sfx('coin'); this.say('BEETLE +' + this.bonus(), 1);
+        this.burst(this.beetle.x, this.beetle.y, this.pal.orange, 14); this.beetle = null; this.beetleT = 18 + this.r() * 10;
+      }
+    }
+    if (this.berry) { this.berry.t -= dt; this.sync(this.berry); if (this.berry.t <= 0) this.berry = null; }
+    if (this.variant2) this.moveBeetle(dt);
+    const targets = this.alive();
+    for (const s of this.spiders) {
+      this.moveSpider(s, targets, dt);
+      if (s.state !== 'out' && s.state !== 'scared') continue;
+      for (const p of targets) {
+        if (p.dead || this.gap(p, s) > 0.65) continue;
+        if (s.state === 'scared') {
+          const pts = CHAIN[Math.min(3, this.chain++)];
+          this.add(pts, p); this.sfx('coin', 1.2); this.say('+' + pts, 0.7);
+          this.burst(s.x, s.y, this.pal[s.color], 12);
+          s.state = 'home';
+        } else this.kill(p);
+      }
+    }
+    if (this.dewLeft <= 0 && !this.over) {
+      this.add(1000 * this.level);
+      this.sfx('win');
+      this.say('GARDEN CLEARED', 2);
+      this.clearT = 2;
+    }
+  }
+  // The beetle walks in through a tunnel carrying a berry, wanders, and leaves the same way.
+  moveBeetle(dt) {
+    const rowsT = [...this.tunnelRows];
+    if (!this.beetle) {
+      this.beetleT -= dt;
+      if (this.beetleT > 0 || !rowsT.length || this.freeze > 0) return;
+      const y = this.r.pick(rowsT), fromLeft = this.r() < 0.5;
+      this.beetle = { gx: fromLeft ? 0 : this.tw - 1, gy: y, dir: fromLeft ? 'r' : 'l', life: 14 };
+    }
+    const b = this.beetle;
+    b.life -= dt;
+    const cx = Math.round(b.gx), cy = Math.round(b.gy);
+    let want = b.dir;
+    if (Math.abs(b.gx - cx) < 1e-6 && Math.abs(b.gy - cy) < 1e-6) {
+      if (b.life <= 0 && this.tunnelRows.has(cy) && (cx === 0 || cx === this.tw - 1)) { this.beetle = null; this.beetleT = 15 + this.r() * 10; return; }
+      const opts = Object.keys(DIRS).filter((k) => k !== BACK[b.dir] && this.open(cx + DIRS[k][0], cy + DIRS[k][1]));
+      if (b.life <= 0) {
+        // time to go: head for the nearest tunnel mouth
+        const ty = rowsT.reduce((a, r) => (Math.abs(r - cy) < Math.abs(a - cy) ? r : a), rowsT[0]);
+        const tx = cx < this.tw / 2 ? -3 : this.tw + 2;
+        let bv = 1e9;
+        for (const k of opts) { const v = Math.hypot(cx + DIRS[k][0] - tx, cy + DIRS[k][1] - ty); if (v < bv) { bv = v; want = k; } }
+      } else want = opts.length ? this.r.pick(opts) : BACK[b.dir];
+    }
+    this.stepMover(b, want, 3.4 * Math.sqrt(this.diff.speed), dt);
+    if (!b.dir) b.dir = BACK[want] || 'l';
+    this.sync(b);
+  }
+  draw(g) {
+    const P = this.pal;
+    const flash = this.clearT > 0 && Math.floor(this.clearT * 6) % 2;
+    const hedge = flash ? P.fg : P[HEDGE[this.garden]];
+    for (let y = 0; y < this.th; y++) for (let x = 0; x < this.tw; x++) {
+      const t = this.tiles[y][x], sx = OX + x * TX, sy = OY + y * TY;
+      if (t === 1) {
+        g.rect(sx, sy, TX, TY, hedge);
+        // leaves: a few darker specks, the same on every frame
+        const h = (x * 73 + y * 151) % 7;
+        g.rect(sx + 3 + h, sy + 4 + (h % 3) * 4, 2, 2, P.bg2);
+        g.rect(sx + 10 - (h % 4), sy + 13 - (h % 2) * 3, 2, 2, P.bg2);
+      } else if (t === 2) g.rect(sx, sy, TX, TY, P.line);
+      else if (t === 3) { g.alpha(0.6); g.line(sx, sy + TY / 2, sx + TX, sy + TY / 2, P.fg, 1); g.alpha(1); }
+    }
+    // the web inside the nest
+    const n0 = this.nest[0], n1 = this.nest[this.nest.length - 1];
+    const wx = OX + ((n0.x + n1.x) / 2) * TX + TX / 2, wy = OY + ((n0.y + n1.y) / 2) * TY + TY / 2;
+    g.alpha(0.35);
+    for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4; g.line(wx, wy, wx + Math.cos(a) * 30, wy + Math.sin(a) * 18, P.fg, 1); }
+    g.ring(wx, wy, 9, P.fg, 1); g.ring(wx, wy, 18, P.fg, 1);
+    g.alpha(1);
+    // dew and moonflowers
+    for (let y = 0; y < this.th; y++) for (let x = 0; x < this.tw; x++) {
+      const d = this.dew[y][x];
+      if (!d) continue;
+      const cx = OX + x * TX + TX / 2, cy = OY + y * TY + TY / 2;
+      if (d === 1) g.rect(cx - 1.5, cy - 1.5, 3, 3, P.cyan);
+      else {
+        const s = 1 + Math.sin(this.t * 5) * 0.15;
+        g.glow(P.fg, 8);
+        for (let k = 0; k < 5; k++) { const a = this.t * 0.8 + (k * 2 * Math.PI) / 5; g.circle(cx + Math.cos(a) * 4 * s, cy + Math.sin(a) * 4 * s, 2.6 * s, P.fg); }
+        g.noGlow();
+        g.circle(cx, cy, 2, P.yellow);
+      }
+    }
+    if (this.berry) this.drawBerry(g, this.berry.x, this.berry.y);
+    if (this.beetle) this.drawBeetle(g, this.beetle);
+    for (const s of this.spiders) this.drawSpider(g, s);
+    for (const p of this.players) if (!this.hidden(p)) this.drawFirefly(g, p);
+  }
+  drawBerry(g, x, y) {
+    const P = this.pal;
+    g.glow(P.red, 8);
+    g.circle(x - 3, y + 2, 4, P.red); g.circle(x + 3, y + 2, 4, P.red);
+    g.noGlow();
+    g.poly([x, y - 2, x - 5, y - 7, x + 4, y - 6], P.green);
+  }
+  drawBeetle(g, b) {
+    const P = this.pal, step = Math.floor(this.t * 12) % 2;
+    g.save(); g.translate(b.x, b.y); g.rotate({ r: 0, d: Math.PI / 2, l: Math.PI, u: -Math.PI / 2 }[b.dir] || 0);
+    for (let k = -1; k <= 1; k++) { const o = (k + step) % 2 ? 2 : -1; g.line(k * 4, -5, k * 4 + o, -9, P.dim, 1.5); g.line(k * 4, 5, k * 4 - o, 9, P.dim, 1.5); }
+    g.circle(0, 0, 6.5, P.orange); g.line(-6, 0, 5, 0, P.bg2, 1); g.circle(6, 0, 3, P.dim);
+    g.restore();
+    this.drawBerry(g, b.x, b.y - 10);
+  }
+  drawSpider(g, s) {
+    const P = this.pal;
+    if (s.state === 'nest') { const bob = Math.sin(s.bob * 3) * 2; return this.spiderBody(g, s.x, s.y + bob, P[s.color], false, s); }
+    if (s.state === 'home') {
+      // curled up into a ball, rolling home
+      g.circle(s.x, s.y, 4.5, P.dim);
+      g.ring(s.x, s.y, 4.5, P.fg, 1);
+      return;
+    }
+    const scared = s.state === 'scared';
+    const col = scared ? (this.scareT < 2 && Math.floor(this.t * 8) % 2 ? P.fg : P.dim) : P[s.color];
+    this.spiderBody(g, s.x, s.y, col, scared, s);
+  }
+  spiderBody(g, x, y, col, scared, s) {
+    const P = this.pal, moving = !!s.dir && this.freeze <= 0;
+    if (!scared) g.glow(col, 8);
+    for (let k = 0; k < 4; k++) {
+      const w = moving ? Math.sin(this.t * 22 + k * 1.7) * 2.5 : 0;
+      const ky = -4.5 + k * 3;
+      g.line(x - 4, y + ky * 0.6, x - 9, y + ky - 2 + w, col, 1.5); g.line(x - 9, y + ky - 2 + w, x - 11, y + ky + 3 + w, col, 1.5);
+      g.line(x + 4, y + ky * 0.6, x + 9, y + ky - 2 - w, col, 1.5); g.line(x + 9, y + ky - 2 - w, x + 11, y + ky + 3 - w, col, 1.5);
+    }
+    g.circle(x, y + 1, 6, col);
+    g.circle(x, y - 5, 3.5, col);
+    g.noGlow();
+    if (scared) { g.rect(x - 3, y - 6, 2, 2, P.bg); g.rect(x + 1, y - 6, 2, 2, P.bg); for (let k = -3; k < 3; k += 2) g.rect(x + k, y + 2 + (k & 2 ? 1 : 0), 2, 1, P.bg); }
+    else { g.rect(x - 3, y - 6, 2, 2, P.fg); g.rect(x + 1, y - 6, 2, 2, P.fg); g.rect(x - 1, y - 2, 2, 1, P.bg); }
+  }
+  drawFirefly(g, p) {
+    const P = this.pal;
+    const ang = { r: 0, d: Math.PI / 2, l: Math.PI, u: -Math.PI / 2 }[p.dir || p.want] || 0;
+    const flap = Math.floor(this.t * (p.dir ? 24 : 10)) % 2; // wings beat faster while flying
+    g.save(); g.translate(p.x, p.y); g.rotate(ang);
+    g.alpha(0.55);
+    const wl = flap ? 8 : 4;
+    g.poly([0, -1, -5, -1 - wl, 2, -1 - wl * 0.8], P.fg); g.poly([0, 1, -5, 1 + wl, 2, 1 + wl * 0.8], P.fg);
+    g.alpha(1);
+    g.glow(p.color, 12 + Math.sin(this.t * 6 + p.i) * 4);
+    g.circle(-4, 0, 4.5, p.color); // the glowing tail
+    g.noGlow();
+    g.circle(2.5, 0, 3.2, p.color);
+    g.rect(4, -2, 1.5, 1.5, P.bg); g.rect(4, 0.5, 1.5, 1.5, P.bg);
+    g.line(5, -1, 8, -4, p.color, 1); g.line(5, 1, 8, 4, p.color, 1);
+    g.restore();
+  }
+}
+
+// Bot: run to the nearest dew it can reach safely; squares close to a hunting spider count as walls
+// while it plans. With moonlight on, it chases scared spiders nearby; with a spider close and a
+// moonflower closer, it goes for the flower.
+export function hedgeBot(g, p, m) {
+  const W = g.tw, H = g.th, cx = g.wrapX(Math.round(p.gx)), cy = Math.round(p.gy);
+  const open = (x, y) => g.open(x, y);
+  const hD = new Array(W * H).fill(1e9), q = [];
+  for (const s of g.spiders) if (s.state === 'out') { const k = Math.round(s.gy) * W + g.wrapX(Math.round(s.gx)); hD[k] = 0; q.push(k); }
+  for (let i = 0; i < q.length; i++) {
+    const k = q[i], x = k % W, y = (k - x) / W;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || nx >= W || !open(nx, ny)) continue; const nk = ny * W + nx; if (hD[nk] > hD[k] + 1) { hD[nk] = hD[k] + 1; q.push(nk); } }
+  }
+  const care = 1 + Math.round(2 * m.skill);
+  const danger = (x, y) => hD[y * W + x] <= care;
+  const me = Bot.bfs(W, H, (x, y) => open(x, y) && !danger(x, y), cx, cy);
+  let goal = null, bd = 1e9;
+  const scared = g.scareT > 1.5 ? g.spiders.filter((s) => s.state === 'scared') : [];
+  for (const s of scared) { const d = me[Math.round(s.gy) * W + g.wrapX(Math.round(s.gx))]; if (d < 10 && d < bd) { bd = d; goal = { x: g.wrapX(Math.round(s.gx)), y: Math.round(s.gy) }; } }
+  const close = hD[cy * W + cx] < 6;
+  if (!goal) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const d = g.dew[y][x];
+    if (!d) continue;
+    const v = me[y * W + x] - (d === 2 && close ? 8 : 0) + (d === 2 && !close && g.dewLeft > 12 ? 6 : 0);
+    if (v < bd) { bd = v; goal = { x, y }; }
+  }
+  if (!goal) return {};
+  let D = Bot.bfs(W, H, (x, y) => open(x, y) && !danger(x, y), goal.x, goal.y);
+  if (D[cy * W + cx] >= 1e9) D = Bot.bfs(W, H, open, goal.x, goal.y);
+  let best = null, bv = D[cy * W + cx];
+  for (const [k, [dx, dy]] of Object.entries(DIRS)) {
+    const nx = cx + dx, ny = cy + dy;
+    if (nx < 0 || nx >= W || !open(nx, ny)) continue;
+    const v = D[ny * W + nx];
+    if (v < bv && !danger(nx, ny)) { bv = v; best = k; }
+  }
+  if (!best && hD[cy * W + cx] <= care + 3) {
+    best = Object.keys(DIRS).filter((k) => { const nx = cx + DIRS[k][0], ny = cy + DIRS[k][1]; return nx >= 0 && nx < W && open(nx, ny); })
+      .sort((a, b) => hD[(cy + DIRS[b][1]) * W + cx + DIRS[b][0]] - hD[(cy + DIRS[a][1]) * W + cx + DIRS[a][0]])[0];
+  }
+  return best ? { x: DIRS[best][0], y: DIRS[best][1] } : {};
+}
+
+export default {
+  id: 'firefly-hedge',
+  title: 'Firefly Hedge',
+  genre: 'Maze chase I',
+  blurb: 'Night in the hedge garden. Fly your fireflies along the paths and gather every drop of dew while spiders creep out of the web to hunt you. Eat a moonflower and, for a few seconds, the spiders flee: catch them for big points.',
+  controls: 'Stick/arrows: fly (you turn at the next opening, so press early).  Side tunnels lead round to the other edge.',
+  turns: true, // two or more players can also take turns, one full game each
+  icon: ['gggggggg', 'g.c.o.cg', 'g.gg.g.g', 'gc.yy..g', 'g.gg.g.g', 'g.c.d.cg', 'g..ddd.g', 'gggggggg'],
+  bot: hedgeBot,
+  Game: HedgeGame,
+};
