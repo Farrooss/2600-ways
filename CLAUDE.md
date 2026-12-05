@@ -1,6 +1,6 @@
 # 2600 Ways to Feel Nostalgic — notes for Claude
 
-Read README.md first. A 20-game arcade collection, vanilla JS + Canvas 2D, no runtime dependencies.
+Read README.md and docs/PROGRESS.md (state, open items, next steps; keep it current) first. A 20-game arcade collection, vanilla JS + Canvas 2D, no runtime dependencies.
 
 - Never use the names, characters, art, sounds or level layouts of real existing games, and
   never mention the old console brand. Every game is an original take on a genre.
