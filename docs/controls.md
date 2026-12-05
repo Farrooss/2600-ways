@@ -174,7 +174,7 @@ Each game's page has the full details. In short:
 | 8 | [Fuse Catch](games/fuse-catch.md) | Move buckets | — | — |
 | 9 | [Four Walls](games/four-walls.md) | Move paddle along your wall | Serve | — |
 | 10 | [Shaft Rescue](games/shaft-rescue.md) | Move, hold up to fly | Laser | Dynamite |
-| 11 | [Maze Dash](games/maze-dash.md) | Run | — | — |
+| 11 | [Maze Dash](games/maze-dash.md) | Run | Drop a wall (Versus: Blockers only) | — |
 | 12 | [Floe Builder](games/floe-builder.md) | Up/down jump rows, left/right walk | Reverse your row | — |
 | 13 | [Jungle Strike](games/jungle-strike.md) | Move and aim, 8 directions | Fire | Grenade |
 | 14 | [Keep of Keys II](games/keep-of-keys-2.md) | Walk | Hop through a wall (with the bridge) | Drop item |

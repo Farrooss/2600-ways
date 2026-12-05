@@ -200,7 +200,7 @@ dict(id='maze-dash', title='Maze Dash', genre='Maze race',
       'Players who reach the exit wait there safely until the rest arrive.',
       'Gems in the corridors are optional points.',
       'From maze 3 the lights go out: you only see the area around each player.'],
- controls=[('Run', 'Stick or arrows (turns happen at junctions, so you can press early)')],
+ controls=[('Run', 'Stick or arrows (turns happen at junctions, so you can press early)'), ('Drop a wall behind you (only in Versus: Blockers)', 'A')],
  score=[('Gem', '100'), ('Player escapes', '500 + 20 per second left'), ('Maze cleared', '1,000 × maze number')],
  winlose='Mazes keep coming: play for score. The game ends if the time runs out or the team runs out of lives. ' + LIVES,
  coop=['In the dark, staying close shares your light.', 'Send a scout ahead; the others follow the path they found.'],
@@ -389,11 +389,28 @@ VERSUS = {
    'Your shots also hit rival ships: hitting a rival scores **300** and costs them a life.',
    'Each player has **their own lives**. Highest score wins, with the same last-survivor rule as Descent Wave.']),
 }
+# Extra versus rule sets a game offers (shown as separate choices: "Versus: <name>"); keep in step with def.variants.
+VARIANTS = {
+ 'maze-dash': [
+  ('dark', 'Lights out', [
+    'The same five-maze race, but **in the dark from the first maze**: you only see the area around each player.',
+    'Every 5 seconds the whole maze **flashes into view** for a moment. Use it to plan your route.',
+    'The exit and the hunters stay marked even in the dark.']),
+  ('blockers', 'Blockers', [
+    'The race, with one more button: **A drops a wall on the square behind you**, to cut off whoever is following.',
+    'Each player has **3 walls per maze** (the ■ marks next to your points). A wall stands for **8 seconds**, then disappears.',
+    'You can\'t drop a wall on top of another player or a hunter, so drop it once you have a little lead.']),
+  ('catch', 'Catch', [
+    'No hunters. Instead, **runaway sparks** (yellow) flee from whoever is closest. Each spark you catch scores **1**.',
+    'The exit is **locked** until every spark has been caught. Then the race is on: first out scores 3, second 2, third 1.',
+    'Sparks are slower than you, but they head for the far corners: corner them in dead ends. Five mazes; most points wins.']),
+ ],
+}
 TURNS = {'fuel-river', 'skyguard', 'fuse-catch', 'floe-builder', 'crossing-rush', 'volt-maze', 'hive-breaker'}
 
 def modes_of(g):
     m = ['Co-op']
-    if g['id'] in VERSUS: m.append('Versus')
+    if g['id'] in VERSUS: m.append('Versus' + (f" ({len(VARIANTS[g['id']]) + 1} kinds)" if g['id'] in VARIANTS else ''))
     if g['id'] in TURNS: m.append('Take turns')
     return m
 
@@ -437,11 +454,20 @@ for n, g in enumerate(G):
     L.append("")
     if g['id'] in VERSUS:
         name, rules = VERSUS[g['id']]
+        if g['id'] in VARIANTS:
+            L.append(f"There are {len(VARIANTS[g['id']]) + 1} kinds of versus game, each a separate choice when you pick the game: "
+                     + ", ".join([f"**{name}**"] + [f"**{v[1]}**" for v in VARIANTS[g['id']]]) + ".\n")
+            L.append(f"<img src=\"../media/modes-{g['id']}.png\" alt=\"Choosing a kind of versus game in {g['title']}\" width=\"480\">\n")
         L.append(f"### Versus (2–4 players): {name}\n")
         L.append(f"<img src=\"../media/versus/{g['id']}.gif\" alt=\"{g['title']} in versus mode\" width=\"400\">\n")
         L += [f"- {x}" for x in rules]
         L.append("- The top bar shows how each player is doing, in their own colour. At the end you see who won and the full standings.")
         L.append("")
+        for vid, vname, vrules in VARIANTS.get(g['id'], []):
+            L.append(f"### Versus: {vname} (2–4 players)\n")
+            L.append(f"<img src=\"../media/versus/{g['id']}-{vid}.gif\" alt=\"{g['title']}, versus: {vname}\" width=\"400\">\n")
+            L += [f"- {x}" for x in vrules]
+            L.append("")
     elif g['id'] in TURNS:
         L.append("### Take turns (2–4 players)\n")
         L.append("For a contest the classic way: **each player plays a full one-player game, one after another**. "

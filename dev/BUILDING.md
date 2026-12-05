@@ -90,5 +90,9 @@ and its entry in `tools/gen_game_docs.py`, then generate `docs/games/<id>.md`.
   and `lives` (`Infinity` = always respawn). `this.add(pts, p)` credits the player. The game ends by
   `versusEnd` ('last' = last one standing; 'score' = last one standing and ahead) or by calling `end()`.
   Override `standings()`/`vsLabel(p)` for custom results/HUD.
+- **Versus rule sets** (`variants: [{ id, name, line }]`, plus optional `versusName` for the standard
+  one): each becomes its own picker choice, mode `'versus:<id>'`; the game reads `this.variant`. Maze
+  Dash has `dark`, `blockers` and `catch`. Add them to VARIANTS in `tools/gen_game_docs.py` and a clip
+  `<id>-<variant>` in `tools/howto.mjs` VERSUS; tests/modes.mjs runs every rule set.
 - **Take turns** (`turns: true`): the shell runs a normal one-player game per player in turn
   (`match.turn`, `match.results`) and shows the Turn scene in between. No game code needed.

@@ -403,6 +403,21 @@ const VERSUS = {
   'rink-rally': { players: 4, bot: rinkBot, warm: 60 },
   'descent-wave': { players: 2, bot: waveBot, warm: 60 },
   'drift-field': { players: 3, bot: (i, g, p, t) => { const r = window.H.near(p, [...g.rocks, ...g.players.filter((q) => q !== p && !q.dead)]); if (!r) return {}; const s = window.H.turn(p, r.x, r.y); return { x: s.x, a: s.err < 0.15 && t % 8 === 0 }; }, warm: 60 },
+  // Maze Dash's extra versus rule sets
+  'maze-dash-dark': { id: 'maze-dash', mode: 'versus:dark', players: 3, bot: 'mazeBot(toExit)', setup: (g) => { g.hunters = g.hunters.slice(0, 1); }, warm: 120, rec: 260 },
+  'maze-dash-blockers': { id: 'maze-dash', mode: 'versus:blockers', players: 3, setup: (g) => { g.hunters = []; }, warm: 0,
+    bot: '(() => { const run = mazeBot(toExit); return (i, g, p, t) => (i > 0 && t < 45 * i ? {} : { ...run(i, g, p), a: i === 0 && t > 60 && t % 40 === 0 }); })()', rec: 300 },
+  'maze-dash-catch': { id: 'maze-dash', mode: 'versus:catch', players: 3, warm: 540, rec: 400,
+    setup: (g) => { [[1, 9], [11, 17], [17, 11], [29, 5]].forEach(([x, y], k) => { if (g.sparks[k]) { g.sparks[k].x = x; g.sparks[k].y = y; } }); },
+    // each player chases its own spark (the exit once they're all caught); no turning back mid-corridor
+    bot: `(i, g, p) => {
+      const s = g.sparks.length ? g.sparks[i % g.sparks.length] : { x: g.tw - 2, y: g.exitRow };
+      const D = window.H.bfs(g.tiles, Math.round(s.x), Math.round(s.y));
+      const d = window.H.downhill(D, p);
+      const back = { l: [1, 0], r: [-1, 0], u: [0, 1], d: [0, -1] }[p.dir];
+      const mid = Math.abs(p.x - Math.round(p.x)) + Math.abs(p.y - Math.round(p.y)) > 0.05;
+      return mid && back && d.x === back[0] && d.y === back[1] ? {} : d;
+    }` },
 };
 
 // ---------------- runner ----------------
@@ -478,7 +493,7 @@ writeFileSync(root + 'tools/howto.json', JSON.stringify(captions, null, 1) + '\n
 if (!only || only === 'versus' || VERSUS[only]) {
   for (const [id, sc] of Object.entries(VERSUS)) {
     if (only && only !== 'versus' && only !== id) continue;
-    await run(id, { ...sc, rec: 240 }, 'versus', `${VS}${id}.gif`);
+    await run(sc.id || id, { ...sc, rec: sc.rec || 240 }, sc.mode || 'versus', `${VS}${id}.gif`);
     console.log('versus', id);
   }
 }
@@ -492,6 +507,8 @@ if (!only || only === 'screens') {
   await sp.evaluate(() => { const w = window.__w2600; w.manual = true; w.setTheme(0); w.setDiff(2); });
   await sp.evaluate(() => { const w = window.__w2600; w.start('fuel-river', ['k1', 'k2', 'gp0']); w.hub(); w.pick('iron-yard'); w.step(2); });
   await sp.screenshot({ path: M + 'modes.png' });
+  await sp.evaluate(() => { const w = window.__w2600; w.hub(); w.pick('maze-dash'); w.step(2); });
+  await sp.screenshot({ path: M + 'modes-maze-dash.png' });
   await sp.evaluate(() => { const w = window.__w2600; w.start('skyguard', ['k1', 'k2'], 'turns'); w.step(30); });
   await sp.keyboard.down('Space'); await sp.evaluate(() => window.__w2600.step(2)); await sp.keyboard.up('Space');
   await sp.evaluate(() => { const w = window.__w2600; w.step(200); w.game.score = 2350; w.game.end(false); w.step(120); w.step(20); });

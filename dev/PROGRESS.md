@@ -18,6 +18,15 @@ Read this first when you pick the project up. Update it at the end of every work
   Crossing Rush (water is now darker); the pause screen's controls hint ran off the screen (now wrapped);
   long game descriptions overlapped the CONTROLS heading in the game list (now sized to fit).
 
+## Maze Dash versus rule sets (added 2026-12-05, after v0.2.0)
+
+- Maze Dash offers four versus choices: Maze race (standard), Lights out (dark from maze 1, the maze
+  flashes into view every 5 s), Blockers (A drops a wall behind you, 3 per maze, 8 s each) and Catch
+  (no hunters; catch runaway sparks for 1 point each; the exit unlocks when all are caught). Inspired by
+  the variant menus of the old maze-race cartridges, with original rules and names.
+- Shell support is generic (`variants` on a game def → `'versus:<id>'` modes); the picker compacts
+  itself for more than three choices. Balanced by bots only.
+
 ## Competitive modes, how-to docs, touch back (added 2026-12-05, v0.2.0)
 
 - **Modes:** with 2+ players, games that had competitive play in the arcade era ask *Co-op / Versus /

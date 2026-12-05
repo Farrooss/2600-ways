@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/maze-dash.gif" alt="Maze Dash being played by four players" width="640"></p>
 
-**Maze race** · Game 11 of 20 · 1–4 players · Co-op · Versus
+**Maze race** · Game 11 of 20 · 1–4 players · Co-op · Versus (4 kinds)
 
 > Get the whole team through a new maze every round, past hunters and into the dark.
 
@@ -37,6 +37,7 @@ Get **every player** out through the green exit on the right before time runs ou
 | Action | Control |
 |---|---|
 | Run | Stick or arrows (turns happen at junctions, so you can press early) |
+| Drop a wall behind you (only in Versus: Blockers) | A |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
 | Back to the games (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Back to the games*) |
 
@@ -65,6 +66,10 @@ Everyone is on one team, with one score and one pool of lives.
 - In the dark, staying close shares your light.
 - Send a scout ahead; the others follow the path they found.
 
+There are 4 kinds of versus game, each a separate choice when you pick the game: **Maze race**, **Lights out**, **Blockers**, **Catch**.
+
+<img src="../media/modes-maze-dash.png" alt="Choosing a kind of versus game in Maze Dash" width="480">
+
 ### Versus (2–4 players): Maze race
 
 <img src="../media/versus/maze-dash.gif" alt="Maze Dash in versus mode" width="400">
@@ -74,6 +79,30 @@ Everyone is on one team, with one score and one pool of lives.
 - A hunter doesn't cost a life: it sends you back to the start.
 - Five races; most points wins.
 - The top bar shows how each player is doing, in their own colour. At the end you see who won and the full standings.
+
+### Versus: Lights out (2–4 players)
+
+<img src="../media/versus/maze-dash-dark.gif" alt="Maze Dash, versus: Lights out" width="400">
+
+- The same five-maze race, but **in the dark from the first maze**: you only see the area around each player.
+- Every 5 seconds the whole maze **flashes into view** for a moment. Use it to plan your route.
+- The exit and the hunters stay marked even in the dark.
+
+### Versus: Blockers (2–4 players)
+
+<img src="../media/versus/maze-dash-blockers.gif" alt="Maze Dash, versus: Blockers" width="400">
+
+- The race, with one more button: **A drops a wall on the square behind you**, to cut off whoever is following.
+- Each player has **3 walls per maze** (the ■ marks next to your points). A wall stands for **8 seconds**, then disappears.
+- You can't drop a wall on top of another player or a hunter, so drop it once you have a little lead.
+
+### Versus: Catch (2–4 players)
+
+<img src="../media/versus/maze-dash-catch.gif" alt="Maze Dash, versus: Catch" width="400">
+
+- No hunters. Instead, **runaway sparks** (yellow) flee from whoever is closest. Each spark you catch scores **1**.
+- The exit is **locked** until every spark has been caught. Then the race is on: first out scores 3, second 2, third 1.
+- Sparks are slower than you, but they head for the far corners: corner them in dead ends. Five mazes; most points wins.
 
 ## Difficulty
 

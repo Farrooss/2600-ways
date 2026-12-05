@@ -91,7 +91,7 @@ With two or more players, choosing a game asks how you want to play:
 | Mode | How it works | Games |
 |---|---|---|
 | 🤝 **Co-op** | Everyone on the **same team**: one score, one pool of lives. More players means more enemies, so a full team gets a busier screen, not an easier one. | all 20 |
-| ⚔️ **Versus** | Everyone **at the same time, against each other**: a tank duel, last wall standing, maze races, 2-on-2 air hockey and score battles. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field |
+| ⚔️ **Versus** | Everyone **at the same time, against each other**: a tank duel, last wall standing, maze races (four kinds: plain, in the dark, with walls to drop behind you, or catching runaway sparks), 2-on-2 air hockey and score battles. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field |
 | 🔁 **Take turns** | **One full game each**, handing over the controls in between. Highest score wins. | Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker |
 
 <p align="center">

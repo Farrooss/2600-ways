@@ -25,7 +25,9 @@ export class Game {
       i, slot: p.slot ?? i, color: p.color, input: p.input,
       x: 0, y: 0, dead: false, out: false, respawnT: 0, inv: 0, score: 0, lives: this.diff.lives,
     }));
-    this.versus = shell.mode === 'versus' && shell.players.length > 1;
+    this.versus = /^versus/.test(shell.mode || '') && shell.players.length > 1;
+    // a game's own versus rule set ('versus:<id>' → 'id'), null for its standard versus
+    this.variant = this.versus ? (shell.mode.split(':')[1] || null) : null;
     // Versus: 'last' = last player standing wins; 'score' = highest score wins, and a last survivor
     // who is behind keeps playing until they take the lead or lose their last life.
     this.versusEnd = 'last';

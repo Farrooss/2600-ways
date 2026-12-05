@@ -18,7 +18,7 @@ class MazeDash extends Game {
     }
     this.newMaze(1);
   }
-  vsLabel(p) { return 'P' + (p.i + 1) + ' ' + p.score + (p.score === 1 ? ' pt' : ' pts'); }
+  vsLabel(p) { return 'P' + (p.i + 1) + ' ' + p.score + (p.score === 1 ? ' pt' : ' pts') + (this.variant === 'blockers' ? ' ' + '■'.repeat(p.blocksLeft || 0) : ''); }
   newMaze(w) {
     this.level = w;
     const cells = makeMaze(19, 10, this.r, w > 2 ? 0.25 : 0.1);
@@ -27,25 +27,80 @@ class MazeDash extends Game {
     this.exitRow = 1 + 2 * this.r.int(0, 9);
     this.tiles[this.exitRow][this.tw - 1] = 0;
     this.dark = w >= 3;
-    this.timeLeft = this.versus ? 60 : 60 + 10 * this.n;
+    // versus rule sets: 'dark' (lights out, the maze flashes now and then), 'blockers' (A drops a
+    // wall behind you), 'catch' (catch the runaway sparks; the exit opens once they're all caught)
+    if (this.variant === 'dark') { this.dark = true; this.flashT = 0; }
+    this.blocks = [];
+    this.sparks = [];
+    if (this.variant === 'catch') {
+      const ns = this.n + 1;
+      for (let k = 0; k < ns; k++) this.sparks.push({ x: 1 + 2 * this.r.int(6, 18), y: 1 + 2 * this.r.int(0, 9), dir: null, speed: 4.4 * this.diff.speed * (this.diff.assist ? 0.8 : 1) });
+    }
+    this.timeLeft = this.variant === 'catch' ? 80 : this.versus ? 60 : 60 + 10 * this.n;
     this.place = 0;
     this.gems = [];
     if (!this.versus) for (let i = 0; i < 6; i++) this.gems.push({ x: 1 + 2 * this.r.int(2, 17), y: 1 + 2 * this.r.int(0, 9) });
-    for (const p of this.players) { p.done = false; if (!p.out) { p.dead = false; this.spawn(p); p.inv = 1; } }
+    for (const p of this.players) { p.done = false; p.blocksLeft = 3; if (!p.out) { p.dead = false; this.spawn(p); p.inv = 1; } }
     const nh = Math.max(1, Math.round((1 + Math.floor(w / 2)) * this.diff.density * Math.sqrt(this.crowd)));
     this.hunters = [];
-    for (let i = 0; i < nh; i++) {
+    for (let i = 0; i < (this.variant === 'catch' ? 0 : nh); i++) {
       const x = 1 + 2 * this.r.int(8, 18), y = 1 + 2 * this.r.int(0, 9);
       this.hunters.push({ x, y, dir: 'l', speed: (3.6 + w * 0.25) * this.diff.speed, think: 0 });
     }
-    this.say((this.versus ? 'RACE ' + w + ' OF ' + this.rounds : 'MAZE ' + w) + (this.dark ? ' — LIGHTS OUT' : ''), 1.5);
+    const sub = this.variant === 'catch' ? ' — CATCH THE SPARKS' : this.variant === 'blockers' ? ' — A: DROP A BLOCK' : this.dark ? ' — LIGHTS OUT' : '';
+    this.say((this.versus ? 'RACE ' + w + ' OF ' + this.rounds : 'MAZE ' + w) + sub, 1.5);
   }
   spawn(p) {
     const rows = [1, 7, 13, 19];
     // in a race everyone starts on the same square, the one furthest from the exit
     p.x = 1; p.y = this.versus ? (this.exitRow < 10 ? 19 : 1) : rows[p.i % 4]; p.dir = null; p.want = null;
   }
-  open(x, y) { return y >= 0 && y < this.th && x >= 0 && x < this.tw && !this.tiles[y][x]; }
+  get locked() { return this.sparks.length > 0; }
+  open(x, y) {
+    if (!(y >= 0 && y < this.th && x >= 0 && x < this.tw && !this.tiles[y][x])) return false;
+    if (this.locked && x === this.tw - 1 && y === this.exitRow) return false;
+    for (const b of this.blocks) if (b.x === x && b.y === y) return false;
+    return true;
+  }
+  // Blockers: drop a wall on the square behind you. It stands for 8 seconds.
+  dropBlock(p) {
+    const d = p.dir || p.want;
+    if (!d || p.blocksLeft <= 0) return;
+    const bx = Math.round(p.x) - DIRS[d][0], by = Math.round(p.y) - DIRS[d][1];
+    if (!this.open(bx, by) || (bx === 1 && (by === 1 || by === 19)) || bx >= this.tw - 1) return;
+    const near = (m) => Math.abs(m.x - bx) + Math.abs(m.y - by) < 1.05;
+    if (this.players.some((q) => q !== p && !q.dead && !q.done && near(q)) || this.hunters.some(near)) return;
+    p.blocksLeft--;
+    this.blocks.push({ x: bx, y: by, t: 8, owner: p });
+    this.sfx('hit');
+  }
+  // Catch: each spark runs to the reachable square furthest from every player.
+  moveSpark(sp, dist, dt) {
+    const cx = Math.round(sp.x), cy = Math.round(sp.y);
+    let want = sp.dir;
+    if (Math.abs(sp.x - cx) < 1e-6 && Math.abs(sp.y - cy) < 1e-6) {
+      let bestD = -1;
+      for (const k of Object.keys(DIRS)) {
+        const nx = cx + DIRS[k][0], ny = cy + DIRS[k][1];
+        if (!this.open(nx, ny)) continue;
+        const dd = (dist[ny * this.tw + nx] ?? 99) + this.r() * 0.5;
+        if (dd > bestD) { bestD = dd; want = k; }
+      }
+    }
+    this.stepMover(sp, want, sp.speed, dt);
+  }
+  distMap() {
+    const W = this.tw, dist = new Array(W * this.th).fill(undefined), q = [];
+    for (const p of this.players) if (!p.dead && !p.done) { const k = Math.round(p.y) * W + Math.round(p.x); dist[k] = 0; q.push(k); }
+    for (let h = 0; h < q.length; h++) {
+      const k = q[h], x = k % W, y = (k - x) / W;
+      for (const [dx, dy] of Object.values(DIRS)) {
+        const nx = x + dx, ny = y + dy, nk = ny * W + nx;
+        if (this.open(nx, ny) && dist[nk] === undefined) { dist[nk] = dist[k] + 1; q.push(nk); }
+      }
+    }
+    return dist;
+  }
   stepMover(m, want, speed, dt) {
     // grid movement: only turn on tile centres
     let left = speed * dt;
@@ -71,7 +126,14 @@ class MazeDash extends Game {
   update(dt) {
     if (this.over) return;
     this.timeLeft -= dt;
-    this.extra = 'TIME ' + Math.max(0, Math.ceil(this.timeLeft));
+    this.extra = 'TIME ' + Math.max(0, Math.ceil(this.timeLeft)) + (this.variant === 'catch' ? (this.locked ? '   SPARKS LEFT ' + this.sparks.length : '   EXIT OPEN') : '');
+    if (this.variant === 'dark') this.flashT += dt;
+    for (const b of this.blocks) b.t -= dt;
+    this.blocks = this.blocks.filter((b) => b.t > 0);
+    if (this.sparks.length) {
+      const dist = this.distMap();
+      for (const sp of this.sparks) this.moveSpark(sp, dist, dt);
+    }
     if (this.timeLeft <= 0 && this.versus) { this.nextRace(); return; }
     if (this.timeLeft <= 0) {
       for (const p of this.alive()) if (!p.done) this.kill(p, { force: true });
@@ -84,7 +146,14 @@ class MazeDash extends Game {
       if (Math.abs(i.x) > Math.abs(i.y)) want = i.x < 0 ? 'l' : 'r';
       else if (i.y) want = i.y < 0 ? 'u' : 'd';
       if (want) p.want = want;
+      if (this.variant === 'blockers' && i.ap) this.dropBlock(p);
       this.stepMover(p, want || null, 6.5, dt);
+      for (const sp of this.sparks) if (!sp.got && Math.abs(sp.x - p.x) < 0.7 && Math.abs(sp.y - p.y) < 0.7) {
+        sp.got = true; this.add(1, p); this.sfx('pick');
+        this.burst(OX + sp.x * TS + 8, OY + sp.y * TS + 8, this.pal.yellow, 12);
+        this.sparks = this.sparks.filter((k) => !k.got);
+        this.say(this.sparks.length ? 'P' + (p.i + 1) + ' +1' : 'P' + (p.i + 1) + ' +1 — EXIT OPEN!', 0.9);
+      }
       if (!want && p.dir) { /* keep gliding to the next centre */ }
       if (p.x >= this.tw - 1.2 && Math.round(p.y) === this.exitRow) {
         p.done = true;
@@ -137,9 +206,13 @@ class MazeDash extends Game {
     const P = this.pal;
     const wall = this.level % 2 ? P.blue : P.purple;
     for (let y = 0; y < this.th; y++) for (let x = 0; x < this.tw; x++) if (this.tiles[y][x]) g.rect(OX + x * TS, OY + y * TS, TS, TS, wall);
-    g.glow(P.green, 10);
-    g.rect(OX + (this.tw - 1) * TS, OY + this.exitRow * TS, TS, TS, P.green);
-    g.noGlow();
+    this.drawExit(g);
+    for (const b of this.blocks) {
+      const bx = OX + b.x * TS, by = OY + b.y * TS;
+      g.alpha(b.t < 2 && Math.floor(b.t * 8) % 2 ? 0.4 : 1);
+      g.rect(bx + 1, by + 1, TS - 2, TS - 2, b.owner.color); g.frame(bx + 3, by + 3, TS - 6, TS - 6, P.bg, 2);
+      g.alpha(1);
+    }
     for (const gm of this.gems) if (!gm.got) g.poly([OX + gm.x * TS + 8, OY + gm.y * TS + 3, OX + gm.x * TS + 13, OY + gm.y * TS + 8, OX + gm.x * TS + 8, OY + gm.y * TS + 13, OX + gm.x * TS + 3, OY + gm.y * TS + 8], P.yellow);
     for (const h of this.hunters) {
       const x = OX + h.x * TS + 8, y = OY + h.y * TS + 8;
@@ -148,6 +221,7 @@ class MazeDash extends Game {
       g.rect(x - 3, y, 2, 2, P.bg); g.rect(x + 1, y, 2, 2, P.bg);
     }
     g.noGlow();
+    this.drawSparks(g);
     for (const p of this.players) {
       if (this.hidden(p) || p.done) continue;
       g.glow(p.color, 10);
@@ -155,7 +229,8 @@ class MazeDash extends Game {
       g.circle(OX + p.x * TS + 8 + o[0], OY + p.y * TS + 8 + o[1], 6, p.color);
     }
     g.noGlow();
-    if (this.dark) {
+    const flash = this.variant === 'dark' && this.flashT % 5 > 5 - (this.diff.assist ? 1.2 : 0.7);
+    if (this.dark && !flash) {
       const c = g.ctx;
       c.save();
       c.beginPath();
@@ -165,11 +240,26 @@ class MazeDash extends Game {
       c.fillStyle = P.bg;
       c.fill('evenodd');
       c.restore();
-      g.glow(P.green, 10);
-      g.rect(OX + (this.tw - 1) * TS, OY + this.exitRow * TS, TS, TS, P.green);
-      g.noGlow();
+      this.drawExit(g);
       for (const h of this.hunters) g.rect(OX + h.x * TS + 6, OY + h.y * TS + 6, 4, 4, P.red);
+      this.drawSparks(g);
     }
+  }
+  drawExit(g) {
+    const P = this.pal, x = OX + (this.tw - 1) * TS, y = OY + this.exitRow * TS;
+    if (this.locked) { g.rect(x, y, TS, TS, P.bg2); g.frame(x + 1, y + 1, TS - 2, TS - 2, P.dim, 2); g.rect(x + 6, y + 3, 4, TS - 6, P.dim); return; }
+    g.glow(P.green, 10);
+    g.rect(x, y, TS, TS, P.green);
+    g.noGlow();
+  }
+  drawSparks(g) {
+    const P = this.pal;
+    g.glow(P.yellow, 10);
+    for (const sp of this.sparks) {
+      const x = OX + sp.x * TS + 8, y = OY + sp.y * TS + 8, a = this.t * 9 + sp.x;
+      for (let k = 0; k < 4; k++) { const b = a + (k * Math.PI) / 2; g.line(x, y, x + Math.cos(b) * 6, y + Math.sin(b) * 6, P.yellow, 2); }
+    }
+    g.noGlow();
   }
 }
 
@@ -180,6 +270,12 @@ export default {
   blurb: 'A new maze every round. Get everybody out through the green exit on the right before time runs out, and stay away from the hunters. From maze 3 the lights go out and you only see what is near you.',
   controls: 'Stick/arrows: run (turns happen at junctions).  Grab the gems for points.  Escaped players wait at the exit.',
   versus: 'Race over five mazes: first out scores 3, second 2, third 1. Hunters send you back to the start.',
+  versusName: 'Maze race',
+  variants: [
+    { id: 'dark', name: 'Lights out', line: 'The race in the dark: you only see near you, and the maze flashes into view every 5 seconds.' },
+    { id: 'blockers', name: 'Blockers', line: 'Race, and press A to drop a wall behind you (3 per maze, gone after 8 s).' },
+    { id: 'catch', name: 'Catch', line: 'No hunters. Catch the runaway sparks (+1 each); the exit opens once all are caught.' },
+  ],
   icon: ['XXXXXXXX', 'X...X..X', 'X.X.X.XX', 'X.X...g.', 'X.XXXX.X', 'X.o..r.X', 'X...X..X', 'XXXXXXXX'],
   Game: MazeDash,
 };

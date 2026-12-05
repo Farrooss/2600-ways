@@ -42,8 +42,19 @@ const MODE_INFO = {
   versus: { name: 'Versus', line: '' },
   turns: { name: 'Take turns', line: 'Each player plays a full game in turn. Highest score wins.' },
 };
-function gameModes(def) { return ['coop', ...(def.versus ? ['versus'] : []), ...(def.turns ? ['turns'] : [])]; }
-function modeLine(def, m) { return m === 'versus' ? def.versus : MODE_INFO[m].line; }
+// A game can add extra versus rule sets: def.variants = [{ id, name, line }] become modes 'versus:<id>'.
+function gameModes(def) {
+  return ['coop', ...(def.versus ? ['versus'] : []), ...(def.variants || []).map((v) => 'versus:' + v.id), ...(def.turns ? ['turns'] : [])];
+}
+const isVersus = (m) => m === 'versus' || m.startsWith('versus:');
+const variantOf = (def, m) => (def.variants || []).find((v) => 'versus:' + v.id === m);
+function modeName(def, m) {
+  const v = variantOf(def, m);
+  if (v) return 'Versus: ' + v.name;
+  if (m === 'versus' && def.versusName) return 'Versus: ' + def.versusName;
+  return MODE_INFO[m].name;
+}
+function modeLine(def, m) { const v = variantOf(def, m); return v ? v.line : m === 'versus' ? def.versus : MODE_INFO[m].line; }
 
 // Logical screen position of a touch (fractions of the canvas) and the taps since last frame.
 function tapsLogical() {
@@ -172,7 +183,7 @@ const Hub = {
     const pk = this.picker;
     if (a.upP) { pk.sel = (pk.sel + pk.modes.length - 1) % pk.modes.length; audio.play('blip'); }
     if (a.downP) { pk.sel = (pk.sel + 1) % pk.modes.length; audio.play('blip'); }
-    const t = tappedItem(taps, 150, 40, pk.modes.length);
+    const t = tappedItem(taps, this.pickY(), this.pickH(), pk.modes.length);
     if (t >= 0) pk.sel = t;
     if (a.ap || a.startP || t >= 0) {
       audio.play('select');
@@ -184,17 +195,19 @@ const Hub = {
     }
     if (a.bp || a.backP) { audio.play('back'); this.picker = null; }
   },
+  pickY() { return this.picker.modes.length > 3 ? 132 : 150; },
+  pickH() { return this.picker.modes.length > 3 ? 34 : 40; },
   drawPicker(p) {
     const pk = this.picker;
     g.alpha(0.96); g.rect(0, 0, W, H, p.bg); g.alpha(1);
-    g.text(pk.def.title, W / 2, 84, { size: 20, color: p.yellow, align: 'center', bold: true });
-    g.text('How do you want to play?  (' + slots.length + ' players)', W / 2, 114, { size: 11, color: p.dim, align: 'center' });
+    g.text(pk.def.title, W / 2, pk.modes.length > 3 ? 70 : 84, { size: 20, color: p.yellow, align: 'center', bold: true });
+    g.text('How do you want to play?  (' + slots.length + ' players)', W / 2, pk.modes.length > 3 ? 100 : 114, { size: 11, color: p.dim, align: 'center' });
     pk.modes.forEach((m, i) => {
-      const on = i === pk.sel, y = 150 + i * 40;
-      g.rect(W / 2 - 200, y - 6, 400, 34, on ? p.bg2 : p.bg);
-      if (on) g.frame(W / 2 - 200, y - 6, 400, 34, p.yellow, 2);
-      g.text(MODE_INFO[m].name, W / 2, y, { size: 13, color: on ? p.yellow : p.fg, align: 'center', bold: true });
-      g.text(modeLine(pk.def, m), W / 2, y + 16, { size: 9, color: p.dim, align: 'center' });
+      const lh = this.pickH(), on = i === pk.sel, y = this.pickY() + i * lh;
+      g.rect(W / 2 - 260, y - 5, 520, lh - 4, on ? p.bg2 : p.bg);
+      if (on) g.frame(W / 2 - 260, y - 5, 520, lh - 4, p.yellow, 2);
+      g.text(modeName(pk.def, m), W / 2, y, { size: lh < 40 ? 12 : 13, color: on ? p.yellow : p.fg, align: 'center', bold: true });
+      g.text(modeLine(pk.def, m), W / 2, y + (lh < 40 ? 14 : 16), { size: 8, color: p.dim, align: 'center' });
     });
     g.text('Up/down: choose   ·   A: play   ·   B: back', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
   },
@@ -296,7 +309,8 @@ const Hub = {
     g.text('CONTROLS', px + 10, ty, { size: 8, color: p.dim, bold: true });
     ty += 11;
     for (const l of fit.c) { g.text(l, px + 10, ty, { size: fit.cs, color: p.fg }); ty += fit.cl; }
-    g.text('MODES: ' + gameModes(gm).map((m) => MODE_INFO[m].name).join('  ·  '), px + 10, py + ph - 30, { size: 8, color: p.cyan, bold: true });
+    const nv = (gm.variants || []).length;
+    g.text('MODES: ' + gameModes(gm).filter((m) => !m.startsWith('versus:')).map((m) => MODE_INFO[m].name + (m === 'versus' && nv ? ' (' + (nv + 1) + ' kinds)' : '')).join('  ·  '), px + 10, py + ph - 30, { size: 8, color: p.cyan, bold: true });
     const bk = best[gm.id + ':' + settings.diff] || 0;
     g.text('BEST (' + DIFFICULTIES[settings.diff].name + '): ' + bk, px + 10, py + ph - 16, { size: 9, color: p.green, bold: true });
     // footer
@@ -423,7 +437,7 @@ const Play = {
         g.text((on ? '> ' : '  ') + s, W / 2, 150 + i * 24, { size: 14, color: on ? p.yellow : p.dim, align: 'center', bold: on });
       });
       wrapText(currentDef.controls, 60, 250, W - 120, 9, p.dim, 13, 'center');
-      if (match.mode === 'versus') wrapText('VERSUS: ' + currentDef.versus, 60, 300, W - 120, 9, p.cyan, 13, 'center');
+      if (isVersus(match.mode)) wrapText(modeName(currentDef, match.mode).toUpperCase().replace('VERSUS: ', 'VERSUS, ') + ': ' + modeLine(currentDef, match.mode), 60, 300, W - 120, 9, p.cyan, 13, 'center');
       if (match.mode === 'turns') g.text("TAKE TURNS: P" + (match.turn + 1) + "'s game", W / 2, 300, { size: 9, color: p.cyan, align: 'center' });
     }
   },
@@ -469,7 +483,7 @@ const Over = {
     this.sel = 0;
     this.isBest = false;
     this.result = null;
-    if (match.mode === 'versus' && game.versus) this.result = game.standings();
+    if (isVersus(match.mode) && game.versus) this.result = game.standings();
     else if (match.mode === 'turns') {
       match.results.push({ slot: match.turn, score: game.score, level: game.level });
       this.isBest = recordBest(game.score);
@@ -498,7 +512,7 @@ const Over = {
       g.glow(r.color, 12);
       g.text(r.title, W / 2, 60, { size: 28, color: r.color, align: 'center', bold: true });
       g.noGlow();
-      g.text(currentDef.title + '  ·  ' + (match.mode === 'turns' ? 'Take turns' : 'Versus'), W / 2, 98, { size: 12, color: p.dim, align: 'center' });
+      g.text(currentDef.title + '  ·  ' + modeName(currentDef, match.mode), W / 2, 98, { size: 12, color: p.dim, align: 'center' });
       r.rows.forEach((row, i) => {
         const y = 128 + i * 24;
         g.text((i + 1) + '.', W / 2 - 130, y, { size: 13, color: p.dim, bold: true });

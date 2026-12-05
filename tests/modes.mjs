@@ -20,9 +20,12 @@ for (const id of VERSUS) check(modes[id].includes('versus'), id + ' offers versu
 for (const id of TURNS) check(modes[id].includes('turns'), id + ' offers take turns');
 
 // Every versus game runs to an end with random bots, for 2, 3 and 4 players, and names a winner.
-for (const id of VERSUS) {
+// Games' own versus rule sets ('versus:<id>') are run too.
+const RUNS = VERSUS.flatMap((id) => modes[id].filter((m) => m.startsWith('versus')).map((mode) => [id, mode]));
+check(modes['maze-dash'].filter((m) => m.startsWith('versus:')).length === 3, 'maze-dash offers 3 extra versus rule sets');
+for (const [id, mode] of RUNS) {
   for (const n of [2, 3, 4]) {
-    const r = await page.evaluate(({ id, n }) => {
+    const r = await page.evaluate(({ id, n, mode }) => {
       const w = window.__w2600;
       w.manual = true;
       let seed = 7;
@@ -31,7 +34,7 @@ for (const id of VERSUS) {
         const a = rnd() < 0.3;
         return { x: Math.round(rnd() * 2 - 1), y: Math.round(rnd() * 2 - 1), a, ap: a, b: false, bp: false, start: false, startP: false };
       };
-      w.start(id, ['k1', 'k2', 'k3', 'k4'].slice(0, n), 'versus');
+      w.start(id, ['k1', 'k2', 'k3', 'k4'].slice(0, n), mode);
       const vs = w.game.versus;
       let frames = 0;
       while (w.scene === 'play' && frames < 60 * 60 * 8) { w.step(60); frames += 60; }
@@ -41,10 +44,33 @@ for (const id of VERSUS) {
       const res = g.standings();
       w.bot = null; w.manual = false;
       return { vs, scene: w.scene, title: res.title, rows: res.rows.length, secs: Math.round(frames / 60) };
-    }, { id, n });
-    check(r.vs && r.scene === 'over' && /WINS|DRAW/.test(r.title) && r.rows === n, `${id} versus ${n}p -> ${r.title} after ${r.secs}s`);
+    }, { id, n, mode });
+    check(r.vs && r.scene === 'over' && /WINS|DRAW/.test(r.title) && r.rows === n, `${id} ${mode} ${n}p -> ${r.title} after ${r.secs}s`);
   }
 }
+
+// Maze Dash rule sets: a dropped wall blocks its square and expires; Catch locks the exit until the sparks are caught.
+const md = await page.evaluate(() => {
+  const w = window.__w2600; w.manual = true; w.bot = () => ({ x: 0, y: 0 });
+  w.start('maze-dash', ['k1', 'k2'], 'versus:blockers');
+  const g = w.game, [a, b] = g.players;
+  // find a straight corridor square with open squares either side
+  let spot = null;
+  for (let y = 1; y < g.th - 1 && !spot; y += 2) for (let x = 5; x < g.tw - 5 && !spot; x++) if (g.open(x, y) && g.open(x - 1, y) && g.open(x + 1, y)) spot = [x, y];
+  a.x = spot[0]; a.y = spot[1]; a.dir = 'r'; b.x = 1; b.y = 1;
+  g.dropBlock(a);
+  const blocked = !g.open(spot[0] - 1, spot[1]) && a.blocksLeft === 2;
+  w.step(60 * 9);
+  const gone = g.open(spot[0] - 1, spot[1]) || g.over;
+  w.start('maze-dash', ['k1', 'k2'], 'versus:catch');
+  const c = w.game, locked = !c.open(c.tw - 1, c.exitRow) && c.sparks.length === 3 && c.hunters.length === 0;
+  c.sparks = [];
+  const opened = c.open(c.tw - 1, c.exitRow);
+  w.bot = null; w.manual = false;
+  return { blocked, gone, locked, opened };
+});
+check(md.blocked && md.gone, 'maze-dash blockers: a wall blocks its square, then disappears ' + JSON.stringify(md));
+check(md.locked && md.opened, 'maze-dash catch: exit locked until the sparks are caught, no hunters');
 
 // Take turns: P1 plays, then P2's turn screen, then P2 plays, then the results.
 const t = await page.evaluate(() => {
