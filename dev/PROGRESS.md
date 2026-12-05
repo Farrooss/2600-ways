@@ -19,6 +19,26 @@ Read this first when you pick the project up. Update it at the end of every work
   Crossing Rush (water is now darker); the pause screen's controls hint ran off the screen (now wrapped);
   long game descriptions overlapped the CONTROLS heading in the game list (now sized to fit).
 
+## Tauri prototype (branch `size-check`, not released; 2026-12-05)
+
+- Replaces Electron with Tauri 2 (details in dev/TAURI.md on that branch). CI builds it and a `sizes` job
+  compares every package with the latest release. Tauri sizes: AppImage 88.1 MB (was 77.5 MB before
+  0c2810b), deb/rpm 2.6 MB, tar.gz 1.6 MB, dmg 4.2 MB, Windows setup 2.2 MB. v0.5.0 Electron: AppImage
+  121 MB, dmg 214 MB, Windows setup 116 MB.
+- **Sound fix (0c2810b):** `bundleMediaFramework` must be `true`. Without it the AppImage's bundled
+  WebKitGTK/GStreamer 1.20 (Ubuntu 22.04) looks for plugins in Ubuntu's folder, finds no audio sink on
+  Arch/SteamOS and the games are silent. System GStreamer plugins don't load into the bundled 1.20.
+- Tested: starts on Omarchy (AppImage and tar.gz); on a Steam Machine with a Steam Controller in Desktop
+  Mode and through Steam (gamepad works well). Still to check: sound on SteamOS with the 0c2810b build, Game Mode,
+  Windows/macOS web views, gamepads in WebKitGTK.
+- **Idea: slim SteamOS-only AppImage (3–4 MB)** using libraries SteamOS already has. First check on SteamOS:
+  `pacman -Q qt6-base qt6-webengine qt6-webchannel webkit2gtk-4.1`. If webkit2gtk-4.1 is there, a slim
+  Tauri AppImage is simplest; if only qt6-webengine, a small C++ Qt shell (Chromium engine, same
+  `w2600Desktop` bridge, C++ port of steam.rs) built against SteamOS's Qt version; neither = no slim
+  build. Name it `2600-ways-steamos-x64.AppImage`; is.gd/2600ways must stay on the full AppImage.
+  Risk: Valve can change system libraries in any update, so add a start-up check with a kdialog message.
+- is.gd/2600size (can't be deleted) pointed to a temporary copy that has been removed; it now 404s.
+
 ## v0.4.0 work (2026-12-05): exit, preview, music, controls help
 
 - **Esc:** the keyboard's Esc is its own input now (`esc`/`escP` in src/input.js), no longer Start, so it
@@ -198,6 +218,8 @@ Read this first when you pick the project up. Update it at the end of every work
   player figures, cars, backgrounds, floating platforms, backdrops, roads. Keep the rules in .claude/CLAUDE.md
   (theme palette only, all four player colours visible in every theme, original art), then re-capture the
   docs media.
+- **Player colours vs enemy colours** (owner's request 2026-12-05): in every game and every theme, check
+  that players can't be mistaken for enemies. A slight difference in colour is fine, but it must exist.
 
 ## Ideas for next steps
 
