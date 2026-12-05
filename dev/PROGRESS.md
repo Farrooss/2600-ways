@@ -235,10 +235,7 @@ Read this first when you pick the project up. Update it at the end of every work
 ## Ideas for next steps
 
 - Playtest each game on Story and Arcade, then adjust speeds and quotas.
-- Show a gamepad button map on the join screen.
-- Flathub / AUR packages (the repo is public now).
 - Online play is out of scope for now (local only).
 - Versus modes are balanced only by bots; playtest them with real people (especially Four Walls and Maze Dash).
 - Playtest the computer players against people at each difficulty; Story bots may still be too good in
   some games (Apex GP, Hive Breaker) and too weak in others (Maze Dash).
-- Possibly follower bots for the adventure games (stay near the people, fight, never carry items).
