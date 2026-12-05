@@ -62,28 +62,36 @@ step('vine-runners', 'At a tar pit, jump into the swinging vine to grab it. Ride
   }, rec: 280,
 });
 
-// ---------------- Keep of Keys ----------------
-const keepSteps = (id) => {
-  step(id, 'Walk off any edge of a room to go to the next one. The whole team moves together.', {
-    bot: (i, g, p) => ({ x: 1, y: Math.abs(p.y - 194) < 6 ? 0 : Math.sign(194 - p.y) }), rec: 150,
+// ---------------- Firefly Hedge ----------------
+// Fly to the nearest dew (or, with chase, a scared spider, or the beetle); tiles other than 0 are hedges.
+const hedgeBot = (chase, beetle) => (i, g, p) => {
+  const H = window.H, me = { x: Math.round(p.gx), y: Math.round(p.gy) };
+  let goal = null;
+  if (beetle && g.beetle) goal = { x: Math.round(g.beetle.gx), y: Math.round(g.beetle.gy) };
+  if (!goal && chase) { const s = g.spiders.find((s) => s.state === 'scared'); if (s) goal = { x: Math.round(s.gx), y: Math.round(s.gy) }; }
+  if (!goal) { const D = H.bfs(g.tiles, me.x, me.y); let bd = 1e9; for (let y = 0; y < g.th; y++) for (let x = 0; x < g.tw; x++) if (g.dew[y][x] && D[y][x] < bd) { bd = D[y][x]; goal = { x, y }; } }
+  if (!goal || goal.x < 0 || goal.x >= g.tw) return {};
+  return H.downhill(H.bfs(g.tiles, goal.x, goal.y), me);
+};
+const hedgeSteps = (id) => {
+  step(id, 'Fly along the paths and gather every drop of dew. Press a direction early: your firefly turns at the next opening.', {
+    setup: (g) => { g.freeze = 0; g.spiders.forEach((s) => (s.wait = 99)); },
+    bot: 'hedgeBot(false)', rec: 150,
   });
-  step(id, 'Walk over an item to pick it up. Each player carries one item; B puts it down again.', {
-    setup: (g) => { const p = g.players[0], s = g.items.find((i) => i.name === 'sword'); s.room = g.room; s.holder = null; s.x = p.x + 120; s.y = p.y; },
-    bot: (i, g, p, t) => (t < 60 ? { x: 1 } : t < 80 ? {} : t < 83 ? { b: true } : t < 130 ? { x: -1 } : {}), rec: 150,
+  step(id, 'Spiders creep out of the web and hunt you. Eat a moonflower: for a few seconds they turn pale and flee, and you can catch them for 200, 400, 800 and 1,600 points.', {
+    setup: (g) => {
+      g.freeze = 0; g.spiders.forEach((s) => (s.wait = 99));
+      const fy = g.dew.findIndex((r, y) => y > 6 && r[1] === 2), p = g.players[0];
+      p.gx = 5; p.gy = fy; p.dir = 'l'; p.want = 'l'; g.sync(p);
+      const s = g.spiders[0]; s.state = 'out'; s.gx = 12; s.gy = fy; s.dir = 'l'; g.sync(s);
+    },
+    bot: 'hedgeBot(true)', rec: 200,
   });
 };
-keepSteps('keep-of-keys');
-step('keep-of-keys', 'Carry a key into the gate of the keep of the same colour. The gate opens; walk in.', {
-  setup: (g) => { const p = g.players[0], k = g.items.find((i) => i.name === 'gold'); k.holder = p; k.room = g.room; p.x = 320; p.y = 270; },
-  bot: (i, g, p) => ({ x: Math.abs(p.x - 320) > 4 ? Math.sign(320 - p.x) : 0, y: -1 }), rec: 150,
-});
-step('keep-of-keys', 'Dragons bite. Hold the sword and touch a dragon with it to slay it.', {
-  setup: (g) => { const p = g.players[0], s = g.items.find((i) => i.name === 'sword'); s.holder = p; s.room = g.room; const d = g.dragons[0]; d.room = g.room; d.x = 520; d.y = p.y; d.alive = true; d.bite = 0; },
-  bot: (i, g, p) => { const d = g.dragons.find((d) => d.alive && d.room === g.room); return d ? window.H.to(p, d.x - 10, d.y) : {}; }, rec: 120,
-});
-step('keep-of-keys', 'Find the grail in the black keep and carry it into your golden keep to win.', {
-  setup: (g) => { const p = g.players[0], gr = g.items.find((i) => i.name === 'grail'); g.gates[g.goldRoom] = true; g.enterRoom(g.goldRoom); gr.holder = p; gr.room = g.room; p.x = 320; p.y = 270; },
-  bot: () => ({ y: -1 }), rec: 150,
+hedgeSteps('firefly-hedge');
+step('firefly-hedge', 'The side tunnels lead round to the other edge of the garden.', {
+  setup: (g) => { g.freeze = 0; g.spiders.forEach((s) => (s.wait = 99)); const p = g.players[0], y = [...g.tunnelRows][0]; p.gx = 4; p.gy = y; p.dir = 'l'; p.want = 'l'; g.sync(p); },
+  bot: () => ({ x: -1 }), rec: 110,
 });
 
 // ---------------- Fuel River ----------------
@@ -279,19 +287,15 @@ step('jungle-strike', 'B throws a grenade over trees and rocks. Grenades take ou
   bot: (i, g, p, t) => ({ b: t === 20 || t === 21 || t === 70 || t === 71, y: t === 10 ? -1 : 0 }), rec: 150,
 });
 
-// ---------------- Keep of Keys II ----------------
-keepSteps('keep-of-keys-2');
-step('keep-of-keys-2', 'Some halls are dark: you only see what is close to you. Stay together to see more.', {
-  setup: (g) => { const id = Object.keys(g.rooms).find((k) => g.rooms[k].dark); if (id) { g.enterRoom(id); for (const p of g.players) { p.x = 120; p.y = 194; } } },
-  bot: (i, g, p, t) => ({ x: 1, y: t % 60 < 30 ? -0.5 : 0.5 }), rec: 150,
+// ---------------- Firefly Hedge II ----------------
+hedgeSteps('firefly-hedge-2');
+step('firefly-hedge-2', 'Four gardens: a new one comes on gardens 3, 6 and 9, and the spiders leave the web sooner and never rest.', {
+  setup: (g) => { g.newGarden(3); g.freeze = 0; g.spiders.forEach((s) => (s.wait = 99)); },
+  bot: 'hedgeBot(false)', rec: 150,
 });
-step('keep-of-keys-2', 'The magpie steals items, even from your hands. Touch it to make it drop what it carries.', {
-  setup: (g) => { const p = g.players[0], s = g.items.find((i) => i.name === 'sword'); s.room = g.room; s.holder = null; const th = g.thief; th.present = true; th.x = 600; th.y = p.y; th.vx = -110; th.vy = 0; th.carry = s; th.cool = 99; },
-  bot: (i, g, p) => (g.thief.carry ? window.H.to(p, g.thief.x, g.thief.y) : {}), rec: 130,
-});
-step('keep-of-keys-2', 'Three keeps this time: the white key opens the white keep, where the black key waits. The grail still goes home to the golden keep.', {
-  setup: (g) => { const p = g.players[0], k = g.items.find((i) => i.name === 'white'); g.enterRoom(g.whiteRoom); k.holder = p; k.room = g.room; p.x = 320; p.y = 270; g.dragons.forEach((d) => { if (d.room === g.room) d.room = 'r_3_3'; }); },
-  bot: (i, g, p) => ({ x: Math.abs(p.x - 320) > 4 ? Math.sign(320 - p.x) : 0, y: -1 }), rec: 150,
+step('firefly-hedge-2', 'A beetle wanders in through a side tunnel carrying a berry. Catch it before it leaves for a big bonus.', {
+  setup: (g) => { g.freeze = 0; g.spiders.forEach((s) => (s.wait = 99)); g.beetleT = 0; const p = g.players[0], y = [...g.tunnelRows][0]; p.gx = 6; p.gy = y; p.dir = 'l'; p.want = 'l'; g.sync(p); },
+  bot: 'hedgeBot(false, true)', rec: 200,
 });
 
 // ---------------- Apex Grand Prix ----------------
@@ -426,7 +430,7 @@ const VERSUS = {
 
 // ---------------- runner ----------------
 // Shared bots and helpers, sent to the page as globals (their source must not use closures).
-const LIB = { firstWall, placeBeside, riverBot, waveBot, skyBot, driftAim, tankAim, catchBot, paddleBot, mazeBot, toExit, floeBot, strikeBot, raceBot, driveBot, crossBot, voltBot, rinkBot };
+const LIB = { hedgeBot, firstWall, placeBeside, riverBot, waveBot, skyBot, driftAim, tankAim, catchBot, paddleBot, mazeBot, toExit, floeBot, strikeBot, raceBot, driveBot, crossBot, voltBot, rinkBot };
 function gif(dir, out, fps, width) {
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', dir + '%04d.png',
     '-vf', `scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=80:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`,

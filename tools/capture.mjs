@@ -42,6 +42,8 @@ window.__botFor = {
   'fuse-catch': (i, g, p) => { const bs = (g.bombs || []).filter((b) => !b.gone).sort((a, b) => b.y - a.y); const b = bs[i % Math.max(1, bs.length)] || bs[0]; return { x: b ? (Math.abs(b.x - p.x) < 6 ? 0 : Math.sign(b.x - p.x)) : 0, y: 0, a: false }; },
   'four-walls': (i, g, p) => { const b = B.nearest(p.side < 2 ? { x: p.pos, y: p.side === 0 ? 330 : 30 } : { x: p.side === 2 ? 20 : 620, y: p.pos }, g.balls); if (!b) return { x: 0, y: 0, a: true }; const want = p.side < 2 ? b.x : b.y; const s = Math.abs(want - p.pos) < 6 ? 0 : Math.sign(want - p.pos); return p.side < 2 ? { x: s, y: 0, a: B.pulse(30) } : { x: 0, y: s, a: B.pulse(30) }; },
   'shaft-rescue': (i, g, p) => { const w = B.wander(i, 45); return { x: w.x, y: B.rnd(i, 5, 30) < 0.35 ? -1 : 0, a: B.pulse(8), b: B.rnd(i, 6, 120) < 0.05 }; },
+  'firefly-hedge': (i, g, p) => { const w = B.wander(i, 30); return { x: w.x || (B.rnd(i, 12, 30) < 0.5 ? 1 : -1), y: w.y }; },
+  'firefly-hedge-2': (i, g, p) => { const w = B.wander(i, 30); return { x: w.x || (B.rnd(i, 13, 30) < 0.5 ? 1 : -1), y: w.y }; },
   'maze-dash': (i, g, p) => { const w = B.wander(i, 25); return { x: B.rnd(i, 7, 25) < 0.5 ? 1 : w.x, y: w.y }; },
   'floe-builder': (i, g, p) => { const ph = Math.floor(B.t / 50) % 8; return { x: B.wander(i, 30).x * 0.6, y: ph < 4 ? 1 : -1, a: false }; },
   'jungle-strike': (i, g, p) => { const w = B.wander(i, 35); return { x: w.x, y: B.rnd(i, 8, 35) < 0.6 ? -1 : w.y, a: B.pulse(8), b: B.rnd(i, 9, 90) < 0.04 }; },
@@ -70,7 +72,7 @@ window.__w2600.bot = (i, g, p) => {
 `;
 
 // Frames to play before the still is taken (lets each game get going).
-const WARM = { 'vine-runners': 200, 'keep-of-keys': 260, 'keep-of-keys-2': 260, 'skyguard': 420, 'fuse-catch': 360, 'four-walls': 200, 'crossing-rush': 300, 'floe-builder': 420, 'night-drive': 420, 'apex-gp': 300, 'rink-rally': 200, 'hive-breaker': 300, 'maze-dash': 200 };
+const WARM = { 'vine-runners': 200, 'firefly-hedge': 300, 'firefly-hedge-2': 300, 'skyguard': 420, 'fuse-catch': 360, 'four-walls': 200, 'crossing-rush': 300, 'floe-builder': 420, 'night-drive': 420, 'apex-gp': 300, 'rink-rally': 200, 'hive-breaker': 300, 'maze-dash': 200 };
 const DEVICES = ['k1', 'k2', 'k3', 'k4'];
 
 const browser = await chromium.launch();
@@ -194,7 +196,7 @@ if (!only || only === 'menus') {
   const hdir = tmp + 'reel/';
   rmSync(hdir, { recursive: true, force: true }); mkdirSync(hdir);
   let h = 0;
-  for (const id of ['fuel-river', 'four-walls', 'jungle-strike', 'night-drive', 'skyguard', 'keep-of-keys-2', 'drift-field', 'apex-gp', 'rink-rally', 'shaft-rescue', 'crossing-rush', 'volt-maze']) {
+  for (const id of ['fuel-river', 'four-walls', 'jungle-strike', 'night-drive', 'skyguard', 'firefly-hedge-2', 'drift-field', 'apex-gp', 'rink-rally', 'shaft-rescue', 'crossing-rush', 'volt-maze']) {
     for (let k = 16; k < 36; k++) execFileSync('cp', [`${tmp}${id}/${String(k).padStart(4, '0')}.png`, `${hdir}${String(h++).padStart(4, '0')}.png`]);
   }
   gif(hdir, media + 'highlights.gif', 12, 640);

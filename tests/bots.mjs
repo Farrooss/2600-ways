@@ -14,9 +14,9 @@ await page.waitForTimeout(300);
 const fail = [];
 const check = (ok, msg) => { if (!ok) fail.push(msg); console.log((ok ? 'ok   ' : 'FAIL ') + msg); };
 
-const NONE = ['vine-runners', 'keep-of-keys', 'keep-of-keys-2', 'shaft-rescue'];
+const NONE = ['vine-runners', 'shaft-rescue'];
 const { games, bots } = await page.evaluate(() => ({ games: window.__w2600.games, bots: window.__w2600.bots }));
-check(games.every((id) => bots.includes(id) === !NONE.includes(id)), 'every game but the four adventures has computer players: ' + bots.length);
+check(games.every((id) => bots.includes(id) === !NONE.includes(id)), 'every game but the two adventures has computer players: ' + bots.length);
 
 // One computer player against nobody at the controls, 75 seconds on Normal. Score is the main test;
 // in games that end on their own, lasting longer also counts.

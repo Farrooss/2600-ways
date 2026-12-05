@@ -31,7 +31,8 @@ const DRUMS = {
 // bass: pulse | octave | walk | drone | march | creep (chromatic sneak);  arp: none | up | updown | slow;  lead: notes per bar (0..1).
 const STYLES = {
   'vine-runners': { bpm: 138, key: 'D', scale: 'dorian', prog: [0, 3, 0, 4], bass: 'octave', arp: 'none', drums: 'jungle', lead: 0.55, wave: 'square' },
-  'keep-of-keys': { bpm: 84, key: 'A', scale: 'harmonic', prog: [0, 5, 3, 4], bass: 'drone', arp: 'slow', drums: 'none', lead: 0.3, wave: 'triangle' },
+  // a light night-garden scamper: bouncing walk bass, bright arpeggios
+  'firefly-hedge': { bpm: 128, key: 'E', scale: 'lydian', prog: [0, 3, 4, 0], bass: 'walk', arp: 'updown', drums: 'shuffle', lead: 0.5, wave: 'square' },
   'fuel-river': { bpm: 150, key: 'E', scale: 'minor', prog: [0, 5, 6, 4], bass: 'pulse', arp: 'none', drums: 'drive', lead: 0.5, wave: 'square' },
   'descent-wave': { bpm: 118, key: 'C', scale: 'minor', prog: [0, 0, 5, 4], bass: 'march', arp: 'none', drums: 'half', lead: 0.35, wave: 'square' },
   'skyguard': { bpm: 128, key: 'F', scale: 'phrygian', prog: [0, 1, 0, 6], bass: 'pulse', arp: 'up', drums: 'rock', lead: 0.3, wave: 'sawtooth' },
@@ -44,7 +45,7 @@ const STYLES = {
   'maze-dash': { bpm: 172, key: 'E', scale: 'harmonic', prog: [0, 0, 5, 4], bass: 'creep', arp: 'none', drums: 'chase', lead: 0.4, wave: 'square', stab: true },
   'floe-builder': { bpm: 112, key: 'F', scale: 'major', prog: [0, 5, 3, 4], bass: 'walk', arp: 'up', drums: 'sparse', lead: 0.4, wave: 'triangle' },
   'jungle-strike': { bpm: 146, key: 'E', scale: 'phrygian', prog: [0, 1, 6, 0], bass: 'pulse', arp: 'none', drums: 'march', lead: 0.5, wave: 'sawtooth' },
-  'keep-of-keys-2': { bpm: 76, key: 'C#', scale: 'phrygian', prog: [0, 1, 5, 4], bass: 'drone', arp: 'slow', drums: 'none', lead: 0.25, wave: 'triangle' },
+  'firefly-hedge-2': { bpm: 140, key: 'G', scale: 'mixolydian', prog: [0, 6, 3, 4], bass: 'octave', arp: 'up', drums: 'disco', lead: 0.55, wave: 'square' },
   'apex-gp': { bpm: 160, key: 'A', scale: 'major', prog: [0, 4, 5, 3], bass: 'pulse', arp: 'none', drums: 'drive', lead: 0.55, wave: 'square' },
   'night-drive': { bpm: 100, key: 'F#', scale: 'minor', prog: [0, 5, 2, 6], bass: 'octave', arp: 'up', drums: 'rock', lead: 0.3, wave: 'sawtooth' },
   'crossing-rush': { bpm: 132, key: 'D', scale: 'major', prog: [0, 3, 4, 4], bass: 'octave', arp: 'none', drums: 'shuffle', lead: 0.5, wave: 'square' },

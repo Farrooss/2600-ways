@@ -101,4 +101,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-[All games](README.md) · [Keep of Keys](keep-of-keys.md) →
+[All games](README.md) · [Firefly Hedge](firefly-hedge.md) →

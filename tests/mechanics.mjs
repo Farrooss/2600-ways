@@ -46,25 +46,49 @@ await check('vine-cross', () => {
   return `${crossed}/${tries} phases crossed via vine`;
 });
 
-// Keep of Keys: open the gold gate with the key and win with the grail
-await check('keep-win', () => {
-  window.__w2600.start('keep-of-keys', ['k1']);
+// Firefly Hedge: a moonflower scares the spiders, a scared spider can be caught (and rolls home),
+// a hunting one costs a life, and clearing the last dew opens the next garden.
+await check('hedge', () => {
+  window.__w2600.start('firefly-hedge', ['k1']);
   const g = window.__w2600.game;
   const p = g.players[0];
-  p.inv = 999;
-  g.dragons.forEach((d) => (d.alive = false));
-  const gold = g.items.find((i) => i.name === 'gold');
-  const grail = g.items.find((i) => i.name === 'grail');
-  gold.holder = p;
-  grail.room = g.room; grail.x = p.x + 60; grail.y = p.y; // put grail nearby, carried by a second trip
-  p.x = 320; p.y = 34 + 5 * 32;
-  run(g, 30, () => { p.input = inp({ y: -1 }); });
-  const opened = g.gates[g.goldRoom];
-  // drop the key, take the grail, walk in
-  gold.holder = null; gold.room = g.room; gold.x = 100; gold.y = 300;
-  grail.holder = p;
-  run(g, 200, () => { p.input = inp({ y: -1 }); });
-  return { opened, room: g.room, over: g.over, won: g.won };
+  g.freeze = 0;
+  const s = g.spiders[0];
+  s.state = 'out'; s.gx = 5; s.gy = 5; s.dir = 'l'; g.sync(s);
+  // a moonflower right where the firefly is
+  g.dew[p.gy][p.gx] = 2;
+  run(g, 1, () => { p.input = inp(); });
+  const scared = s.state === 'scared' && g.scareT > 0;
+  const before = g.score;
+  s.gx = p.gx; s.gy = p.gy; g.sync(s);
+  run(g, 1, () => { p.input = inp(); });
+  const caught = s.state === 'home' && g.score - before >= 200;
+  run(g, 60 * 8, () => { p.input = inp(); s.state === 'nest' || (g.scareT = 0); });
+  const backHome = s.state === 'nest' || s.state === 'out';
+  // a hunting spider on the firefly takes a life
+  p.inv = 0; g.scareT = 0; s.state = 'out'; s.gx = p.gx; s.gy = p.gy; g.sync(s);
+  const lives = g.lives;
+  run(g, 1, () => { p.input = inp(); });
+  const bitten = g.lives === lives - 1;
+  // clear all but one dew, then eat it: the next garden follows
+  for (const row of g.dew) row.fill(0);
+  g.dewLeft = 1; g.dew[g.startRow][g.starts[0]] = 1;
+  g.players.forEach((q) => { q.dead = false; q.inv = 5; g.spawn(q); });
+  run(g, 4 * 60, () => { p.input = inp(); });
+  return { scared, caught, backHome, bitten, garden: g.level };
+});
+
+// Firefly Hedge II: the garden changes on level 3, and a beetle with a berry wanders in.
+await check('hedge2', () => {
+  window.__w2600.start('firefly-hedge-2', ['k1']);
+  const g = window.__w2600.game;
+  const first = g.garden;
+  g.players[0].inv = 1e9;
+  g.beetleT = 0; g.freeze = 0;
+  run(g, 30, () => { g.players[0].input = inp(); });
+  const beetle = !!g.beetle;
+  g.newGarden(3);
+  return { first, beetle, third: g.garden };
 });
 
 // Shaft Rescue: every generated level has a path from start to the miner (wood counts as passable)
@@ -176,7 +200,7 @@ await check('rink-goals', () => {
 // Multiplayer starts: nobody begins inside a wall or leaves the start room on their own.
 await check('mp-start', () => {
   const out = {};
-  for (const id of ['keep-of-keys', 'keep-of-keys-2', 'shaft-rescue', 'jungle-strike', 'vine-runners', 'volt-maze']) {
+  for (const id of ['firefly-hedge', 'firefly-hedge-2', 'shaft-rescue', 'jungle-strike', 'vine-runners', 'volt-maze']) {
     window.__w2600.start(id, ['k1', 'k2', 'k3', 'k4']);
     const g = window.__w2600.game;
     const room0 = g.room ?? g.screen ?? g.level;

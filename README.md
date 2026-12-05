@@ -54,7 +54,7 @@ you can play **in turns**, 📺 games with **split screen**.
 <table>
 <tr>
 <td align="center" width="25%"><a href="docs/games/vine-runners.md"><img src="docs/media/games/vine-runners.png" alt="Vine Runners"></a><br><b><a href="docs/games/vine-runners.md">Vine Runners</a></b><br><sub>Jungle platformer</sub></td>
-<td align="center" width="25%"><a href="docs/games/keep-of-keys.md"><img src="docs/media/games/keep-of-keys.png" alt="Keep of Keys"></a><br><b><a href="docs/games/keep-of-keys.md">Keep of Keys</a></b><br><sub>Castle quest I</sub></td>
+<td align="center" width="25%"><a href="docs/games/firefly-hedge.md"><img src="docs/media/games/firefly-hedge.png" alt="Firefly Hedge"></a><br><b><a href="docs/games/firefly-hedge.md">Firefly Hedge</a></b><br><sub>Maze chase I</sub></td>
 <td align="center" width="25%"><a href="docs/games/fuel-river.md"><img src="docs/media/games/fuel-river.png" alt="Fuel River"></a><br><b><a href="docs/games/fuel-river.md">Fuel River</a></b> 🔁<br><sub>Scrolling river shooter</sub></td>
 <td align="center" width="25%"><a href="docs/games/descent-wave.md"><img src="docs/media/games/descent-wave.png" alt="Descent Wave"></a><br><b><a href="docs/games/descent-wave.md">Descent Wave</a></b> ⚔️<br><sub>Fixed shooter</sub></td>
 </tr>
@@ -72,7 +72,7 @@ you can play **in turns**, 📺 games with **split screen**.
 </tr>
 <tr>
 <td align="center" width="25%"><a href="docs/games/jungle-strike.md"><img src="docs/media/games/jungle-strike.png" alt="Jungle Strike"></a><br><b><a href="docs/games/jungle-strike.md">Jungle Strike</a></b><br><sub>Run-and-gun commando</sub></td>
-<td align="center" width="25%"><a href="docs/games/keep-of-keys-2.md"><img src="docs/media/games/keep-of-keys-2.png" alt="Keep of Keys II"></a><br><b><a href="docs/games/keep-of-keys-2.md">Keep of Keys II</a></b><br><sub>Castle quest II</sub></td>
+<td align="center" width="25%"><a href="docs/games/firefly-hedge-2.md"><img src="docs/media/games/firefly-hedge-2.png" alt="Firefly Hedge II"></a><br><b><a href="docs/games/firefly-hedge-2.md">Firefly Hedge II</a></b><br><sub>Maze chase II</sub></td>
 <td align="center" width="25%"><a href="docs/games/apex-gp.md"><img src="docs/media/games/apex-gp.png" alt="Apex Grand Prix"></a><br><b><a href="docs/games/apex-gp.md">Apex Grand Prix</a></b> 📺<br><sub>Overhead racer</sub></td>
 <td align="center" width="25%"><a href="docs/games/night-drive.md"><img src="docs/media/games/night-drive.png" alt="Night Drive"></a><br><b><a href="docs/games/night-drive.md">Night Drive</a></b> 📺<br><sub>Endurance racer</sub></td>
 </tr>
@@ -92,11 +92,11 @@ With two or more players, choosing a game asks how you want to play:
 |---|---|---|
 | 🤝 **Co-op** | Everyone on the **same team**: one score, one pool of lives. More players means more enemies, so a full team gets a busier screen, not an easier one. | all 20 |
 | ⚔️ **Versus** | Everyone **at the same time, against each other**: a tank duel, last wall standing, maze races (four kinds: plain, in the dark, with walls to drop behind you, or catching runaway sparks), 2-on-2 air hockey and score battles. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field |
-| 🔁 **Take turns** | **One full game each**, handing over the controls in between. Highest score wins. | Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker |
+| 🔁 **Take turns** | **One full game each**, handing over the controls in between. Highest score wins. | Firefly Hedge, Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Firefly Hedge II |
 | 📺 **Split screen** | The screen splits into **a view for each player** (up to four), all in the same race and seeing the same cars from their own car: first to the flag, or the most cars passed in three days. | Apex Grand Prix, Night Drive |
 
 🤖 **Playing alone?** Add **computer players** (press **right** when joining) as team-mates or rivals in
-16 of the 20 games, in every mode. They get sharper as you raise the difficulty.
+18 of the 20 games, in every mode. They get sharper as you raise the difficulty.
 [More about computer players](docs/guide.md#computer-players).
 
 <p align="center">

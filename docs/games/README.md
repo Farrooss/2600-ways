@@ -6,14 +6,14 @@ Twenty games for 1 to 4 people. Every game can be played together in **co-op**; 
 |---|---|
 | Co-op (1–4 players) | All 20 |
 | Versus (2–4 players, at the same time) | [Descent Wave](descent-wave.md), [Drift Field](drift-field.md), [Iron Yard](iron-yard.md), [Four Walls](four-walls.md), [Maze Dash](maze-dash.md), [Rink Rally](rink-rally.md) |
-| Take turns (2–4 players, one after another) | [Fuel River](fuel-river.md), [Skyguard](skyguard.md), [Fuse Catch](fuse-catch.md), [Floe Builder](floe-builder.md), [Crossing Rush](crossing-rush.md), [Volt Maze](volt-maze.md), [Hive Breaker](hive-breaker.md) |
+| Take turns (2–4 players, one after another) | [Firefly Hedge](firefly-hedge.md), [Fuel River](fuel-river.md), [Skyguard](skyguard.md), [Fuse Catch](fuse-catch.md), [Floe Builder](floe-builder.md), [Firefly Hedge II](firefly-hedge-2.md), [Crossing Rush](crossing-rush.md), [Volt Maze](volt-maze.md), [Hive Breaker](hive-breaker.md) |
 | Split screen (2–4 players, a view each) | [Apex Grand Prix](apex-gp.md), [Night Drive](night-drive.md) |
-| With computer players (team-mates or rivals) | [Fuel River](fuel-river.md), [Descent Wave](descent-wave.md), [Skyguard](skyguard.md), [Drift Field](drift-field.md), [Iron Yard](iron-yard.md), [Fuse Catch](fuse-catch.md), [Four Walls](four-walls.md), [Maze Dash](maze-dash.md), [Floe Builder](floe-builder.md), [Jungle Strike](jungle-strike.md), [Apex Grand Prix](apex-gp.md), [Night Drive](night-drive.md), [Crossing Rush](crossing-rush.md), [Volt Maze](volt-maze.md), [Rink Rally](rink-rally.md), [Hive Breaker](hive-breaker.md) |
+| With computer players (team-mates or rivals) | [Firefly Hedge](firefly-hedge.md), [Fuel River](fuel-river.md), [Descent Wave](descent-wave.md), [Skyguard](skyguard.md), [Drift Field](drift-field.md), [Iron Yard](iron-yard.md), [Fuse Catch](fuse-catch.md), [Four Walls](four-walls.md), [Maze Dash](maze-dash.md), [Floe Builder](floe-builder.md), [Jungle Strike](jungle-strike.md), [Firefly Hedge II](firefly-hedge-2.md), [Apex Grand Prix](apex-gp.md), [Night Drive](night-drive.md), [Crossing Rush](crossing-rush.md), [Volt Maze](volt-maze.md), [Rink Rally](rink-rally.md), [Hive Breaker](hive-breaker.md) |
 
 <table>
 <tr>
 <td width="50%" valign="top"><a href="vine-runners.md"><img src="../media/games/vine-runners.png" alt="Vine Runners"></a><br><b>1. <a href="vine-runners.md">Vine Runners</a></b> · <i>Jungle platformer</i><br>Run through a 24-screen jungle, swing over tar pits and grab every treasure before the clock runs out.<br><sub>Modes: Co-op</sub></td>
-<td width="50%" valign="top"><a href="keep-of-keys.md"><img src="../media/games/keep-of-keys.png" alt="Keep of Keys"></a><br><b>2. <a href="keep-of-keys.md">Keep of Keys</a></b> · <i>Castle quest I</i><br>Search the land for keys, slay the dragons and bring the grail home.<br><sub>Modes: Co-op</sub></td>
+<td width="50%" valign="top"><a href="firefly-hedge.md"><img src="../media/games/firefly-hedge.png" alt="Firefly Hedge"></a><br><b>2. <a href="firefly-hedge.md">Firefly Hedge</a></b> · <i>Maze chase I</i><br>Gather every drop of dew in a night-garden hedge maze while spiders hunt your fireflies.<br><sub>Modes: Co-op · Take turns · computer players</sub></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="fuel-river.md"><img src="../media/games/fuel-river.png" alt="Fuel River"></a><br><b>3. <a href="fuel-river.md">Fuel River</a></b> · <i>Scrolling river shooter</i><br>Fly a squadron up a winding river, blow up bridges and keep the shared fuel tank topped up.<br><sub>Modes: Co-op · Take turns · computer players</sub></td>
@@ -37,7 +37,7 @@ Twenty games for 1 to 4 people. Every game can be played together in **co-op**; 
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="jungle-strike.md"><img src="../media/games/jungle-strike.png" alt="Jungle Strike"></a><br><b>13. <a href="jungle-strike.md">Jungle Strike</a></b> · <i>Run-and-gun commando</i><br>Push north through enemy jungle, free prisoners and destroy the fort at the end of each stage.<br><sub>Modes: Co-op · computer players</sub></td>
-<td width="50%" valign="top"><a href="keep-of-keys-2.md"><img src="../media/games/keep-of-keys-2.png" alt="Keep of Keys II"></a><br><b>14. <a href="keep-of-keys-2.md">Keep of Keys II</a></b> · <i>Castle quest II</i><br>A bigger, darker realm with three keeps locked one inside another, and a magpie that steals.<br><sub>Modes: Co-op</sub></td>
+<td width="50%" valign="top"><a href="firefly-hedge-2.md"><img src="../media/games/firefly-hedge-2.png" alt="Firefly Hedge II"></a><br><b>14. <a href="firefly-hedge-2.md">Firefly Hedge II</a></b> · <i>Maze chase II</i><br>Four bigger gardens, a beetle carrying a berry, and spiders that never rest.<br><sub>Modes: Co-op · Take turns · computer players</sub></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="apex-gp.md"><img src="../media/games/apex-gp.png" alt="Apex Grand Prix"></a><br><b>15. <a href="apex-gp.md">Apex Grand Prix</a></b> · <i>Overhead racer</i><br>Race flat out along a side-scrolling circuit and beat the clock to every checkpoint.<br><sub>Modes: Co-op · Split screen · computer players</sub></td>

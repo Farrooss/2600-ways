@@ -189,7 +189,7 @@ Each game's page has the full details. In short:
 | # | Game | Direction | A | B |
 |---|---|---|---|---|
 | 1 | [Vine Runners](games/vine-runners.md) | Run, up jumps, down lets go of a vine | Jump / let go | — |
-| 2 | [Keep of Keys](games/keep-of-keys.md) | Walk | — | Drop item |
+| 2 | [Firefly Hedge](games/firefly-hedge.md) | Fly (turns at the next opening) | — | — |
 | 3 | [Fuel River](games/fuel-river.md) | Steer; up/down vote on speed | Fire | — |
 | 4 | [Descent Wave](games/descent-wave.md) | Move left/right | Fire | — |
 | 5 | [Skyguard](games/skyguard.md) | Move crosshair | Fire interceptor | — |
@@ -201,7 +201,7 @@ Each game's page has the full details. In short:
 | 11 | [Maze Dash](games/maze-dash.md) | Run | Drop a wall (Versus: Blockers only) | — |
 | 12 | [Floe Builder](games/floe-builder.md) | Up/down jump rows, left/right walk | Reverse your row | — |
 | 13 | [Jungle Strike](games/jungle-strike.md) | Move and aim, 8 directions | Fire | Grenade |
-| 14 | [Keep of Keys II](games/keep-of-keys-2.md) | Walk | Hop through a wall (with the bridge) | Drop item |
+| 14 | [Firefly Hedge II](games/firefly-hedge-2.md) | Fly (turns at the next opening) | — | — |
 | 15 | [Apex Grand Prix](games/apex-gp.md) | Up/down steer, right gas, left brake | Gas | Brake |
 | 16 | [Night Drive](games/night-drive.md) | Steer, up gas, down brake | Gas | Brake |
 | 17 | [Crossing Rush](games/crossing-rush.md) | One hop per press | — | — |

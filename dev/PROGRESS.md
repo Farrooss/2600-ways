@@ -43,6 +43,17 @@ Read this first when you pick the project up. Update it at the end of every work
   player's keys in their colour. The settings row shrinks its text when it would overflow.
 - tools/capture.mjs `menus` re-makes only the menu pictures (now incl. controls-help.png).
 
+## Firefly Hedge I and II replace Keep of Keys I and II (2026-12-05, after v0.4.2)
+
+- `src/games/firefly-hedge.js` (class `HedgeGame`, `hedgeBot`, the four `GARDENS`) and
+  `firefly-hedge-2.js` (variant 2). Original maze-chase games: fireflies, spiders, a web, dew,
+  moonflowers, a beetle; the gardens are original 39x15 layouts (left half + mirror), checked for no
+  dead ends and every dew reachable. Grid positions are `gx/gy` (tiles); `x/y` are pixels (synced).
+- II: gardens B → C → D on gardens 1, 3, 6, then rotating; beetle with a berry via the tunnels;
+  spiders leave sooner, are 5% faster and never rest.
+- Both have bots and take turns. Only Vine Runners and Shaft Rescue are left without bots.
+- Never name or copy a real game's characters, mazes, names or tunes (see .claude/CLAUDE.md).
+
 ## Animation pass (2026-12-05, after v0.4.2)
 
 - Vine Runners: after a room change both edges stay shut for 1.2 s (`settle`), so the team can't be
@@ -85,8 +96,8 @@ Read this first when you pick the project up. Update it at the end of every work
 - `src/bots.js`: driver `makeBot(def, diff, seed)` (reaction time 0.3 s on Story to 0.06 s on Arcade,
   random hesitations, `tap`/`holdDir` for press-per-action games) and helpers (`Bot.to/near/turn/miss/bfs`).
   Skill per difficulty `BOT_SKILL = [0.3, 0.48, 0.66, 0.82, 0.95]`.
-- Each of 16 games has `bot(g, p, m)` in its def. The four adventure games (vine-runners, keep-of-keys,
-  keep-of-keys-2, shaft-rescue) have none: `inPlay()` in main.js leaves computer slots out of them, and
+- Each of 18 games has `bot(g, p, m)` in its def. The two adventure games (vine-runners,
+  shaft-rescue) have none: `inPlay()` in main.js leaves computer slots out of them, and
   the info panel says "COMPUTER PLAYERS: none, people only".
 - Shell: slots `{device:'cpuN', bot:true}` after the people. Join screen right/left (or tap cards) adds/
   removes; hub setting "Computer: N". A computer's take-turns turn starts after 1.6 s and never records a
