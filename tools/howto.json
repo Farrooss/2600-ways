@@ -69,8 +69,10 @@
  "firefly-hedge-2": [
   "Fly along the paths and gather every drop of dew. Press a direction early: your firefly turns at the next opening.",
   "Spiders creep out of the web and hunt you. Eat a moonflower: for a few seconds they turn pale and flee, and you can catch them for 200, 400, 800 and 1,600 points.",
-  "Four gardens: a new one comes on gardens 3, 6 and 9, and the spiders leave the web sooner and never rest.",
-  "A beetle wanders in through a side tunnel carrying a berry. Catch it before it leaves for a big bonus."
+  "A new garden every time. Thorn gates take turns: one set opens while the other shuts, every 4 seconds.",
+  "Spiders spin sticky webs that slow you down. Moonlight melts them all.",
+  "The beetle runs away from you and drops seeds (50 each). Corner it for its berry before it leaves through a tunnel.",
+  "After every second garden a short story plays. Press A to skip it."
  ],
  "apex-gp": [
   "Hold A (or right) to speed up, B (or left) to brake. Up and down change lanes.",

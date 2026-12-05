@@ -78,17 +78,37 @@ await check('hedge', () => {
   return { scared, caught, backHome, bitten, garden: g.level };
 });
 
-// Firefly Hedge II: the garden changes on level 3, and a beetle with a berry wanders in.
+// Firefly Hedge II: a new garden every time, thorn gates take turns, webs slow fireflies and
+// moonlight melts them, the beetle runs away dropping seeds, and a story scene follows garden 2.
 await check('hedge2', () => {
   window.__w2600.start('firefly-hedge-2', ['k1']);
   const g = window.__w2600.game;
-  const first = g.garden;
-  g.players[0].inv = 1e9;
-  g.beetleT = 0; g.freeze = 0;
-  run(g, 30, () => { g.players[0].input = inp(); });
-  const beetle = !!g.beetle;
-  g.newGarden(3);
-  return { first, beetle, third: g.garden };
+  const p = g.players[0];
+  p.inv = 1e9; g.freeze = 0;
+  const gardens = [1, 2, 3, 4].map((l) => g.gardenFor(l)).join('');
+  g.newGarden(2); g.freeze = 0;
+  const gy = g.tiles.findIndex((r) => r.includes(5)), gx = g.tiles[gy].indexOf(5);
+  const a0 = g.open(gx, gy); g.gateT += 4; const a1 = g.open(gx, gy);
+  // a web on the firefly's square halves its speed
+  g.spiders.forEach((s) => (s.wait = 99));
+  p.gx = g.starts[0]; p.gy = g.startRow; p.dir = 'r'; p.want = 'r'; g.sync(p);
+  g.webs = [0, 1, 2].map((k) => ({ x: p.gx + k, y: p.gy, t: 10 }));
+  const x0 = p.gx; run(g, 6, () => { p.input = inp({ x: 1 }); }); const slow = p.gx - x0;
+  g.webs = []; p.gx = g.starts[0]; p.dir = 'r'; g.sync(p);
+  const x1 = p.gx; run(g, 6, () => { p.input = inp({ x: 1 }); }); const fast = p.gx - x1;
+  g.webs = [{ x: 5, y: 5, t: 10 }]; g.dew[p.gy][Math.round(p.gx)] = 2; run(g, 1, () => { p.input = inp(); });
+  const melted = g.webs.length === 0;
+  // the beetle keeps away and leaves seeds
+  g.beetleT = 0; run(g, 60 * 6, () => { p.input = inp(); });
+  const seeds = g.seeds.length;
+  // clear garden 2: the story scene plays, then garden 3
+  for (const row of g.dew) row.fill(0);
+  g.dewLeft = 1; g.dew[g.startRow][g.starts[1]] = 1;
+  p.gx = g.starts[1]; p.gy = g.startRow; p.dir = null; g.sync(p);
+  run(g, 60 * 3, () => { p.input = inp(); });
+  const story = !!g.interlude;
+  run(g, 60 * 9, () => { p.input = inp(); });
+  return { gardens, gatesTakeTurns: a0 !== a1, slowedByWeb: slow < fast * 0.7, melted, seeds, story, after: g.level };
 });
 
 // Shaft Rescue: every generated level has a path from start to the miner (wood counts as passable)

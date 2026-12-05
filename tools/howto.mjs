@@ -289,13 +289,26 @@ step('jungle-strike', 'B throws a grenade over trees and rocks. Grenades take ou
 
 // ---------------- Firefly Hedge II ----------------
 hedgeSteps('firefly-hedge-2');
-step('firefly-hedge-2', 'Four gardens: a new one comes on gardens 3, 6 and 9, and the spiders leave the web sooner and never rest.', {
-  setup: (g) => { g.newGarden(3); g.freeze = 0; g.spiders.forEach((s) => (s.wait = 99)); },
-  bot: 'hedgeBot(false)', rec: 150,
+step('firefly-hedge-2', 'A new garden every time. Thorn gates take turns: one set opens while the other shuts, every 4 seconds.', {
+  setup: (g) => { g.newGarden(3); g.freeze = 0; g.spiders.forEach((s) => (s.wait = 99)); g.gateT = 2; },
+  bot: 'hedgeBot(false)', rec: 220,
 });
-step('firefly-hedge-2', 'A beetle wanders in through a side tunnel carrying a berry. Catch it before it leaves for a big bonus.', {
+step('firefly-hedge-2', 'Spiders spin sticky webs that slow you down. Moonlight melts them all.', {
+  setup: (g) => {
+    g.freeze = 0; g.spiders.forEach((s) => (s.wait = 99));
+    const fy = g.dew.findIndex((r, y) => y > 6 && r[1] === 2), p = g.players[0];
+    p.gx = 9; p.gy = fy; p.dir = 'l'; p.want = 'l'; g.sync(p);
+    g.webs = [4, 6, 7].map((x) => ({ x, y: fy, t: 30 })).concat([{ x: 12, y: 1, t: 30 }, { x: 20, y: 5, t: 30 }]);
+  },
+  bot: () => ({ x: -1 }), rec: 170,
+});
+step('firefly-hedge-2', 'The beetle runs away from you and drops seeds (50 each). Corner it for its berry before it leaves through a tunnel.', {
   setup: (g) => { g.freeze = 0; g.spiders.forEach((s) => (s.wait = 99)); g.beetleT = 0; const p = g.players[0], y = [...g.tunnelRows][0]; p.gx = 6; p.gy = y; p.dir = 'l'; p.want = 'l'; g.sync(p); },
-  bot: 'hedgeBot(false, true)', rec: 200,
+  bot: 'hedgeBot(false, true)', rec: 220,
+});
+step('firefly-hedge-2', 'After every second garden a short story plays. Press A to skip it.', {
+  setup: (g) => { g.interlude = { act: 0, t: 0 }; },
+  bot: () => ({}), rec: 240,
 });
 
 // ---------------- Apex Grand Prix ----------------

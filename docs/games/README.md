@@ -37,7 +37,7 @@ Twenty games for 1 to 4 people. Every game can be played together in **co-op**; 
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="jungle-strike.md"><img src="../media/games/jungle-strike.png" alt="Jungle Strike"></a><br><b>13. <a href="jungle-strike.md">Jungle Strike</a></b> · <i>Run-and-gun commando</i><br>Push north through enemy jungle, free prisoners and destroy the fort at the end of each stage.<br><sub>Modes: Co-op · computer players</sub></td>
-<td width="50%" valign="top"><a href="firefly-hedge-2.md"><img src="../media/games/firefly-hedge-2.png" alt="Firefly Hedge II"></a><br><b>14. <a href="firefly-hedge-2.md">Firefly Hedge II</a></b> · <i>Maze chase II</i><br>Four bigger gardens, a beetle carrying a berry, and spiders that never rest.<br><sub>Modes: Co-op · Take turns · computer players</sub></td>
+<td width="50%" valign="top"><a href="firefly-hedge-2.md"><img src="../media/games/firefly-hedge-2.png" alt="Firefly Hedge II"></a><br><b>14. <a href="firefly-hedge-2.md">Firefly Hedge II</a></b> · <i>Maze chase II</i><br>The garden fights back: a new maze every time, thorn gates, sticky webs, a runaway beetle and a story between gardens.<br><sub>Modes: Co-op · Take turns · computer players</sub></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="apex-gp.md"><img src="../media/games/apex-gp.png" alt="Apex Grand Prix"></a><br><b>15. <a href="apex-gp.md">Apex Grand Prix</a></b> · <i>Overhead racer</i><br>Race flat out along a side-scrolling circuit and beat the clock to every checkpoint.<br><sub>Modes: Co-op · Split screen · computer players</sub></td>
