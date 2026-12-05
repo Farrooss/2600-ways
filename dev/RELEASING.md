@@ -14,7 +14,7 @@ doesn't need to be bumped by hand. The release text comes from `.github/release-
 **Release notes:** before each release, rewrite `.github/release-notes.md` with only what's new in
 *that* release, for players. No download table, install steps or developer section (the README and
 docs/install.md cover those, and GitHub lists the files), and nothing already announced in an earlier
-release.
+release. Write each paragraph on **one line**: GitHub shows every line break in release notes as a break.
 
 ## Android signing key (do once)
 
