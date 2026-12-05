@@ -128,6 +128,9 @@ Read this first when you pick the project up. Update it at the end of every work
 
 ## Not done yet
 
+- Steam Deck short link: https://is.gd/2600ways (made 2026-12-05) redirects to
+  `releases/latest/download/2600-ways-linux-x64.AppImage`; used in docs/install.md. is.gd links can't be
+  edited or deleted, so keep that asset name. It only works for others once the repo is public.
 - **Android signing key** isn't set, so the APK is debug-signed and updates need an uninstall. Add the
   three `ANDROID_*` secrets (dev/RELEASING.md).
 - macOS build is ad-hoc signed only (Gatekeeper warns on first open). Windows build is unsigned (SmartScreen warns).
