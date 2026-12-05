@@ -18,8 +18,8 @@ const touch = { pad: false, active: false, used: false, sx: 0, sy: 0, x: 0, y: 0
 
 function blank() {
   return {
-    x: 0, y: 0, a: false, b: false, start: false, back: false,
-    ap: false, bp: false, startP: false, backP: false,
+    x: 0, y: 0, a: false, b: false, start: false, back: false, esc: false,
+    ap: false, bp: false, startP: false, backP: false, escP: false,
     upP: false, downP: false, leftP: false, rightP: false,
     left: false, right: false, up: false, down: false,
   };
@@ -99,7 +99,7 @@ export const input = {
           b ||= t.b.some((c) => down.has(c));
         }
       }
-      raw[id] = { x: (anyRight ? 1 : 0) - (anyLeft ? 1 : 0), y: (anyDown ? 1 : 0) - (anyUp ? 1 : 0), a, b, start: down.has('Escape') };
+      raw[id] = { x: (anyRight ? 1 : 0) - (anyLeft ? 1 : 0), y: (anyDown ? 1 : 0) - (anyUp ? 1 : 0), a, b, start: false, esc: down.has('Escape') };
     }
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     const usable = usablePads(pads);
@@ -139,9 +139,9 @@ export const input = {
       if (!r) { state[id] = null; prev[id] = null; continue; }
       const p = prev[id] || blank();
       const s = blank();
-      s.x = r.x; s.y = r.y; s.a = r.a; s.b = r.b; s.start = r.start; s.back = !!r.back;
+      s.x = r.x; s.y = r.y; s.a = r.a; s.b = r.b; s.start = r.start; s.back = !!r.back; s.esc = !!r.esc;
       s.left = r.x < -0.5; s.right = r.x > 0.5; s.up = r.y < -0.5; s.down = r.y > 0.5;
-      s.ap = s.a && !p.a; s.bp = s.b && !p.b; s.startP = s.start && !p.start; s.backP = s.back && !p.back;
+      s.ap = s.a && !p.a; s.bp = s.b && !p.b; s.startP = s.start && !p.start; s.backP = s.back && !p.back; s.escP = s.esc && !p.esc;
       s.leftP = s.left && !p.left; s.rightP = s.right && !p.right;
       s.upP = s.up && !p.up; s.downP = s.down && !p.down;
       state[id] = s;

@@ -24,7 +24,7 @@ touchscreen. Every player gets the same two buttons, called **A** and **B**, plu
 4. To add a **computer player**, press **right**; **left** takes the last one away again. On a
    touchscreen, tap an empty card to add one and tap a computer's card to remove it. See
    [Computer players](guide.md#computer-players).
-5. When everyone is in, **player 1** presses **A** once more (or Esc / Start) to continue to the game list.
+5. When everyone is in, **player 1** presses **A** once more (or Start on a gamepad) to continue to the game list.
 
 To change the players later, choose **Players** in the settings row of the game list, or press **B**
 in the game list.
@@ -109,8 +109,8 @@ On phones and tablets (and touchscreen laptops), **menus are tapped and games us
 
 **In the menus, just tap.** Tap the title screen to start. On *Who is playing?* tap an empty card to
 join (you are P1), tap more empty cards to add computer players (tap one again to remove it), then tap
-**PLAY**. In the game list, tap a game to see its details and tap it again, or tap **PLAY** under the
-details, to start it. Tap a setting at the top to change it. The ◀ button in the top-left corner goes
+**PLAY**. In the game list, tap a game to see its details and a preview, and tap it again, or tap the
+preview, to start it. Tap a setting at the top to change it. The ◀ button in the top-left corner goes
 back a screen. There is no stick in the menus.
 
 **During a game** the screen is split into zones:
@@ -139,19 +139,33 @@ The touchscreen is one player. More people can join with gamepads.
 
 ## Menus
 
+Forgot the keys? Choose **Controls ?** in the settings row, or press **H** (or F1) on the title, join
+screen or game list. It shows a keyboard with each player's keys in their colour (A and B marked on the
+keys), plus the gamepad and touch basics.
+
+![The controls screen](media/controls-help.png)
+
 | Screen | Controls |
 |---|---|
-| **Title** | A, Space, Enter or Start: begin (whoever presses becomes player 1) |
-| **Who is playing?** | A: join · B: leave (B with nobody joined goes back to the title) · Player 1 presses A again, or Esc / Start: continue |
-| **Game list** | Direction: choose a game · A or Start: play · B: back to *Who is playing?* · Up from the top row: settings |
+| **Title** | A, Space, Enter or Start: begin (whoever presses becomes player 1) · Esc: quit (desktop app) |
+| **Who is playing?** | A: join · B: leave (B with nobody joined goes back to the title) · Player 1 presses A again, or Start: continue · Esc: back to the title |
+| **Game list** | Direction: choose a game · A or Start: play · B: back to *Who is playing?* · Up from the top row: settings · Esc: quit (desktop app; in a browser it goes back to *Who is playing?*) |
 | **Settings row** | Left / right: choose a setting · A: change it · Down or B: back to the games |
-| **How do you want to play?** (2+ players, games with a competitive mode) | Up / down: *Co-op*, *Versus*, *Take turns* or *Split screen* · A: play · B: back to the games |
+| **How do you want to play?** (2+ players, games with a competitive mode) | Up / down: *Co-op*, *Versus*, *Take turns* or *Split screen* · A: play · B or Esc: back to the games |
 | **Whose turn?** (take turns) | The next player hands over and presses A (or Start, or taps) |
 | **Pause** (Esc / Start / top-right corner, or the touch back button) | Up / down: choose · A: confirm · Esc or B: resume |
-| **Game over** | Up / down: *Play again* or *Back to the games* · A: confirm · B: back to the games |
+| **Game over** | Up / down: *Play again* or *Back to the games* · A: confirm · B or Esc: back to the games |
+| **Quit 2600 Ways?** (desktop app) | Up / down: *Quit* or *Keep playing* · A or Enter: confirm · Esc or B: keep playing |
 
 While playing, **any** player can pause. The pause menu offers **Resume**, **Restart** and
-**Back to the games**, and shows the current game's controls.
+**Back to the games** (and, in the desktop app, **Quit the game**), and shows the current game's controls.
+
+### Quitting
+
+In the **desktop app**, press **Esc** in the game list (or on the title screen) and confirm with **A** or
+**Enter**: Esc, Enter closes the game. You can also pick **Quit ✕** at the top right of the game list, or
+**Quit the game** in the pause menu. Esc during a game pauses it; Esc again resumes. In a **browser**, close
+the tab; there, Esc in the game list goes back to *Who is playing?*.
 
 ![The pause menu](media/pause.png)
 

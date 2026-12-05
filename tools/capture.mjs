@@ -1,5 +1,5 @@
 // Makes the screenshots and GIFs used by README.md and docs/. Maintainer tool, not part of the game.
-// Usage: python3 -m http.server 8123 &  then  NODE_PATH=$(npm root -g) node tools/capture.mjs [only-id]
+// Usage: python3 -m http.server 8123 &  then  NODE_PATH=$(npm root -g) node tools/capture.mjs [only-id | menus]
 // Needs Playwright, ffmpeg and ImageMagick. Writes docs/media/.
 import { createRequire } from 'node:module';
 import { mkdirSync, rmSync, readdirSync, existsSync } from 'node:fs';
@@ -123,7 +123,7 @@ for (const id of ids) {
   console.log('captured', id);
 }
 
-if (!only) {
+if (!only || only === 'menus') {
   // 2) Menus.
   const p = still;
   await p.reload(); await p.waitForFunction(() => window.__w2600);
@@ -140,7 +140,11 @@ if (!only) {
   await press('KeyF', 20);
   for (const k of ['KeyD', 'KeyD']) await press(k, 8); // Fuel River
   await step(p, 20);
+  await step(p, 200); // let the live preview get going
   await p.screenshot({ path: media + 'hub.png' });
+  await press('KeyH', 20); // controls help
+  await p.screenshot({ path: media + 'controls-help.png' });
+  await press('KeyH', 10);
   await press('KeyF', 20); // four players (two people, two computers): the mode picker opens
   await press('KeyF', 240); // co-op
   await press('Escape', 20);
@@ -185,7 +189,8 @@ if (!only) {
   await shot(40);
   gif(fdir, media + 'menu.gif', 12, 640);
 
-  // 5) Highlight reel: a slice of each game's GIF frames, one after another.
+  // 5) Highlight reel: a slice of each game's GIF frames, one after another (needs a full run).
+  if (!only) {
   const hdir = tmp + 'reel/';
   rmSync(hdir, { recursive: true, force: true }); mkdirSync(hdir);
   let h = 0;
@@ -193,6 +198,7 @@ if (!only) {
     for (let k = 16; k < 36; k++) execFileSync('cp', [`${tmp}${id}/${String(k).padStart(4, '0')}.png`, `${hdir}${String(h++).padStart(4, '0')}.png`]);
   }
   gif(hdir, media + 'highlights.gif', 12, 640);
+  }
 }
 await browser.close();
 console.log('done');

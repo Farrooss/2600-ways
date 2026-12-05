@@ -139,6 +139,11 @@ someone a gamepad, or spread players across two keyboards: zones work on any con
 Any of them. A solo keyboard player can move with WASD, arrows, IJKL or the numpad, use Space, Z or F
 for **A**, and X or G for **B**.
 
+**How do I quit?**
+In the desktop app: press **Esc** in the game list and then **Enter** (or pick **Quit ✕** at the top right
+of the game list, or **Quit the game** in the pause menu). In a browser, close the tab. On a phone, use your
+phone's home or back gesture.
+
 **How do I get back to the game list?**
 Pause (**Esc**, **Start** or the **top-right corner** on touch) and choose **Back to the games**. On a
 touchscreen you can also tap the **back button** (◀) in the **top-left corner**, then tap it again.

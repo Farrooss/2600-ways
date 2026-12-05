@@ -37,9 +37,9 @@ settings, difficulty, lives, scores and themes. For buttons see the [controls gu
 
 ![The game list](media/hub.png)
 
-All 20 games are in a 5 × 4 grid. Move with the arrows or stick; the panel on the right shows the
-selected game's description, its controls, whether it has **computer players**, the **modes** it offers, and your **best score** at the
-current difficulty. Press **A** to play. On a touchscreen, tap a game to select it, then tap it again or tap **PLAY** under the details.
+All 20 games are in a 5 × 4 grid. Move with the arrows or stick; the panel on the right **plays the
+selected game by itself** (a silent preview with two computer players), and shows its description, its controls, whether it has **computer players**, the **modes** it offers, and your **best score** at the
+current difficulty. Press **A** to play. On a touchscreen, tap a game to select it, then tap it again or tap its preview.
 
 The row of buttons at the top is the **settings row**: press **up** from the top row of games to reach it.
 
@@ -54,8 +54,9 @@ The row of buttons at the top is the **settings row**: press **up** from the top
 | **Difficulty** | Story, Easy, Normal, Hard or Arcade. See [Difficulty](#difficulty). |
 | **Theme** | Changes every colour in the game. Nine themes, including a light one. See [Themes](#themes). |
 | **Glow** | Soft neon glow around players and effects. Turn it off on slow computers or if you prefer a crisper look. |
-| **Sound** | Sound effects on or off. |
+| **Sound** | **on** (effects and menu music), **no music** (effects only) or **off**. The title, join screen and game list each have their own tune; games themselves have only sound effects. |
 | **Fullscreen** | Switch fullscreen on or off (F11 also works in the desktop app). |
+| **Controls ?** | Shows every player's keys, the gamepad and touch basics, and the keys that work everywhere. **H** (or F1) opens it too, from the title, the join screen and the game list. |
 | **Add to Steam** | Desktop app only: adds the game to your Steam library, with artwork. Quit Steam first. See [Add to Steam](install.md#add-to-steam). |
 
 Settings are saved automatically and are remembered next time.
@@ -246,7 +247,11 @@ what just happened.
 
 **Any** player can pause with **Esc**, **Start** or the **top-right corner** of a touchscreen. The pause
 menu shows the current game's controls (and, in versus, its rules) and lets you **Resume**, **Restart**,
-or go **Back to the games**.
+or go **Back to the games**. Esc again resumes.
+
+**Quitting** (desktop app): press **Esc** in the game list and confirm with **Enter**, or choose **Quit ✕**
+at the top right of the game list, or **Quit the game** in the pause menu. See
+[Quitting](controls.md#quitting).
 
 **On a touchscreen** there's also a **back button** (◀) in the **top-left corner**. Tap it during a game
 and the pause menu opens with **Back to the games** already selected; tap it again to leave, or tap

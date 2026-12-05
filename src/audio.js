@@ -1,9 +1,10 @@
-// Synthesized sound effects (WebAudio, nothing loaded from disk). GPL-3.0-or-later.
+// Synthesized sound effects and menu music (WebAudio, nothing loaded from disk). GPL-3.0-or-later.
 
 let ac = null;
 let master = null;
 let noiseBuf = null;
 const lastPlayed = {};
+let musicBus = null;
 
 export const audio = {
   enabled: true,
@@ -16,6 +17,9 @@ export const audio = {
       master = ac.createGain();
       master.gain.value = this.volume;
       master.connect(ac.destination);
+      musicBus = ac.createGain();
+      musicBus.gain.value = 0;
+      musicBus.connect(master);
       noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -25,6 +29,34 @@ export const audio = {
   setVolume(v) {
     this.volume = v;
     if (master) master.gain.value = v;
+  },
+  // Menu music: call every frame with the track that should play ('title', 'menu') or null.
+  // Tracks are original loops, written below as note strings and played on the synth.
+  musicOn: true,
+  music(name) {
+    if (!ac || ac.state !== 'running') return;
+    const want = this.enabled && this.musicOn ? name : null;
+    const now = ac.currentTime;
+    if (want !== mus.name) {
+      mus.name = want;
+      musicBus.gain.cancelScheduledValues(now);
+      musicBus.gain.setValueAtTime(musicBus.gain.value, now);
+      musicBus.gain.linearRampToValueAtTime(0, now + 0.4);
+      if (want) { mus.track = TRACKS[want]; mus.step = 0; mus.next = now + 0.45; mus.fadeIn = mus.next; }
+    }
+    if (!mus.name) return;
+    if (mus.fadeIn) {
+      musicBus.gain.setValueAtTime(0, mus.fadeIn);
+      musicBus.gain.linearRampToValueAtTime(0.32, mus.fadeIn + 0.6);
+      mus.fadeIn = 0;
+    }
+    if (mus.next < now - 0.5) mus.next = now + 0.05; // came back from a hidden tab: don't catch up
+    const T = mus.track, dt = 60 / T.bpm / 4;
+    while (mus.next < now + 0.2) {
+      playStep(T, mus.step, mus.next, dt);
+      mus.step = (mus.step + 1) % T.len;
+      mus.next += dt;
+    }
   },
   play(name, pitch = 1) {
     if (!this.enabled || !ac || ac.state !== 'running') return;
@@ -36,7 +68,7 @@ export const audio = {
   },
 };
 
-function tone(t, f0, f1, dur, type = 'square', vol = 0.15) {
+function tone(t, f0, f1, dur, type = 'square', vol = 0.15, out = null) {
   const o = ac.createOscillator();
   const g = ac.createGain();
   o.type = type;
@@ -44,12 +76,12 @@ function tone(t, f0, f1, dur, type = 'square', vol = 0.15) {
   if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  o.connect(g).connect(master);
+  o.connect(g).connect(out || master);
   o.start(t);
   o.stop(t + dur + 0.02);
 }
 
-function noise(t, dur, vol = 0.2, freq = 1200) {
+function noise(t, dur, vol = 0.2, freq = 1200, out = null) {
   const s = ac.createBufferSource();
   s.buffer = noiseBuf;
   const f = ac.createBiquadFilter();
@@ -59,7 +91,7 @@ function noise(t, dur, vol = 0.2, freq = 1200) {
   const g = ac.createGain();
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  s.connect(f).connect(g).connect(master);
+  s.connect(f).connect(g).connect(out || master);
   s.start(t);
   s.stop(t + dur + 0.02);
 }
@@ -86,4 +118,75 @@ const PRESETS = {
   tick: (t) => tone(t, 1800, 1800, 0.02, 'square', 0.04),
   splash: (t) => noise(t, 0.35, 0.2, 2400),
   warn: (t) => { tone(t, 880, 880, 0.08, 'square', 0.08); tone(t + 0.12, 880, 880, 0.08, 'square', 0.08); },
+};
+
+// ---------- menu music ----------
+// Each track is a loop of 16th-note steps. A part is a string of tokens, one per step: a note
+// (C4, F#5...) starts a note, '.' is silence (notes are short, chip-style). Drums: k kick, s snare,
+// h hat, '.' nothing. All melodies here are original.
+const mus = { name: null, track: null, step: 0, next: 0, fadeIn: 0 };
+const NOTE = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
+const freq = (n) => { const m = /^([A-G]#?)(\d)$/.exec(n); return m ? 440 * 2 ** ((NOTE[m[1]] + 12 * (+m[2] + 1) - 69) / 12) : 0; };
+const part = (str) => str.trim().split(/\s+/).map((x) => (x === '.' ? 0 : x.length === 1 ? x : freq(x)));
+function track(bpm, parts) {
+  const P = Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, part(v)]));
+  return { bpm, ...P, len: Math.max(...Object.values(P).map((x) => x.length)) };
+}
+function playStep(T, i, t, dt) {
+  const at = (arr) => (arr ? arr[i % arr.length] : 0);
+  const lead = at(T.lead), bass = at(T.bass), arp = at(T.arp), dr = at(T.drums);
+  if (lead) tone(t, lead, lead, dt * 1.7, 'square', 0.07, musicBus);
+  if (arp) tone(t, arp, arp, dt * 0.9, 'triangle', 0.08, musicBus);
+  if (bass) tone(t, bass, bass, dt * 1.6, 'triangle', 0.2, musicBus);
+  if (dr === 'k') tone(t, 150, 45, 0.12, 'sine', 0.35, musicBus);
+  if (dr === 's') noise(t, 0.1, 0.12, 3000, musicBus);
+  if (dr === 'h') noise(t, 0.03, 0.05, 8000, musicBus);
+}
+const bar = (...notes) => notes.join(' ');
+const TRACKS = {
+  // Title and join screens: bright and quick, A minor, Am F C G.
+  title: track(132, {
+    lead: bar(
+      'A4 . C5 E5 . A5 . G5 E5 . C5 . D5 E5 . .',
+      'F5 . E5 C5 . A4 . C5 F5 . E5 . C5 A4 . .',
+      'G4 . C5 E5 . G5 . E5 D5 . C5 . E5 G5 . .',
+      'B4 . D5 G5 . F5 . D5 B4 . G4 . A4 B4 . .',
+      'A4 . C5 E5 . A5 . B5 C6 . B5 . A5 E5 . .',
+      'F5 . A5 C6 . A5 . F5 E5 . C5 . A4 C5 . .',
+      'E5 . G5 C6 . G5 . E5 D5 . E5 . G5 D5 . .',
+      'E5 . . . D5 . . . B4 . . . G#4 . . .'),
+    bass: bar(
+      'A2 . A3 . A2 . A3 . A2 . A3 . A2 . G2 .',
+      'F2 . F3 . F2 . F3 . F2 . F3 . F2 . E2 .',
+      'C3 . C4 . C3 . C4 . C3 . C4 . C3 . B2 .',
+      'G2 . G3 . G2 . G3 . G2 . G3 . G2 . G#2 .',
+      'A2 . A3 . A2 . A3 . A2 . A3 . A2 . G2 .',
+      'F2 . F3 . F2 . F3 . F2 . F3 . F2 . E2 .',
+      'C3 . C4 . C3 . C4 . G2 . G3 . G2 . G3 .',
+      'E2 . E3 . E2 . E3 . E2 . E3 . E2 . E2 .'),
+    drums: 'k . h . s . h . k . h k s . h h',
+  }),
+  // Game list: calmer, C major, Cmaj7 Am7 Dm7 G7, with rolling arpeggios.
+  menu: track(104, {
+    arp: bar(
+      'C4 E4 G4 B4 C5 B4 G4 E4 C4 E4 G4 B4 C5 B4 G4 E4',
+      'A3 C4 E4 G4 A4 G4 E4 C4 A3 C4 E4 G4 A4 G4 E4 C4',
+      'D4 F4 A4 C5 D5 C5 A4 F4 D4 F4 A4 C5 D5 C5 A4 F4',
+      'G3 B3 D4 F4 G4 F4 D4 B3 G3 B3 D4 F4 G4 F4 D4 B3'),
+    lead: bar(
+      'E5 . . . G5 . . . . . D5 . C5 . . .',
+      'C5 . . . E5 . . . A4 . . . . . . .',
+      'F5 . . . A5 . . . G5 . F5 . D5 . . .',
+      'B4 . . . D5 . . . F5 . . . E5 . D5 .',
+      'E5 . . . G5 . . . C6 . . . B5 . G5 .',
+      'A5 . . . G5 . . . E5 . . . C5 . . .',
+      'D5 . . . F5 . . . A5 . . . G5 . F5 .',
+      'D5 . . . B4 . . . G4 . . . . . . .'),
+    bass: bar(
+      'C3 . . . . . . . G2 . . . . . . .',
+      'A2 . . . . . . . E2 . . . . . . .',
+      'D3 . . . . . . . A2 . . . . . . .',
+      'G2 . . . . . . . D3 . . . G2 . . .'),
+    drums: 'k . . . h . . . s . . . h . . . k . . . h . k . s . . . h . h .',
+  }),
 };

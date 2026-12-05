@@ -5,4 +5,5 @@ contextBridge.exposeInMainWorld('w2600Desktop', {
   info: ipcRenderer.sendSync('w2600:info'), // { platform, steam: { launched, canAdd } }
   addToSteam: () => ipcRenderer.invoke('w2600:add-to-steam'),
   toggleFullscreen: () => ipcRenderer.invoke('w2600:fullscreen'),
+  quit: () => ipcRenderer.invoke('w2600:quit'),
 });

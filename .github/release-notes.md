@@ -1,32 +1,34 @@
 ## 2600 Ways to Feel Nostalgic — v{{VERSION}}
 
-Twenty arcade games for 1 to 4 players: co-op in all of them, head-to-head in 13, and now with
-**computer players** in 16. Pick the file for your system below. Not sure which one? See the
+Twenty arcade games for 1 to 4 players: co-op in all of them, head-to-head in 15 (with split screen
+in the two driving games), and **computer players** in 16. Pick the file for your system below. Not sure which one? See the
 [install guide](https://github.com/{{REPO}}/blob/main/docs/install.md).
 
 ### What's new for players
 
-**Computer players.** No one around to play with? Add computer players and play with them or against
-them.
+**Split screen for the driving games.** Apex Grand Prix and Night Drive have a new **Split screen**
+mode for 2 to 4 players: the screen splits into a view for each player (top and bottom for two, a corner
+each for three or four), and everyone races in the **same race**, seeing the same cars from their own
+car. Apex: first to the flag wins, each with their own clock. Night Drive: three days on one road; miss
+the day's quota and you're out. Computer players get a view too.
 
-- On *Who is playing?*, press **right** to add a computer player and **left** to take one away (on a
-  touchscreen, tap an empty card). The game list has a **Computer** setting that does the same. Up to
-  four players in all, people and computers together.
-- They play in every mode: as **team-mates** in co-op, as **rivals** in versus (one person against one
-  computer is a real match), and in **take turns**, where a computer's turn starts by itself so you
-  can watch it.
-- They follow the **difficulty**: slow and clumsy on Story, about as good as a fair player on Normal,
-  quick and sharp on Arcade (but they still slip up now and then).
-- 16 games have them. The four adventure games (Vine Runners, Keep of Keys, Keep of Keys II and Shaft
-  Rescue) are for people only; computers you added sit those out, and the game list tells you so.
-- Read more in the [guide](https://github.com/{{REPO}}/blob/main/docs/guide.md#computer-players).
+**See a game before you play it.** The game list now plays the selected game by itself in the
+details panel, so you can see what it's like before you pick it.
 
-**Three new kinds of maze race.** Maze Dash's versus mode now has four choices: the plain **Maze
-race**, **Lights out** (the maze is dark and flashes into view every few seconds), **Blockers** (drop
-a wall behind you to block the rival on your tail) and **Catch** (corner the runaway sparks before the
-exit opens).
+**Menu music.** The title, join screen and game list have their own (original) chiptune tunes. The
+**Sound** setting now cycles *on*, *no music* and *off*.
 
-**Your scores carry over.** Best scores are kept. Computer players' turns never set a best score.
+**Quitting and Esc make sense now.** Esc no longer starts the selected game. In the desktop app, press
+**Esc** in the game list and then **Enter** to quit (or use **Quit ✕** at the top right of the game
+list, or **Quit the game** in the pause menu). Esc pauses a game and Esc again resumes; in menus it goes
+back a screen.
+
+**Controls at a glance.** A new **Controls ?** item in the settings row (or **H**) shows every player's
+keys plus the gamepad and touch basics.
+
+**Easier on phones and tablets.** Menus are now simply tapped: tap to start, tap a card to join or add a
+computer, tap **PLAY**, tap a game and tap it again (or its preview) to play. The on-screen stick and
+buttons appear only in a game.
 
 **Updating on Android:** if Android says *App not installed*, uninstall the old version first. (Sorry:
 this clears your best scores on the phone. It will stop being needed once the app is signed with a

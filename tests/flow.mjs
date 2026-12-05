@@ -34,4 +34,33 @@ await shot('5-pause');
 await press('ArrowDown'); await press('ArrowDown'); await press('KeyF', 300);
 const s4 = await page.evaluate(() => window.__w2600.scene);
 console.log(JSON.stringify({ afterTitle: s1, afterJoin: s2, picker: sPick, afterPick: s3, game: g, afterQuit: s4, errors }));
+const sc = () => page.evaluate(() => window.__w2600.scene);
+const fails = [];
+const expect = (got, want, what) => { console.log((got === want ? 'ok   ' : 'FAIL ') + what + ': ' + got); if (got !== want) fails.push(what); };
+// Esc in a browser: never starts anything; it goes back a screen (no quitting a tab).
+await press('Escape', 200); expect(await sc(), 'join', 'browser: Esc in the game list goes back to the players');
+await press('Escape', 200); expect(await sc(), 'title', 'browser: Esc on the join screen goes back to the title');
+
+// Desktop app (bridge mocked): Esc asks to quit; Esc again keeps playing; Enter quits.
+const dp = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+dp.on('pageerror', (e) => errors.push(e.message));
+await dp.addInitScript(() => { window.w2600Desktop = { info: { platform: 'linux', steam: { launched: false, canAdd: false } }, quit: () => { window.__quitCalled = true; }, toggleFullscreen: () => {}, addToSteam: async () => ({}) }; });
+await dp.goto(url);
+await dp.waitForTimeout(300);
+const dpress = async (k, wait = 150) => { await dp.keyboard.down(k); await dp.waitForTimeout(60); await dp.keyboard.up(k); await dp.waitForTimeout(wait); };
+await dp.evaluate(() => window.__w2600.hub());
+await dpress('Escape');
+expect(await dp.evaluate(() => window.__w2600.quitOpen), true, 'desktop: Esc in the game list asks to quit');
+await dpress('Escape');
+expect(await dp.evaluate(() => window.__w2600.quitOpen + ' ' + window.__w2600.scene), 'false hub', 'desktop: Esc again keeps playing');
+await dpress('Escape'); await dpress('Enter', 300);
+expect(await dp.evaluate(() => !!window.__quitCalled), true, 'desktop: Esc then Enter quits');
+await dp.evaluate(() => { window.__quitCalled = false; window.__w2600.start('fuse-catch', ['k1']); });
+await dp.waitForTimeout(200);
+await dpress('Escape'); expect(await dp.evaluate(() => window.__w2600.scene), 'paused', 'desktop: Esc in a game pauses');
+await dpress('Escape'); expect(await dp.evaluate(() => window.__w2600.scene), 'play', 'desktop: Esc again resumes');
+await dpress('Escape'); await dpress('ArrowDown'); await dpress('ArrowDown'); await dpress('ArrowDown'); await dpress('Enter', 300);
+expect(await dp.evaluate(() => window.__w2600.quitOpen), true, 'desktop: pause menu "Quit the game" asks to quit');
+expect(errors.length, 0, 'no page errors');
 await browser.close();
+if (fails.length) process.exit(1);

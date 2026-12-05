@@ -4,8 +4,8 @@ Read this first when you pick the project up. Update it at the end of every work
 
 ## State (2026-12-05)
 
-- v0.3.0 released 2026-12-05 (computer players, Maze Dash race kinds). After it (not released yet):
-  split screen in Apex Grand Prix and Night Drive. All 20 games play with 1–4 players in co-op at five
+- v0.3.0 released 2026-12-05 (computer players, Maze Dash race kinds). v0.4.0 prepared (see below):
+  split screen, touch menus, Esc/quit, game preview, menu music, controls help. All 20 games play with 1–4 players in co-op at five
   difficulties; 13 also have a competitive mode (versus or take turns); 16 have computer players.
 - **Packages** (Build workflow): Windows installer + portable exe; macOS universal dmg + zip (ad-hoc signed);
   Linux deb, rpm, pacman, AppImage, tar.gz (x64, plus arm64 for deb/AppImage/tar.gz); Android APK;
@@ -18,6 +18,24 @@ Read this first when you pick the project up. Update it at the end of every work
 - Fixed this session: player 1's blue was invisible on the blue water in Fuel River, Floe Builder and
   Crossing Rush (water is now darker); the pause screen's controls hint ran off the screen (now wrapped);
   long game descriptions overlapped the CONTROLS heading in the game list (now sized to fit).
+
+## v0.4.0 work (2026-12-05): exit, preview, music, controls help
+
+- **Esc:** the keyboard's Esc is its own input now (`esc`/`escP` in src/input.js), no longer Start, so it
+  never starts a game. Menus: back a screen (picker, join→title, over/turn→hub). Game: pause/resume.
+  Desktop app (`CAN_QUIT()`, bridge `w2600Desktop.quit` → `app.quit()`): Esc on the title or game list
+  opens "Quit 2600 Ways?" (Enter quits), plus a Quit ✕ button in the hub header and "Quit the game" in
+  the pause menu. In a browser, Esc in the game list goes back to the join screen. tests/flow.mjs covers
+  both (desktop bridge mocked).
+- **Preview:** the hub's info panel runs the selected game silently with two Hard computer players
+  (`Hub.stepPreview/drawPreview`; people-only games get a wandering demo input). Restarts after 45 s or
+  game over. On touch the preview is the play button.
+- **Menu music** (src/audio.js `audio.music(name)`, called every tick): two original loops written as
+  note strings, 'title' (title + join) and 'menu' (hub), on their own gain bus with fades. Sound setting
+  cycles on / no music / off (`settings.music`). Untested by ear in the cloud session: needs a listen.
+- **Controls help** (`Help`, H/F1 or the settings row's "Controls ?"): a drawn keyboard with each
+  player's keys in their colour. The settings row shrinks its text when it would overflow.
+- tools/capture.mjs `menus` re-makes only the menu pictures (now incl. controls-help.png).
 
 ## Touch menus (2026-12-05, after v0.3.0)
 

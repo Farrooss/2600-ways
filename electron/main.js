@@ -55,6 +55,7 @@ ipcMain.on('w2600:info', (e) => {
   e.returnValue = { platform: process.platform, steam: { launched: steam.launchedBySteam(), canAdd: app.isPackaged } };
 });
 ipcMain.handle('w2600:add-to-steam', () => addToSteam());
+ipcMain.handle('w2600:quit', () => app.quit());
 ipcMain.handle('w2600:fullscreen', () => { if (win) win.setFullScreen(!win.isFullScreen()); });
 
 Menu.setApplicationMenu(null);
