@@ -8,7 +8,7 @@ name: Build
 
 on:
   push:
-    branches: [main, size-check]
+    branches: [main]
     tags: ['v*']
     paths-ignore: ['docs/**', '**.md', '.github/ISSUE_TEMPLATE/**']
   pull_request:
@@ -99,7 +99,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-22.04, name: linux, args: '--bundles deb,rpm,appimage', dir: release }
+          - { os: ubuntu-22.04, name: linux, arch: x64, args: '--bundles deb,rpm,appimage', dir: release }
+          - { os: ubuntu-22.04-arm, name: linux, arch: arm64, args: '--bundles deb,rpm,appimage', dir: release }
           - { os: windows-latest, name: windows, args: '--bundles nsis,msi', dir: release }
           - { os: macos-latest, name: macos, args: '--target universal-apple-darwin --bundles app,dmg', dir: universal-apple-darwin/release }
     runs-on: ${{ matrix.os }}
@@ -114,11 +115,11 @@ jobs:
         with: { workspaces: src-tauri }
       - name: Linux build libraries
         if: matrix.name == 'linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev patchelf rpm
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev patchelf rpm libarchive-tools
       - run: npm ci
       - run: npm version --no-git-tag-version --allow-same-version ${{ needs.version.outputs.version }}
       - name: Rust unit tests (Steam shortcut)
-        if: matrix.name == 'linux'
+        if: matrix.name == 'linux' && matrix.arch == 'x64'
         run: npm run build && cargo test --release --manifest-path src-tauri/Cargo.toml
       - run: npx tauri build ${{ matrix.args }}
       - name: Give the files plain, stable names
@@ -129,10 +130,11 @@ jobs:
           B=$T/bundle
           case "${{ matrix.name }}" in
             linux)
-              cp "$B"/deb/*.deb out/2600-ways-linux-x64.deb
-              cp "$B"/rpm/*.rpm out/2600-ways-linux-x64.rpm
-              cp "$B"/appimage/*.AppImage out/2600-ways-linux-x64.AppImage
-              tar -C "$T" -czf out/2600-ways-linux-x64.tar.gz 2600-ways ;;
+              A=${{ matrix.arch }}
+              cp "$B"/deb/*.deb out/2600-ways-linux-$A.deb
+              cp "$B"/rpm/*.rpm out/2600-ways-linux-$A.rpm
+              cp "$B"/appimage/*.AppImage out/2600-ways-linux-$A.AppImage
+              tar -C "$T" -czf out/2600-ways-linux-$A.tar.gz 2600-ways ;;
             windows)
               cp "$B"/nsis/*-setup.exe out/2600-ways-windows-x64-setup.exe
               cp "$B"/msi/*.msi out/2600-ways-windows-x64.msi
@@ -142,14 +144,42 @@ jobs:
               ditto -c -k --keepParent "$B"/macos/*.app out/2600-ways-macos-universal.zip ;;
           esac
           ls -la out
+      # Tauri has no pacman target: repack the .deb's files (same layout) with makepkg in an Arch container.
+      - name: Arch Linux package (pacman)
+        if: matrix.name == 'linux' && matrix.arch == 'x64'
+        run: |
+          mkdir -p pacman && cd pacman
+          bsdtar -xOf ../out/2600-ways-linux-x64.deb 'data.tar.*' > data.tar
+          v="${{ needs.version.outputs.version }}"
+          cat > PKGBUILD <<EOF
+          pkgname=2600-ways
+          pkgver=${v//-/_}
+          pkgrel=1
+          pkgdesc='20 arcade classics reimagined for 1-4 players in co-op'
+          arch=(x86_64)
+          url='https://github.com/${{ github.repository }}'
+          license=(GPL-3.0-or-later)
+          depends=(webkit2gtk-4.1 gtk3 gst-plugins-base gst-plugins-good)
+          options=(!strip !debug)
+          source=(data.tar)
+          sha256sums=(SKIP)
+          noextract=(data.tar)
+          package() { bsdtar -xf "\$srcdir/data.tar" -C "\$pkgdir"; }
+          EOF
+          docker run --rm -v "$PWD":/pkg archlinux:latest bash -c '
+            pacman -Sy --noconfirm --needed base-devel >/dev/null &&
+            useradd -m b && chown -R b /pkg && cd /pkg &&
+            su b -c "makepkg --nodeps --noconfirm"' 
+          sudo cp 2600-ways-*.pkg.tar.zst ../out/2600-ways-linux-x64.pacman
+          ls -la ../out
       - uses: actions/upload-artifact@v4
         with:
-          name: pkg-${{ matrix.name }}
+          name: pkg-${{ matrix.name }}${{ matrix.arch && format('-{0}', matrix.arch) || '' }}
           path: out/*
           if-no-files-found: error
 
   # Compares every package with the same file in the latest release (built with Electron up to
-  # v0.5.0). The table is in the run's summary and in the "sizes" artifact.
+  # v0.5.0, Tauri after). The table is in the run's summary and in the "sizes" artifact.
   sizes:
     needs: [web, desktop, android]
     if: always()
@@ -168,7 +198,7 @@ jobs:
           new = {f: os.path.getsize('pkgs/' + f) for f in os.listdir('pkgs')}
           mb = lambda b: f'{b / 1048576:.1f} MB' if b is not None else '–'
           print(f"## Package sizes: this build vs {rel['tag_name']}\n")
-          print(f"| File | {rel['tag_name']} (Electron) | This build (Tauri) | Change |")
+          print(f"| File | {rel['tag_name']} | This build | Change |")
           print('|---|---:|---:|---:|')
           for n in sorted(set(old) | set(new)):
               if n == 'SHA256SUMS.txt': continue
