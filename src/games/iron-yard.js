@@ -63,6 +63,7 @@ class IronYard extends Game {
   }
   moveTank(t, fwd, turn, speed, dt) {
     t.a += turn * 2.8 * dt;
+    t.tread = ((t.tread || 0) + (Math.abs(fwd) * speed + Math.abs(turn) * 25) * dt) % 6; // tread marks roll
     const nx = t.x + Math.cos(t.a) * fwd * speed * dt;
     const ny = t.y + Math.sin(t.a) * fwd * speed * dt;
     const hits = (x, y) => this.walls.some((w) => circleRect({ x, y, r: 9 }, w));
@@ -162,6 +163,7 @@ class IronYard extends Game {
     g.rotate(t.a);
     g.rect(-10, -9, 20, 4, col);
     g.rect(-10, 5, 20, 4, col);
+    for (let k = -10 + (t.tread || 0); k < 10; k += 6) { g.rect(k, -9, 2, 4, this.pal.bg); g.rect(k, 5, 2, 4, this.pal.bg); }
     g.rect(-7, -5, 14, 10, col);
     g.rect(0, -2, 13, 4, col);
     g.restore();

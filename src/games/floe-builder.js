@@ -183,7 +183,8 @@ class FloeBuilder extends Game {
     for (const p of this.players) {
       if (this.hidden(p)) continue;
       g.glow(p.color, 6);
-      g.sprite(['.XX.', 'XooX', '.XX.', 'XXXX', 'XXXX', '.XX.', 'X..X'], p.x, p.y - 10, 3, { X: p.color, o: P.fg }, { flip: p.face < 0 });
+      const legs = p.jump ? ['XXXX', '....'] : p.input?.x ? [['.XX.', 'X..X'], ['.XX.', '.XX.'], ['.XX.', 'XX..']][Math.floor(this.t * 10) % 3] : ['.XX.', 'X..X'];
+      g.sprite(['.XX.', 'XooX', '.XX.', 'XXXX', 'XXXX', ...legs], p.x, p.y - 10, 3, { X: p.color, o: P.fg }, { flip: p.face < 0 });
     }
     g.noGlow();
     // thermometer

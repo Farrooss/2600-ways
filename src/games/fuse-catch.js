@@ -86,7 +86,8 @@ class FuseCatch extends Game {
     g.rect(0, 72, 640, 2, P.line);
     // bomber
     const b = this.bomber;
-    g.sprite(BOMBER, b.x, 50, 3, { X: P.fg, o: P.bg, r: P.red });
+    const bob = Math.abs(b.tx - b.x) > 4 && Math.floor(this.t * 12) % 2 ? -2 : 0;
+    g.sprite(BOMBER, b.x, 50 + bob, 3, { X: P.fg, o: P.bg, r: P.red });
     // bombs
     for (const bm of this.bombs) {
       g.circle(bm.x, bm.y, 6, P.fg);

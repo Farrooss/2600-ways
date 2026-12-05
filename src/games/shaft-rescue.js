@@ -191,7 +191,8 @@ class ShaftRescue extends Game {
     }
     if (this.miner) {
       const m = this.miner;
-      g.sprite(['.yy.', '.oo.', 'XXXX', '.XX.', '.XX.', 'X..X'], m.x, m.y + oy, 3, { X: P.cyan, o: P.fg, y: P.yellow });
+      const wave = Math.floor(this.t * 4) % 2 ? ['XooX', '.XX.'] : ['.oo.', 'XXXX'];
+      g.sprite(['.yy.', ...wave, '.XX.', '.XX.', 'X..X'], m.x, m.y + oy, 3, { X: P.cyan, o: P.fg, y: P.yellow });
       if (Math.floor(this.t * 2) % 2) g.text('HELP!', m.x, m.y + oy - 26, { size: 8, color: P.yellow, align: 'center', bold: true });
     }
     for (const c of this.critters) {
