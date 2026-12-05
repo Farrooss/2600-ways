@@ -35,6 +35,10 @@ game once to select it and again to play.
 **Your scores carry over.** Best scores are kept. Co-op games and take-turns games set new bests;
 versus games don't, since there the score is about beating each other.
 
+**Updating on Android:** if Android says *App not installed*, uninstall the old version first. (Sorry:
+this clears your best scores on the phone. It will stop being needed once the app is signed with a
+fixed key.)
+
 ### Downloads
 
 | System | Download |
