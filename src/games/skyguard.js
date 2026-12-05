@@ -199,7 +199,7 @@ export default {
     let ms = m.tgt && g.missiles.includes(m.tgt) && !covered(lead(m.tgt)) ? { ms: m.tgt, pt: lead(m.tgt) } : null;
     if (!ms) {
       ms = g.missiles.map((x) => ({ ms: x, pt: lead(x) })).filter((o) => !covered(o.pt)).sort((a, b) => b.ms.y - a.ms.y)[0];
-      if (!ms) return {};
+      if (!ms) { const n = g.players.length; return Bot.to(p, ((p.i + 0.5) * 640) / n, 170, 12); } // nothing to do: wait over its own part of the sky
       m.tgt = ms.ms; m.off = { x: Bot.miss(m, 30), y: Bot.miss(m, 30) };
     }
     const tx = ms.pt.x + m.off.x, ty = ms.pt.y + m.off.y, d = Math.hypot(tx - p.x, ty - p.y);

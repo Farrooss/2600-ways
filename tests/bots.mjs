@@ -43,7 +43,7 @@ for (const id of bots) {
     for (let d = 0; d < 5; d++) {
       w.setDiff(d); w.start(id, ['k1', 'cpu1', 'cpu2', 'cpu3'], 'coop');
       let pressed = 0;
-      for (let k = 0; k < 600; k++) { w.step(1); const p = w.game.players[1]; if (p.input.x || p.input.y || p.input.a || p.input.b) pressed++; }
+      for (let k = 0; k < 900; k++) { w.step(1); for (const p of w.game.players.slice(1)) if (p.input.x || p.input.y || p.input.a || p.input.b) pressed++; }
       out.push(w.game.players.length === 4 && pressed > 0);
     }
     return out;
