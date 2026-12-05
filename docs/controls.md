@@ -147,9 +147,9 @@ keys), plus the gamepad and touch basics.
 
 | Screen | Controls |
 |---|---|
-| **Title** | A, Space, Enter or Start: begin (whoever presses becomes player 1) · Esc: quit (desktop app) |
-| **Who is playing?** | A: join · B: leave (B with nobody joined goes back to the title) · Player 1 presses A again, or Start: continue · Esc: clear the players; with nobody joined, quit (desktop app) or back to the title (browser) |
-| **Game list** | Direction: choose a game · A or Start: play · B: back to *Who is playing?* · Up from the top row: settings · Esc: back to *Who is playing?* |
+| **Title** | A, Space, Enter or Start: begin (whoever presses becomes player 1) · Esc, or B on a controller: quit (desktop app) |
+| **Who is playing?** | A: join · B: leave (B with nobody joined does what Esc does: quit in the desktop app, back to the title in a browser) · Player 1 presses A again, or Start: continue · Esc: clear the players; with nobody joined, quit (desktop app) or back to the title (browser) |
+| **Game list** | Direction: choose a game · A or Start: play · B: back to *Who is playing?* · Up from the top row: settings (up once more, or right from the last setting, reaches **Quit ✕** in the desktop app) · Esc: back to *Who is playing?* |
 | **Settings row** | Left / right: choose a setting · A: change it · Down or B: back to the games |
 | **How do you want to play?** (2+ players, games with a competitive mode) | Up / down: *Co-op*, *Versus*, *Take turns* or *Split screen* · A: play · B or Esc: back to the games |
 | **Whose turn?** (take turns) | The next player hands over and presses A (or Start, or taps) |
@@ -163,7 +163,7 @@ While playing, **any** player can pause. The pause menu offers **Resume**, **Res
 ### Quitting
 
 In the **desktop app**, **Esc** steps back one screen at a time: game list → *Who is playing?* → the players
-are cleared → *Quit 2600 Ways?*. Confirm with **A** or **Enter**. On the title screen Esc asks straight away. You can also pick **Quit ✕** at the top right of the game list, or
+are cleared → *Quit 2600 Ways?*. Confirm with **A** or **Enter**. On a controller, **B** takes the same steps. On the title screen Esc (or B) asks straight away. You can also pick **Quit ✕** at the top right of the game list (with a controller: up from the settings row), or
 **Quit the game** in the pause menu. Esc during a game pauses it; Esc again resumes. In a **browser**, close
 the tab; there, the same Esc steps end on the title screen.
 

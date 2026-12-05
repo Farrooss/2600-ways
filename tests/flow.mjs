@@ -71,6 +71,30 @@ const mus = await dp.evaluate(async () => { const w = window.__w2600, bad = [];
   for (const id of w.games) { w.start(id, ['k1']); await new Promise((f) => setTimeout(f, 80)); if (w.music !== 'game:' + id) bad.push(id + '=' + w.music); }
   w.hub(); await new Promise((f) => setTimeout(f, 80)); return bad.join(' ') + '|' + w.music; });
 expect(mus, '|menu', 'music: each game plays its own tune, the game list its menu loop');
+// Gamepad (mocked, desktop bridge): B steps back like Esc, and the d-pad reaches the Quit button.
+const gp = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+gp.on('pageerror', (e) => errors.push(e.message));
+await gp.addInitScript(() => {
+  window.w2600Desktop = { info: { platform: 'linux', steam: { launched: false, canAdd: false } }, quit: () => { window.__quitCalled = true; }, toggleFullscreen: () => {}, addToSteam: async () => ({}) };
+  window.__pad = new Set();
+  const pad = { index: 0, id: 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 02fd)', connected: true, axes: [0, 0, 0, 0] };
+  Object.defineProperty(pad, 'buttons', { get: () => Array.from({ length: 17 }, (_, i) => ({ pressed: window.__pad.has(i), value: window.__pad.has(i) ? 1 : 0 })) });
+  navigator.getGamepads = () => [pad];
+});
+await gp.goto(url);
+await gp.waitForTimeout(300);
+const btn = async (n, wait = 150) => { await gp.evaluate((n) => window.__pad.add(n), n); await gp.waitForTimeout(80); await gp.evaluate((n) => window.__pad.delete(n), n); await gp.waitForTimeout(wait); };
+const gs = () => gp.evaluate(() => window.__w2600.scene + ' ' + window.__w2600.slots.length + ' ' + window.__w2600.quitOpen);
+await btn(0, 500); expect(await gs(), 'join 1 false', 'gamepad: A on the title joins');
+await btn(0); expect(await gs(), 'hub 1 false', 'gamepad: A again goes to the game list');
+await btn(12); await btn(12);
+expect(await gp.evaluate(() => window.__w2600.hubFocus), 'quit', 'gamepad: up from the settings row reaches Quit');
+await btn(0); expect(await gs(), 'hub 1 true', 'gamepad: A on Quit asks to quit');
+await btn(1); expect(await gs(), 'hub 1 false', 'gamepad: B keeps playing');
+await btn(13); await btn(1); expect(await gs(), 'join 1 false', 'gamepad: B in the game list goes to the players');
+await btn(1); expect(await gs(), 'join 0 false', 'gamepad: B again clears the player');
+await btn(1); expect(await gs(), 'join 0 true', 'gamepad: B on the empty join screen asks to quit');
+await btn(0, 300); expect(await gp.evaluate(() => !!window.__quitCalled), true, 'gamepad: then A quits');
 expect(errors.length, 0, 'no page errors');
 await browser.close();
 if (fails.length) process.exit(1);
