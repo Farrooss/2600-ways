@@ -80,8 +80,7 @@ jobs:
         run: |
           npx cap add android
           sed -i 's/<activity /<activity android:screenOrientation="sensorLandscape" /' android/app/src/main/AndroidManifest.xml
-          mkdir -p assets && cp icons/icon-1024.png assets/icon-only.png && cp icons/icon-1024.png assets/icon-foreground.png
-          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#1a1b26' || echo "icon generation skipped"
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#1a1b26'
           npx cap sync android
       - name: Build the APK
         working-directory: android
