@@ -105,7 +105,15 @@ Both ways work.
 
 ## Touch
 
-On phones and tablets (and touchscreen laptops), the screen is split into zones:
+On phones and tablets (and touchscreen laptops), **menus are tapped and games use on-screen controls.**
+
+**In the menus, just tap.** Tap the title screen to start. On *Who is playing?* tap an empty card to
+join (you are P1), tap more empty cards to add computer players (tap one again to remove it), then tap
+**PLAY**. In the game list, tap a game to see its details and tap it again, or tap **PLAY** under the
+details, to start it. Tap a setting at the top to change it. The ◀ button in the top-left corner goes
+back a screen. There is no stick in the menus.
+
+**During a game** the screen is split into zones:
 
 | Where | What it does |
 |---|---|
@@ -118,9 +126,8 @@ On phones and tablets (and touchscreen laptops), the screen is split into zones:
 The stick starts wherever your thumb lands, so you don't need to find a fixed spot. You can hold the
 stick and press A or B at the same time.
 
-**Menus are tappable too:** tap a game in the list to select it and tap it again to play, tap a mode
-(Co-op, Versus, Take turns, Split screen), and tap the pause and game-over menu items. In the game list the back
-button takes you to *Who is playing?*.
+Choosing a mode (Co-op, Versus, Take turns, Split screen), the pause menu and the game-over menu are
+tapped too.
 
 ![Touch controls during a game](media/touch-play.png)
 

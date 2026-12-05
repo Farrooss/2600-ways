@@ -12,7 +12,9 @@ const padLabels = {}; // gamepad id -> 'Xbox controller 1', 'Steam controller 2'
 const SOLO_EXTRA = { a: ['KeyZ'], b: ['KeyX'] };
 
 const down = new Set();
-const touch = { active: false, used: false, sx: 0, sy: 0, x: 0, y: 0, a: false, b: false, pause: false, back: false, stickId: null, taps: [] };
+// pad: the shell turns the on-screen stick and A/B zones on only while a game is being played;
+// in menus a touch is just a tap.
+const touch = { pad: false, active: false, used: false, sx: 0, sy: 0, x: 0, y: 0, a: false, b: false, pause: false, back: false, stickId: null, taps: [] };
 
 function blank() {
   return {
@@ -60,6 +62,7 @@ export const input = {
         const p = toLocal(t);
         if (p.x > 0.88 && p.y < 0.12) { touch.pause = true; continue; }
         if (p.x < 0.12 && p.y < 0.12) { touch.back = true; continue; }
+        if (!touch.pad) continue;
         if (p.x < 0.5) {
           stickSeen = true;
           if (touch.stickId !== t.identifier) { touch.stickId = t.identifier; touch.sx = p.x; touch.sy = p.y; }

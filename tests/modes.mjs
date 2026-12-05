@@ -157,6 +157,22 @@ await tp.waitForTimeout(150);
 const b3 = await tp.evaluate(() => window.__w2600.scene);
 check(b3 === 'play', 'tap Resume in the pause menu: ' + b3);
 
+// Menus are tap-only (the stick and A/B zones work only in a game): title -> join (touch is P1) ->
+// add a computer -> PLAY -> one tap selects a game, a second tap on it plays.
+const mp = await browser.newPage({ viewport: { width: 1280, height: 720 }, hasTouch: true });
+mp.on('pageerror', (e) => errors.push(e.message));
+await mp.goto(url);
+await mp.waitForTimeout(300);
+const tapL = async (x, y) => { await mp.touchscreen.tap(x * 2, y * 2); await mp.waitForTimeout(200); };
+const sc = () => mp.evaluate(() => window.__w2600.scene);
+const path = [];
+await tapL(100, 300); path.push(await sc());                    // left half of the title screen
+await tapL(238, 150); path.push(await mp.evaluate(() => window.__w2600.slots.map((s) => s.device).join('+')));
+await tapL(320, 303); path.push(await sc());                    // PLAY
+await tapL(60, 80); path.push(await sc());                      // first tap: select only
+await tapL(60, 80); path.push(await sc());                      // second tap: play
+check(path.join(' ') === 'join touch+cpu1 hub hub play', 'touch menus by tapping: ' + path.join(' '));
+
 check(!errors.length, 'no page errors ' + JSON.stringify(errors));
 await browser.close();
 if (fail.length) { console.log(fail.length + ' failed'); process.exit(1); }

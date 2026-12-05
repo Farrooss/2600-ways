@@ -20,7 +20,8 @@ settings, difficulty, lives, scores and themes. For buttons see the [controls gu
 
 ## Getting started
 
-1. **Start the game.** On the title screen, press **A** (Space, F, Enter or a gamepad's bottom button).
+1. **Start the game.** On the title screen, press **A** (Space, F, Enter or a gamepad's bottom button),
+   or tap the screen. On a phone or tablet the menus are all tapped: see [Touch](controls.md#touch).
 2. **Join.** Everyone who wants to play presses **A** on their own keys or controller. 1 to 4 players.
    Short of friends? Press **right** to add a [computer player](#computer-players).
 3. **Continue.** Player 1 presses **A** again.
@@ -38,7 +39,7 @@ settings, difficulty, lives, scores and themes. For buttons see the [controls gu
 
 All 20 games are in a 5 × 4 grid. Move with the arrows or stick; the panel on the right shows the
 selected game's description, its controls, whether it has **computer players**, the **modes** it offers, and your **best score** at the
-current difficulty. Press **A** to play. On a touchscreen, tap a game to select it and tap it again to play.
+current difficulty. Press **A** to play. On a touchscreen, tap a game to select it, then tap it again or tap **PLAY** under the details.
 
 The row of buttons at the top is the **settings row**: press **up** from the top row of games to reach it.
 

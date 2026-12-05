@@ -19,6 +19,14 @@ Read this first when you pick the project up. Update it at the end of every work
   Crossing Rush (water is now darker); the pause screen's controls hint ran off the screen (now wrapped);
   long game descriptions overlapped the CONTROLS heading in the game list (now sized to fit).
 
+## Touch menus (2026-12-05, after v0.3.0)
+
+- The user found touch on the menus confusing (tap or joystick?). Menus are now tap-only: `input.touch.pad`
+  turns the stick and A/B zones on only while a game is played (set in main.js `tick`). Title: a tap
+  starts with touch as P1. Join: tap an empty card to join / add a computer, tap a computer or your own
+  card to remove it, green PLAY button; ◀ back to the title. Hub: tap a game to select, again (or the
+  PLAY button under the info panel) to play; settings row tappable. tests/modes.mjs taps through it.
+
 ## Split screen in the driving games (added 2026-12-05, after v0.3.0)
 
 - The user asked for an extra split-screen mode for up to 4 players in the driving game, and then

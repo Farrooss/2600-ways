@@ -104,10 +104,11 @@ const Title = {
   update() {
     const a = input.any();
     const j = input.joinPresses();
-    if (j.length || a.startP || input.anyKey && a.ap) {
+    const tapped = tapsLogical().length > 0;
+    if (j.length || a.startP || input.anyKey && a.ap || tapped) {
       audio.unlock();
       audio.play('select');
-      if (j.length && !slots.length) slots.push({ device: j[0] });
+      if (!slots.length && (j.length || tapped)) slots.push({ device: tapped ? 'touch' : j[0] });
       go(Join);
     }
   },
@@ -127,7 +128,7 @@ const Title = {
       g.sprite(GAMES[i].icon, x, y, 2.5, iconMap(p, i));
     }
     if (Math.floor(sceneT * 2) % 2 === 0)
-      g.text('PRESS  SPACE / ENTER / A  TO START', W / 2, 290, { size: 12, color: p.yellow, align: 'center', bold: true });
+      g.text(input.touchUsed() ? 'TAP TO START' : 'PRESS  SPACE / ENTER / A  OR TAP  TO START', W / 2, 290, { size: 12, color: p.yellow, align: 'center', bold: true });
     g.text('v' + VERSION + '  ·  GPL-3.0', W - 8, H - 14, { size: 8, color: p.dim, align: 'right' });
   },
 };
@@ -147,13 +148,17 @@ const Join = {
       if (d.rightP && addBot()) audio.play('pick', 1 + slots.length * 0.15);
       if (d.leftP && removeBot()) audio.play('back');
     }
-    // touch: tap an empty card to add a computer player, a computer's card to remove it
+    // touch: tap an empty card to join (or, once joined, to add a computer player); tap a computer's
+    // card to remove it and your own to leave; PLAY goes on to the games
     for (const t of tapsLogical()) {
+      if (slots.length && Math.abs(t.x - W / 2) < PLAY_BTN.w / 2 && t.y > PLAY_BTN.y - 4 && t.y < PLAY_BTN.y + PLAY_BTN.h + 4) { audio.play('select'); go(Hub); return; }
       const i = Math.floor((t.x - 28) / 150);
       if (i < 0 || i > 3 || t.y < 82 || t.y > 232 || (t.x - 28) % 150 > 134) continue;
-      if (!slots[i] && addBot()) audio.play('pick');
-      else if (slots[i] && slots[i].bot) { slots.splice(i, 1); audio.play('back'); }
+      const touchIn = slots.some((s) => s.device === 'touch');
+      if (!slots[i]) { if (touchIn ? addBot() : addHuman('touch')) audio.play('pick'); }
+      else if (slots[i].bot || slots[i].device === 'touch') { slots.splice(i, 1); if (!humans().length) slots = []; audio.play('back'); }
     }
+    if (input.any().backP) { audio.play('back'); slots = []; go(Title); return; }
     for (const id of Object.keys(input.devices)) {
       const s = input.devices[id];
       if (s && s.bp) {
@@ -169,8 +174,10 @@ const Join = {
     const p = pal();
     g.clear();
     g.text('WHO IS PLAYING?', W / 2, 26, { size: 20, color: p.fg, align: 'center', bold: true });
-    g.text('Press A on your controller or keys to join.  B leaves.  1 to 4 players.', W / 2, 52, { size: 10, color: p.dim, align: 'center' });
-    g.text(humans().length ? 'Right: add a computer player  ·  Left: remove one' + (input.touchUsed() ? '  ·  or tap an empty card' : '') : 'Join first, then you can add computer players.', W / 2, 66, { size: 9, color: p.cyan, align: 'center' });
+    const tch = input.touchUsed();
+    g.text(tch ? 'Tap an empty card to join.  Others join with A on their keys or controller.' : 'Press A on your controller or keys to join.  B leaves.  1 to 4 players.', W / 2, 52, { size: 10, color: p.dim, align: 'center' });
+    g.text(tch ? (humans().length ? 'Tap an empty card to add a computer player, tap a computer to remove it.' : 'Then you can add computer players.')
+      : humans().length ? 'Right: add a computer player  ·  Left: remove one' : 'Join first, then you can add computer players.', W / 2, 66, { size: 9, color: p.cyan, align: 'center' });
     for (let i = 0; i < 4; i++) {
       const x = 28 + i * 150, y = 82, w = 134, h = 150;
       const s = slots[i];
@@ -184,20 +191,28 @@ const Join = {
         if (s.bot) g.text(DIFFICULTIES[settings.diff].name + ' skill', x + w / 2, y + 134, { size: 8, color: p.dim, align: 'center' });
       } else {
         if (Math.floor(sceneT * 1.5 + i * 0.5) % 2 === 0)
-          g.text('press A', x + w / 2, y + 70, { size: 11, color: p.dim, align: 'center' });
+          g.text(!tch ? 'press A' : slots.some((s) => s.device === 'touch') ? 'tap: computer' : 'tap to join', x + w / 2, y + 70, { size: 11, color: p.dim, align: 'center' });
       }
     }
-    g.text('Keyboard zones:  WASD+F/G   ·   Arrows+Enter/Shift   ·   IJKL+U/O   ·   Numpad 8456+0/.   ·   or up to 4 gamepads', W / 2, 250, { size: 9, color: p.dim, align: 'center' });
-    g.text('Playing alone on a keyboard?  Any arrows/WASD work, Space or Z = A, X = B.', W / 2, 266, { size: 9, color: p.dim, align: 'center' });
+    if (!tch) g.text('Keyboard zones:  WASD+F/G   ·   Arrows+Enter/Shift   ·   IJKL+U/O   ·   Numpad 8456+0/.   ·   or up to 4 gamepads', W / 2, 250, { size: 9, color: p.dim, align: 'center' });
+    if (!tch) g.text('Playing alone on a keyboard?  Any arrows/WASD work, Space or Z = A, X = B.', W / 2, 266, { size: 9, color: p.dim, align: 'center' });
     if (input.steamInput) g.text('Steam Input is on: Steam handles the controllers (change their buttons in Steam).', W / 2, 280, { size: 9, color: p.cyan, align: 'center' });
     if (slots.length) {
       const pulse = Math.floor(sceneT * 2) % 2 === 0;
       const nb = cpuCount(), nh = slots.length - nb;
-      g.text(nh + (nh === 1 ? ' player' : ' players') + (nb ? ' + ' + nb + ' computer' + (nb > 1 ? 's' : '') : '') + ' ready', W / 2, 296, { size: 12, color: p.green, align: 'center', bold: true });
-      if (pulse) g.text('P1: press A again (or Esc / Start) to continue', W / 2, 316, { size: 10, color: p.yellow, align: 'center' });
+      g.text(nh + (nh === 1 ? ' player' : ' players') + (nb ? ' + ' + nb + ' computer' + (nb > 1 ? 's' : '') : '') + ' ready', W / 2, tch ? 262 : 296, { size: 12, color: p.green, align: 'center', bold: true });
+      if (tch) drawButton(p, W / 2 - PLAY_BTN.w / 2, PLAY_BTN.y, PLAY_BTN.w, PLAY_BTN.h, 'PLAY  \u25B6');
+      else if (pulse) g.text('P1: press A again (or Esc / Start) to continue', W / 2, 316, { size: 10, color: p.yellow, align: 'center' });
     }
   },
 };
+
+// The touch PLAY button on the join screen, and a drawn button for touch menus.
+const PLAY_BTN = { w: 180, h: 34, y: 286 };
+function drawButton(p, x, y, w, h, label) {
+  g.rect(x, y, w, h, p.green);
+  g.text(label, x + w / 2, y + h / 2, { size: 14, color: p.bg, align: 'center', base: 'middle', bold: true });
+}
 
 // P1 pressing A again after joining continues.
 function continuePressed() {
@@ -213,6 +228,7 @@ const Hub = {
   picker: null, // { def, modes, sel } while choosing co-op / versus / turns
   enter() { this.picker = null; },
   choose(def) {
+    this.tapped = null;
     const modes = gameModes(def);
     if (inPlay(def).length < 2 || modes.length < 2) { startGame(def, 'coop'); return; }
     const last = settings.modes[def.id];
@@ -234,6 +250,12 @@ const Hub = {
     }
     if (a.bp || a.backP) { audio.play('back'); this.picker = null; }
   },
+  // Screen boxes of the settings row (the same sizes draw() uses).
+  settingsBoxes() {
+    let x = 10;
+    return this.settingsItems().map((it) => { const w = g.textWidth(it.label, 9) + 14, r = { x, w }; x += w + 5; return r; });
+  },
+  playBtn() { return { x: 396, y: 302, w: 234, h: 30 }; },
   pickY() { return this.picker.modes.length > 3 ? 132 : 150; },
   pickH() { return this.picker.modes.length > 3 ? 34 : 40; },
   drawPicker(p) {
@@ -277,18 +299,22 @@ const Hub = {
         audio.play('blip');
       }
       this.sel = Math.min(this.sel, GAMES.length - 1);
-      // Touch: tap a game to select it, tap it again to play.
-      for (const t of taps) {
-        const c = Math.floor((t.x - 10) / 76), r = Math.floor((t.y - 52) / 62);
-        if (c < 0 || c >= COLS || r < 0 || t.x > 390) continue;
-        const i = r * COLS + c;
-        if (i >= GAMES.length) continue;
-        if (i === this.sel) { audio.play('select'); this.choose(GAMES[i]); return; }
-        this.sel = i; audio.play('blip');
-      }
       if (a.ap) { audio.play('select'); this.choose(GAMES[this.sel]); return; }
       if (a.bp || a.backP) { audio.play('back'); go(Join); }
-    } else {
+    }
+    // Touch: tap a game to select it, tap it again (or PLAY under the info panel) to play; tap a setting.
+    for (const t of taps) {
+      const c = Math.floor((t.x - 10) / 76), r = Math.floor((t.y - 52) / 62), i = r * COLS + c;
+      if (c >= 0 && c < COLS && r >= 0 && t.x <= 390 && i < GAMES.length) {
+        if (i === this.sel && this.row === 1 && this.tapped === i) { audio.play('select'); this.choose(GAMES[i]); return; }
+        this.sel = i; this.row = 1; this.tapped = i; audio.play('blip'); continue;
+      }
+      const b = this.playBtn();
+      if (t.x > b.x && t.x < b.x + b.w && t.y > b.y - 4 && t.y < b.y + b.h + 4) { audio.play('select'); this.choose(GAMES[this.sel]); return; }
+      const hit = this.settingsBoxes().findIndex((r) => t.x > r.x && t.x < r.x + r.w && t.y > 24 && t.y < 48);
+      if (hit >= 0) { const it = this.settingsItems()[hit]; this.row = 1; it.act(1); audio.play('select'); persist(); return; }
+    }
+    if (this.row !== 1) {
       const items = this.settingsItems();
       if (a.leftP) { this.setSel = (this.setSel + items.length - 1) % items.length; audio.play('blip'); }
       if (a.rightP) { this.setSel = (this.setSel + 1) % items.length; audio.play('blip'); }
@@ -306,14 +332,11 @@ const Hub = {
     g.text('WAYS TO FEEL NOSTALGIC', hx + 42, 9, { size: 10, color: p.fg, bold: true });
     // settings row
     const items = this.settingsItems();
-    let x = 10;
     const y = 28;
-    items.forEach((it, i) => {
-      const w = g.textWidth(it.label, 9) + 14;
+    this.settingsBoxes().forEach((r, i) => {
       const on = this.row === 0 && this.setSel === i;
-      g.rect(x, y, w, 16, on ? p.purple : p.bg2);
-      g.text(it.label, x + 7, y + 4, { size: 9, color: on ? p.bg : p.fg });
-      x += w + 5;
+      g.rect(r.x, y, r.w, 16, on ? p.purple : p.bg2);
+      g.text(items[i].label, r.x + 7, y + 4, { size: 9, color: on ? p.bg : p.fg });
     });
     // grid
     const gx = 10, gy = 52, cw = 72, ch = 58, gap = 4;
@@ -364,7 +387,11 @@ const Hub = {
       g.frame(20, ty, W - 40, h, toast.ok === false ? p.red : toast.ok ? p.green : p.yellow);
       lines.forEach((l, i) => g.text(l, W / 2, ty + 6 + i * 13, { size: 10, color: p.fg, align: 'center' }));
     }
-    g.text('Arrows / stick: choose   ·   A: play   ·   Up from the top row: settings   ·   B: players', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
+    if (input.touchUsed()) {
+      const b = this.playBtn();
+      drawButton(p, b.x, b.y, b.w, b.h, 'PLAY  \u25B6');
+      g.text('Tap a game to choose it (tap again, or PLAY, to start)  ·  tap a setting to change it', 10, H - 16, { size: 9, color: p.dim });
+    } else g.text('Arrows / stick: choose   ·   A: play   ·   Up from the top row: settings   ·   B: players', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
     if (this.picker) this.drawPicker(p);
   },
 };
@@ -664,7 +691,7 @@ function toggleFullscreen() {
 function drawTouch(p) {
   if (!input.touchUsed() || scene === Title) return;
   // Back button, top left (in game: opens the pause menu on "Back to the games").
-  if (scene !== Join) {
+  {
     const y = scene === Play ? 38 : 14;
     g.alpha(0.35);
     g.circle(18, y, 12, input.touch.back ? p.yellow : p.fg);
@@ -710,6 +737,7 @@ function tick(dt) {
   // A lone keyboard player may use every key, except on the join screen where keys mean new players.
   const hs = humans();
   const solo = scene !== Join && scene !== Title && hs.length === 1 && /^k\d$/.test(hs[0].device) ? hs[0].device : null;
+  input.touch.pad = scene === Play && !Play.paused && !!game && !game.over;
   input.poll(solo);
   sceneT += dt;
   scene.update(dt);
