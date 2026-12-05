@@ -1,5 +1,6 @@
 // Crossing Rush — hop through traffic and across a river to fill the five docks. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { mix } from '../gfx.js';
 import { clamp, wrap } from '../util.js';
 
 const TS = 24, Y0 = 36;
@@ -92,7 +93,7 @@ class CrossingRush extends Game {
       g.rect(d.x - 16, rowY(0) + 2, 32, TS - 2, P.bg);
       if (d.full) { g.glow(d.full, 8); g.rect(d.x - 7, rowY(0) + 7, 14, 12, d.full); g.noGlow(); }
     }
-    g.rect(0, rowY(1), 640, TS * 5, P.blue);
+    g.rect(0, rowY(1), 640, TS * 5, mix(P.blue, P.bg, 0.6)); // dark water keeps every player colour visible
     g.rect(0, rowY(6), 640, TS, P.purple);
     g.rect(0, rowY(7), 640, TS * 5, P.bg2);
     for (let r = 8; r < 12; r++) for (let x = 0; x < 640; x += 40) g.rect(x, rowY(r) - 1, 20, 2, P.dim);

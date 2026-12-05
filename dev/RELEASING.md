@@ -1,0 +1,39 @@
+# Releasing (maintainers)
+
+## Make a release
+
+Either way builds every package, tests, and publishes a GitHub release with all files and `SHA256SUMS.txt`.
+
+- **From the website (no tools needed):** Actions → **Build** → **Run workflow** → type the version
+  (for example `1.0.0`) → **Run workflow**. The workflow creates the tag `v1.0.0` itself.
+- **From a terminal:** `git tag -a v1.0.0 -m v1.0.0 && git push origin v1.0.0`
+
+The version shown on the title screen and in the packages comes from the tag, so `package.json`
+doesn't need to be bumped by hand. The release text comes from `.github/release-notes.md`.
+
+## Android signing key (do once)
+
+Without it, each build is signed with a different throwaway debug key, so players must uninstall
+before every update (losing their best scores). With your own key, updates install over the old version.
+
+1. Make a key (keep the file and password safe, and never commit them):
+
+   ```sh
+   keytool -genkeypair -v -keystore 2600-ways.jks -alias 2600ways -keyalg RSA -keysize 4096 -validity 10000
+   base64 -w0 2600-ways.jks > keystore.b64     # macOS: base64 -i 2600-ways.jks -o keystore.b64
+   ```
+
+2. In the repository: Settings → Secrets and variables → Actions → **New repository secret**:
+   - `ANDROID_KEYSTORE`: the contents of `keystore.b64`
+   - `ANDROID_KEYSTORE_PASSWORD`: the password you chose
+   - `ANDROID_KEY_ALIAS`: `2600ways`
+
+The next build signs the APK with it. Players who installed a debug-signed version need to
+uninstall once more, after which updates install normally.
+
+## Code signing for Windows and macOS (optional, costs money)
+
+Without certificates, Windows SmartScreen and macOS Gatekeeper warn on first launch; the
+[install guide](../docs/install.md) tells players how to get past that. To remove the warnings you'd need a
+Windows code-signing certificate (`CSC_LINK` / `CSC_KEY_PASSWORD` secrets) and an Apple Developer
+ID plus notarisation (`APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`) for electron-builder.

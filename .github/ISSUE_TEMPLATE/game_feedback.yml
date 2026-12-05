@@ -1,0 +1,24 @@
+name: Game feedback or idea
+description: Too hard, too easy, unclear, or an idea to make a game more fun.
+labels: [feedback]
+body:
+  - type: input
+    id: game
+    attributes:
+      label: Which game?
+      placeholder: e.g. Keep of Keys II (or "the whole app")
+    validations: { required: true }
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Difficulty you played on
+      options: [Story, Easy, Normal, Hard, Arcade, Not about difficulty]
+  - type: input
+    id: players
+    attributes:
+      label: How many players?
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Your feedback
+    validations: { required: true }

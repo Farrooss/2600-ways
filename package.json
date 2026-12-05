@@ -4,7 +4,10 @@
   "version": "1.0.0",
   "description": "20 arcade classics reimagined for 1-4 players in co-op.",
   "license": "GPL-3.0-or-later",
-  "author": "Farrooss",
+  "author": {
+    "name": "Farrooss",
+    "email": "farrooss@users.noreply.github.com"
+  },
   "private": true,
   "main": "electron/main.js",
   "scripts": {
@@ -18,11 +21,128 @@
   "build": {
     "appId": "io.github.farrooss.w2600",
     "productName": "2600 Ways",
-    "directories": { "output": "release" },
-    "files": ["dist/**", "electron/**", "icons/icon-512.png", "package.json"],
-    "linux": { "target": ["AppImage"], "category": "Game", "icon": "icons/icon-512.png" },
-    "win": { "target": ["portable"], "icon": "icons/icon-512.png" },
-    "mac": { "target": ["dmg"], "category": "public.app-category.arcade-games", "icon": "icons/icon-1024.png", "identity": null }
+    "artifactName": "2600-ways-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "icons/icon-512.png",
+      "package.json"
+    ],
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "rpm",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "pacman",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "tar.gz",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "executableName": "2600-ways",
+      "category": "Game",
+      "icon": "icons/icon-512.png",
+      "synopsis": "20 arcade classics reimagined for 1-4 players in co-op",
+      "description": "Twenty arcade-era games rebuilt from scratch for 1 to 4 players in co-op, with five difficulty levels, colour themes, keyboard, gamepad and touch support.",
+      "desktop": {
+        "entry": {
+          "Name": "2600 Ways to Feel Nostalgic",
+          "Comment": "20 arcade classics for 1-4 players in co-op",
+          "Categories": "Game;ArcadeGame;",
+          "Keywords": "arcade;retro;co-op;multiplayer;"
+        }
+      },
+      "syncDesktopName": true
+    },
+    "deb": {
+      "packageName": "2600-ways"
+    },
+    "rpm": {
+      "packageName": "2600-ways"
+    },
+    "pacman": {
+      "packageName": "2600-ways"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icons/icon-512.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "2600 Ways",
+      "artifactName": "2600-ways-windows-${arch}-setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "2600-ways-windows-${arch}-portable.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.arcade-games",
+      "icon": "icons/icon-1024.png",
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "dmg": {
+      "title": "2600 Ways"
+    }
   },
   "devDependencies": {
     "@capacitor/android": "^9.1.0",
@@ -31,5 +151,7 @@
     "electron": "^45.6.1",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2"
-  }
+  },
+  "homepage": "https://github.com/Farrooss/2600-ways",
+  "desktopName": "2600-ways.desktop"
 }

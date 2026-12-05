@@ -1,18 +1,56 @@
-# Builds the game for web, Linux, Windows, macOS and Android.
-# Every push to main produces downloadable files under the run's "Artifacts".
-# Pushing a tag like v1.0.0 also attaches them to a GitHub release.
+# Builds 2600 Ways for every platform and publishes releases.
+#
+# - Every push to main: test, then build everything. The files are kept under the run's "Artifacts".
+# - Release: either push a tag like v1.2.0, or open Actions → Build → "Run workflow" and type a
+#   version (for example 1.2.0). The workflow creates the tag, builds everything and publishes a
+#   GitHub release with all downloads and a SHA256SUMS.txt.
 name: Build
 
 on:
   push:
     branches: [main]
     tags: ['v*']
+    paths-ignore: ['docs/**', '**.md', '.github/ISSUE_TEMPLATE/**']
+  pull_request:
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version, like 1.2.0 (leave empty to only build)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
 
+concurrency:
+  group: build-${{ github.ref }}-${{ inputs.version }}
+  cancel-in-progress: true
+
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      release: ${{ steps.v.outputs.release }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: v
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            v="${GITHUB_REF#refs/tags/v}"; rel=true
+          elif [[ -n "${{ inputs.version }}" ]]; then
+            v="${{ inputs.version }}"; v="${v#v}"; rel=true
+          else
+            v="$(node -p 'require("./package.json").version')"; rel=false
+          fi
+          if ! [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::'$v' is not a version like 1.2.0"; exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "release=$rel" >> "$GITHUB_OUTPUT"
+          echo "Version $v (release: $rel)"
+
   test:
     runs-on: ubuntu-latest
     steps:
@@ -23,13 +61,15 @@ jobs:
         env: { ELECTRON_SKIP_BINARY_DOWNLOAD: '1' }
       - run: npm run build
       - run: npm i --no-save playwright && npx playwright install --with-deps chromium
-      - name: Smoke and mechanics tests
+      - name: Smoke, mechanics and menu tests
         run: |
           (cd dist && python3 -m http.server 8123 &) ; sleep 1
           node tests/smoke.mjs http://localhost:8123/
           node tests/mechanics.mjs http://localhost:8123/
+          node tests/flow.mjs http://localhost:8123/
 
   web:
+    needs: version
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -37,35 +77,57 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
         env: { ELECTRON_SKIP_BINARY_DOWNLOAD: '1' }
+      - run: npm version --no-git-tag-version --allow-same-version ${{ needs.version.outputs.version }}
       - run: npm run build
+      - name: Package
+        run: |
+          mkdir -p out
+          cp dist/2600-ways.html out/2600-ways.html
+          (cd dist && zip -qr ../out/2600-ways-web.zip .)
       - uses: actions/upload-artifact@v4
-        with: { name: 2600-ways-web, path: dist/ }
+        with: { name: pkg-web, path: out/*, if-no-files-found: error }
 
   desktop:
+    needs: version
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        include:
+          - { os: ubuntu-latest, name: linux, flag: --linux }
+          - { os: windows-latest, name: windows, flag: --win }
+          - { os: macos-latest, name: macos, flag: --mac }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
+      - name: Linux packaging tools (rpm, pacman)
+        if: matrix.name == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm libarchive-tools
       - run: npm ci
-      - run: npm run dist:desktop
+      - run: npm version --no-git-tag-version --allow-same-version ${{ needs.version.outputs.version }}
+      - run: npm run build
+      - run: npx electron-builder ${{ matrix.flag }} --publish never
         env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Give the files plain, stable names
+        shell: bash
+        run: |
+          mkdir -p out
+          for f in release/*; do
+            [ -f "$f" ] || continue
+            case "$f" in *.yml|*.yaml|*.blockmap|*/builder-*) continue ;; esac
+            n="$(basename "$f")"
+            n="${n//x86_64/x64}"; n="${n//amd64/x64}"; n="${n//aarch64/arm64}"
+            n="${n/-mac-/-macos-}"; n="${n/-win-/-windows-}"
+            cp "$f" "out/$n"
+          done
+          ls -la out
       - uses: actions/upload-artifact@v4
-        with:
-          name: 2600-ways-${{ runner.os }}
-          path: |
-            release/*.AppImage
-            release/*.exe
-            release/*.dmg
-          if-no-files-found: error
+        with: { name: pkg-${{ matrix.name }}, path: out/*, if-no-files-found: error }
 
   android:
+    needs: version
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -75,33 +137,56 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - run: npm ci
         env: { ELECTRON_SKIP_BINARY_DOWNLOAD: '1' }
+      - run: npm version --no-git-tag-version --allow-same-version ${{ needs.version.outputs.version }}
       - run: npm run build
       - name: Create the Android project
         run: |
           npx cap add android
           sed -i 's/<activity /<activity android:screenOrientation="sensorLandscape" /' android/app/src/main/AndroidManifest.xml
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"${{ needs.version.outputs.version }}\"/" android/app/build.gradle
+          grep -E 'versionCode|versionName' android/app/build.gradle
           npx --yes @capacitor/assets generate --android --iconBackgroundColor '#1a1b26'
           npx cap sync android
+      # With the ANDROID_KEYSTORE secrets set, the APK is signed with your own key, so new
+      # versions install over old ones. Without them it is signed with a throwaway debug key.
       - name: Build the APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk 2600-ways.apk
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$KS" ]; then
+            ./gradlew assembleRelease --no-daemon
+            echo "$KS" | base64 -d > ks.jks
+            BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+            "$BT/zipalign" -f 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+            "$BT/apksigner" sign --ks ks.jks --ks-pass env:KS_PASS --ks-key-alias "$KS_ALIAS" --out ../2600-ways-android.apk aligned.apk
+            rm ks.jks
+          else
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../2600-ways-android.apk
+          fi
       - uses: actions/upload-artifact@v4
-        with: { name: 2600-ways-android, path: 2600-ways.apk }
+        with: { name: pkg-android, path: 2600-ways-android.apk, if-no-files-found: error }
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [test, web, desktop, android]
+    if: needs.version.outputs.release == 'true'
+    needs: [version, test, web, desktop, android]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
-        with: { path: out }
-      - run: (cd out/2600-ways-web && zip -r ../../2600-ways-web.zip .)
+        with: { path: pkgs, pattern: pkg-*, merge-multiple: true }
+      - name: Checksums and release notes
+        run: |
+          cd pkgs && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt && cd ..
+          sed "s/{{VERSION}}/${{ needs.version.outputs.version }}/g; s#{{REPO}}#${{ github.repository }}#g" .github/release-notes.md > notes.md
       - uses: softprops/action-gh-release@v2
         with:
-          files: |
-            2600-ways-web.zip
-            out/2600-ways-Linux/*
-            out/2600-ways-Windows/*
-            out/2600-ways-macOS/*
-            out/2600-ways-android/*
+          tag_name: v${{ needs.version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: 2600 Ways v${{ needs.version.outputs.version }}
+          body_path: notes.md
+          make_latest: true
+          files: pkgs/*

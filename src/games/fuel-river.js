@@ -1,5 +1,6 @@
 // Fuel River — fly up a winding river, shoot what moves, refuel at depots. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { mix } from '../gfx.js';
 import { clamp } from '../util.js';
 
 const RH = 8; // row height in px
@@ -153,12 +154,13 @@ class FuelRiver extends Game {
   draw(g) {
     const P = this.pal;
     g.rect(0, 22, 640, 338, P.green);
+    const water = mix(P.blue, P.bg, 0.6); // dark water so every player colour (blue too) stands out
     const first = Math.floor(this.scroll / RH);
     for (let i = first; i < first + 46; i++) {
       const row = this.rows[i];
       if (!row) continue;
       const y = this.sy(i * RH) - RH;
-      g.rect(row.l, y, row.r - row.l, RH + 0.5, P.blue);
+      g.rect(row.l, y, row.r - row.l, RH + 0.5, water);
       if (row.il != null) g.rect(row.il, y, row.ir - row.il, RH + 0.5, P.green);
     }
     for (const e of this.ents) {

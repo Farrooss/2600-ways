@@ -1,0 +1,69 @@
+# Night Drive
+
+<p align="center"><img src="../media/games/night-drive.gif" alt="Night Drive being played by four players" width="640"></p>
+
+**Endurance racer** · Game 16 of 20 · 1–4 players in co-op
+
+> Drive as a convoy from morning, through snow and dusk, into the night.
+
+## The goal
+
+Overtake enough cars before the day ends. Each day has a **quota** shown as CARS in the HUD.
+
+## How to play
+
+- A day lasts 80 seconds (the bar at the top left). It goes from day to snow to dusk to night to fog.
+- **Snow** makes the road slippery. At **night** you only see tail lights. In **fog** you only see cars close to you.
+- Hitting a car slows the whole convoy almost to a stop.
+- Driving on the shoulder slows you down.
+- The convoy shares one speed: anyone can accelerate or brake. Each player steers their own car.
+
+## Controls
+
+| Action | Control |
+|---|---|
+| Gas | A or up (anyone) |
+| Brake | B or down (anyone) |
+| Steer your car | Left / right |
+| Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
+
+Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
+
+## Scoring
+
+| What | Points |
+|---|---|
+| Car overtaken | 20 × day |
+| Day survived | 1,000 × day |
+
+## Winning and losing
+
+Days keep coming: play for score. If the quota isn't met when the day ends, the game is over. There are no lives here.
+
+## Playing together
+
+- Spread across the lanes, but stay out of each other's way: cars bump each other sideways.
+- One crash slows everyone, so call out traffic.
+
+## Difficulty
+
+- Quota for day 1: 30 cars on Story, 36 on Normal, 45 on Arcade. It grows by about 10 every day.
+- Higher levels: faster and denser traffic.
+- More players also means more enemies (about a third more per extra player) and one extra team life per player.
+
+## Tips
+
+- Keep the gas down: speed is what passes cars.
+- Slow down a little in snow and fog rather than crashing.
+
+## FAQ
+
+**Who controls the speed?**  
+Everyone. If anyone holds gas, the convoy speeds up; braking slows it.
+
+**Where is my best score?**  
+On the game's info panel in the game list, one for each difficulty.
+
+---
+
+← [Apex Grand Prix](apex-gp.md) · [All games](README.md) · [Crossing Rush](crossing-rush.md) →

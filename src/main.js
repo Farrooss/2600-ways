@@ -7,7 +7,7 @@ import { DIFFICULTIES } from './game.js';
 import { GAMES } from './games/index.js';
 import { W, H, TOP, clamp } from './util.js';
 
-const VERSION = '1.0.0';
+const VERSION = window.W2600_BUILD || 'dev';
 const canvas = document.getElementById('screen');
 const ctx = canvas.getContext('2d');
 const g = new Gfx(ctx);
@@ -204,14 +204,25 @@ const Hub = {
     const px = 396, py = 52, pw = 234, ph = 244;
     g.rect(px, py, pw, ph, p.bg2);
     g.frame(px, py, pw, ph, p.line);
-    g.sprite(gm.icon, px + pw / 2, py + 34, 5, iconMap(p, this.sel));
-    g.text(gm.title, px + pw / 2, py + 64, { size: 14, color: p.yellow, align: 'center', bold: true });
-    g.text(gm.genre, px + pw / 2, py + 82, { size: 9, color: p.dim, align: 'center' });
-    wrapText(gm.blurb, px + 10, py + 100, pw - 20, 10, p.fg, 13);
-    g.text('CONTROLS', px + 10, py + 172, { size: 8, color: p.dim, bold: true });
-    wrapText(gm.controls, px + 10, py + 184, pw - 20, 9, p.fg, 12);
+    g.sprite(gm.icon, px + pw / 2, py + 26, 4, iconMap(p, this.sel));
+    g.text(gm.title, px + pw / 2, py + 50, { size: 14, color: p.yellow, align: 'center', bold: true });
+    g.text(gm.genre, px + pw / 2, py + 67, { size: 9, color: p.dim, align: 'center' });
+    // Pick the largest text size at which the description and controls fit above the best score.
+    const tw = pw - 20, room = ph - 84 - 26;
+    let fit = null;
+    for (const [bs, bl, cs, cl] of [[10, 13, 9, 12], [9, 12, 9, 11], [9, 11, 8, 10], [8, 10, 8, 10]]) {
+      const b = wrapLines(gm.blurb, tw, bs), c = wrapLines(gm.controls, tw, cs);
+      fit = { b, c, bs, bl, cs, cl };
+      if (b.length * bl + 14 + c.length * cl <= room) break;
+    }
+    let ty = py + 84;
+    for (const l of fit.b) { g.text(l, px + 10, ty, { size: fit.bs, color: p.fg }); ty += fit.bl; }
+    ty += 4;
+    g.text('CONTROLS', px + 10, ty, { size: 8, color: p.dim, bold: true });
+    ty += 11;
+    for (const l of fit.c) { g.text(l, px + 10, ty, { size: fit.cs, color: p.fg }); ty += fit.cl; }
     const bk = best[gm.id + ':' + settings.diff] || 0;
-    g.text('BEST (' + DIFFICULTIES[settings.diff].name + '): ' + bk, px + 10, py + ph - 18, { size: 9, color: p.green, bold: true });
+    g.text('BEST (' + DIFFICULTIES[settings.diff].name + '): ' + bk, px + 10, py + ph - 16, { size: 9, color: p.green, bold: true });
     // footer
     g.text('Arrows / stick: choose   ·   A: play   ·   Up from the top row: settings   ·   B: players', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
   },
@@ -246,7 +257,8 @@ const Play = {
     }
     if (any.startP) { this.paused = true; this.pauseSel = 0; audio.play('back'); return; }
     // refresh player input references
-    game.players.forEach((p, i) => { p.input = input.get(slots[i].device); });
+    const bot = window.__w2600 && window.__w2600.bot; // test/capture hook
+    game.players.forEach((p, i) => { p.input = (bot && bot(i, game, p)) || input.get(slots[i].device); });
     game.step(dt);
   },
   draw() {
@@ -275,7 +287,7 @@ const Play = {
         const on = i === this.pauseSel;
         g.text((on ? '> ' : '  ') + s, W / 2, 150 + i * 24, { size: 14, color: on ? p.yellow : p.dim, align: 'center', bold: on });
       });
-      g.text(currentDef.controls, W / 2, 260, { size: 9, color: p.dim, align: 'center' });
+      wrapText(currentDef.controls, 60, 250, W - 120, 9, p.dim, 13, 'center');
     }
   },
 };
@@ -345,18 +357,30 @@ function iconMap(p, i) {
   return { X: p[keys[i % keys.length]], o: p.fg, r: p.red, y: p.yellow, g: p.green, b: p.blue, c: p.cyan, d: p.dim };
 }
 
-function wrapText(s, x, y, w, size, color, lh) {
+function wrapLines(s, w, size) {
+  const out = [];
+  let line = '';
+  for (const wd of s.split(' ')) {
+    const t = line ? line + ' ' + wd : wd;
+    if (g.textWidth(t, size) > w && line) { out.push(line); line = wd; } else line = t;
+  }
+  if (line) out.push(line);
+  return out;
+}
+
+function wrapText(s, x, y, w, size, color, lh, align = 'left') {
+  const draw = (t, yy) => g.text(t, align === 'center' ? x + w / 2 : x, yy, { size, color, align });
   const words = s.split(' ');
   let line = '';
   for (const wd of words) {
     const t = line ? line + ' ' + wd : wd;
     if (g.textWidth(t, size) > w && line) {
-      g.text(line, x, y, { size, color });
+      draw(line, y);
       y += lh;
       line = wd;
     } else line = t;
   }
-  if (line) g.text(line, x, y, { size, color });
+  if (line) draw(line, y);
 }
 
 const stars = Array.from({ length: 70 }, (_, i) => ({ x: (i * 97) % W, y: (i * 53) % H, s: 1 + (i % 3) }));
@@ -435,6 +459,7 @@ function frame(now) {
   last = now;
   if (dt > 0.25) dt = 0.25;
   acc += dt;
+  if (window.__w2600 && window.__w2600.manual) acc = 0;
   while (acc >= STEP) { tick(STEP); acc -= STEP; }
   render();
   requestAnimationFrame(frame);
@@ -459,4 +484,7 @@ window.__w2600 = {
   get scene() { return scene === Play ? 'play' : scene === Over ? 'over' : scene === Hub ? 'hub' : scene === Join ? 'join' : 'title'; },
   hub() { if (!slots.length) slots = [{ device: 'k1' }]; go(Hub); },
   setTheme(i) { settings.theme = i; },
+  setDiff(i) { settings.diff = i; },
+  bot: null, // (playerIndex, game, player) => input state, for screenshots and GIFs
+  manual: false, // true stops the real-time loop so captures can step frames exactly
 };

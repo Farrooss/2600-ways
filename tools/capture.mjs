@@ -1,0 +1,195 @@
+// Makes the screenshots and GIFs used by README.md and docs/. Maintainer tool, not part of the game.
+// Usage: python3 -m http.server 8123 &  then  NODE_PATH=$(npm root -g) node tools/capture.mjs [only-id]
+// Needs Playwright, ffmpeg and ImageMagick. Writes docs/media/.
+import { createRequire } from 'node:module';
+import { mkdirSync, rmSync, readdirSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const url = process.env.URL || 'http://localhost:8123/';
+const only = process.argv[2] || null;
+const media = root + 'docs/media/';
+const tmp = root + '.capture/';
+mkdirSync(media + 'games', { recursive: true });
+mkdirSync(tmp, { recursive: true });
+
+// Per-game bots. Each returns {x, y, a, b} for player i; edges (ap, bp...) are added in the page.
+const BOTS = `
+window.__bots = {
+  t: 0,
+  rnd: (i, k, every) => { const s = Math.sin((Math.floor(window.__bots.t / every) + 1) * (12.9898 + i * 7.1 + k * 3.3)) * 43758.5453; return s - Math.floor(s); },
+  wander(i, every = 40) { const r = this.rnd(i, 1, every), q = this.rnd(i, 2, every); return { x: r < 0.33 ? -1 : r < 0.66 ? 1 : 0, y: q < 0.33 ? -1 : q < 0.66 ? 1 : 0 }; },
+  pulse(n = 8) { return this.t % n < n / 2; },
+  toward(p, tx, ty, dead = 6) { return { x: Math.abs(tx - p.x) < dead ? 0 : Math.sign(tx - p.x), y: ty == null || Math.abs(ty - p.y) < dead ? 0 : Math.sign(ty - p.y) }; },
+  nearest(p, list) { let b = null, bd = 1e9; for (const o of list || []) { if (o.dead || o.gone || o.alive === false) continue; const d = Math.hypot(o.x - p.x, (o.y ?? p.y) - p.y); if (d < bd) { bd = d; b = o; } } return b; },
+};
+const B = window.__bots;
+window.__botFor = {
+  'vine-runners': (i, g, p) => ({ x: 1, y: 0, a: B.rnd(i, 3, 25) < 0.45 && B.pulse(10) }),
+  'fuel-river': (i, g, p) => {
+    const row = g.rowAt(p.wy + 50);
+    const lanes = row.il != null ? [(row.l + row.il) / 2, (row.ir + row.r) / 2] : [row.l + 20 + ((row.r - row.l - 40) * (i + 0.5)) / g.n];
+    const tx = lanes[i % lanes.length];
+    return { x: Math.abs(tx - p.x) < 4 ? 0 : Math.sign(tx - p.x), y: 0, a: B.pulse(6) };
+  },
+  'descent-wave': (i, g, p) => { const al = (g.aliens || []).filter((a) => !a.dead); const t = al[(i * 7 + Math.floor(B.t / 90)) % Math.max(1, al.length)]; return { ...(t ? B.toward(p, t.x, null, 4) : { x: 0 }), y: 0, a: B.pulse(10) }; },
+  'skyguard': (i, g, p) => { const ms = (g.missiles || []).slice().sort((a, b) => b.y - a.y); const m = ms[i % Math.max(1, ms.length)]; if (!m) return { ...B.wander(i), a: false }; const tx = m.x + m.vx * 40, ty = m.y + m.vy * 40; const d = Math.hypot(tx - p.x, ty - p.y); return { ...B.toward(p, tx, ty, 8), a: d < 30 && B.pulse(20) }; },
+  'drift-field': (i, g, p) => ({ x: B.rnd(i, 1, 30) < 0.5 ? -1 : 1, y: B.rnd(i, 2, 50) < 0.3 ? -1 : 0, a: B.pulse(10) }),
+  'iron-yard': (i, g, p) => { const w = B.wander(i, 50); return { x: w.x, y: B.rnd(i, 4, 60) < 0.7 ? -1 : 0, a: B.pulse(16) }; },
+  'fuse-catch': (i, g, p) => { const bs = (g.bombs || []).filter((b) => !b.gone).sort((a, b) => b.y - a.y); const b = bs[i % Math.max(1, bs.length)] || bs[0]; return { x: b ? (Math.abs(b.x - p.x) < 6 ? 0 : Math.sign(b.x - p.x)) : 0, y: 0, a: false }; },
+  'four-walls': (i, g, p) => { const b = B.nearest(p.side < 2 ? { x: p.pos, y: p.side === 0 ? 330 : 30 } : { x: p.side === 2 ? 20 : 620, y: p.pos }, g.balls); if (!b) return { x: 0, y: 0, a: true }; const want = p.side < 2 ? b.x : b.y; const s = Math.abs(want - p.pos) < 6 ? 0 : Math.sign(want - p.pos); return p.side < 2 ? { x: s, y: 0, a: B.pulse(30) } : { x: 0, y: s, a: B.pulse(30) }; },
+  'shaft-rescue': (i, g, p) => { const w = B.wander(i, 45); return { x: w.x, y: B.rnd(i, 5, 30) < 0.35 ? -1 : 0, a: B.pulse(8), b: B.rnd(i, 6, 120) < 0.05 }; },
+  'maze-dash': (i, g, p) => { const w = B.wander(i, 25); return { x: B.rnd(i, 7, 25) < 0.5 ? 1 : w.x, y: w.y }; },
+  'floe-builder': (i, g, p) => { const ph = Math.floor(B.t / 50) % 8; return { x: B.wander(i, 30).x * 0.6, y: ph < 4 ? 1 : -1, a: false }; },
+  'jungle-strike': (i, g, p) => { const w = B.wander(i, 35); return { x: w.x, y: B.rnd(i, 8, 35) < 0.6 ? -1 : w.y, a: B.pulse(8), b: B.rnd(i, 9, 90) < 0.04 }; },
+  'apex-gp': (i, g, p) => { const [lo, hi] = g.bounds(p.wx + 90); const ty = lo + ((hi - lo) * (i + 1)) / (g.n + 1); return { x: 1, y: Math.abs(ty - p.y) < 6 ? 0 : Math.sign(ty - p.y), a: true }; },
+  'night-drive': (i, g, p) => { const c = (g.traffic || []).filter((c) => c.z > 0 && c.z < 160).sort((a, b) => a.z - b.z)[0]; let x = 0; if (c && Math.abs(c.lat - p.lat) < 0.3) x = c.lat > p.lat ? -1 : 1; else x = Math.abs(p.lat) > 0.6 ? -Math.sign(p.lat) : 0; return { x, y: 0, a: true }; },
+  'crossing-rush': (i, g, p) => ({ x: 0, y: B.rnd(i, 10, 22) < 0.6 && B.pulse(22) ? -1 : 0 }),
+  'volt-maze': (i, g, p) => { const w = B.wander(i, 40); return { ...w, a: B.rnd(i, 11, 30) < 0.4 }; },
+  'rink-rally': (i, g, p) => { const pk = g.puck; return pk ? { ...B.toward(p, pk.x - 10, pk.y, 4), a: Math.hypot(pk.x - p.x, pk.y - p.y) < 30 } : { x: 0, y: 0 }; },
+  'hive-breaker': (i, g, p) => { const w = B.wander(i, 35); return { ...w, a: B.pulse(8), b: g.energy >= 5 ? B.pulse(60) : false }; },
+};
+const prev = {};
+window.__w2600.bot = (i, g, p) => {
+  if (i === 0) B.t++;
+  const id = window.__botId;
+  const f = window.__botFor[id] || ((i) => ({ ...B.wander(i), a: B.pulse(10) }));
+  let r;
+  try { r = f(i, g, p); } catch (e) { r = { ...B.wander(i), a: false }; }
+  const s = { x: r.x || 0, y: r.y || 0, a: !!r.a, b: !!r.b, start: false };
+  s.left = s.x < -0.5; s.right = s.x > 0.5; s.up = s.y < -0.5; s.down = s.y > 0.5;
+  const q = prev[i] || {};
+  s.ap = s.a && !q.a; s.bp = s.b && !q.b; s.startP = false;
+  s.leftP = s.left && !q.left; s.rightP = s.right && !q.right; s.upP = s.up && !q.up; s.downP = s.down && !q.down;
+  prev[i] = s;
+  return s;
+};
+`;
+
+// Frames to play before the still is taken (lets each game get going).
+const WARM = { 'vine-runners': 200, 'keep-of-keys': 260, 'keep-of-keys-2': 260, 'skyguard': 420, 'fuse-catch': 360, 'four-walls': 200, 'crossing-rush': 300, 'floe-builder': 420, 'night-drive': 420, 'apex-gp': 300, 'rink-rally': 200, 'hive-breaker': 300, 'maze-dash': 200 };
+const DEVICES = ['k1', 'k2', 'k3', 'k4'];
+
+const browser = await chromium.launch();
+async function newPage(scale) {
+  const page = await browser.newPage({ viewport: { width: 640, height: 360 }, deviceScaleFactor: scale });
+  page.on('pageerror', (e) => console.log('pageerror', e.message));
+  await page.goto(url);
+  await page.waitForFunction(() => window.__w2600);
+  await page.evaluate(BOTS);
+  await page.evaluate(() => { window.__w2600.manual = true; window.__w2600.setTheme(0); window.__w2600.setDiff(1); });
+  return page;
+}
+const step = (page, n) => page.evaluate((n) => window.__w2600.step(n), n);
+async function startGame(page, id, players = 4) {
+  await page.evaluate(([id, devs]) => { window.__botId = id; window.__w2600.start(id, devs); }, [id, DEVICES.slice(0, players)]);
+}
+// Keep the game running: if it ends, start it again.
+async function keepAlive(page, id) {
+  const sc = await page.evaluate(() => window.__w2600.scene);
+  if (sc !== 'play') await startGame(page, id);
+}
+function gif(frameDir, out, fps = 12, width = 640) {
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', frameDir + '%04d.png',
+    '-vf', `scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`,
+    '-loop', '0', out]);
+}
+
+const ids = (await (await newPage(1)).evaluate(() => window.__w2600.games)).filter((i) => !only || i === only);
+
+// 1) Stills at 2x and GIF frames at 1x, per game.
+const still = await newPage(2);
+const anim = await newPage(1);
+for (const id of ids) {
+  await startGame(still, id);
+  for (let f = 0; f < (WARM[id] || 240); f += 30) { await step(still, 30); await keepAlive(still, id); }
+  await still.evaluate(() => { const g = window.__w2600.game; g.banner = null; });
+  await step(still, 1);
+  await still.screenshot({ path: `${media}games/${id}.png` });
+
+  const dir = `${tmp}${id}/`;
+  rmSync(dir, { recursive: true, force: true }); mkdirSync(dir);
+  await startGame(anim, id);
+  for (let f = 0; f < Math.max(90, (WARM[id] || 240) - 120); f += 30) { await step(anim, 30); await keepAlive(anim, id); }
+  for (let k = 0; k < 54; k++) {
+    await step(anim, 5);
+    await keepAlive(anim, id);
+    await anim.screenshot({ path: `${dir}${String(k).padStart(4, '0')}.png` });
+  }
+  gif(dir, `${media}games/${id}.gif`, 12, 480);
+  console.log('captured', id);
+}
+
+if (!only) {
+  // 2) Menus.
+  const p = still;
+  await p.reload(); await p.waitForFunction(() => window.__w2600);
+  await p.evaluate(BOTS);
+  await p.evaluate(() => { window.__botId = 'fuel-river'; window.__w2600.manual = true; window.__w2600.setTheme(0); window.__w2600.setDiff(2); });
+  const press = async (code, frames = 6) => { await p.keyboard.down(code); await step(p, 3); await p.keyboard.up(code); await step(p, frames); };
+  await step(p, 40);
+  await p.screenshot({ path: media + 'title.png' });
+  await press('Space', 20); // the key that leaves the title screen joins as player 1
+  for (const k of ['Enter', 'KeyU', 'Numpad0']) await press(k, 15);
+  await step(p, 30);
+  await p.screenshot({ path: media + 'join.png' });
+  await press('KeyF', 20);
+  for (const k of ['KeyD', 'KeyD']) await press(k, 8); // Fuel River
+  await step(p, 20);
+  await p.screenshot({ path: media + 'hub.png' });
+  await press('KeyF', 240);
+  await press('Escape', 20);
+  await press('KeyS', 10);
+  await press('KeyS', 10);
+  await p.screenshot({ path: media + 'pause.png' });
+  await press('Escape', 10);
+
+  // 3) Themes: the hub in every theme, as one grid.
+  const tdir = tmp + 'themes/';
+  rmSync(tdir, { recursive: true, force: true }); mkdirSync(tdir);
+  const nThemes = 9;
+  await p.evaluate(() => window.__w2600.hub());
+  for (let i = 0; i < nThemes; i++) {
+    await p.evaluate((i) => window.__w2600.setTheme(i), i);
+    await step(p, 2);
+    await p.screenshot({ path: `${tdir}${i}.png` });
+  }
+  execFileSync('montage', [...readdirSync(tdir).sort((a, b) => parseInt(a) - parseInt(b)).map((f) => tdir + f), '-tile', '3x3', '-geometry', '480x270+5+5', '-background', '#16161e', '-colors', '192', media + 'themes.png']);
+
+  // 4) Menu-flow GIF: title, four players join, pick a game, play.
+  const fdir = tmp + 'flow/';
+  rmSync(fdir, { recursive: true, force: true }); mkdirSync(fdir);
+  const a = anim;
+  await a.evaluate(() => { window.__w2600.bot = null; });
+  await a.reload(); await a.waitForFunction(() => window.__w2600);
+  await a.evaluate(() => { window.__w2600.manual = true; window.__w2600.setTheme(0); window.__w2600.setDiff(2); });
+  let fr = 0;
+  const shot = async (n = 1) => { for (let i = 0; i < n; i++) { await step(a, 5); await a.screenshot({ path: `${fdir}${String(fr++).padStart(4, '0')}.png` }); } };
+  const tap = async (code, hold = 2) => { await a.keyboard.down(code); await shot(1); await a.keyboard.up(code); await shot(hold); };
+  await shot(18);
+  await tap('Space', 6);
+  for (const k of ['Enter', 'KeyU', 'Numpad0']) await tap(k, 5);
+  await shot(8);
+  await tap('KeyF', 6);
+  for (const k of ['KeyD', 'KeyD', 'KeyS', 'KeyA', 'KeyD', 'KeyD']) await tap(k, 3);
+  await shot(10);
+  await a.evaluate(BOTS);
+  await a.evaluate(() => { window.__botId = 'four-walls'; }); // the 9th tile, where the moves above end
+  await tap('KeyF', 1);
+  await shot(40);
+  gif(fdir, media + 'menu.gif', 12, 640);
+
+  // 5) Highlight reel: a slice of each game's GIF frames, one after another.
+  const hdir = tmp + 'reel/';
+  rmSync(hdir, { recursive: true, force: true }); mkdirSync(hdir);
+  let h = 0;
+  for (const id of ['fuel-river', 'four-walls', 'jungle-strike', 'night-drive', 'skyguard', 'keep-of-keys-2', 'drift-field', 'apex-gp', 'rink-rally', 'shaft-rescue', 'crossing-rush', 'volt-maze']) {
+    for (let k = 16; k < 36; k++) execFileSync('cp', [`${tmp}${id}/${String(k).padStart(4, '0')}.png`, `${hdir}${String(h++).padStart(4, '0')}.png`]);
+  }
+  gif(hdir, media + 'highlights.gif', 12, 640);
+}
+await browser.close();
+console.log('done');

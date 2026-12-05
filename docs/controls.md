@@ -1,0 +1,156 @@
+# Controls
+
+Up to **four players** can play together on one screen, with any mix of keyboards, gamepads and a
+touchscreen. Every player gets the same two buttons, called **A** and **B**, plus a direction.
+
+- [Joining a game](#joining-a-game)
+- [Keyboard](#keyboard)
+- [Gamepads](#gamepads)
+- [Touch](#touch)
+- [Menus](#menus)
+- [Fullscreen and window](#fullscreen-and-window)
+- [Controls for every game](#controls-for-every-game)
+
+---
+
+## Joining a game
+
+1. On the title screen, press **A** on whatever you want to play with: Space or F on the keyboard,
+   or the bottom face button on a gamepad. You become **player 1** (blue).
+2. On the **Who is playing?** screen, every other player presses **A** on their own keys or
+   gamepad. They become player 2 (red), 3 (green) and 4 (yellow), in the order they join.
+3. Press **B** to leave again.
+4. When everyone is in, **player 1** presses **A** once more (or Esc / Start) to continue to the game list.
+
+To change the players later, choose **Players** in the settings row of the game list, or press **B**
+in the game list.
+
+![The join screen with four players](media/join.png)
+
+---
+
+## Keyboard
+
+One keyboard has room for **four players**, each with their own zone:
+
+| Player zone | Move | A | B |
+|---|---|---|---|
+| **Left hand** | W A S D | F or Space | G |
+| **Arrows** | ↑ ← ↓ → | Enter or `.` | Right Shift or `/` |
+| **Middle** | I J K L | U | O |
+| **Numpad** | 8 4 5 6 (2 also works for down) | 0 | `.` or Enter |
+
+Pause the game with **Esc**.
+
+### Playing alone on a keyboard
+
+When you're the only player and you joined with the keyboard, **every** zone works for you, so use
+whatever is comfortable:
+
+- **Move:** WASD, arrows, IJKL or the numpad
+- **A:** Space, Z, F, Enter, U or numpad 0
+- **B:** X, G, Right Shift, O or numpad `.`
+
+### Four players on one keyboard
+
+Many keyboards can't register more than a few keys at the same moment (this is called *ghosting*).
+If a player's key sometimes doesn't respond while others are pressing keys, that's the keyboard, not
+the game. Gaming keyboards usually handle it; otherwise give one or two players a gamepad.
+
+---
+
+## Gamepads
+
+Up to **four gamepads** work: Xbox, PlayStation, Switch Pro, 8BitDo, the Steam Deck's built-in
+controls, and most other USB or Bluetooth controllers.
+
+| Control | Xbox | PlayStation | Nintendo layout |
+|---|---|---|---|
+| Move | Left stick or D-pad | Left stick or D-pad | Left stick or D-pad |
+| **A** | A (also RB, RT) | ✕ Cross (also R1, R2) | B, the bottom button (also R, ZR) |
+| **B** | B, X or Y (also LB, LT) | ○ Circle, □ Square, △ Triangle (also L1, L2) | A, Y or X (also L, ZL) |
+| Pause | Menu / View | Options / Share | + / − |
+
+The game uses positions, not labels: **A is always the bottom face button**, and the other three face
+buttons are all B.
+
+If a controller isn't noticed, press any button on it once while the game window is focused. In a
+browser, click the page first. Connect the controller before you start the game if possible.
+
+---
+
+## Touch
+
+On phones and tablets (and touchscreen laptops), the screen is split into zones:
+
+| Where | What it does |
+|---|---|
+| **Left half** | Virtual stick. Put your thumb down anywhere and slide it the way you want to go. |
+| **Lower right** | **A** |
+| **Upper right** | **B** |
+| **Top-right corner** (II) | Pause |
+
+The stick starts wherever your thumb lands, so you don't need to find a fixed spot. You can hold the
+stick and press A or B at the same time.
+
+The touchscreen is one player. More people can join with gamepads.
+
+---
+
+## Menus
+
+| Screen | Controls |
+|---|---|
+| **Title** | A, Space, Enter or Start: begin (whoever presses becomes player 1) |
+| **Who is playing?** | A: join · B: leave (B with nobody joined goes back to the title) · Player 1 presses A again, or Esc / Start: continue |
+| **Game list** | Direction: choose a game · A or Start: play · B: back to *Who is playing?* · Up from the top row: settings |
+| **Settings row** | Left / right: choose a setting · A: change it · Down or B: back to the games |
+| **Pause** (Esc / Start / top-right corner) | Up / down: choose · A: confirm · Esc or B: resume |
+| **Game over** | Up / down: *Play again* or *Back to the games* · A: confirm · B: back to the games |
+
+While playing, **any** player can pause. The pause menu offers **Resume**, **Restart** and
+**Back to the games**, and shows the current game's controls.
+
+![The pause menu](media/pause.png)
+
+---
+
+## Fullscreen and window
+
+- **Desktop app:** press **F11**, or choose **Fullscreen** in the settings row.
+- **Browser:** choose **Fullscreen** in the settings row. Press Esc to leave fullscreen.
+- **Android:** the game always fills the screen in landscape.
+
+The picture keeps its 16:9 shape and scales to any window size, so on screens with another shape
+you'll see thin bars at the edges.
+
+---
+
+## Controls for every game
+
+Each game's page has the full details. In short:
+
+| # | Game | Direction | A | B |
+|---|---|---|---|---|
+| 1 | [Vine Runners](games/vine-runners.md) | Run, up jumps, down lets go of a vine | Jump / let go | — |
+| 2 | [Keep of Keys](games/keep-of-keys.md) | Walk | — | Drop item |
+| 3 | [Fuel River](games/fuel-river.md) | Steer; up/down vote on speed | Fire | — |
+| 4 | [Descent Wave](games/descent-wave.md) | Move left/right | Fire | — |
+| 5 | [Skyguard](games/skyguard.md) | Move crosshair | Fire interceptor | — |
+| 6 | [Drift Field](games/drift-field.md) | Turn, up thrust, down brake | Fire | Hyperspace |
+| 7 | [Iron Yard](games/iron-yard.md) | Up/down drive, left/right turn | Fire | — |
+| 8 | [Fuse Catch](games/fuse-catch.md) | Move buckets | — | — |
+| 9 | [Four Walls](games/four-walls.md) | Move paddle along your wall | Serve | — |
+| 10 | [Shaft Rescue](games/shaft-rescue.md) | Move, hold up to fly | Laser | Dynamite |
+| 11 | [Maze Dash](games/maze-dash.md) | Run | — | — |
+| 12 | [Floe Builder](games/floe-builder.md) | Up/down jump rows, left/right walk | Reverse your row | — |
+| 13 | [Jungle Strike](games/jungle-strike.md) | Move and aim, 8 directions | Fire | Grenade |
+| 14 | [Keep of Keys II](games/keep-of-keys-2.md) | Walk | Hop through a wall (with the bridge) | Drop item |
+| 15 | [Apex Grand Prix](games/apex-gp.md) | Up/down steer, right gas, left brake | Gas | Brake |
+| 16 | [Night Drive](games/night-drive.md) | Steer, up gas, down brake | Gas | Brake |
+| 17 | [Crossing Rush](games/crossing-rush.md) | One hop per press | — | — |
+| 18 | [Volt Maze](games/volt-maze.md) | Move, 8 directions | Hold to fire | — |
+| 19 | [Rink Rally](games/rink-rally.md) | Move striker | Power shot | — |
+| 20 | [Hive Breaker](games/hive-breaker.md) | Fly, 8 directions | Shoot | Call / fire the cannon |
+
+[← Back to the main page](../README.md) · [How to play](guide.md) · [FAQ](faq.md)

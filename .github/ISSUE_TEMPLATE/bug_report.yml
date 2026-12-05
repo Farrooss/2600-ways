@@ -1,0 +1,34 @@
+name: Something is broken
+description: A crash, a game that gets stuck, controls that don't respond, or a download that won't start.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time! The more of this you fill in, the faster it gets fixed.
+  - type: dropdown
+    id: system
+    attributes:
+      label: Where do you play?
+      options: [Windows, macOS, Linux (.deb), Linux (.rpm), Linux (pacman), Linux (AppImage), Steam Deck, Android, Browser]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown in the bottom-right corner of the title screen (for example v1.0.0).
+  - type: input
+    id: game
+    attributes:
+      label: Which game? (if it's about one game)
+      placeholder: e.g. Fuel River
+  - type: input
+    id: setup
+    attributes:
+      label: Players and controls
+      placeholder: e.g. 2 players, one keyboard + one Xbox controller, Hard difficulty
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead? A screenshot or video helps a lot.
+    validations: { required: true }

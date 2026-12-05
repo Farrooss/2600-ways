@@ -1,99 +1,140 @@
-# 2600 Ways to Feel Nostalgic
+<p align="center">
+  <img src="docs/media/banner.png" alt="2600 Ways to Feel Nostalgic: 20 arcade classics for 1 to 4 players in co-op" width="100%">
+</p>
 
-Twenty arcade-era games, rebuilt from scratch for **1 to 4 players in co-op**, with five
-difficulty levels and switchable colour themes. It runs in a browser, as a desktop app
-(Linux, Windows, macOS) and on Android.
+<p align="center">
+  <b>Twenty arcade classics, rebuilt from scratch for 1 to 4 players on one screen.</b><br>
+  Five difficulty levels · nine colour themes · keyboard, gamepad and touch · no ads, no accounts, no internet needed
+</p>
 
-All games, art and sounds are original. Every sound is synthesized at runtime, and nothing
-is downloaded while you play.
+<p align="center">
+  <a href="https://github.com/Farrooss/2600-ways/releases/latest"><img alt="Latest release" src="https://img.shields.io/badge/download-latest%20release-bb9af7?style=for-the-badge"></a>
+  <img alt="Windows, macOS, Linux, Android, Browser" src="https://img.shields.io/badge/runs%20on-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux%20%C2%B7%20Android%20%C2%B7%20Browser-7aa2f7?style=for-the-badge">
+  <img alt="1 to 4 players co-op" src="https://img.shields.io/badge/players-1%E2%80%934%20co--op-9ece6a?style=for-the-badge">
+  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-e0af68?style=for-the-badge"></a>
+</p>
 
-## Play
+<p align="center">
+  <img src="docs/media/highlights.gif" alt="A quick look at twelve of the games, played by four players" width="720">
+</p>
 
-- **Browser:** open `dist/index.html` after `npm run build`, or download `2600-ways.html`
-  (one self-contained file) from the latest build.
-- **Desktop / Android:** download from the latest run of the **Build** workflow
-  (Actions → Build → Artifacts), or from a release once one is tagged.
-- **Develop:** `npm run serve`, then open http://localhost:8123/ (it loads the source directly).
+## Download
 
-## Controls
+| Your system | Get this file | |
+|---|---|---|
+| 🪟 **Windows 10 / 11** | [**2600-ways-windows-x64-setup.exe**](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways-windows-x64-setup.exe) | or the [portable .exe](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways-windows-x64-portable.exe), no install needed |
+| 🍎 **macOS 12+** (Apple silicon & Intel) | [**2600-ways-macos-universal.dmg**](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways-macos-universal.dmg) | |
+| 🐧 **Ubuntu · Debian · Mint · Pop!_OS** | [**2600-ways-linux-x64.deb**](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways-linux-x64.deb) | [arm64](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways-linux-arm64.deb) for Raspberry Pi |
+| 🐧 **Fedora · Nobara · openSUSE** | [**2600-ways-linux-x64.rpm**](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways-linux-x64.rpm) | |
+| 🐧 **Arch · Manjaro · EndeavourOS · Omarchy** | [**2600-ways-linux-x64.pacman**](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways-linux-x64.pacman) | |
+| 🐧 **Any Linux · Steam Deck** | [**2600-ways-linux-x64.AppImage**](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways-linux-x64.AppImage) | [arm64](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways-linux-arm64.AppImage) |
+| 🤖 **Android 8+** | [**2600-ways-android.apk**](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways-android.apk) | |
+| 🌐 **Any web browser** | [**2600-ways.html**](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways.html) | one file, double-click to play, works offline |
 
-Up to four players share one keyboard, or use gamepads (any mix).
+New to installing games from the internet? The **[install guide](docs/install.md)** walks through every
+system step by step, including the one-time security prompts on Windows, macOS and Android.
 
-| Player | Move | A | B |
-|---|---|---|---|
-| Keyboard zone 1 | W A S D | F or Space | G |
-| Keyboard zone 2 | Arrows | Enter or `.` | Right Shift or `/` |
-| Keyboard zone 3 | I J K L | U | O |
-| Keyboard zone 4 | Numpad 8 4 5 6 | Numpad 0 | Numpad `.` |
-| Gamepad | Stick or D-pad | A / bottom button | B / X / Y |
-| Touch | Left half: drag to steer | Tap lower right | Tap upper right |
+## Play in 30 seconds
 
-On the join screen, each player presses **A** on their keys or pad. A single keyboard player
-can use any arrow or WASD key, with Space or Z for A and X for B. **Esc** or **Start** pauses.
-F11 (desktop) or the Fullscreen button goes fullscreen.
+1. **Install** the file for your system and open **2600 Ways**.
+2. **Join:** everyone presses **A** on their own keys or gamepad. Up to 4 players.
+3. **Pick a game** and press **A**. Pause any time with **Esc** or **Start**.
+
+<p align="center">
+  <img src="docs/media/menu.gif" alt="Joining with four players, choosing a game and playing" width="640">
+</p>
 
 ## The games
 
-| # | Game | Kind | Co-op twist |
-|---|---|---|---|
-| 1 | Vine Runners | Jungle platformer | Flip-screen together, shared timer |
-| 2 | Keep of Keys | Castle quest I | One item per player, so hand keys around |
-| 3 | Fuel River | River shooter | One shared fuel tank; the squad votes on speed |
-| 4 | Descent Wave | Fixed shooter | Four cannons, shared bunkers |
-| 5 | Skyguard | Missile defence | Bases lend ammo to each other |
-| 6 | Drift Field | Vector space shooter | Shared lives |
-| 7 | Iron Yard | Tank arena | Platoon against enemy squads |
-| 8 | Fuse Catch | Reflex catcher | More players, more buckets |
-| 9 | Four Walls | Paddle and bricks | One paddle per side of the arena |
-| 10 | Shaft Rescue | Cave flyer | Camera follows the deepest player |
-| 11 | Maze Dash | Maze race | Everybody must reach the exit |
-| 12 | Floe Builder | Arctic hopper | One shared igloo |
-| 13 | Jungle Strike | Run-and-gun | Freed prisoners hand out grenades |
-| 14 | Keep of Keys II | Castle quest II | Three nested keeps, dark halls, a thieving magpie |
-| 15 | Apex Grand Prix | Overhead racer | The team finishes with its last car |
-| 16 | Night Drive | Endurance racer | Convoy with a shared overtaking quota |
-| 17 | Crossing Rush | Lane crosser | Fill five docks together |
-| 18 | Volt Maze | Maze shooter | Robots and a grinning chaser |
-| 19 | Rink Rally | Air hockey | Your team against the machine |
-| 20 | Hive Breaker | Shield-chewing shooter | Anyone can call the cannon |
+All twenty are playable alone or together. Click a game for its guide: rules, controls, scoring, tips
+and FAQ.
 
-## Difficulty
+<table>
+<tr>
+<td align="center" width="25%"><a href="docs/games/vine-runners.md"><img src="docs/media/games/vine-runners.png" alt="Vine Runners"></a><br><b><a href="docs/games/vine-runners.md">Vine Runners</a></b><br><sub>Jungle platformer</sub></td>
+<td align="center" width="25%"><a href="docs/games/keep-of-keys.md"><img src="docs/media/games/keep-of-keys.png" alt="Keep of Keys"></a><br><b><a href="docs/games/keep-of-keys.md">Keep of Keys</a></b><br><sub>Castle quest I</sub></td>
+<td align="center" width="25%"><a href="docs/games/fuel-river.md"><img src="docs/media/games/fuel-river.png" alt="Fuel River"></a><br><b><a href="docs/games/fuel-river.md">Fuel River</a></b><br><sub>Scrolling river shooter</sub></td>
+<td align="center" width="25%"><a href="docs/games/descent-wave.md"><img src="docs/media/games/descent-wave.png" alt="Descent Wave"></a><br><b><a href="docs/games/descent-wave.md">Descent Wave</a></b><br><sub>Fixed shooter</sub></td>
+</tr>
+<tr>
+<td align="center" width="25%"><a href="docs/games/skyguard.md"><img src="docs/media/games/skyguard.png" alt="Skyguard"></a><br><b><a href="docs/games/skyguard.md">Skyguard</a></b><br><sub>Missile defence</sub></td>
+<td align="center" width="25%"><a href="docs/games/drift-field.md"><img src="docs/media/games/drift-field.png" alt="Drift Field"></a><br><b><a href="docs/games/drift-field.md">Drift Field</a></b><br><sub>Vector space shooter</sub></td>
+<td align="center" width="25%"><a href="docs/games/iron-yard.md"><img src="docs/media/games/iron-yard.png" alt="Iron Yard"></a><br><b><a href="docs/games/iron-yard.md">Iron Yard</a></b><br><sub>Tank arena</sub></td>
+<td align="center" width="25%"><a href="docs/games/fuse-catch.md"><img src="docs/media/games/fuse-catch.png" alt="Fuse Catch"></a><br><b><a href="docs/games/fuse-catch.md">Fuse Catch</a></b><br><sub>Reflex catcher</sub></td>
+</tr>
+<tr>
+<td align="center" width="25%"><a href="docs/games/four-walls.md"><img src="docs/media/games/four-walls.png" alt="Four Walls"></a><br><b><a href="docs/games/four-walls.md">Four Walls</a></b><br><sub>Paddle and bricks</sub></td>
+<td align="center" width="25%"><a href="docs/games/shaft-rescue.md"><img src="docs/media/games/shaft-rescue.png" alt="Shaft Rescue"></a><br><b><a href="docs/games/shaft-rescue.md">Shaft Rescue</a></b><br><sub>Cave flyer</sub></td>
+<td align="center" width="25%"><a href="docs/games/maze-dash.md"><img src="docs/media/games/maze-dash.png" alt="Maze Dash"></a><br><b><a href="docs/games/maze-dash.md">Maze Dash</a></b><br><sub>Maze race</sub></td>
+<td align="center" width="25%"><a href="docs/games/floe-builder.md"><img src="docs/media/games/floe-builder.png" alt="Floe Builder"></a><br><b><a href="docs/games/floe-builder.md">Floe Builder</a></b><br><sub>Arctic hopper</sub></td>
+</tr>
+<tr>
+<td align="center" width="25%"><a href="docs/games/jungle-strike.md"><img src="docs/media/games/jungle-strike.png" alt="Jungle Strike"></a><br><b><a href="docs/games/jungle-strike.md">Jungle Strike</a></b><br><sub>Run-and-gun commando</sub></td>
+<td align="center" width="25%"><a href="docs/games/keep-of-keys-2.md"><img src="docs/media/games/keep-of-keys-2.png" alt="Keep of Keys II"></a><br><b><a href="docs/games/keep-of-keys-2.md">Keep of Keys II</a></b><br><sub>Castle quest II</sub></td>
+<td align="center" width="25%"><a href="docs/games/apex-gp.md"><img src="docs/media/games/apex-gp.png" alt="Apex Grand Prix"></a><br><b><a href="docs/games/apex-gp.md">Apex Grand Prix</a></b><br><sub>Overhead racer</sub></td>
+<td align="center" width="25%"><a href="docs/games/night-drive.md"><img src="docs/media/games/night-drive.png" alt="Night Drive"></a><br><b><a href="docs/games/night-drive.md">Night Drive</a></b><br><sub>Endurance racer</sub></td>
+</tr>
+<tr>
+<td align="center" width="25%"><a href="docs/games/crossing-rush.md"><img src="docs/media/games/crossing-rush.png" alt="Crossing Rush"></a><br><b><a href="docs/games/crossing-rush.md">Crossing Rush</a></b><br><sub>Lane crosser</sub></td>
+<td align="center" width="25%"><a href="docs/games/volt-maze.md"><img src="docs/media/games/volt-maze.png" alt="Volt Maze"></a><br><b><a href="docs/games/volt-maze.md">Volt Maze</a></b><br><sub>Maze shooter</sub></td>
+<td align="center" width="25%"><a href="docs/games/rink-rally.md"><img src="docs/media/games/rink-rally.png" alt="Rink Rally"></a><br><b><a href="docs/games/rink-rally.md">Rink Rally</a></b><br><sub>Air hockey</sub></td>
+<td align="center" width="25%"><a href="docs/games/hive-breaker.md"><img src="docs/media/games/hive-breaker.png" alt="Hive Breaker"></a><br><b><a href="docs/games/hive-breaker.md">Hive Breaker</a></b><br><sub>Shield-chewing shooter</sub></td>
+</tr>
+</table>
 
-Story, Easy, Normal, Hard and Arcade change speed, enemy numbers, team lives and enemy aim.
-Story and Easy also turn on assists, such as wider paddles, a bigger light radius and more time.
-Enemy counts also grow with the number of players.
+## Play together
 
-## Build
+Everyone is on the **same team**, with one shared score and one shared pool of lives. More players
+means more enemies, so a full team gets a busier screen, not an easier one.
 
-```sh
-npm ci                  # set ELECTRON_SKIP_BINARY_DOWNLOAD=1 if you only need the web build
-npm run build           # dist/: index.html + game.js, and 2600-ways.html as a single file
-npm run desktop         # run the desktop app
-npm run dist:desktop    # package for the current OS into release/
-npm run android         # needs Android Studio: npx cap add android first, then open android/
-npm test                # smoke + mechanics tests (needs Playwright and a server on :8123)
-```
+| Player | Keyboard (move · A · B) | Or |
+|---|---|---|
+| 🟦 **P1** | W A S D · F or Space · G | any gamepad |
+| 🟥 **P2** | Arrows · Enter · Right Shift | any gamepad |
+| 🟩 **P3** | I J K L · U · O | any gamepad |
+| 🟨 **P4** | Numpad 8 4 5 6 · 0 · `.` | any gamepad |
 
-The **Build** workflow does all of this on GitHub for every push to `main`.
+Up to four gamepads (Xbox, PlayStation, Switch Pro, Steam Deck and more) and a touchscreen work too.
+Playing alone on a keyboard? Any arrows or WASD work, with Space or Z for **A** and X for **B**.
+All the details are in the **[controls guide](docs/controls.md)**.
 
-## Code layout
+## Pick your challenge
 
-```
-index.html, css/        page shell
-src/main.js             title, join, hub, pause, game over, main loop
-src/input.js            keyboard zones, gamepads, touch
-src/audio.js            synthesized sound effects
-src/themes.js           colour themes (every game colour comes from here)
-src/game.js             base class: team lives, respawns, difficulty, particles
-src/games/*.js          one file per game, listed in src/games/index.js
-scripts/build.mjs       bundles into dist/
-electron/               desktop wrapper
-tests/                  Playwright smoke, mechanics and menu-flow tests
-```
+| | Story | Easy | Normal | Hard | Arcade |
+|---|---|---|---|---|---|
+| Speed | 🐢 65% | 82% | 100% | 118% | 🔥 135% |
+| Enemies | 55% | 75% | 100% | 130% | 160% |
+| Team lives (+1 per extra player) | 9 | 6 | 4 | 3 | 2 |
+| Helpful assists | ✓ | ✓ | | | |
 
-To add a game, add a file to `src/games/` that exports `{ id, title, genre, blurb, controls,
-icon, Game }` and register it in `src/games/index.js`.
+Every game keeps a separate best score for each difficulty.
+
+## Make it yours
+
+Nine colour themes, from the default **Tokyo Night** to **Matrix** green and the light **Latte**,
+recolour every menu, game and player.
+
+<p align="center">
+  <img src="docs/media/themes.png" alt="The game list in all nine colour themes" width="720">
+</p>
+
+## Help
+
+| | |
+|---|---|
+| 📦 **[Install guide](docs/install.md)** | Step-by-step for Windows, macOS, every major Linux family, Steam Deck, Android and the browser |
+| 🎮 **[How to play](docs/guide.md)** | Menus, settings, difficulty, lives, scores and themes |
+| 🕹️ **[Controls](docs/controls.md)** | Keyboard zones, gamepads, touch, and every game's buttons |
+| 📖 **[The games](docs/games/README.md)** | A full guide to each of the twenty games |
+| ❓ **[FAQ](docs/faq.md)** | Answers to common questions and fixes for common problems |
+| 🐞 **[Report a problem](https://github.com/Farrooss/2600-ways/issues/new/choose)** | Something broken, too hard, or an idea? Tell us |
+
+## Privacy
+
+The game never connects to the internet. It collects nothing, has no ads and no accounts. Settings and
+best scores stay on your device.
 
 ## License
 
-GPL-3.0-or-later. See [LICENSE](LICENSE).
+Free software under the **GNU General Public License v3.0 or later**. See [LICENSE](LICENSE).
+All games, art and sounds are original.

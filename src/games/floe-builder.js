@@ -1,5 +1,6 @@
 // Floe Builder — hop across drifting ice to build an igloo before you freeze. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { mix } from '../gfx.js';
 import { clamp, wrap } from '../util.js';
 
 const SHORE = 128; // feet y on shore
@@ -141,7 +142,7 @@ class FloeBuilder extends Game {
     g.circle(80, 58, 14, P.orange);
     g.noGlow();
     g.rect(0, 92, 640, SHORE - 92 + 6, P.fg);
-    g.rect(0, SHORE + 6, 640, 360 - SHORE - 6, P.blue);
+    g.rect(0, SHORE + 6, 640, 360 - SHORE - 6, mix(P.blue, P.bg, 0.6)); // dark water keeps every player colour visible
     for (let i = 0; i < 30; i++) g.rect(((i * 83 + this.t * 10) % 660) - 10, SHORE + 20 + (i * 37) % 200, 10, 1, P.cyan);
     // igloo
     const ix = 540, iy = SHORE + 4;

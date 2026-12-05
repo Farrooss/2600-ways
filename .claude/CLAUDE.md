@@ -1,0 +1,23 @@
+# 2600 Ways to Feel Nostalgic — notes for Claude
+
+A 20-game arcade collection, vanilla JS + Canvas 2D, no runtime dependencies. Read first:
+`dev/PROGRESS.md` (state, open items, next steps; keep it current), `dev/BUILDING.md`, `dev/RELEASING.md`.
+
+- The repo's front page (README.md) and `docs/` are for **players**, not developers: no build or
+  code instructions there. Developer material goes in `dev/` (and this file).
+- Never use the names, characters, art, sounds or level layouts of real existing games, and
+  never mention the old console brand. Every game is an original take on a genre.
+- Each game is one file in `src/games/`, extends `Game` from `src/game.js`, and must work for
+  1–4 players in co-op at all five difficulties. Colours come only from the theme palette
+  (`this.pal`), never hard-coded hex. Every player colour (blue, red, green, yellow) must stay
+  visible on the game's backgrounds in every theme.
+- Logical screen is 640x360; the HUD takes the top 22 px (`TOP`).
+- Dev: `npm run serve` (source, ES modules). Build: `npm run build` → `dist/`.
+- Test before pushing: serve `dist/` on :8123 and run
+  `NODE_PATH=$(npm root -g) node tests/smoke.mjs`, `tests/mechanics.mjs` and `tests/flow.mjs`
+  (in cloud sessions Playwright is preinstalled globally; don't install another copy).
+- When a game's rules, controls or scoring change, update its page in `docs/games/` (and
+  `docs/controls.md` if buttons change). Re-make screenshots and GIFs with `tools/capture.mjs`
+  and `tools/banner.mjs` (see dev/BUILDING.md).
+- CI (`.github/workflows/build.yml`) builds every package; a release is made by tag `v*` or by
+  running the workflow with a version (see dev/RELEASING.md).
