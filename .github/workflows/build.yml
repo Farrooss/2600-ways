@@ -8,7 +8,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, size-check]
     tags: ['v*']
     paths-ignore: ['docs/**', '**.md', '.github/ISSUE_TEMPLATE/**']
   pull_request:
@@ -91,47 +91,94 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: pkg-web, path: out/*, if-no-files-found: error }
 
+  # Desktop app: a Tauri shell (src-tauri/) around the same web build. Uses the system web view
+  # (WebView2 on Windows, WebKit on macOS and Linux) instead of shipping a browser.
   desktop:
     needs: version
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, name: linux, flag: --linux }
-          - { os: windows-latest, name: windows, flag: --win }
-          - { os: macos-latest, name: macos, flag: --mac }
+          - { os: ubuntu-22.04, name: linux, args: '--bundles deb,rpm,appimage', dir: release }
+          - { os: windows-latest, name: windows, args: '--bundles nsis,msi', dir: release }
+          - { os: macos-latest, name: macos, args: '--target universal-apple-darwin --bundles app,dmg', dir: universal-apple-darwin/release }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
-      - name: Linux packaging tools (rpm, pacman)
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.name == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - name: Linux build libraries
         if: matrix.name == 'linux'
-        run: sudo apt-get update && sudo apt-get install -y rpm libarchive-tools
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev patchelf rpm
       - run: npm ci
       - run: npm version --no-git-tag-version --allow-same-version ${{ needs.version.outputs.version }}
-      - run: npm run build
-      - run: npx electron-builder ${{ matrix.flag }} --publish never
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Rust unit tests (Steam shortcut)
+        if: matrix.name == 'linux'
+        run: npm run build && cargo test --release --manifest-path src-tauri/Cargo.toml
+      - run: npx tauri build ${{ matrix.args }}
       - name: Give the files plain, stable names
         shell: bash
         run: |
           mkdir -p out
-          for f in release/*; do
-            [ -f "$f" ] || continue
-            case "$f" in *.yml|*.yaml|*.blockmap|*/builder-*) continue ;; esac
-            n="$(basename "$f")"
-            n="${n//x86_64/x64}"; n="${n//amd64/x64}"; n="${n//aarch64/arm64}"
-            n="${n/-mac-/-macos-}"; n="${n/-win-/-windows-}"
-            cp "$f" "out/$n"
-          done
+          T=src-tauri/target/${{ matrix.dir }}
+          B=$T/bundle
+          case "${{ matrix.name }}" in
+            linux)
+              cp "$B"/deb/*.deb out/2600-ways-linux-x64.deb
+              cp "$B"/rpm/*.rpm out/2600-ways-linux-x64.rpm
+              cp "$B"/appimage/*.AppImage out/2600-ways-linux-x64.AppImage
+              tar -C "$T" -czf out/2600-ways-linux-x64.tar.gz 2600-ways ;;
+            windows)
+              cp "$B"/nsis/*-setup.exe out/2600-ways-windows-x64-setup.exe
+              cp "$B"/msi/*.msi out/2600-ways-windows-x64.msi
+              cp "$T"/2600-ways.exe out/2600-ways-windows-x64-portable.exe ;;
+            macos)
+              cp "$B"/dmg/*.dmg out/2600-ways-macos-universal.dmg
+              ditto -c -k --keepParent "$B"/macos/*.app out/2600-ways-macos-universal.zip ;;
+          esac
           ls -la out
       - uses: actions/upload-artifact@v4
         with:
           name: pkg-${{ matrix.name }}
           path: out/*
           if-no-files-found: error
+
+  # Compares every package with the same file in the latest release (built with Electron up to
+  # v0.5.0). The table is in the run's summary and in the "sizes" artifact.
+  sizes:
+    needs: [web, desktop, android]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: pkgs, pattern: pkg-*, merge-multiple: true }
+      - name: Package sizes
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: |
+          gh api repos/${{ github.repository }}/releases/latest > latest.json
+          python3 - <<'PY' | tee sizes.md
+          import json, os
+          rel = json.load(open('latest.json'))
+          old = {a['name']: a['size'] for a in rel['assets']}
+          new = {f: os.path.getsize('pkgs/' + f) for f in os.listdir('pkgs')}
+          mb = lambda b: f'{b / 1048576:.1f} MB' if b is not None else '–'
+          print(f"## Package sizes: this build vs {rel['tag_name']}\n")
+          print(f"| File | {rel['tag_name']} (Electron) | This build (Tauri) | Change |")
+          print('|---|---:|---:|---:|')
+          for n in sorted(set(old) | set(new)):
+              if n == 'SHA256SUMS.txt': continue
+              o, w = old.get(n), new.get(n)
+              ch = f'{(w - o) / o * 100:+.0f}%' if o and w else ('new' if w else 'not built')
+              print(f'| {n} | {mb(o)} | {mb(w)} | {ch} |')
+          PY
+          cat sizes.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: sizes, path: sizes.md }
 
   android:
     needs: version

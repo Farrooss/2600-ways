@@ -8,7 +8,7 @@ Players don't need any of this. Everything here is done automatically by the **B
 npm ci                  # set ELECTRON_SKIP_BINARY_DOWNLOAD=1 if you only need the web build
 npm run serve           # play the source at http://localhost:8123/ (ES modules, no build step)
 npm run build           # dist/: index.html + game.js, 2600-ways.html (single file), sw.js, icons
-npm run desktop         # run the desktop app (Electron)
+npm run desktop         # run the desktop app (Tauri on branch size-check, see dev/TAURI.md)
 npm run dist:desktop    # package for the current OS into release/
 npm run android         # Android project (npx cap add android first; needs JDK 21 and the Android SDK)
 ```
