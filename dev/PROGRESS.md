@@ -33,7 +33,7 @@ Read this first when you pick the project up. Update it at the end of every work
 - **Menu music** (src/audio.js `audio.music(name)`, called every tick): two original loops written as
   note strings, 'title' (title + join) and 'menu' (hub), on their own gain bus with fades. Sound setting
   cycles on / no music / off (`settings.music`). Untested by ear in the cloud session: needs a listen.
-- **Game music** (after v0.4.0 was dispatched; for v0.4.1): src/music.js has a STYLES entry per game id
+- **Game music** (released in v0.4.1): src/music.js has a STYLES entry per game id
   (tempo, key, scale, 4-bar chord progression, bass/arp/drum patterns, lead density and wave). `gameTrack(id)`
   composes an 8-bar loop with a seeded motif (same tune every time); audio.js plays it as `'game:<id>'`
   at gain 0.2 (menus 0.32) during Play and Turn, off on game over. All tunes are original, in the genre's

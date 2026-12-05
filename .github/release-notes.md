@@ -4,7 +4,14 @@ Twenty arcade games for 1 to 4 players: co-op in all of them, head-to-head in 15
 in the two driving games), and **computer players** in 16. Pick the file for your system below. Not sure which one? See the
 [install guide](https://github.com/{{REPO}}/blob/main/docs/install.md).
 
-### What's new for players
+### What's new in v0.4.1
+
+**Music in every game.** Each of the 20 games now has its own original tune in the mood of its genre:
+a jungle groove, slow mysterious tunes for the castle quests, a march for the tanks, a night-time synth
+drive, disco for the paddle and puck games and more. It plays a little quieter than the menu music so
+the sound effects stay clear. **Sound → no music** in the settings row turns it off.
+
+### Also new since v0.3.0 (v0.4.0)
 
 **Split screen for the driving games.** Apex Grand Prix and Night Drive have a new **Split screen**
 mode for 2 to 4 players: the screen splits into a view for each player (top and bottom for two, a corner
@@ -15,10 +22,8 @@ the day's quota and you're out. Computer players get a view too.
 **See a game before you play it.** The game list now plays the selected game by itself in the
 details panel, so you can see what it's like before you pick it.
 
-**Music.** The title, join screen and game list have their own (original) chiptune tunes, and now
-**every game has its own tune** in the mood of its genre: a jungle groove, a slow tune for the castle
-quests, a march for the tanks, a night-time synth drive and more. The **Sound** setting cycles *on*,
-*no music* and *off*.
+**Menu music.** The title, join screen and game list have their own (original) chiptune tunes. The
+**Sound** setting now cycles *on*, *no music* and *off*.
 
 **Quitting and Esc make sense now.** Esc no longer starts the selected game. In the desktop app, press
 **Esc** in the game list and then **Enter** to quit (or use **Quit ✕** at the top right of the game
