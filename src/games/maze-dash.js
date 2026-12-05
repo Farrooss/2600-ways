@@ -2,10 +2,8 @@
 import { Game } from '../game.js';
 import { Bot } from '../bots.js';
 import { makeMaze, mazeToTiles, bfsStep } from '../util.js';
-import { mix } from '../gfx.js';
 
 const TS = 16, OX = 8, OY = 23;
-let darkLayer = null; // reused canvas for the lights-out darkness
 const DIRS = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] };
 
 class MazeDash extends Game {
@@ -153,7 +151,7 @@ class MazeDash extends Game {
       this.stepMover(p, want || null, 6.5, dt);
       for (const sp of this.sparks) if (!sp.got && Math.abs(sp.x - p.x) < 0.7 && Math.abs(sp.y - p.y) < 0.7) {
         sp.got = true; this.add(1, p); this.sfx('pick');
-        this.burst(OX + sp.x * TS + 8, OY + sp.y * TS + 8, this.pal.fg, 12);
+        this.burst(OX + sp.x * TS + 8, OY + sp.y * TS + 8, this.pal.yellow, 12);
         this.sparks = this.sparks.filter((k) => !k.got);
         this.say(this.sparks.length ? 'P' + (p.i + 1) + ' +1' : 'P' + (p.i + 1) + ' +1 — EXIT OPEN!', 0.9);
       }
@@ -205,115 +203,62 @@ class MazeDash extends Game {
     this.sfx('win');
     this.newMaze(this.level + 1);
   }
-  // Colours for things that are not players. Hunters use a pink-purple blend and sparks the
-  // foreground colour: neither equals a player colour in any theme (P1 blue, P2 red, P3 green, P4 yellow).
-  hunterColor() { return mix(this.pal.pink, this.pal.purple, 0.5); }
   draw(g) {
     const P = this.pal;
-    // walls: a dark fill in the maze's colour with a bright rim along the corridors
-    const wk = this.level % 2 ? P.blue : P.cyan;
-    const rim = mix(wk, P.bg, 0.3), fill = mix(wk, P.bg, 0.78), speck = mix(wk, P.bg, 0.6);
-    g.rect(OX, OY, this.tw * TS, this.th * TS, mix(P.bg, P.bg2, 0.55));
-    const T = this.tiles, W = this.tw, H = this.th;
-    const solid = (x, y) => x < 0 || y < 0 || x >= W || y >= H || T[y][x];
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const sx = OX + x * TS, sy = OY + y * TS;
-      if (!T[y][x]) { if ((x + y) % 2 === 0 && x % 2 && y % 2) g.rect(sx + 7, sy + 7, 2, 2, P.bg2); continue; }
-      const l = solid(x - 1, y) ? 0 : 2, r = solid(x + 1, y) ? 0 : 2, u = solid(x, y - 1) ? 0 : 2, d = solid(x, y + 1) ? 0 : 2;
-      if (l || r || u || d) g.rect(sx, sy, TS, TS, rim);
-      g.rect(sx + l, sy + u, TS - l - r, TS - u - d, fill);
-      if ((x * 7 + y * 13) % 5 === 0) g.rect(sx + 5 + ((x * 3) % 5), sy + 6 + ((y * 5) % 4), 2, 2, speck);
-    }
+    const wall = this.level % 2 ? P.blue : P.purple;
+    for (let y = 0; y < this.th; y++) for (let x = 0; x < this.tw; x++) if (this.tiles[y][x]) g.rect(OX + x * TS, OY + y * TS, TS, TS, wall);
     this.drawExit(g);
     for (const b of this.blocks) {
       const bx = OX + b.x * TS, by = OY + b.y * TS;
       g.alpha(b.t < 2 && Math.floor(b.t * 8) % 2 ? 0.4 : 1);
-      g.rect(bx + 1, by + 1, TS - 2, TS - 2, b.owner.color);
-      g.rect(bx + 1, by + 7, TS - 2, 2, P.bg); g.rect(bx + 7, by + 1, 2, 6, P.bg); g.rect(bx + 4, by + 9, 2, 6, P.bg); g.rect(bx + 10, by + 9, 2, 6, P.bg);
+      g.rect(bx + 1, by + 1, TS - 2, TS - 2, b.owner.color); g.frame(bx + 3, by + 3, TS - 6, TS - 6, P.bg, 2);
       g.alpha(1);
     }
-    // gems: a small cut stone that glints now and then
-    for (const gm of this.gems) {
-      if (gm.got) continue;
-      const x = OX + gm.x * TS + 8, y = OY + gm.y * TS + 8 + Math.sin(this.t * 3 + gm.x) * 1;
-      g.poly([x, y - 5, x + 5, y, x, y + 5, x - 5, y], P.yellow);
-      g.poly([x, y - 5, x + 5, y, x, y], mix(P.yellow, P.fg, 0.5));
-      if ((this.t * 0.7 + gm.x * 0.13) % 2 < 0.15) { g.line(x - 7, y - 3, x - 3, y - 3, P.fg, 1); g.line(x - 5, y - 5, x - 5, y - 1, P.fg, 1); }
+    for (const gm of this.gems) if (!gm.got) g.poly([OX + gm.x * TS + 8, OY + gm.y * TS + 3, OX + gm.x * TS + 13, OY + gm.y * TS + 8, OX + gm.x * TS + 8, OY + gm.y * TS + 13, OX + gm.x * TS + 3, OY + gm.y * TS + 8], P.yellow);
+    for (const h of this.hunters) {
+      const x = OX + h.x * TS + 8, y = OY + h.y * TS + 8;
+      g.glow(P.red, 8);
+      g.poly([x, y - 7, x + 7, y + 7, x - 7, y + 7], P.red);
+      g.rect(x - 3, y, 2, 2, P.bg); g.rect(x + 1, y, 2, 2, P.bg);
     }
-    for (const h of this.hunters) this.drawHunter(g, h);
+    g.noGlow();
     this.drawSparks(g);
     for (const p of this.players) {
       if (this.hidden(p) || p.done) continue;
+      g.glow(p.color, 10);
       const o = this.versus ? [[-2, -2], [2, 2], [2, -2], [-2, 2]][p.i] : [0, 0];
-      this.drawRunner(g, p, OX + p.x * TS + 8 + o[0], OY + p.y * TS + 8 + o[1]);
+      g.circle(OX + p.x * TS + 8 + o[0], OY + p.y * TS + 8 + o[1], 6, p.color);
     }
+    g.noGlow();
     const flash = this.variant === 'dark' && this.flashT % 5 > 5 - (this.diff.assist ? 1.2 : 0.7);
     if (this.dark && !flash) {
-      // darkness on a reused layer with a soft-edged hole for each player's light (overlapping
-      // lights stay lit, also when everyone stands on the same square)
+      const c = g.ctx;
+      c.save();
+      c.beginPath();
+      c.rect(0, 22, 640, 338);
       const r = this.diff.assist ? 80 : 56;
-      if (!darkLayer) { darkLayer = document.createElement('canvas'); darkLayer.width = 1280; darkLayer.height = 720; }
-      const d = darkLayer.getContext('2d');
-      d.setTransform(2, 0, 0, 2, 0, 0);
-      d.globalCompositeOperation = 'source-over'; d.globalAlpha = 1;
-      d.clearRect(0, 0, 640, 360);
-      d.fillStyle = P.bg; d.fillRect(0, 22, 640, 338);
-      d.globalCompositeOperation = 'destination-out';
-      for (const [rr, al] of [[r, 0.55], [r - 10, 1]]) {
-        d.globalAlpha = al; d.beginPath();
-        for (const p of this.players) if (!p.dead && !p.done) { const x = OX + p.x * TS + 8, y = OY + p.y * TS + 8; d.moveTo(x + rr, y); d.arc(x, y, rr, 0, Math.PI * 2); }
-        d.fill();
-      }
-      g.ctx.drawImage(darkLayer, 0, 0, 640, 360);
+      for (const p of this.players) if (!p.dead && !p.done) { const x = OX + p.x * TS + 8, y = OY + p.y * TS + 8; c.moveTo(x + r, y); c.arc(x, y, r, 0, Math.PI * 2, true); }
+      c.fillStyle = P.bg;
+      c.fill('evenodd');
+      c.restore();
       this.drawExit(g);
-      // hunters stay marked in the dark: a small spiky mark
-      const hc = this.hunterColor();
-      for (const h of this.hunters) { const x = OX + h.x * TS + 8, y = OY + h.y * TS + 8; g.poly([x, y - 4, x + 4, y, x, y + 4, x - 4, y], hc); g.rect(x - 1, y - 1, 2, 2, P.bg); }
+      for (const h of this.hunters) g.rect(OX + h.x * TS + 6, OY + h.y * TS + 6, 4, 4, P.red);
       this.drawSparks(g);
     }
-  }
-  // A runner: a round body in the player's colour, eyes looking where it runs, a small bounce.
-  drawRunner(g, p, x, y) {
-    const P = this.pal, d = DIRS[p.dir || p.want] || [0, 0];
-    const moving = !!p.dir, bob = moving ? Math.abs(Math.sin(this.t * 14 + p.i)) * 1.5 : 0;
-    g.glow(p.color, 10);
-    g.circle(x, y - bob, 6, p.color);
-    g.noGlow();
-    g.circle(x - 2, y - 2.5 - bob, 2, mix(p.color, P.fg, 0.5)); // shine
-    const ex = d[0] * 2, ey = d[1] * 2 - bob;
-    g.rect(x - 3 + ex, y - 2 + ey, 2, 2.5, P.bg); g.rect(x + 1 + ex, y - 2 + ey, 2, 2.5, P.bg);
-  }
-  // A hunter: a spiky shape that spins its spikes, with one watching eye.
-  drawHunter(g, h) {
-    const P = this.pal, hc = this.hunterColor(), x = OX + h.x * TS + 8, y = OY + h.y * TS + 8;
-    const a = this.t * 4 + h.x, c = g.ctx;
-    g.glow(hc, 8);
-    c.fillStyle = hc; c.beginPath();
-    for (let k = 0; k < 12; k++) { const r = k % 2 ? 4.5 : 7.5, b = a + (k * Math.PI) / 6; if (k) c.lineTo(x + Math.cos(b) * r, y + Math.sin(b) * r); else c.moveTo(x + Math.cos(b) * r, y + Math.sin(b) * r); }
-    c.closePath(); c.fill();
-    g.noGlow();
-    const d = DIRS[h.dir] || [0, 0];
-    g.circle(x, y, 3.2, P.bg);
-    g.circle(x + d[0] * 1.3, y + d[1] * 1.3, 1.6, P.fg);
   }
   drawExit(g) {
     const P = this.pal, x = OX + (this.tw - 1) * TS, y = OY + this.exitRow * TS;
     if (this.locked) { g.rect(x, y, TS, TS, P.bg2); g.frame(x + 1, y + 1, TS - 2, TS - 2, P.dim, 2); g.rect(x + 6, y + 3, 4, TS - 6, P.dim); return; }
     g.glow(P.green, 10);
-    g.rect(x, y, TS, TS, mix(P.green, P.bg, 0.55));
+    g.rect(x, y, TS, TS, P.green);
     g.noGlow();
-    g.rect(x, y, TS, 2, P.green); g.rect(x, y + TS - 2, TS, 2, P.green);
-    // chevrons sliding out of the maze
-    const o = (this.t * 10) % 8;
-    for (let k = 0; k < 2; k++) { const cx = x + 1 + o + k * 8; if (cx > x + TS - 4) continue; g.poly([cx, y + 4, cx + 4, y + 8, cx, y + 12, cx, y + 10, cx + 2, y + 8, cx, y + 6], P.green); }
   }
   drawSparks(g) {
     const P = this.pal;
-    g.glow(P.fg, 10);
+    g.glow(P.yellow, 10);
     for (const sp of this.sparks) {
-      const x = OX + sp.x * TS + 8, y = OY + sp.y * TS + 8, a = this.t * 9 + sp.x, s = 5 + Math.sin(this.t * 12 + sp.y) * 1.5;
-      for (let k = 0; k < 4; k++) { const b = a + (k * Math.PI) / 2; g.line(x, y, x + Math.cos(b) * s, y + Math.sin(b) * s, P.fg, 2); }
-      for (let k = 0; k < 4; k++) { const b = a + Math.PI / 4 + (k * Math.PI) / 2; g.line(x, y, x + Math.cos(b) * 3, y + Math.sin(b) * 3, P.fg, 1); }
+      const x = OX + sp.x * TS + 8, y = OY + sp.y * TS + 8, a = this.t * 9 + sp.x;
+      for (let k = 0; k < 4; k++) { const b = a + (k * Math.PI) / 2; g.line(x, y, x + Math.cos(b) * 6, y + Math.sin(b) * 6, P.yellow, 2); }
     }
     g.noGlow();
   }

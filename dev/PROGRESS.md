@@ -4,11 +4,14 @@ Read this first when you pick the project up. Update it at the end of every work
 
 ## State (2026-12-06)
 
+- **v0.6.0** (2026-12-06): first Tauri release, plus gamepad B steps back like Esc, the d-pad reaches
+  Quit ✕ (last stop of the settings row, or up from it), Four Walls co-op starts with one ball and adds
+  one about every 15 s (`ramp`, `gap`), Brick Rain versus junk rows (`attack`, `raise`, `junkTarget`).
+
 - **Repo is public since 2026-12-06** (so is.gd/2600ways and the README download links work for everyone,
   and GitHub's arm64 runners are free).
-- **Desktop app is Tauri since 2026-12-06** (merged from `size-check`; dev/TAURI.md). Not released yet: v0.5.0
-  is still Electron. Next release: say downloads are ~97% smaller and that saved settings/best scores start
-  fresh after upgrading from v0.5.0 (the web view storage moved).
+- **Desktop app is Tauri since 2026-12-06** (merged from `size-check`; dev/TAURI.md), released in v0.6.0.
+  Saved settings/best scores start fresh after upgrading from v0.5.0 (the web view storage moved).
 
 - v0.5.0 released 2026-12-05 (Brick Rain, Firefly Hedge with part two, Esc steps back, animation pass). v0.3.0 released 2026-12-05 (computer players, Maze Dash race kinds). v0.4.0 prepared (see below):
   split screen, touch menus, Esc/quit, game preview, menu music, controls help. All 20 games play with 1–4 players in co-op at five
@@ -96,8 +99,10 @@ Read this first when you pick the project up. Update it at the end of every work
 - The owner found the computers far too fast to follow, so `brickBot` acts on only one look in four
   (quarter speed). Normal, 3 min: solo ~25 rows; 2 bots last the full 3 min; 3 bots 115–180 s; 4 bots 78–135 s. Co-op is hard by nature
   (one gap blocks a 28-wide row): **needs a playtest with people**, may want slower co-op gravity.
-- **Later (owner's plan):** in versus, ways for players to hurt each other (e.g. sending rows). The
-  wells are separate `Well` objects per player, so an attack can push rows into `w.cells` directly.
+- **Versus junk rows (v0.6.0):** clearing 2/3/4 rows sends 1/2/4 grey junk rows (cell `'G'`, one gap,
+  same gap per batch) to the living opponent with the highest score. They wait in `p.incoming` (meter left
+  of the well) and rise when the target's brick locks; the target's own clears cancel them first. Balanced
+  by bots only: 2 computers still finish (~7 min on Normal).
 
 ## Firefly Hedge I and II replace Keep of Keys I and II (2026-12-05, after v0.4.2)
 
@@ -166,8 +171,10 @@ Read this first when you pick the project up. Update it at the end of every work
   every difficulty; 2 computers finish every versus mode; take-turns flow; adventures leave them out.
 - Bot quality (90 s, Normal, 1 bot): all reach level/wave 2+ except Four Walls and Rink Rally (games
   without levels). Weakest: Maze Dash versus (hunters catch them often), Four Walls with 3–4 balls.
-- Found while testing: **Four Walls co-op with 4 players ends in ~15 s even with nobody playing** (four
-  balls served at once, 7 lives). Worth a balance pass.
+- Found while testing: **Four Walls co-op with 4 players ended in ~15 s even with nobody playing** (four
+  balls served at once). Fixed in v0.6.0: co-op starts with one ball, one more joins every 15 s /
+  density (up to one per player), a lost ball sets that back, new balls wait 1.5 s and start at 75%
+  speed. Normal, 4 players: idle ~50 s, 4 computers ~100 s.
 - Scratch tools used for tuning (not in the repo): an eval script (bot vs idle per game) and a per-frame
   tracer; tests/bots.mjs covers the essentials.
 
@@ -220,10 +227,12 @@ Read this first when you pick the project up. Update it at the end of every work
   (owner checked on a Steam Machine, 2026-12-06).
 - Social preview image: upload docs/media/social-preview.png in Settings → General → Social preview.
 - Difficulty is tuned only by automated bots. It still needs real playtests, with 1 and with 4 players.
-- **Gamepad can't reach the Quit ✕ button** in the top-left of the hub header (found 2026-12-05 with a
-  Steam Controller on a Steam Machine, size-check Tauri build). Make it reachable by d-pad/stick focus.
-- **Gamepad B should act like Esc** (found the same day): game list → back to *Who is playing?* →
-  clears the players → "Quit 2600 Ways?". Right now B doesn't step back like Esc does (src/main.js Esc chain).
+- **POSTPONED by the owner (2026-12-06): the graphics pass and the colour check below.** A first,
+  unfinished attempt (10 agents, two games each; stopped by a usage limit, then postponed) is saved in
+  commit `a8dc187` ("WIP graphics/colour pass") and was reverted right after; `git show a8dc187:src/games/<game>.js`
+  gives its version of a game. It was not reviewed and some games were half done; use it as a starting point
+  only. Note for the colour check: several themes repeat colours (Rose Pine green == cyan and
+  orange == yellow; Gruvbox, Nord and Everforest pink == purple), so compare real hex values per theme.
 - **Graphics pass over every game** (owner's request 2026-12-05): spawn as many agents as needed (e.g. one
   per game) to make each game look better while keeping the collection's style. Anything may change:
   player figures, cars, backgrounds, floating platforms, backdrops, roads. Keep the rules in .claude/CLAUDE.md

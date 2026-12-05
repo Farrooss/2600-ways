@@ -80,6 +80,7 @@ Everyone is on one team, with one score and one pool of lives.
 
 - The screen splits into **a well for each player**, side by side. Everybody gets the same kind of start and plays at the same time.
 - Each well has its own level: clear 10 rows and your bricks fall faster.
+- **Send junk rows.** Clear 2, 3 or 4 rows at once to send 1, 2 or 4 grey junk rows to the opponent in the lead. Junk rises from the bottom of their well with one gap per row (the meter left of each well shows what is coming). Clearing rows first cancels junk on its way to you.
 - When your bricks reach the top you are **out** and your well greys over.
 - Highest score wins. A last player who is behind keeps playing until they take the lead or top out.
 - The top bar shows how each player is doing, in their own colour. At the end you see who won and the full standings.

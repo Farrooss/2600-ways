@@ -2,22 +2,13 @@
 import { Game } from '../game.js';
 import { Bot } from '../bots.js';
 import { clamp } from '../util.js';
-import { mix } from '../gfx.js';
 
-// Drone sprites, two march frames each (h = lit top, X = body, d = shaded legs, o = eyes).
 const SPR = [
-  [['...h...', '..hXh..', '.XoXoX.', 'XXXXXXX', '.d.d.d.', 'd.....d'],
-    ['...h...', '..hXh..', '.XoXoX.', 'XXXXXXX', '.d.d.d.', '.d...d.']],
-  [['h.....h', '.hhhhh.', 'XXoXoXX', 'XXXXXXX', 'Xd.d.dX', '.d...d.'],
-    ['.h...h.', '.hhhhh.', 'XXoXoXX', 'XXXXXXX', '.d.d.d.', 'd.....d']],
-  [['.hhhhh.', 'XXXXXXX', 'XoXXXoX', 'XXXXXXX', '.dd.dd.', 'd.....d'],
-    ['.hhhhh.', 'XXXXXXX', 'XoXXXoX', 'XXXXXXX', '.dd.dd.', '.d...d.']],
+  ['...X...', '..XXX..', '.XXoXX.', 'XXXXXXX', '.XXXXX.', '.X.X.X.'],
+  ['.XXXXX.', 'XX...XX', 'X.XoX.X', 'XX...XX', '.XXXXX.', 'X.X.X.X'],
+  ['.......', '.XXXXX.', 'XXoXoXX', 'XXXXXXX', '.X.X.X.', 'X.....X'],
 ];
-const SHIP = ['...h...', '..hXh..', '.XXcXX.', 'XXXXXXX', 'Xd.d.dX'];
-// Background stars: fixed, made once from a local generator (the game's own random stays untouched).
-const STARS = [];
-{ let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 70; i++) STARS.push({ x: rnd() * 640, y: 24 + rnd() * 300, ph: rnd() * 6.28, sp: 0.6 + rnd() * 2, big: rnd() < 0.15 }); }
+const SHIP = ['...X...', '..XXX..', '.XXXXX.', 'XXXXXXX', 'XX.X.XX'];
 
 class DescentWave extends Game {
   constructor(s) {
@@ -28,7 +19,6 @@ class DescentWave extends Game {
     this.players.forEach((p) => { this.spawn(p); p.cool = 0; });
     this.shots = [];
     this.bombs = [];
-    this.pops = []; // hit flashes (drawing only)
     this.makeShields();
     this.newWave(1);
   }
@@ -59,8 +49,6 @@ class DescentWave extends Game {
     this.say('WAVE ' + w, 1.2);
   }
   update(dt) {
-    for (const q of this.pops) q.t -= dt;
-    if (this.pops.some((q) => q.t <= 0)) this.pops = this.pops.filter((q) => q.t > 0);
     if (this.over) return;
     const live = this.aliens.filter((a) => a.alive);
     // players
@@ -127,17 +115,14 @@ class DescentWave extends Game {
         if (!s.dead && Math.abs(s.x - a.x) < 12 && Math.abs(s.y - a.y) < 10) {
           a.alive = false; s.dead = true;
           this.add([30, 20, 10][a.t], s.owner);
-          this.burst(a.x, a.y, this.droneCols()[a.t], 8);
-          this.pops.push({ x: a.x, y: a.y, t: 0.25, c: this.droneCols()[a.t], txt: null });
+          this.burst(a.x, a.y, this.pal[['pink', 'cyan', 'green'][a.t]], 8);
           this.sfx('hit');
         }
       }
       if (!s.dead && this.ufo && Math.abs(s.x - this.ufo.x) < 16 && Math.abs(s.y - 38) < 8) {
         s.dead = true;
-        const pts = this.r.pick([50, 100, 150, 300]);
-        this.add(pts, s.owner);
-        this.burst(this.ufo.x, 38, this.droneCols()[3], 16);
-        this.pops.push({ x: this.ufo.x, y: 38, t: 0.9, c: s.owner.color, txt: String(pts) });
+        this.add(this.r.pick([50, 100, 150, 300]), s.owner);
+        this.burst(this.ufo.x, 38, this.pal.red, 16);
         this.ufo = null;
         this.sfx('boom');
       }
@@ -178,106 +163,36 @@ class DescentWave extends Game {
     }
     return false;
   }
-  // Enemy colours: never a player's colour in any theme (pink, purple and mixes of them).
-  droneCols() {
-    const P = this.pal;
-    if (this._colP !== P) {
-      this._colP = P;
-      const t = [P.pink, P.purple, mix(P.purple, P.fg, 0.35), mix(P.purple, P.pink, 0.5)];
-      this._cols = t;
-      this._maps = t.slice(0, 3).map((c) => ({ X: c, h: mix(c, P.fg, 0.4), d: mix(c, P.bg, 0.35), o: P.bg }));
-      this._bomb = mix(P.pink, P.fg, 0.4);
-      this._stone = mix(P.line, P.fg, 0.3);
-      this._stoneHi = mix(P.line, P.fg, 0.5);
-      this._ship = {};
-    }
-    return this._cols;
-  }
-  shipMap(p) {
-    let m = this._ship[p.color];
-    if (!m) m = this._ship[p.color] = { X: p.color, h: mix(p.color, this.pal.fg, 0.45), c: this.pal.fg, d: mix(p.color, this.pal.bg, 0.4) };
-    return m;
-  }
   draw(g) {
-    const P = this.pal, t = this.t;
-    const cols = this.droneCols();
-    // sky: twinkling stars and a faint glow over the ground
-    for (const s of STARS) {
-      g.alpha(0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * s.sp + s.ph)));
-      g.rect(s.x, s.y, s.big ? 2 : 1, s.big ? 2 : 1, P.dim);
-    }
-    g.alpha(0.06); g.rect(0, 300, 640, 50, P.purple);
-    g.alpha(0.06); g.rect(0, 326, 640, 24, P.purple);
-    g.alpha(1);
-    // bunkers: stone blocks with a lit top edge
-    for (const c of this.cells) if (c.alive) { g.rect(c.x, c.y, 4, 4, this._stone); g.rect(c.x, c.y, 4, 1, this._stoneHi); }
-    // the formation
+    const P = this.pal;
+    for (const c of this.cells) if (c.alive) g.rect(c.x, c.y, 4, 4, P.green);
+    const cols = [P.pink, P.cyan, P.green];
     for (const a of this.aliens) {
       if (!a.alive) continue;
-      g.sprite(SPR[a.t][this.frame], a.x, a.y, 3, this._maps[a.t]);
-    }
-    // the mothership: a domed saucer with running lights
-    if (this.ufo) {
-      const x = this.ufo.x, c = cols[3];
-      g.glow(c, 10);
-      g.poly([x - 16, 40, x - 8, 34, x + 8, 34, x + 16, 40, x + 10, 45, x - 10, 45], c);
-      g.noGlow();
-      g.ctx.fillStyle = this._maps[0].h;
-      g.ctx.beginPath(); g.ctx.arc(x, 34, 6, Math.PI, 0); g.ctx.fill();
-      g.rect(x - 16, 40, 32, 1, this._maps[1].d);
-      const k = Math.floor(t * 10) % 3;
-      for (let i = 0; i < 3; i++) g.rect(x - 9 + i * 8, 41, 2, 2, i === k ? P.fg : P.bg);
-    }
-    // shots: a bright core in the shooter's colour
-    for (const s of this.shots) {
-      g.glow(s.owner.color, 6);
-      g.rect(s.x - 1, s.y - 6, 2, 8, s.owner.color);
-      g.noGlow();
-      g.rect(s.x - 0.5, s.y - 6, 1, 3, P.fg);
-    }
-    // bombs: crackling zig-zags (z) or plain bolts
-    const o = Math.floor(t * 16) % 2 ? 2 : -2;
-    g.glow(this._bomb, 5);
-    for (const b of this.bombs) {
-      if (b.z) {
-        g.line(b.x, b.y - 6, b.x + o, b.y - 2, this._bomb, 2);
-        g.line(b.x + o, b.y - 2, b.x - o, b.y + 1, this._bomb, 2);
-        g.line(b.x - o, b.y + 1, b.x, b.y + 4, this._bomb, 2);
-      } else {
-        g.rect(b.x - 1, b.y - 6, 2, 8, this._bomb);
-        g.rect(b.x - 2, b.y + 1, 4, 3, this._bomb);
-      }
+      const spr = SPR[a.t];
+      const rows = this.frame ? spr : spr.map((r, j) => (j === spr.length - 1 ? r.split('').reverse().join('') : r));
+      g.glow(cols[a.t], 6);
+      g.sprite(rows, a.x, a.y, 3, { X: cols[a.t], o: P.bg });
     }
     g.noGlow();
-    // hit flashes and the mothership's points
-    for (const q of this.pops) {
-      if (q.t <= 0) continue;
-      if (q.txt) {
-        g.alpha(Math.min(1, q.t * 2));
-        g.text(q.txt, q.x, q.y - 14 - (0.9 - q.t) * 16, { size: 11, color: q.c, align: 'center', bold: true });
-      } else {
-        const k = 1 - q.t / 0.25, r = 4 + k * 10;
-        g.alpha(1 - k);
-        g.ring(q.x, q.y, r, q.c, 2);
-        g.line(q.x - r, q.y, q.x - r + 4, q.y, P.fg, 1); g.line(q.x + r - 4, q.y, q.x + r, q.y, P.fg, 1);
-      }
-    }
-    g.alpha(1);
-    // ships with an engine flicker
-    for (const p of this.players) {
-      if (this.hidden(p)) continue;
-      const m = this.shipMap(p);
-      g.alpha(0.5 + 0.5 * (Math.floor(t * 20 + p.i) % 2));
-      g.rect(p.x - 4, p.y + 8, 2, 2, m.h); g.rect(p.x + 2, p.y + 8, 2, 2, m.h);
-      g.alpha(1);
-      g.glow(p.color, 8);
-      g.sprite(SHIP, p.x, p.y, 3, m);
+    if (this.ufo) {
+      g.glow(P.red, 10);
+      g.poly([this.ufo.x - 16, 40, this.ufo.x - 8, 32, this.ufo.x + 8, 32, this.ufo.x + 16, 40, this.ufo.x + 10, 44, this.ufo.x - 10, 44], P.red);
       g.noGlow();
     }
-    // the ground
-    g.rect(0, 350, 640, 10, P.bg2);
+    for (const s of this.shots) g.rect(s.x - 1, s.y - 6, 2, 8, s.owner.color);
+    for (const b of this.bombs) {
+      const o = Math.floor(this.t * 16) % 2 ? 2 : -2;
+      g.line(b.x, b.y - 6, b.x + (b.z ? o : 0), b.y, P.orange, 2);
+      g.line(b.x + (b.z ? o : 0), b.y, b.x, b.y + 4, P.orange, 2);
+    }
+    for (const p of this.players) {
+      if (this.hidden(p)) continue;
+      g.glow(p.color, 8);
+      g.sprite(SHIP, p.x, p.y, 3, { X: p.color });
+      g.noGlow();
+    }
     g.rect(0, 350, 640, 2, P.line);
-    for (let x = 0; x < 640; x += 40) g.rect(x + 12, 354, 10, 1, P.line);
   }
 }
 

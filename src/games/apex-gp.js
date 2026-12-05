@@ -2,7 +2,6 @@
 import { Game } from '../game.js';
 import { Bot } from '../bots.js';
 import { clamp } from '../util.js';
-import { mix } from '../gfx.js';
 
 const TOPY = 64, BOTY = 336;
 const CP = 3000;
@@ -175,75 +174,19 @@ class ApexGP extends Game {
     const rows = [...this.players].sort((a, b) => key(b) - key(a));
     return this.resultFrom(rows, key, (p) => (p.done ? ORD[p.place - 1] + '  ' + p.raceT.toFixed(1) + ' s' : 'out of time at ' + this.pct(p) + '%'));
   }
-  // Colours for this palette, worked out once per theme. Traffic and hazards never use a player
-  // colour (blue, red, green, yellow) or one that equals one in some theme (Rose Pine: cyan = green,
-  // orange = yellow), so road cars are purple, pink and silver, and have closed roofs; players drive
-  // open-wheel racers with a glow.
-  cols(P) {
-    if (this._colsFor === P) return this._cols;
-    const light = P.mode === 'light', dark = light ? P.fg : P.bg;
-    this._colsFor = P;
-    return (this._cols = {
-      dark, light,
-      grass: mix(P.green, P.bg, 0.5), grass2: mix(P.green, P.bg, 0.6), tree: mix(P.green, dark, 0.45), leaf: mix(P.green, P.fg, 0.2),
-      tar: mix(P.line, dark, 0.25), dash: mix(P.dim, P.fg, 0.25), kerb: mix(P.red, P.bg, 0.35),
-      water: mix(P.blue, P.bg, 0.45), ripple: mix(P.blue, P.fg, 0.35), pier: mix(P.line, dark, 0.5),
-      oil: light ? mix(P.fg, P.line, 0.25) : P.bg, sheen: mix(P.purple, light ? P.fg : P.bg, 0.45),
-      traffic: [P.purple, P.pink, mix(P.fg, P.dim, 0.3)],
-      trafficRoof: [mix(P.purple, dark, 0.3), mix(P.pink, dark, 0.3), mix(mix(P.fg, P.dim, 0.3), dark, 0.3)],
-      glass: mix(P.cyan, dark, 0.55),
-    });
-  }
-  // A road car seen from above, nose to the right: saloon, van or pickup (kind 0, 1, 2).
-  drawTraffic(g, x, y, kind, C, P) {
-    const col = C.traffic[kind], roof = C.trafficRoof[kind], d = C.dark;
-    g.rect(x - 12, y - 11, 7, 3, d); g.rect(x + 5, y - 11, 7, 3, d);
-    g.rect(x - 12, y + 8, 7, 3, d); g.rect(x + 5, y + 8, 7, 3, d);
-    g.rect(x - 15, y - 9, 30, 18, d);
-    g.rect(x - 14, y - 8, 28, 16, col);
-    if (kind === 0) {
-      g.rect(x - 7, y - 6, 12, 12, roof);
-      g.rect(x + 5, y - 6, 3, 12, C.glass); g.rect(x - 9, y - 6, 2, 12, C.glass);
-    } else if (kind === 1) {
-      g.rect(x - 13, y - 7, 19, 14, roof);
-      g.rect(x + 6, y - 6, 3, 12, C.glass);
-      g.rect(x - 11, y - 1, 15, 2, col);
-    } else {
-      g.rect(x + 1, y - 7, 6, 14, roof);
-      g.rect(x + 7, y - 6, 3, 12, C.glass);
-      g.rect(x - 12, y - 6, 12, 12, d);
-      g.rect(x - 11, y - 3, 10, 2, roof); g.rect(x - 11, y + 1, 10, 2, roof);
-    }
-    g.rect(x + 13, y - 7, 1, 3, P.fg); g.rect(x + 13, y + 4, 1, 3, P.fg);
-  }
-  // A player's open-wheel racer, nose to the right. roll scrolls the tyre tread.
-  drawCar(g, x, y, col, P, spin = 0, roll = 0) {
-    const C = this.cols(P), d = C.dark;
+  drawCar(g, x, y, col, P, spin = 0) {
     g.save();
     g.translate(x, y);
     if (spin) g.rotate(spin);
-    // tyres, with tread that rolls
-    const tr = Math.floor(roll / 3) % 2;
-    for (const [wx, wy] of [[-13, -12], [-13, 7], [5, -11], [5, 7]]) {
-      g.rect(wx, wy, 8, 5, d);
-      g.rect(wx + 1 + tr * 3, wy + 1, 1, 3, P.dim); g.rect(wx + 4 + tr * 3, wy + 1, 1, 3, P.dim);
-    }
-    g.rect(-6, -9, 2, 18, d); g.rect(8, -8, 2, 16, d); // axles
-    g.rect(-16, -8, 4, 16, d); g.rect(-15, -7, 2, 14, col); // rear wing
-    g.poly([-12, -6, 6, -4, 15, -2, 15, 2, 6, 4, -12, 6], col);
-    g.rect(-9, -7, 11, 14, col); // side pods
-    g.rect(12, -8, 3, 16, col); // front wing
-    g.rect(-8, -1, 22, 2, P.fg); // stripe
-    g.rect(-4, -3, 6, 6, d); // cockpit
-    g.circle(-1, 0, 2.2, P.fg); // helmet
-    g.rect(-1, -1, 2, 2, col);
+    g.rect(-14, -8, 28, 16, col);
+    g.rect(-4, -6, 8, 12, P.bg);
+    g.rect(-12, -11, 7, 3, P.fg); g.rect(6, -11, 7, 3, P.fg);
+    g.rect(-12, 8, 7, 3, P.fg); g.rect(6, 8, 7, 3, P.fg);
     g.restore();
   }
   draw(g) {
     if (!this.split) {
       this.drawScene(g);
-      // a dark strip keeps the speed readouts readable on the grass
-      g.alpha(0.7); g.rect(0, 340, 640, 20, this.pal.bg2); g.alpha(1);
       this.players.forEach((p, i) => {
         g.text('P' + (i + 1) + ' ' + Math.round(p.v) + ' km/h', 10 + i * 120, 342, { size: 9, color: p.color, bold: true });
       });
@@ -266,91 +209,39 @@ class ApexGP extends Game {
   }
   // The track as seen from this.cam, this.vw world pixels wide. In split screen, `me` is drawn last.
   drawScene(g, me = null) {
-    const P = this.pal, VW = this.vw, cam = this.cam, C = this.cols(P);
-    // verges: mown grass with trees above the track and a tyre wall below it
-    g.rect(0, 22, VW, 338, C.grass);
-    for (let x = -(cam % 80); x < VW; x += 80) { g.rect(x, 22, 40, TOPY - 22, C.grass2); g.rect(x, BOTY, 40, 360 - BOTY, C.grass2); }
-    for (let k = Math.floor(cam / 70) - 1, k1 = Math.floor((cam + VW) / 70) + 1; k <= k1; k++) {
-      const h = ((k * 2654435761) >>> 0) / 4294967296, x = k * 70 + h * 40 - cam;
-      if (h < 0.55) {
-        const y = 34 + h * 30;
-        g.circle(x + 2, y + 3, 9, C.tree); g.circle(x, y, 8, C.leaf); g.circle(x - 3, y - 3, 3, C.grass2);
-      } else g.rect(x, 26 + (h - 0.55) * 40, 14, 4, C.tree);
-    }
-    for (let x = -(cam % 18); x < VW; x += 18) { g.circle(x + 9, BOTY + 14, 5, C.dark); g.circle(x + 9, BOTY + 14, 2, C.grass); }
-    // asphalt, with a little texture
+    const P = this.pal, VW = this.vw;
+    g.rect(0, 22, VW, 338, P.green);
     g.rect(0, TOPY, VW, BOTY - TOPY, P.line);
-    for (let k = Math.floor(cam / 37), k1 = Math.floor((cam + VW) / 37) + 1; k <= k1; k++) {
-      const h = ((k * 40503) % 997) / 997;
-      g.rect(k * 37 - cam, TOPY + 10 + h * (BOTY - TOPY - 20), 10 + h * 14, 1, C.tar);
-    }
-    // kerbs along both edges
-    for (let x = -(cam % 32); x < VW; x += 32) {
-      g.rect(x, TOPY - 5, 16, 5, C.kerb); g.rect(x + 16, TOPY - 5, 16, 5, P.fg);
-      g.rect(x, BOTY, 16, 5, C.kerb); g.rect(x + 16, BOTY, 16, 5, P.fg);
-    }
     // lane marks
-    for (let x = -(cam % 60); x < VW; x += 60) for (const y of [132, 200, 268]) g.rect(x, y, 26, 2, C.dash);
+    for (let x = -((this.cam) % 60); x < VW; x += 60) for (const y of [132, 200, 268]) g.rect(x, y, 26, 2, P.dim);
     for (const b of this.bridges) {
-      const x = b.x - cam;
+      const x = b.x - this.cam;
       if (x > VW + 60 || x + b.w < -20) continue;
-      g.rect(x, TOPY - 5, b.w, b.top - TOPY + 5, C.water);
-      g.rect(x, b.bot, b.w, BOTY - b.bot + 5, C.water);
-      // ripples drifting past
-      for (let j = 0; j < b.w; j += 46) {
-        const rx = x + ((j * 7 + this.t * 14) % b.w);
-        for (const [y0, y1] of [[TOPY, b.top - 8], [b.bot + 8, BOTY]]) {
-          if (y1 - y0 < 8) continue;
-          const yy = y0 + 4 + ((j * 31) % (y1 - y0 - 6));
-          g.rect(rx, yy, 9, 1, C.ripple);
-        }
-      }
-      // piers under the deck, then the rails
-      for (let j = 12; j < b.w - 6; j += 60) { g.rect(x + j, b.top - 10, 8, 6, C.pier); g.rect(x + j, b.bot + 4, 8, 6, C.pier); }
+      g.rect(x, TOPY, b.w, b.top - TOPY, P.blue);
+      g.rect(x, b.bot, b.w, BOTY - b.bot, P.blue);
       g.rect(x, b.top - 4, b.w, 4, P.fg);
       g.rect(x, b.bot, b.w, 4, P.fg);
-      for (let j = 0; j <= b.w; j += 20) { g.rect(x + j - 1, b.top - 5, 3, 6, P.dim); g.rect(x + j - 1, b.bot - 1, 3, 6, P.dim); }
     }
-    // checkpoint gantries and the chequered flag line
     for (let k = CP; k < this.length; k += CP) {
-      const x = k - cam;
-      if (x < -10 || x > VW + 10) continue;
-      for (let y = TOPY; y < BOTY; y += 16) { g.rect(x, y, 4, 8, P.yellow); g.rect(x, y + 8, 4, 8, C.dark); }
-      g.rect(x - 2, TOPY - 14, 8, 10, P.yellow); g.rect(x - 2, BOTY + 4, 8, 10, P.yellow);
+      const x = k - this.cam;
+      if (x > -10 && x < VW + 10) g.rect(x, TOPY, 4, BOTY - TOPY, P.yellow);
     }
-    const fx = this.length - cam;
-    if (fx > -20 && fx < VW + 20) {
-      for (let j = 0; j < 17; j++) g.rect(fx, TOPY + j * 16, 8, 8, j % 2 ? P.fg : C.dark), g.rect(fx + 8, TOPY + j * 16 + 8, 8, 8, j % 2 ? P.fg : C.dark);
-      g.rect(fx - 4, TOPY - 16, 24, 12, P.fg); g.rect(fx - 4, BOTY + 4, 24, 12, P.fg);
-    }
-    // oil slicks: a dark puddle with a sheen
-    for (const o of this.oil) {
-      const x = o.x - cam;
-      if (x < -30 || x > VW + 30) continue;
-      g.circle(x, o.y, 12, C.oil); g.circle(x + 9, o.y + 4, 7, C.oil); g.circle(x - 8, o.y - 5, 6, C.oil);
-      g.ring(x - 2, o.y - 2, 5, C.sheen, 1.5);
-    }
-    for (const c of this.traffic) { const x = c.wx - cam; if (x > -40 && x < VW + 40) this.drawTraffic(g, x, c.y, c.kind, C, P); }
+    const fx = this.length - this.cam;
+    if (fx > -20 && fx < VW + 20) for (let j = 0; j < 17; j++) g.rect(fx, TOPY + j * 16, 8, 8, j % 2 ? P.fg : P.bg), g.rect(fx + 8, TOPY + j * 16 + 8, 8, 8, j % 2 ? P.fg : P.bg);
+    for (const o of this.oil) { const x = o.x - this.cam; if (x > -30 && x < VW + 30) g.circle(x, o.y, 12, P.bg); }
+    const tc = [P.purple, P.cyan, P.orange];
+    for (const c of this.traffic) { const x = c.wx - this.cam; if (x > -40 && x < VW + 40) this.drawCar(g, x, c.y, tc[c.kind], P); }
     // In split screen rival cars are ghosts (cars don't touch each other) and your own car is on top.
     for (const p of [...this.players.filter((q) => q !== me), ...(me ? [me] : [])]) {
       if (this.hidden(p)) continue;
-      const x = p.wx - cam;
       if (me && p !== me) g.alpha(0.55);
-      if (p.v > 200 && !p.spin) {
-        // speed streaks behind a fast car
-        const a = (p.v - 200) / 160, al = me && p !== me ? 0.55 : 1;
-        g.alpha(al * a * 0.8);
-        g.rect(x - 22 - p.v * 0.08, p.y - 9, p.v * 0.08, 1, p.color);
-        g.rect(x - 22 - p.v * 0.12, p.y + 8, p.v * 0.12, 1, p.color);
-        g.alpha(al);
-      }
       g.glow(p.color, 8);
-      this.drawCar(g, x, p.y, p.color, P, p.spin, p.wx);
+      this.drawCar(g, p.wx - this.cam, p.y, p.color, P, p.spin);
       g.noGlow();
       g.alpha(1);
     }
     if (me) {
-      g.save(); g.translate(-cam, 0); this.drawParticles(g, true); g.restore();
+      g.save(); g.translate(-this.cam, 0); this.drawParticles(g, true); g.restore();
     }
   }
 }
