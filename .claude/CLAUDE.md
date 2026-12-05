@@ -13,12 +13,14 @@ A 20-game arcade collection, vanilla JS + Canvas 2D, no runtime dependencies. Re
   keep `tools/gen_game_docs.py` VERSUS/TURNS and tests/modes.mjs in step. Colours come only from the theme palette
   (`this.pal`), never hard-coded hex. Every player colour (blue, red, green, yellow) must stay
   visible on the game's backgrounds in every theme.
+- Give every game a computer player (`bot(g, p, m)` in its def, see dev/BUILDING.md "Computer players")
+  unless its genre can't sensibly have one (the adventure games don't); tests/bots.mjs lists those.
 - Gamepads go through `src/gamepads.js` (Steam Input: use only Steam's virtual pads when present).
   Steam library support lives in `electron/steam.js`; keep tests/gamepads.mjs and tests/steam.cjs passing.
 - Logical screen is 640x360; the HUD takes the top 22 px (`TOP`).
 - Dev: `npm run serve` (source, ES modules). Build: `npm run build` → `dist/`.
 - Test before pushing: serve `dist/` on :8123 and run
-  `NODE_PATH=$(npm root -g) node tests/smoke.mjs`, `tests/mechanics.mjs`, `tests/flow.mjs` and `tests/modes.mjs`
+  `NODE_PATH=$(npm root -g) node tests/smoke.mjs`, `tests/mechanics.mjs`, `tests/flow.mjs`, `tests/modes.mjs` and `tests/bots.mjs`
   (in cloud sessions Playwright is preinstalled globally; don't install another copy).
 - When a game's rules, controls or scoring change, update its page in `docs/games/` (and
   `docs/controls.md` if buttons change). Game pages are generated: edit `tools/gen_game_docs.py`

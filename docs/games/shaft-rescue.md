@@ -73,6 +73,10 @@ Everyone is on one team, with one score and one pool of lives.
 
 Shaft Rescue is co-op only: there's no competitive mode.
 
+### Computer players
+
+Shaft Rescue has no computer players: it is for people only. Computer players you have added sit this game out. See [Computer players](../guide.md#computer-players).
+
 ## Difficulty
 
 - Higher levels: more critters, moving faster, and power drains a little faster.

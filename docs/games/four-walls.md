@@ -77,6 +77,12 @@ Everyone is on one team, with one score and one pool of lives.
 - The last player with shields wins. Bricks and the gem still score points, but they don't decide the winner.
 - The top bar shows how each player is doing, in their own colour. At the end you see who won and the full standings.
 
+### Computer players
+
+Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in versus, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+
+- It works out where the next ball will cross its wall, bounces off the side walls included, and lets a ball go only when it can't reach it in time.
+
 ## Difficulty
 
 - **Story, Easy:** paddles are 30% longer.

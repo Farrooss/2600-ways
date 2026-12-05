@@ -1,5 +1,6 @@
 // Night Drive — an endurance convoy that drives from dawn into the night. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { Bot } from '../bots.js';
 import { clamp } from '../util.js';
 import { mix } from '../gfx.js';
 
@@ -161,5 +162,20 @@ export default {
   blurb: 'Drive in a convoy from morning, through snow and dusk, into the night and the fog. Overtake enough cars before the day ends or the race is over. At night you only see tail lights.',
   controls: 'Anyone can press A or up for gas and B or down to brake.  Left/right: steer your own car.  Snow makes the road slippery.',
   icon: ['........', '...dd...', '..dddd..', '.dddddd.', 'dddddddd', '.r....r.', 'XXXXXXXX', 'X.XXXX.X'],
+  // Bot: picks the clearest part of the road ahead, steers against the bend to hold it, and keeps
+  // the gas down unless a car right ahead can't be dodged (the convoy shares one speed).
+  bot(g, p, m) {
+    const near = g.traffic.filter((c) => c.z > -4 && c.z < 140 + 160 * m.skill);
+    const cost = (lat) => near.reduce((s, c) => s + (Math.abs(c.lat - lat) < 0.3 ? 60 / (c.z + 20) : 0), 0)
+      + g.players.filter((q) => q !== p && !q.dead).reduce((s, q) => s + (Math.abs(q.lat - lat) < 0.22 ? 0.3 : 0), 0)
+      + Math.abs(lat - p.lat) * 0.4 + (Math.abs(lat) > 0.8 ? 2 : 0);
+    let best = p.lat, bc = cost(p.lat);
+    for (let lat = -0.85; lat <= 0.851; lat += 0.05) { const c = cost(lat); if (c < bc) { bc = c; best = lat; } }
+    const grip = g.phase() === 'snow' ? 0.55 : 1;
+    const hold = (g.curve * (g.speed / 300) * 0.45) / (1.3 * grip);
+    const x = (best - p.lat) * 6 + hold;
+    const stuck = near.some((c) => c.z < 50 && Math.abs(c.lat - p.lat) < 0.24) && bc > 1;
+    return { x: Math.abs(x) < 0.08 ? 0 : x, a: !stuck };
+  },
   Game: NightDrive,
 };

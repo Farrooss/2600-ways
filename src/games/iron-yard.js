@@ -1,5 +1,6 @@
 // Iron Yard — tank battles in a walled arena, players together against enemy squads. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { Bot } from '../bots.js';
 import { circleRect, clamp } from '../util.js';
 
 const LAYOUTS = [
@@ -183,5 +184,44 @@ export default {
   controls: 'Up/down: drive.  Left/right: turn.  A: fire (two shells at a time).',
   versus: 'Tank duel: two minutes, most hits wins. First to 10 ends it early.',
   icon: ['........', 'XXXXX...', '.XXXXXXX', '.XXXX...', 'XXXXX...', '........', '...r....', '........'],
+  // Bot: hunt the nearest enemy (rivals in versus). With a clear line of fire it turns, leads the
+  // target and shoots; otherwise it drives around the walls along a grid path. Backs out when stuck.
+  bot(g, p, m) {
+    const foes = g.versus ? g.players.filter((q) => q !== p && !q.dead) : g.enemies;
+    const tgt = Bot.near(p, foes.filter((f) => g.lineOfSight(p, f))) || Bot.near(p, foes);
+    if (!tgt) return {};
+    // stuck: back up and turn for a moment
+    if (m.unstick > g.t) return { y: 1, x: m.turnDir };
+    if (!m.last || g.t - m.lastT > 0.8) {
+      if (m.last && Math.hypot(p.x - m.last.x, p.y - m.last.y) < 4 && m.moving) { m.unstick = g.t + 0.5; m.turnDir = m.rnd() < 0.5 ? -1 : 1; }
+      m.last = { x: p.x, y: p.y }; m.lastT = g.t;
+    }
+    const d = Bot.dist(p, tgt);
+    if (g.lineOfSight(p, tgt)) {
+      const tt = d / 260, lx = tgt.x + Math.cos(tgt.a || 0) * (tgt === p ? 0 : 40) * tt * 0.5;
+      const ly = tgt.y + Math.sin(tgt.a || 0) * 40 * tt * 0.5;
+      const t = Bot.turn(p, lx + Bot.miss(m, 26), ly + Bot.miss(m, 26), 'a', 0.04);
+      m.moving = d > 170 && t.err < 0.5;
+      return { x: t.x, y: m.moving ? -1 : 0, a: t.err < 0.1, tap: true, holdDir: true };
+    }
+    // path on a 20 px grid around the walls
+    const C = 20, GW = 32, GH = 17;
+    if (!m.grid || m.walls !== g.walls) {
+      m.walls = g.walls;
+      m.grid = [];
+      for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) m.grid.push(!g.walls.some((w) => circleRect({ x: x * C + 10, y: 22 + y * C + 10, r: 11 }, w)));
+    }
+    const cell = (o) => [clamp(Math.floor(o.x / C), 0, GW - 1), clamp(Math.floor((o.y - 22) / C), 0, GH - 1)];
+    const [tx, ty] = cell(tgt), [px, py] = cell(p);
+    const D = Bot.bfs(GW, GH, (x, y) => m.grid[y * GW + x], tx, ty);
+    let nx = px, ny = py, bd = D[py * GW + px];
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const x = px + dx, y = py + dy;
+      if (x >= 0 && y >= 0 && x < GW && y < GH && D[y * GW + x] < bd) { bd = D[y * GW + x]; nx = x; ny = y; }
+    }
+    const t = Bot.turn(p, nx * C + 10, 22 + ny * C + 10, 'a', 0.1);
+    m.moving = t.err < 0.6;
+    return { x: t.x, y: m.moving ? -1 : 0 };
+  },
   Game: IronYard,
 };

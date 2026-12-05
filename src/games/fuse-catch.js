@@ -1,5 +1,6 @@
 // Fuse Catch — catch the falling bombs before they hit the ground. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { Bot } from '../bots.js';
 import { clamp } from '../util.js';
 
 const BW = 44, BH = 10, GAP = 15;
@@ -125,5 +126,13 @@ export default {
   controls: 'Left/right: move your buckets. More players = more buckets on the field, same shared stock.',
   turns: true, // two or more players can also take turns, one full game each
   icon: ['..XXX...', '.X...X..', '........', '...oo...', '..oooo..', '...oo...', 'yyyyyyyy', '.yyyyyy.'],
+
+  // Bot: catch the lowest bomb that it is the closest player to; otherwise shadow the bomber.
+  bot(g, p, m) {
+    const mine = g.bombs.filter((bm) => !g.players.some((q) => q !== p && !q.out && Math.abs(q.x - bm.x) < Math.abs(p.x - bm.x) - 10))
+      .sort((a, b) => b.y - a.y)[0];
+    const tx = (mine ? mine.x : g.bomber.x) + Bot.miss(m, 26);
+    return { x: Math.abs(tx - p.x) < 5 ? 0 : Math.sign(tx - p.x) * Math.min(1, Math.abs(tx - p.x) / 30) };
+  },
   Game: FuseCatch,
 };

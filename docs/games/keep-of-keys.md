@@ -78,6 +78,10 @@ Everyone is on one team, with one score and one pool of lives.
 
 Keep of Keys is co-op only: there's no competitive mode.
 
+### Computer players
+
+Keep of Keys has no computer players: it is for people only. Computer players you have added sit this game out. See [Computer players](../guide.md#computer-players).
+
 ## Difficulty
 
 - Higher levels add more dragons and make them faster.

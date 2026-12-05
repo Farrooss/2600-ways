@@ -1,39 +1,32 @@
 ## 2600 Ways to Feel Nostalgic — v{{VERSION}}
 
-Twenty arcade games for 1 to 4 players: **co-op in all of them, and now head-to-head in 13**.
-Pick the file for your system below. Not sure which one? See the
+Twenty arcade games for 1 to 4 players: co-op in all of them, head-to-head in 13, and now with
+**computer players** in 16. Pick the file for your system below. Not sure which one? See the
 [install guide](https://github.com/{{REPO}}/blob/main/docs/install.md).
 
 ### What's new for players
 
-**Play against each other.** With two or more players, games that were made for rivalry now ask how
-you want to play. Your choice is remembered for each game.
+**Computer players.** No one around to play with? Add computer players and play with them or against
+them.
 
-- **Versus**, everyone at once:
-  - **Iron Yard:** a two-minute tank duel; most hits wins, and 10 hits ends it early.
-  - **Four Walls:** every wall has 5 shields and more balls join over time; last wall standing wins.
-  - **Maze Dash:** five maze races; 3, 2 and 1 points for the first three out.
-  - **Rink Rally:** left team against right team, first to 7 goals. With three players the machine
-    joins the short side.
-  - **Descent Wave** and **Drift Field:** score battles with your own lives. In Drift Field your shots
-    hit rivals too.
-- **Take turns**, one full game each, highest score wins: Fuel River, Skyguard, Fuse Catch, Floe
-  Builder, Crossing Rush, Volt Maze, Hive Breaker.
-- The other seven games stay pure co-op.
+- On *Who is playing?*, press **right** to add a computer player and **left** to take one away (on a
+  touchscreen, tap an empty card). The game list has a **Computer** setting that does the same. Up to
+  four players in all, people and computers together.
+- They play in every mode: as **team-mates** in co-op, as **rivals** in versus (one person against one
+  computer is a real match), and in **take turns**, where a computer's turn starts by itself so you
+  can watch it.
+- They follow the **difficulty**: slow and clumsy on Story, about as good as a fair player on Normal,
+  quick and sharp on Arcade (but they still slip up now and then).
+- 16 games have them. The four adventure games (Vine Runners, Keep of Keys, Keep of Keys II and Shaft
+  Rescue) are for people only; computers you added sit those out, and the game list tells you so.
+- Read more in the [guide](https://github.com/{{REPO}}/blob/main/docs/guide.md#computer-players).
 
-**Learn any game in a minute.** Every game's page now has *How to play, step by step*, with a short
-animation for each step, and a section on its modes. Start at the
-[game list](https://github.com/{{REPO}}/blob/main/docs/games/README.md) or the
-[guide's game modes](https://github.com/{{REPO}}/blob/main/docs/guide.md#game-modes).
+**Three new kinds of maze race.** Maze Dash's versus mode now has four choices: the plain **Maze
+race**, **Lights out** (the maze is dark and flashes into view every few seconds), **Blockers** (drop
+a wall behind you to block the rival on your tail) and **Catch** (corner the runaway sparks before the
+exit opens).
 
-**Better on phones and tablets.** There's a **back button** (◀) in the top-left corner during a game:
-tap it once for the pause menu, twice to go back to the game list. Every menu can now be tapped. Tap a
-game once to select it and again to play.
-
-**Fixed:** in Keep of Keys II the magpie could grab an item straight back the moment you tagged it.
-
-**Your scores carry over.** Best scores are kept. Co-op games and take-turns games set new bests;
-versus games don't, since there the score is about beating each other.
+**Your scores carry over.** Best scores are kept. Computer players' turns never set a best score.
 
 **Updating on Android:** if Android says *App not installed*, uninstall the old version first. (Sorry:
 this clears your best scores on the phone. It will stop being needed once the app is signed with a
@@ -61,6 +54,9 @@ fixed key.)
   Each game is one file in `src/games/`. A game becomes competitive by adding `versus: '<rules>'`
   (and optionally overriding `standings()` and `vsLabel()`) or just `turns: true`; see "Game modes" in
   [dev/BUILDING.md](https://github.com/{{REPO}}/blob/main/dev/BUILDING.md).
+- **Teach a game to play itself.** A game gets computer players by adding one function, `bot(g, p, m)`,
+  that returns the buttons it wants; `src/bots.js` makes it react like a person and sets its skill
+  from the difficulty. See "Computer players" in dev/BUILDING.md.
 - **The browser build is one file.** Save `2600-ways.html`, open it in a text editor, and change
   speeds, colours or rules. `2600-ways-web.zip` is the same game as a tiny static site
   (`index.html` + `game.js`, works offline) to put on any web host.

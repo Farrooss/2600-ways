@@ -5,6 +5,7 @@ import { audio } from './audio.js';
 import { THEMES, PLAYER_KEYS } from './themes.js';
 import { DIFFICULTIES } from './game.js';
 import { GAMES } from './games/index.js';
+import { makeBot } from './bots.js';
 import { W, H, TOP, clamp } from './util.js';
 
 const VERSION = window.W2600_BUILD || 'dev';
@@ -28,11 +29,34 @@ audio.enabled = settings.sound;
 audio.setVolume(settings.volume);
 
 // ---------- players ----------
-let slots = []; // {device}
+let slots = []; // {device, bot?}: people first, then computer players
+const humans = () => slots.filter((s) => !s.bot);
+const cpuCount = () => slots.length - humans().length;
+// Computer players: add or remove one (the list stays people first, then computers).
+function addBot() {
+  if (slots.length >= 4 || !humans().length) return false;
+  let k = 1; while (slots.some((s) => s.device === 'cpu' + k)) k++;
+  slots.push({ device: 'cpu' + k, bot: true });
+  return true;
+}
+function removeBot() {
+  for (let i = slots.length - 1; i >= 0; i--) if (slots[i].bot) { slots.splice(i, 1); return true; }
+  return false;
+}
+function addHuman(id) {
+  const at = slots.findIndex((s) => s.bot);
+  if (slots.length >= 4) { if (at < 0) return false; removeBot(); }
+  const i = slots.findIndex((s) => s.bot);
+  slots.splice(i < 0 ? slots.length : i, 0, { device: id });
+  return true;
+}
+// Games without a bot (the adventure games) are played by the people only; computer players sit out.
+const inPlay = (def = currentDef) => (def && !def.bot && humans().length ? humans() : slots);
+const slotLabel = (s) => (s.bot ? 'Computer' : deviceLabel(s.device));
 function playerList(only = null) {
-  return slots.map((s, i) => {
+  return inPlay().map((s, i) => {
     const key = PLAYER_KEYS[i];
-    return { slot: i, device: s.device, colorKey: key, color: pal()[key], input: input.get(s.device) };
+    return { slot: i, device: s.device, bot: !!s.bot, colorKey: key, color: pal()[key], input: s.bot ? input.get('none') : input.get(s.device) };
   }).filter((p) => only === null || p.slot === only);
 }
 
@@ -113,16 +137,27 @@ const Join = {
     this.cool -= dt;
     for (const id of input.joinPresses()) {
       if (this.cool > 0) break;
-      if (!slots.some((s) => s.device === id) && slots.length < 4) {
-        slots.push({ device: id });
-        audio.play('pick', 1 + slots.length * 0.15);
-      }
+      if (!slots.some((s) => s.device === id) && addHuman(id)) audio.play('pick', 1 + slots.length * 0.15);
+    }
+    // a person who has joined adds a computer player with right, removes one with left
+    for (const s of humans()) {
+      const d = input.devices[s.device];
+      if (!d) continue;
+      if (d.rightP && addBot()) audio.play('pick', 1 + slots.length * 0.15);
+      if (d.leftP && removeBot()) audio.play('back');
+    }
+    // touch: tap an empty card to add a computer player, a computer's card to remove it
+    for (const t of tapsLogical()) {
+      const i = Math.floor((t.x - 28) / 150);
+      if (i < 0 || i > 3 || t.y < 82 || t.y > 232 || (t.x - 28) % 150 > 134) continue;
+      if (!slots[i] && addBot()) audio.play('pick');
+      else if (slots[i] && slots[i].bot) { slots.splice(i, 1); audio.play('back'); }
     }
     for (const id of Object.keys(input.devices)) {
       const s = input.devices[id];
       if (s && s.bp) {
         const i = slots.findIndex((x) => x.device === id);
-        if (i >= 0) { slots.splice(i, 1); audio.play('back'); }
+        if (i >= 0) { slots.splice(i, 1); if (!humans().length) slots = []; audio.play('back'); }
         else if (!slots.length) { audio.play('back'); go(Title); return; }
       }
     }
@@ -133,7 +168,8 @@ const Join = {
     const p = pal();
     g.clear();
     g.text('WHO IS PLAYING?', W / 2, 26, { size: 20, color: p.fg, align: 'center', bold: true });
-    g.text('Press A on your controller or keys to join.  B leaves.  1 to 4 players.', W / 2, 56, { size: 10, color: p.dim, align: 'center' });
+    g.text('Press A on your controller or keys to join.  B leaves.  1 to 4 players.', W / 2, 52, { size: 10, color: p.dim, align: 'center' });
+    g.text(humans().length ? 'Right: add a computer player  ·  Left: remove one' + (input.touchUsed() ? '  ·  or tap an empty card' : '') : 'Join first, then you can add computer players.', W / 2, 66, { size: 9, color: p.cyan, align: 'center' });
     for (let i = 0; i < 4; i++) {
       const x = 28 + i * 150, y = 82, w = 134, h = 150;
       const s = slots[i];
@@ -142,8 +178,9 @@ const Join = {
       g.frame(x, y, w, h, s ? col : p.line, s ? 2 : 1);
       g.text('P' + (i + 1), x + w / 2, y + 12, { size: 16, color: s ? col : p.dim, align: 'center', bold: true });
       if (s) {
-        g.sprite(PLAYER_SPRITE, x + w / 2, y + 74, 4, { X: col, o: p.fg });
-        g.text(deviceLabel(s.device), x + w / 2, y + 120, { size: 9, color: p.fg, align: 'center' });
+        g.sprite(s.bot ? CPU_SPRITE : PLAYER_SPRITE, x + w / 2, y + 74, 4, { X: col, o: p.fg });
+        g.text(slotLabel(s), x + w / 2, y + 120, { size: 9, color: s.bot ? p.cyan : p.fg, align: 'center' });
+        if (s.bot) g.text(DIFFICULTIES[settings.diff].name + ' skill', x + w / 2, y + 134, { size: 8, color: p.dim, align: 'center' });
       } else {
         if (Math.floor(sceneT * 1.5 + i * 0.5) % 2 === 0)
           g.text('press A', x + w / 2, y + 70, { size: 11, color: p.dim, align: 'center' });
@@ -154,7 +191,8 @@ const Join = {
     if (input.steamInput) g.text('Steam Input is on: Steam handles the controllers (change their buttons in Steam).', W / 2, 280, { size: 9, color: p.cyan, align: 'center' });
     if (slots.length) {
       const pulse = Math.floor(sceneT * 2) % 2 === 0;
-      g.text(slots.length + (slots.length === 1 ? ' player' : ' players') + ' ready', W / 2, 296, { size: 12, color: p.green, align: 'center', bold: true });
+      const nb = cpuCount(), nh = slots.length - nb;
+      g.text(nh + (nh === 1 ? ' player' : ' players') + (nb ? ' + ' + nb + ' computer' + (nb > 1 ? 's' : '') : '') + ' ready', W / 2, 296, { size: 12, color: p.green, align: 'center', bold: true });
       if (pulse) g.text('P1: press A again (or Esc / Start) to continue', W / 2, 316, { size: 10, color: p.yellow, align: 'center' });
     }
   },
@@ -175,7 +213,7 @@ const Hub = {
   enter() { this.picker = null; },
   choose(def) {
     const modes = gameModes(def);
-    if (slots.length < 2 || modes.length < 2) { startGame(def, 'coop'); return; }
+    if (inPlay(def).length < 2 || modes.length < 2) { startGame(def, 'coop'); return; }
     const last = settings.modes[def.id];
     this.picker = { def, modes, sel: Math.max(0, modes.indexOf(last)) };
   },
@@ -201,7 +239,7 @@ const Hub = {
     const pk = this.picker;
     g.alpha(0.96); g.rect(0, 0, W, H, p.bg); g.alpha(1);
     g.text(pk.def.title, W / 2, pk.modes.length > 3 ? 70 : 84, { size: 20, color: p.yellow, align: 'center', bold: true });
-    g.text('How do you want to play?  (' + slots.length + ' players)', W / 2, pk.modes.length > 3 ? 100 : 114, { size: 11, color: p.dim, align: 'center' });
+    g.text('How do you want to play?  (' + inPlay(pk.def).length + ' players)', W / 2, pk.modes.length > 3 ? 100 : 114, { size: 11, color: p.dim, align: 'center' });
     pk.modes.forEach((m, i) => {
       const lh = this.pickH(), on = i === pk.sel, y = this.pickY() + i * lh;
       g.rect(W / 2 - 260, y - 5, 520, lh - 4, on ? p.bg2 : p.bg);
@@ -213,7 +251,8 @@ const Hub = {
   },
   settingsItems() {
     return [
-      { label: 'Players: ' + slots.length, act: () => go(Join) },
+      { label: 'Players: ' + humans().length, act: () => go(Join) },
+      { label: 'Computer: ' + cpuCount(), act: () => { if (!addBot()) while (removeBot()); } },
       { label: 'Difficulty: ' + DIFFICULTIES[settings.diff].name, act: (d) => { settings.diff = (settings.diff + d + DIFFICULTIES.length) % DIFFICULTIES.length; } },
       { label: 'Theme: ' + pal().name, act: (d) => { settings.theme = (settings.theme + d + THEMES.length) % THEMES.length; } },
       { label: 'Glow: ' + (settings.glow ? 'on' : 'off'), act: () => { settings.glow = !settings.glow; } },
@@ -296,7 +335,7 @@ const Hub = {
     g.text(gm.title, px + pw / 2, py + 50, { size: 14, color: p.yellow, align: 'center', bold: true });
     g.text(gm.genre, px + pw / 2, py + 67, { size: 9, color: p.dim, align: 'center' });
     // Pick the largest text size at which the description and controls fit above the best score.
-    const tw = pw - 20, room = ph - 84 - 40;
+    const tw = pw - 20, room = ph - 84 - 53;
     let fit = null;
     for (const [bs, bl, cs, cl] of [[10, 13, 9, 12], [9, 12, 9, 11], [9, 11, 8, 10], [8, 10, 8, 10]]) {
       const b = wrapLines(gm.blurb, tw, bs), c = wrapLines(gm.controls, tw, cs);
@@ -311,6 +350,7 @@ const Hub = {
     for (const l of fit.c) { g.text(l, px + 10, ty, { size: fit.cs, color: p.fg }); ty += fit.cl; }
     const nv = (gm.variants || []).length;
     g.text('MODES: ' + gameModes(gm).filter((m) => !m.startsWith('versus:')).map((m) => MODE_INFO[m].name + (m === 'versus' && nv ? ' (' + (nv + 1) + ' kinds)' : '')).join('  ·  '), px + 10, py + ph - 30, { size: 8, color: p.cyan, bold: true });
+    g.text(gm.bot ? 'COMPUTER PLAYERS: yes' : 'COMPUTER PLAYERS: none, people only', px + 10, py + ph - 43, { size: 8, color: gm.bot || !cpuCount() ? p.dim : p.orange, bold: true });
     const bk = best[gm.id + ':' + settings.diff] || 0;
     g.text('BEST (' + DIFFICULTIES[settings.diff].name + '): ' + bk, px + 10, py + ph - 16, { size: 9, color: p.green, bold: true });
     // footer
@@ -333,14 +373,17 @@ let currentDef = null;
 let match = { mode: 'coop', turn: 0, results: [] };
 function startGame(def, mode = match.mode) {
   currentDef = def;
-  if (mode !== 'coop' && slots.length < 2) mode = 'coop';
+  if (mode !== 'coop' && inPlay(def).length < 2) mode = 'coop';
   match = { mode, turn: 0, results: [] };
   if (mode === 'turns') { go(Turn); return; }
   newGame();
   go(Play);
 }
+let brains = {}; // slot -> computer player driver
 function newGame() {
   const players = match.mode === 'turns' ? playerList(match.turn) : playerList();
+  brains = {};
+  for (const p of players) if (p.bot) brains[p.slot] = makeBot(currentDef, settings.diff, (Date.now() + p.slot * 7919) >>> 0);
   game = new currentDef.Game({ players, mode: match.mode, diff: DIFFICULTIES[settings.diff], pal: pal(), seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0 });
 }
 function recordBest(score) {
@@ -355,7 +398,8 @@ const Turn = {
     const a = input.any();
     const taps = tapsLogical();
     if (sceneT < 0.4) return;
-    if (a.ap || a.startP || taps.some((t) => t.y > 60)) { audio.play('select'); newGame(); go(Play); }
+    const cpu = slots[match.turn] && slots[match.turn].bot;
+    if ((cpu && sceneT > 1.6) || a.ap || a.startP || taps.some((t) => t.y > 60)) { audio.play('select'); newGame(); go(Play); }
     else if (a.bp || a.backP) { audio.play('back'); go(Hub); }
   },
   draw() {
@@ -366,14 +410,15 @@ const Turn = {
     g.glow(col, 12);
     g.text('P' + (i + 1) + "'S TURN", W / 2, 80, { size: 30, color: col, align: 'center', bold: true });
     g.noGlow();
-    g.text(deviceLabel(slots[i].device), W / 2, 122, { size: 10, color: p.dim, align: 'center' });
-    slots.forEach((s, j) => {
+    g.text(slotLabel(slots[i]), W / 2, 122, { size: 10, color: p.dim, align: 'center' });
+    inPlay().forEach((s, j) => {
       const r = match.results.find((x) => x.slot === j);
       const c = p[PLAYER_KEYS[j]];
       g.text('P' + (j + 1), W / 2 - 90, 160 + j * 22, { size: 12, color: c, bold: true });
       g.text(r ? r.score + ' pts' : j === i ? 'up now' : 'waiting', W / 2 + 90, 160 + j * 22, { size: 12, color: r ? p.fg : p.dim, align: 'right', bold: !!r });
     });
-    if (Math.floor(sceneT * 2) % 2 === 0) g.text('Hand over the controls, then press A to start', W / 2, 270, { size: 12, color: p.yellow, align: 'center', bold: true });
+    if (slots[i].bot) g.text('The computer plays this turn. Watch, or press A to start it now.', W / 2, 270, { size: 12, color: p.cyan, align: 'center', bold: true });
+    else if (Math.floor(sceneT * 2) % 2 === 0) g.text('Hand over the controls, then press A to start', W / 2, 270, { size: 12, color: p.yellow, align: 'center', bold: true });
     g.text('B: back to the games', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
   },
 };
@@ -407,7 +452,7 @@ const Play = {
     if (any.backP) { this.paused = true; this.pauseSel = 2; audio.play('back'); return; }
     // refresh player input references
     const bot = window.__w2600 && window.__w2600.bot; // test/capture hook
-    game.players.forEach((p, i) => { p.input = (bot && bot(i, game, p)) || input.get(slots[p.slot].device); });
+    game.players.forEach((p, i) => { p.input = (bot && bot(i, game, p)) || (brains[p.slot] ? brains[p.slot].think(game, p) : input.get(slots[p.slot].device)); });
     game.step(dt);
   },
   draw() {
@@ -486,8 +531,8 @@ const Over = {
     if (isVersus(match.mode) && game.versus) this.result = game.standings();
     else if (match.mode === 'turns') {
       match.results.push({ slot: match.turn, score: game.score, level: game.level });
-      this.isBest = recordBest(game.score);
-      if (match.results.length < slots.length) { match.turn++; this.next = true; go(Turn); return; }
+      this.isBest = !slots[match.turn].bot && recordBest(game.score);
+      if (match.results.length < inPlay().length) { match.turn++; this.next = true; go(Turn); return; }
       this.result = turnsResult();
     } else this.isBest = recordBest(game.score);
   },
@@ -516,7 +561,7 @@ const Over = {
       r.rows.forEach((row, i) => {
         const y = 128 + i * 24;
         g.text((i + 1) + '.', W / 2 - 130, y, { size: 13, color: p.dim, bold: true });
-        g.text('P' + (row.p.i + 1), W / 2 - 100, y, { size: 13, color: row.p.color, bold: true });
+        g.text('P' + (row.p.i + 1) + (slots[row.p.i] && slots[row.p.i].bot ? ' (CPU)' : ''), W / 2 - 100, y, { size: 13, color: row.p.color, bold: true });
         g.text(row.text, W / 2 + 130, y, { size: 13, color: row.win ? p.yellow : p.fg, align: 'right', bold: row.win });
       });
       if (this.isBest) g.text('NEW BEST!', W / 2, 252, { size: 11, color: p.yellow, align: 'center', bold: true });
@@ -545,6 +590,7 @@ function turnsResult() {
 }
 
 // ---------- helpers ----------
+const CPU_SPRITE = ['..XXXX..', '.XXXXXX.', 'XXoXXoXX', 'XXXXXXXX', 'XoXoXoXX', '.XXXXXX.', '..X..X..', '.XX..XX.'];
 const PLAYER_SPRITE = [
   '..XXXX..',
   '.XXXXXX.',
@@ -660,7 +706,8 @@ const STEP = 1 / 60;
 let acc = 0, last = performance.now();
 function tick(dt) {
   // A lone keyboard player may use every key, except on the join screen where keys mean new players.
-  const solo = scene !== Join && scene !== Title && slots.length === 1 && /^k\d$/.test(slots[0].device) ? slots[0].device : null;
+  const hs = humans();
+  const solo = scene !== Join && scene !== Title && hs.length === 1 && /^k\d$/.test(hs[0].device) ? hs[0].device : null;
   input.poll(solo);
   sceneT += dt;
   scene.update(dt);
@@ -702,11 +749,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.W26
 window.__w2600 = {
   games: GAMES.map((d) => d.id),
   start(id, devices = ['k1'], mode = 'coop') {
-    slots = devices.map((d) => ({ device: d }));
+    slots = devices.map((d) => ({ device: d, ...(/^cpu/.test(d) ? { bot: true } : {}) }));
     startGame(GAMES.find((d) => d.id === id), mode);
   },
   get match() { return match; },
+  get slots() { return slots; },
   modes: Object.fromEntries(GAMES.map((d) => [d.id, gameModes(d)])),
+  bots: GAMES.filter((d) => d.bot).map((d) => d.id), // games with computer players
   pick(id) { Hub.sel = GAMES.findIndex((d) => d.id === id); Hub.row = 1; Hub.choose(GAMES[Hub.sel]); },
   step(frames = 60) { for (let i = 0; i < frames; i++) tick(STEP); render(); },
   get game() { return game; },

@@ -1,5 +1,6 @@
 // Drift Field — break up drifting rocks in a wrap-around void. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { Bot } from '../bots.js';
 import { wrap } from '../util.js';
 
 const TOPY = 22, FH = 338;
@@ -187,5 +188,32 @@ export default {
   controls: 'Left/right: turn.  Up: thrust.  Down: brake.  A: fire.  B: hyperspace jump.',
   versus: 'Score battle: your shots hit rivals too (+300). Own lives; highest score wins.',
   icon: ['..XXX...', '.X...X..', 'X.....X.', 'X....X..', '.XXXX...', '......o.', '.....ooo', '......o.'],
+  // Bot: get out of the way of rocks about to hit it; otherwise turn toward the nearest target
+  // (rocks, the saucer, and in versus its rivals), aim ahead of it and fire. Stays slow.
+  bot(g, p, m) {
+    const dw = (a, b, w) => { let d = a - b; if (d > w / 2) d -= w; if (d < -w / 2) d += w; return d; };
+    const rel = (o) => ({ dx: dw(o.x, p.x, 640), dy: dw(o.y, p.y, 338) });
+    for (const r of g.rocks) {
+      const { dx, dy } = rel(r), d = Math.hypot(dx, dy);
+      const closing = -(dx * (r.vx - p.vx) + dy * (r.vy - p.vy)) / (d || 1);
+      if (d < r.r + 40 + closing * 0.4 && closing > 10) {
+        // turn side-on to the rock and thrust away
+        const away = Math.atan2(-dy, -dx) + (m.side || (m.side = m.rnd() < 0.5 ? 0.6 : -0.6));
+        const t = Bot.turn(p, p.x + Math.cos(away), p.y + Math.sin(away), 'a', 0.3);
+        return { x: t.x, y: t.err < 0.9 ? -1 : 0 };
+      }
+    }
+    m.side = 0;
+    const targets = [...g.rocks, ...(g.saucer ? [g.saucer] : []), ...(g.versus ? g.players.filter((q) => q !== p && !q.dead && q.inv <= 0) : [])];
+    let best = null, bd = 1e9;
+    for (const o of targets) { const { dx, dy } = rel(o); const d = Math.hypot(dx, dy) - (o.r || 0) * 2; if (d < bd) { bd = d; best = o; } }
+    const slow = Math.hypot(p.vx, p.vy) > 90 ? 1 : 0;
+    if (!best) return { y: slow };
+    const { dx, dy } = rel(best), tt = Math.hypot(dx, dy) / 420;
+    const ax = p.x + dx + ((best.vx || 0) - p.vx) * tt + Bot.miss(m, 30), ay = p.y + dy + ((best.vy || 0) - p.vy) * tt + Bot.miss(m, 30);
+    const t = Bot.turn(p, ax, ay, 'a', 0.05);
+    const far = Math.hypot(dx, dy) > 260;
+    return { x: t.x, y: far && t.err < 0.3 && !slow ? -1 : slow, a: t.err < 0.14 && !far, tap: true, holdDir: true };
+  },
   Game: DriftField,
 };

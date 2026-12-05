@@ -1,5 +1,6 @@
 // Volt Maze — fight robots room by room in an electrified maze. Don't linger. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { Bot } from '../bots.js';
 import { clamp } from '../util.js';
 
 const X0 = 20, X1 = 620, Y0 = 40, Y1 = 340, WT = 6;
@@ -218,5 +219,89 @@ export default {
   controls: 'Move in 8 directions.  Hold A to stop and fire the way you face.  Leave through any open door.',
   turns: true, // two or more players can also take turns, one full game each
   icon: ['bbbbbbbb', 'b......b', 'b.yy...b', 'b.yy..Xb', '.....XX.', 'b.....Xb', 'b..bbbbb', 'bbbb...b'],
+  // Bot: never touches a wall (it paths on a grid that keeps clear of them). Shoots robots that
+  // are lined up (straight or diagonal) with a clear shot, sidesteps robot shots, and leaves through
+  // an open door once the room is clear or the grinner turns up.
+  bot(g, p, m) {
+    const C = 10, GW = 64, GH = 34, Y = 22;
+    if (m.walls !== g.walls) {
+      m.walls = g.walls; m.grid = [];
+      for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) m.grid.push(!g.hitWall(x * C + 5, Y + y * C + 5, 10));
+    }
+    const open = (x, y) => m.grid[y * GW + x];
+    const cell = (x, y) => [Math.max(0, Math.min(GW - 1, Math.floor(x / C))), Math.max(0, Math.min(GH - 1, Math.floor((y - Y) / C)))];
+    // dodge: a robot shot that will pass close; step to the side with room (walls are deadly)
+    const safeAt = (x, y) => !g.hitWall(x, y, 9) && x > 8 && x < 632 && y > 28 && y < 354;
+    for (const s of g.rshots) {
+      const t = ((p.x - s.x) * s.vx + (p.y - s.y) * s.vy) / (s.vx * s.vx + s.vy * s.vy);
+      if (t < 0 || t > 0.5 + 0.4 * m.skill) continue;
+      const cx = s.x + s.vx * t, cy = s.y + s.vy * t;
+      if (Math.hypot(cx - p.x, cy - p.y) < 16) {
+        const n = Math.hypot(s.vx, s.vy), ux = -s.vy / n, uy = s.vx / n;
+        const sgn = (p.x - cx) * ux + (p.y - cy) * uy >= 0 ? 1 : -1;
+        for (const k of [sgn, -sgn]) if ([8, 16, 22].every((d) => safeAt(p.x + ux * k * d, p.y + uy * k * d))) return { x: ux * k, y: uy * k };
+        // no room straight to the side: any of the eight ways that leaves the shot's line
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+          const side = (dx * ux + dy * uy) * sgn;
+          if (side > 0.3 && [8, 16].every((d) => safeAt(p.x + dx * d, p.y + dy * d))) return { x: dx, y: dy };
+        }
+      }
+    }
+    const clear = (a, b) => { for (let k = 1; k < 16; k++) { const x = a.x + ((b.x - a.x) * k) / 16, y = a.y + ((b.y - a.y) * k) / 16; if (g.hitWall(x, y, 1)) return false; } return true; };
+    // shoot a lined-up robot
+    for (const r of g.robots) {
+      const dx = r.x - p.x, dy = r.y - p.y, ax = Math.abs(dx), ay = Math.abs(dy);
+      if (Math.hypot(dx, dy) > 330) continue;
+      const tol = 4 + 6 * m.skill;
+      if (r === m.skip && g.t < m.skipT) continue;
+      if ((ax < tol || ay < tol || Math.abs(ax - ay) < tol) && clear(p, r)) {
+        // don't stand still shooting at one that keeps slipping past: try another, or move on
+        if (m.aim !== r) { m.aim = r; m.aimT = g.t; }
+        if (g.t - m.aimT > 0.8) { m.skip = r; m.skipT = g.t + 1.2; m.aim = null; continue; }
+        return { x: ax < tol ? 0 : Math.sign(dx), y: ay < tol ? 0 : Math.sign(dy), a: true };
+      }
+    }
+    // where to: next to the nearest robot (to line up), or out of an open door
+    let goal = null;
+    // the grinner: stun it with a shot when it lines up close by
+    const gr = g.grinner;
+    if (gr && gr.stun <= 0) {
+      const dx = gr.x - p.x, dy = gr.y - p.y, ax = Math.abs(dx), ay = Math.abs(dy), tol = 5 + 5 * m.skill;
+      if (Math.hypot(dx, dy) < 110 && (ax < tol || ay < tol || Math.abs(ax - ay) < tol)) return { x: ax < tol ? 0 : Math.sign(dx), y: ay < tol ? 0 : Math.sign(dy), a: true };
+    }
+    // leave when the room is clear, the grinner is here, or it is about to come
+    const leave = !g.robots.length || gr || g.grinT < 1.5 + 2 * m.skill;
+    if (!leave) {
+      const r = Bot.near(p, g.robots);
+      // aim for a square level with the robot, a safe distance away
+      const opts = [[r.x, p.y], [p.x, r.y], [r.x - 90, r.y], [r.x + 90, r.y], [r.x, r.y - 90], [r.x, r.y + 90]];
+      goal = opts.map(([x, y]) => cell(x, y)).filter(([x, y]) => open(x, y)).sort((a, b) => Math.hypot(a[0] * C - p.x, a[1] * C - p.y) - Math.hypot(b[0] * C - p.x, b[1] * C - p.y))[0];
+    }
+    if (!goal) {
+      const doors = { w: [12, 190], e: [628, 190], n: [320, 30], s: [320, 352] };
+      const ok = Object.entries(doors).filter(([k]) => k !== g.from).map(([, d]) => cell(d[0], d[1])).filter(([x, y]) => open(x, y));
+      // the door we reach soonest, counting how much nearer the grinner is to it than we are
+      const [qx, qy] = cell(p.x, p.y), Dm = Bot.bfs(GW, GH, open, qx, qy);
+      const score = ([x, y]) => Dm[y * GW + x] * C - (gr ? Math.max(0, 1.7 * Math.hypot(x * C + 5 - gr.x, Y + y * C + 5 - gr.y) - Dm[y * GW + x] * C) * 0.5 : 0);
+      goal = ok.filter(([x, y]) => Dm[y * GW + x] < 1e9).sort((a, b) => score(a) - score(b))[0];
+      if (goal && leave) { const [gx, gy] = goal; if (gx <= 1) goal = [0, gy]; }
+    }
+    if (!goal) return {};
+    const key = goal.join(',');
+    if (m.goal !== key || g.t - (m.dT || 0) > 0.5) { m.goal = key; m.dT = g.t; m.D = Bot.bfs(GW, GH, open, goal[0], goal[1]); }
+    const [px, py] = cell(p.x, p.y);
+    let best = null, bd = m.D[py * GW + px];
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const x = px + dx, y = py + dy;
+      if (x >= 0 && y >= 0 && x < GW && y < GH && m.D[y * GW + x] < bd) { bd = m.D[y * GW + x]; best = [x, y]; }
+    }
+    if (!best) {
+      // at the goal square; step out through the door if leaving
+      if (leave) { const c = { w: [-1, 0], e: [1, 0], n: [0, -1], s: [0, 1] }; const d = Object.keys(c).filter((k) => k !== g.from).sort((a, b) => Math.hypot(...[a === 'w' ? 0 : a === 'e' ? 640 : 320, a === 'n' ? 22 : a === 's' ? 360 : 190].map((v, i) => v - [p.x, p.y][i])) - Math.hypot(...[b === 'w' ? 0 : b === 'e' ? 640 : 320, b === 'n' ? 22 : b === 's' ? 360 : 190].map((v, i) => v - [p.x, p.y][i])))[0]; return { x: c[d][0], y: c[d][1] }; }
+      return Bot.to(p, px * C + 5, Y + py * C + 5, 2);
+    }
+    const tx = best[0] * C + 5 - p.x, ty = Y + best[1] * C + 5 - p.y;
+    return { x: Math.max(-1, Math.min(1, tx / 9)), y: Math.max(-1, Math.min(1, ty / 9)) };
+  },
   Game: VoltMaze,
 };

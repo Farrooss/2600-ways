@@ -74,6 +74,12 @@ Everyone is on one team, with one score and one pool of lives.
 - Everyone can use the power shot (A next to the puck). First team to **7 goals** wins.
 - The top bar shows how each player is doing, in their own colour. At the end you see who won and the full standings.
 
+### Computer players
+
+Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in versus, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+
+- The team-mate nearest the puck gets behind it, lined up with the goal, and shoots; the other guards the goal.
+
 ## Difficulty
 
 - Higher levels: faster, sharper machine skaters.

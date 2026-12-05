@@ -68,6 +68,12 @@ Everyone is on one team, with one score and one pool of lives.
 
 Jungle Strike is co-op only: there's no competitive mode.
 
+### Computer players
+
+Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as your team-mates, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+
+- It sidesteps bullets, shoots the nearest soldier, cage or bunker, throws grenades at bunkers, rocks and the fort, and pushes north.
+
 ## Difficulty
 
 - Higher levels: more soldiers, firing more often and aiming better.

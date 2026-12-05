@@ -66,6 +66,12 @@ Everyone is on one team, with one score and one pool of lives.
 
 Night Drive is co-op only: there's no competitive mode.
 
+### Computer players
+
+Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as your team-mates, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+
+- It moves to the clearest part of the road ahead, steers against the bends, and lifts off the gas only when a car ahead can't be dodged.
+
 ## Difficulty
 
 - Quota for day 1: 30 cars on Story, 36 on Normal, 45 on Arcade. It grows by about 10 every day.

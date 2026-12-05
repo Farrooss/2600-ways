@@ -1,5 +1,6 @@
 // Skyguard — shoot down incoming warheads before they reach your towns. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { Bot } from '../bots.js';
 import { clamp, dist } from '../util.js';
 
 const GROUND = 334;
@@ -182,5 +183,27 @@ export default {
   controls: 'Stick/arrows: move crosshair.  A: fire an interceptor to the crosshair.',
   turns: true, // two or more players can also take turns, one full game each
   icon: ['r......r', '.r....r.', '..r..r..', '...yy...', '..yyyy..', '...yy...', '........', 'c.cc.c.c'],
+  // Bot: pick the warhead closest to the ground that nobody is already covering, put the crosshair
+  // where it will be when the interceptor's blast opens, and fire.
+  bot(g, p, m) {
+    const sp = g.waveSpeed, base = g.bases.filter((b) => b.alive && b.ammo > 0).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
+    if (!base) return {};
+    const lead = (ms) => {
+      let t = 0.5;
+      for (let k = 0; k < 3; k++) { const x = ms.x + ms.vx * sp * t, y = ms.y + ms.vy * sp * t; t = Math.hypot(x - base.x, y - 320) / 420 + 0.3; }
+      return { x: ms.x + ms.vx * sp * t, y: Math.min(300, ms.y + ms.vy * sp * t) };
+    };
+    const covered = (pt) => g.interceptors.some((it) => Math.hypot(it.tx - pt.x, it.ty - pt.y) < 30) || g.blasts.some((b) => !b.enemy && Math.hypot(b.x - pt.x, b.y - pt.y) < 26)
+      || g.players.some((q) => q !== p && !q.out && Math.hypot(q.x - pt.x, q.y - pt.y) < Math.hypot(p.x - pt.x, p.y - pt.y) - 30);
+    // stay on one target until it's gone or covered
+    let ms = m.tgt && g.missiles.includes(m.tgt) && !covered(lead(m.tgt)) ? { ms: m.tgt, pt: lead(m.tgt) } : null;
+    if (!ms) {
+      ms = g.missiles.map((x) => ({ ms: x, pt: lead(x) })).filter((o) => !covered(o.pt)).sort((a, b) => b.ms.y - a.ms.y)[0];
+      if (!ms) return {};
+      m.tgt = ms.ms; m.off = { x: Bot.miss(m, 30), y: Bot.miss(m, 30) };
+    }
+    const tx = ms.pt.x + m.off.x, ty = ms.pt.y + m.off.y, d = Math.hypot(tx - p.x, ty - p.y);
+    return { x: Math.abs(tx - p.x) < 3 ? 0 : Math.sign(tx - p.x) * Math.min(1, Math.abs(tx - p.x) / 20), y: Math.abs(ty - p.y) < 3 ? 0 : Math.sign(ty - p.y) * Math.min(1, Math.abs(ty - p.y) / 20), a: d < 12, tap: true, holdDir: true };
+  },
   Game: Skyguard,
 };

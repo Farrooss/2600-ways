@@ -1,5 +1,6 @@
 // Floe Builder — hop across drifting ice to build an igloo before you freeze. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { Bot } from '../bots.js';
 import { mix } from '../gfx.js';
 import { clamp, wrap } from '../util.js';
 
@@ -199,5 +200,43 @@ export default {
   controls: 'Up/down: jump between rows.  Left/right: walk.  A: reverse the row you stand on (costs a block).',
   turns: true, // two or more players can also take turns, one full game each
   icon: ['........', '...cc...', '..cccc..', '.cc..cc.', '........', 'oo..oo..', '........', '..oo..oo'],
+  // Bot: hop down to each white row and back up, jumping only when the ice will be under its feet
+  // when it lands. Keeps to the middle of its floe, escapes crabs, and walks into the igloo once built.
+  bot(g, p, m) {
+    if (p.jump) return {};
+    const lands = (ri, x) => {
+      if (ri < 0) return true;
+      const row = g.rows[ri];
+      return [-9, 0, 9].every((o) => g.onFloe({ ...row, off: row.off + g.rowVel(row) * 0.4 }, x + o));
+    };
+    if (p.row < 0) {
+      if (g.blocks >= g.need) {
+        const bear = g.bear && Math.abs(g.bear.x - p.x) < 60 && Math.sign(g.bear.x - p.x) === Math.sign(540 - p.x);
+        return bear ? {} : { x: Math.abs(540 - p.x) < 4 ? 0 : Math.sign(540 - p.x) };
+      }
+      if (g.bear && Math.abs(g.bear.x - p.x) < 40) return { x: g.bear.x > p.x ? -1 : 1, y: lands(0, p.x) ? 1 : 0, tap: true };
+      if (lands(0, p.x)) return { y: 1, tap: true };
+      // walk to where a floe will be
+      const row = g.rows[0], fut = { ...row, off: row.off + g.rowVel(row) * 0.6 };
+      const mids = g.floeSpans(fut).map(([a, b]) => (a + b) / 2).filter((x) => x > 20 && x < 620 && (!g.bear || Math.abs(x - g.bear.x) > 50));
+      const tx = mids.sort((a, b) => Math.abs(a - p.x) - Math.abs(b - p.x))[0];
+      return tx == null ? {} : { x: Math.abs(tx - p.x) < 4 ? 0 : Math.sign(tx - p.x) };
+    }
+    // which way: toward the nearest white row (or home to the shore once the igloo is built)
+    let target = -1;
+    if (g.blocks < g.need) {
+      const white = [0, 1, 2, 3].filter((r) => r !== p.row && !g.rows[r].visited);
+      target = white.sort((a, b) => Math.abs(a - p.row) - Math.abs(b - p.row) || b - a)[0];
+      if (target == null) target = p.row === 3 ? 2 : p.row + 1;
+    }
+    const to = p.row + Math.sign(target - p.row);
+    const crab = g.critters.find((c) => c.kind === 'crab' && c.row === p.row && Math.abs(c.x - p.x) < 70 && Math.sign(p.x - c.x) === c.d);
+    for (const ri of crab ? [to, p.row - 1, p.row + 1] : [to]) if (ri >= -1 && ri <= 3 && ri !== p.row && lands(ri, p.x)) return ri < p.row ? { y: -1, tap: true } : { y: 1, tap: true };
+    // stay near the middle of the floe
+    const row = g.rows[p.row], span = g.floeSpans(row).find(([a, b]) => p.x > a && p.x < b);
+    if (!span) return {};
+    const mid = (span[0] + span[1]) / 2 + Bot.miss(m, 6);
+    return { x: Math.abs(mid - p.x) < 4 ? 0 : Math.sign(mid - p.x) * 0.6 };
+  },
   Game: FloeBuilder,
 };

@@ -68,6 +68,7 @@ jobs:
           node tests/mechanics.mjs http://localhost:8123/
           node tests/flow.mjs http://localhost:8123/
           node tests/modes.mjs http://localhost:8123/
+          node tests/bots.mjs http://localhost:8123/
       - name: Controller and Steam unit tests
         run: node tests/gamepads.mjs && node tests/steam.cjs
 

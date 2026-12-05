@@ -4,8 +4,8 @@ Read this first when you pick the project up. Update it at the end of every work
 
 ## State (2026-12-05)
 
-- v0.2.0 released 2026-12-05 (competitive modes, how-to docs, touch back). All 20 games play with 1–4 players in co-op at five
-  difficulties; 13 also have a competitive mode (versus or take turns).
+- v0.3.0 released 2026-12-05 (computer players, Maze Dash race kinds). All 20 games play with 1–4 players in co-op at five
+  difficulties; 13 also have a competitive mode (versus or take turns); 16 have computer players.
 - **Packages** (Build workflow): Windows installer + portable exe; macOS universal dmg + zip (ad-hoc signed);
   Linux deb, rpm, pacman, AppImage, tar.gz (x64, plus arm64 for deb/AppImage/tar.gz); Android APK;
   single-file HTML and a web zip. Files get stable names, so the README's `releases/latest/download/…` links work.
@@ -17,6 +17,26 @@ Read this first when you pick the project up. Update it at the end of every work
 - Fixed this session: player 1's blue was invisible on the blue water in Fuel River, Floe Builder and
   Crossing Rush (water is now darker); the pause screen's controls hint ran off the screen (now wrapped);
   long game descriptions overlapped the CONTROLS heading in the game list (now sized to fit).
+
+## Computer players (added 2026-12-05, v0.3.0)
+
+- `src/bots.js`: driver `makeBot(def, diff, seed)` (reaction time 0.3 s on Story to 0.06 s on Arcade,
+  random hesitations, `tap`/`holdDir` for press-per-action games) and helpers (`Bot.to/near/turn/miss/bfs`).
+  Skill per difficulty `BOT_SKILL = [0.3, 0.48, 0.66, 0.82, 0.95]`.
+- Each of 16 games has `bot(g, p, m)` in its def. The four adventure games (vine-runners, keep-of-keys,
+  keep-of-keys-2, shaft-rescue) have none: `inPlay()` in main.js leaves computer slots out of them, and
+  the info panel says "COMPUTER PLAYERS: none, people only".
+- Shell: slots `{device:'cpuN', bot:true}` after the people. Join screen right/left (or tap cards) adds/
+  removes; hub setting "Computer: N". A computer's take-turns turn starts after 1.6 s and never records a
+  best score. Standings mark "(CPU)".
+- tests/bots.mjs (in CI): every bot beats an idle player over 75 s on Normal; a person + 3 computers at
+  every difficulty; 2 computers finish every versus mode; take-turns flow; adventures leave them out.
+- Bot quality (90 s, Normal, 1 bot): all reach level/wave 2+ except Four Walls and Rink Rally (games
+  without levels). Weakest: Maze Dash versus (hunters catch them often), Four Walls with 3–4 balls.
+- Found while testing: **Four Walls co-op with 4 players ends in ~15 s even with nobody playing** (four
+  balls served at once, 7 lives). Worth a balance pass.
+- Scratch tools used for tuning (not in the repo): an eval script (bot vs idle per game) and a per-frame
+  tracer; tests/bots.mjs covers the essentials.
 
 ## Maze Dash versus rule sets (added 2026-12-05, after v0.2.0)
 
@@ -72,3 +92,6 @@ Read this first when you pick the project up. Update it at the end of every work
 - Flathub / AUR packages once the repo is public.
 - Online play is out of scope for now (local only).
 - Versus modes are balanced only by bots; playtest them with real people (especially Four Walls and Maze Dash).
+- Playtest the computer players against people at each difficulty; Story bots may still be too good in
+  some games (Apex GP, Hive Breaker) and too weak in others (Maze Dash).
+- Possibly follower bots for the adventure games (stay near the people, fight, never carry items).

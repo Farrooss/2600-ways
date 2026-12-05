@@ -66,6 +66,12 @@ Everyone is on one team, with one score and one pool of lives.
 
 Apex Grand Prix is co-op only: there's no competitive mode.
 
+### Computer players
+
+Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as your team-mates, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+
+- It keeps the gas down and picks the line through the next stretch with the fewest cars and oil slicks, inside the bridge rails.
+
 ## Difficulty
 
 - **Story, Easy:** each checkpoint adds 20 seconds instead of 14.

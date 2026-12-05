@@ -25,6 +25,7 @@ node tests/smoke.mjs      # every game with 1 and 4 players, random input, no er
 node tests/mechanics.mjs  # targeted rule checks
 node tests/flow.mjs       # real key presses through title → join → hub → mode picker → game → pause
 node tests/modes.mjs      # every game's modes; every versus game ends with 2/3/4 players; take-turns flow; touch back
+node tests/bots.mjs       # computer players: beat idle, join co-op/versus/turns, sit out the adventures
 ```
 
 ## Screenshots and GIFs (docs/media)
@@ -96,3 +97,26 @@ and its entry in `tools/gen_game_docs.py`, then generate `docs/games/<id>.md`.
   `<id>-<variant>` in `tools/howto.mjs` VERSUS; tests/modes.mjs runs every rule set.
 - **Take turns** (`turns: true`): the shell runs a normal one-player game per player in turn
   (`match.turn`, `match.results`) and shows the Turn scene in between. No game code needed.
+
+## Computer players
+
+A game gets computer players by adding `bot(g, p, m)` to its definition (next to `Game:`). It is
+called for each computer player every time that player "looks" and returns the buttons it wants:
+`{ x, y, a, b }` with x/y from -1 to 1. `g` is the running game, `p` the bot's player, `m` the bot's
+own memory (write anything there; `m.skill` is 0.3 on Story up to 0.95 on Arcade, `m.rnd()` its random
+numbers). Return `tap: true` for games that act once per press (a hop, a shot): the driver then presses
+once per look and lets go in between; add `holdDir: true` to keep steering while the buttons are up.
+
+`src/bots.js` holds the driver (`makeBot`) and helpers (`Bot.to`, `Bot.near`, `Bot.turn`, `Bot.miss`,
+`Bot.bfs`). The driver makes the bot human-like: it looks every 0.3–0.06 s depending on difficulty,
+sometimes hesitates, and aims worse on lower difficulties (`Bot.miss`). Write the bot to play well and
+let the skill value and the driver make it worse.
+
+The shell treats a slot `{ device: 'cpuN', bot: true }` as a computer player. People come first in
+`slots`, computers after. Join screen: right adds one, left removes one, tap an empty or computer card;
+the hub has a "Computer" setting. Games without `bot` (the four adventure games) are played by the
+people only (`inPlay()` in main.js). Test hook: a device name starting with `cpu` in
+`__w2600.start(id, devices, mode)` makes a computer player.
+
+Check a new bot with `tests/bots.mjs` (it must beat an idle player on Normal); trying it out by hand at
+several difficulties is still the best test.

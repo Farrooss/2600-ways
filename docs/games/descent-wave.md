@@ -77,6 +77,12 @@ Everyone is on one team, with one score and one pool of lives.
 - Highest score wins. The game ends when the drones land, or when only one player is left and is ahead. A last survivor who is behind keeps playing until they take the lead or lose their last life.
 - The top bar shows how each player is doing, in their own colour. At the end you see who won and the full standings.
 
+### Computer players
+
+Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in versus, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+
+- It dodges falling bombs, leads its shots at the lowest invaders and the saucer, and keeps some room from its team-mates.
+
 ## Difficulty
 
 - **Story, Easy:** each cannon can have two shots in the air instead of one.

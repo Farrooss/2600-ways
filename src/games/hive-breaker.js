@@ -1,5 +1,6 @@
 // Hive Breaker — chew through a living shield and blast the core with your cannon. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { Bot } from '../bots.js';
 import { clamp, wrap } from '../util.js';
 
 const TOPY = 22, FH = 338;
@@ -201,5 +202,54 @@ export default {
   controls: 'Fly in 8 directions (the screen wraps top to bottom).  A: shoot.  B with 5 energy: call the cannon; B again: fire it.  Dodge the cannon shot!',
   turns: true, // two or more players can also take turns, one full game each
   icon: ['....rrX.', '...rrrX.', '..rrrXy.', 'o.rrrXyy', '..rrrXy.', '...rrrX.', '....rrX.', '........'],
+  // Bot: chews the shield around the core's row to build energy and open a channel, keeps clear of
+  // the mine (the grey zone is safe from it), the swirl and a team-mate's cannon line, calls the
+  // cannon at 5 energy and fires it when the channel lines up with where the core will be.
+  bot(g, p, m) {
+    const s = m.skill, core = g.corePos(), out = {};
+    // where the hive (and core) will be after t seconds
+    const hiveAt = (t) => { let y = g.hiveY, d = g.hiveDir; const v = 24 + g.level * 2; for (let k = 0; k < 20; k++) { const step = Math.min(t, 0.05); t -= step; y += d * v * step; if (y > 270 || y < 110) d = -d; if (t <= 0) break; } return y; };
+    const relRows = (y, hy) => g.cells.filter((c) => Math.abs(g.cellPos(c).y + 4 - (g.hiveY - hy) - y) < 7);
+    // 1. dangers
+    const sw = g.swirl;
+    if (sw.state === 'fly') {
+      const rx = p.x - sw.x, ry = p.y - sw.y, v2 = sw.vx * sw.vx + sw.vy * sw.vy, t = (rx * sw.vx + ry * sw.vy) / v2;
+      if (t > 0 && t < 0.6 + 0.6 * s && Math.hypot(sw.x + sw.vx * t - p.x, sw.y + sw.vy * t - p.y) < 30) return { x: 0, y: p.y > sw.y + sw.vy * t ? 1 : -1 };
+    }
+    const mn = g.mine, md = Math.hypot(mn.x - p.x, mn.y - p.y);
+    const c = g.cannon;
+    if (c && c.owner !== p && !g.diff.assist && Math.abs(c.y - p.y) < 18 && p.x > c.x - 10) return { x: 0, y: p.y >= c.y ? 1 : -1 };
+    // the mine: run into the grey zone when it is on our side of us, else straight away from it
+    if (g.inZone(p) && md < 60) return { x: mn.x > p.x ? -1 : 1, y: Math.sign(p.y - mn.y) || 1 };
+    if (!g.inZone(p) && md < 40 + 40 * s) {
+      const zx = 230 - p.x;
+      if (Math.abs(zx) < 160 && Math.sign(zx) !== Math.sign(mn.x - p.x)) return { x: Math.sign(zx), y: Math.sign(p.y - mn.y) * 0.5 };
+      return { x: Math.sign(p.x - mn.x) || 1, y: Math.sign(p.y - mn.y) || 1 };
+    }
+    // 2. my cannon: hold the line where the core will be when the shot arrives, fire when clear
+    if (c && c.owner === p && !c.fired) {
+      const ty = hiveAt((core.x - 8) / 520);
+      const clear = !relRows(p.y, ty).some((cell) => g.cellPos(cell).x < core.x);
+      const dy = ty - p.y;
+      out.x = p.x < 180 || (!clear && p.face < 0) ? 1 : p.x > 200 ? -1 : 0;
+      out.y = Math.abs(dy) < 2 ? 0 : Math.max(-1, Math.min(1, dy / 8));
+      if (Math.abs(dy) < 3 + 3 * (1 - s) && clear) { out.b = true; out.tap = true; out.holdDir = true; }
+      else if (!clear && !g.inZone(p) && Math.abs(dy) < 6 && p.face > 0) out.a = true;
+      return out;
+    }
+    if (!c && g.energy >= 5 && md > 60 && (p.i === Math.min(...g.alive().map((q) => q.i)) || m.rnd() < 0.3)) return { b: true, tap: true };
+    // 3. run from the mine: into the grey zone, or away
+    // 4. chew the cell nearest the core row (front first); team-mates spread over the rows
+    const want = g.hiveY + (p.i - 1.5) * 10;
+    const cell = g.cells.map((cc) => ({ cc, q: g.cellPos(cc) })).sort((a, b) => (Math.abs(a.q.y + 4 - want) + a.q.x * 0.3) - (Math.abs(b.q.y + 4 - want) + b.q.x * 0.3))[0];
+    if (cell) {
+      const ty = cell.q.y + 4 + g.hiveDir * 6, tx = cell.q.x + 4;
+      const o = Bot.to(p, tx, ty, 2);
+      if (!g.inZone(p) && Math.abs(ty - p.y) < 4 && p.x < tx - 60) o.a = true;
+      return o;
+    }
+    // no cells left: touch the core for energy while it rests
+    return sw.state === 'core' ? Bot.to(p, core.x, core.y, 2) : Bot.to(p, 230, core.y, 4);
+  },
   Game: HiveBreaker,
 };

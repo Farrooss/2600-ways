@@ -76,6 +76,12 @@ Everyone is on one team, with one score and one pool of lives.
 
 For a contest the classic way: **each player plays a full one-player game, one after another**. Between turns the screen shows whose turn is next and the scores so far: hand over the controls and press A. When everyone has played, the highest score wins. Every turn is a normal one-player game with one-player lives, so it's fair, and a good turn can set a new best score.
 
+### Computer players
+
+Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in take turns, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+
+- It chews the shield round the core's row, runs from the mine and the swirl, calls the cannon at 5 energy and fires it when the channel lines up with where the core will be.
+
 ## Difficulty
 
 - **Story, Easy:** the cannon shot never hurts teammates.

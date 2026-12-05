@@ -1,5 +1,6 @@
 // Jungle Strike — a commando squad fights its way up through the jungle. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { Bot } from '../bots.js';
 import { clamp, circleRect } from '../util.js';
 
 const STAGE_LEN = 3200;
@@ -278,5 +279,46 @@ export default {
   blurb: 'Your squad pushes north through enemy jungle. Shoot open cages to free prisoners (each gives you a grenade), take out the bunkers, and destroy the fort gun at the end of every stage.',
   controls: 'Move in 8 directions (you aim where you move).  A: fire.  B: throw a grenade, which blows up rocks and bunkers.',
   icon: ['..r..r..', '........', '...gg...', '.gggggg.', '...XX...', '..XXXX..', '...XX...', '..X..X..'],
+  // Bot: sidesteps bullets coming its way, shoots the nearest soldier, cage or bunker (aiming by
+  // creeping toward it, since you aim where you move), lobs grenades at bunkers, rocks and the fort,
+  // and otherwise pushes north around trees.
+  bot(g, p, m) {
+    const s = m.skill;
+    // 1. bullets that will pass close in the next half second
+    let dodge = null;
+    for (const e of g.eshots) {
+      const rx = p.x - e.x, ry = p.wy - e.wy, v2 = e.vx * e.vx + e.vy * e.vy;
+      const t = (rx * e.vx + ry * e.vy) / v2;
+      if (t < 0 || t > 0.25 + 0.4 * s) continue;
+      const cx = e.x + e.vx * t - p.x, cy = e.wy + e.vy * t - p.wy;
+      if (Math.hypot(cx, cy) < 14) { const l = Math.sqrt(v2); let nx = -e.vy / l, ny = e.vx / l; if (nx * cx + ny * cy > 0) { nx = -nx; ny = -ny; } dodge = { x: nx, y: ny }; break; }
+    }
+    if (dodge && m.rnd() < 0.4 + 0.6 * s) return dodge;
+    const d = (o) => Math.hypot(o.x - p.x, o.wy - p.wy);
+    const face = (o, a) => { const k = d(o) || 1; return { x: ((o.x - p.x) / k) * 0.25, y: ((o.wy - p.wy) / k) * 0.25, a: a && Math.abs((o.x - p.x) / k - p.ax) + Math.abs((o.wy - p.wy) / k - p.ay) < 0.3 }; };
+    const e = g.enemies.filter((o) => !o.dead && d(o) < 230).sort((a, b) => d(a) - d(b))[0];
+    if (e) return d(e) < 45 ? { x: -Math.sign(e.x - p.x), y: -Math.sign(e.wy - p.wy) * 0.5 } : face(e, true);
+    const t = g.turrets.filter((o) => o.hp > 0 && d(o) < 220 && g.sy(o.wy) > 30).sort((a, b) => d(a) - d(b))[0];
+    if (t) {
+      const o = face(t, true);
+      if (p.nades > 0 && d(t) > 80 && d(t) < 130 && o.a) { o.b = true; o.tap = true; o.holdDir = true; }
+      return o;
+    }
+    const c = g.cages.filter((o) => o.hp > 0 && d(o) < 200).sort((a, b) => d(a) - d(b))[0];
+    if (c) return face(c, true);
+    const b = g.boss;
+    if (b.alive && g.sy(b.wy) > 10) {
+      const o = Math.abs(p.wy - b.wy) > 150 ? { x: Math.sign(b.x + (p.i - 1.5) * 40 - p.x) * 0.5, y: -1 } : face(b, true);
+      if (p.nades > 0 && d(b) < 120 && o.a) { o.b = true; o.tap = true; o.holdDir = true; }
+      return o;
+    }
+    // 2. push north, around whatever is in the way; keep near the team
+    const lag = g.sy(p.wy) < 170 ? 0 : -1;
+    if (!g.blocked(p.x, p.wy - 14)) return { x: Math.sin(g.t * 0.7 + p.i) * 0.3, y: lag };
+    if (!m.side || m.rnd() < 0.02) m.side = g.blocked(p.x - 20, p.wy - 14) ? 1 : g.blocked(p.x + 20, p.wy - 14) ? -1 : (m.rnd() < 0.5 ? -1 : 1);
+    const rock = g.rocks.some((k) => Math.abs(k.x + k.w / 2 - p.x) < k.w / 2 + 12 && k.wy + k.h > p.wy - 40 && k.wy < p.wy);
+    if (rock && p.nades > 1 && p.ay < -0.8) return { x: 0, y: -0.3, b: true, tap: true, holdDir: true };
+    return { x: m.side, y: -0.2 };
+  },
   Game: JungleStrike,
 };

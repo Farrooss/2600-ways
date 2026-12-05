@@ -1,5 +1,6 @@
 // Descent Wave — hold the line against a marching formation. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { Bot } from '../bots.js';
 import { clamp } from '../util.js';
 
 const SPR = [
@@ -203,5 +204,25 @@ export default {
   controls: 'Left/right: move.  A: fire.  Hide behind the bunkers; they crumble.',
   versus: 'Score battle: same formation, own lives. Highest score wins when the last ship is gone.',
   icon: ['.X....X.', '..XXXX..', '.XoXXoX.', 'XXXXXXXX', 'X.X..X.X', '........', '...XX...', '..XXXX..'],
+  // Bot: dodge falling bombs; otherwise slide under the nearest exposed drone (leading the march)
+  // and fire. Team-mates keep a little apart.
+  bot(g, p, m) {
+    const bs = (130 + g.level * 8) * g.diff.speed;
+    const threat = g.bombs.find((b) => b.y < p.y && Math.abs(b.x - p.x) < 18 && (p.y - b.y) / bs < 0.55);
+    if (threat) return { x: threat.x > p.x ? -1 : 1 };
+    const live = g.aliens.filter((a) => a.alive);
+    const front = live.filter((a) => !live.some((o) => o !== a && Math.abs(o.x - a.x) < 4 && o.y > a.y));
+    const interval = Math.max(0.03, (0.05 + 0.6 * (live.length / 55)) / (g.diff.speed * (1 + g.level * 0.08)));
+    const aimX = (a) => a.x + g.dir * (6 / interval) * ((p.y - a.y) / 420);
+    const crowd = (x) => g.players.some((q) => q !== p && !q.dead && Math.abs(q.x - x) < 40) ? 60 : 0;
+    let tgt = g.ufo && Math.abs(g.ufo.x + g.ufo.d * 90 * ((p.y - 38) / 420) - p.x) < 90 ? { x: g.ufo.x + g.ufo.d * 90 * ((p.y - 38) / 420) } : null;
+    if (!tgt) { const a = front.sort((u, v) => Math.abs(aimX(u) - p.x) + crowd(aimX(u)) - Math.abs(aimX(v) - p.x) - crowd(aimX(v)))[0]; if (a) tgt = { x: aimX(a) }; }
+    if (!tgt) return {};
+    const tx = tgt.x + Bot.miss(m, 18);
+    // don't walk into a bomb's path
+    const dir = Math.abs(tx - p.x) < 4 ? 0 : Math.sign(tx - p.x);
+    const block = g.bombs.some((b) => b.y > 220 && Math.abs(b.x - (p.x + dir * 20)) < 14);
+    return { x: block ? 0 : dir, a: Math.abs(tx - p.x) < 10, tap: true, holdDir: true };
+  },
   Game: DescentWave,
 };

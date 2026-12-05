@@ -9,6 +9,7 @@ settings, difficulty, lives, scores and themes. For buttons see the [controls gu
 - [Settings](#settings)
 - [Difficulty](#difficulty)
 - [Game modes](#game-modes): [Co-op](#co-op), [Versus](#versus), [Take turns](#take-turns)
+- [Computer players](#computer-players)
 - [Lives and respawning](#lives-and-respawning)
 - [The top bar](#the-top-bar)
 - [Pausing and game over](#pausing-and-game-over)
@@ -21,6 +22,7 @@ settings, difficulty, lives, scores and themes. For buttons see the [controls gu
 
 1. **Start the game.** On the title screen, press **A** (Space, F, Enter or a gamepad's bottom button).
 2. **Join.** Everyone who wants to play presses **A** on their own keys or controller. 1 to 4 players.
+   Short of friends? Press **right** to add a [computer player](#computer-players).
 3. **Continue.** Player 1 presses **A** again.
 4. **Pick a game** from the list and press **A**.
 5. **Choose a mode** (only with two or more players, in games that have more than co-op): **Co-op**,
@@ -35,7 +37,7 @@ settings, difficulty, lives, scores and themes. For buttons see the [controls gu
 ![The game list](media/hub.png)
 
 All 20 games are in a 5 × 4 grid. Move with the arrows or stick; the panel on the right shows the
-selected game's description, its controls, the **modes** it offers, and your **best score** at the
+selected game's description, its controls, whether it has **computer players**, the **modes** it offers, and your **best score** at the
 current difficulty. Press **A** to play. On a touchscreen, tap a game to select it and tap it again to play.
 
 The row of buttons at the top is the **settings row**: press **up** from the top row of games to reach it.
@@ -47,6 +49,7 @@ The row of buttons at the top is the **settings row**: press **up** from the top
 | Setting | What it does |
 |---|---|
 | **Players** | Back to *Who is playing?* to add or remove players. |
+| **Computer** | How many computer players join you (0 to 3, up to four players in all). Press it to add one more; past the last it goes back to none. See [Computer players](#computer-players). |
 | **Difficulty** | Story, Easy, Normal, Hard or Arcade. See [Difficulty](#difficulty). |
 | **Theme** | Changes every colour in the game. Nine themes, including a light one. See [Themes](#themes). |
 | **Glow** | Soft neon glow around players and effects. Turn it off on slow computers or if you prefer a crisper look. |
@@ -149,6 +152,35 @@ full one-player game, one after another.**
 
 Each turn is an ordinary one-player game with one-player lives, so the contest is fair, and a good turn
 can set a new best score. Pausing and choosing **Restart** replays only the current player's turn.
+
+---
+
+## Computer players
+
+No one to play with? Sixteen of the twenty games have **computer players** who play with you or
+against you, in every mode.
+
+- **Adding them.** On *Who is playing?*, press **right** to add a computer player and **left** to take
+  one away (on a touchscreen, tap an empty card to add one and tap a computer's card to remove it). In
+  the game list, the **Computer** setting does the same. Computer players fill the places after the
+  people, up to four players in all, and take the next colours: one person and one computer are P1
+  blue and P2 red.
+- **How good they are** follows the **difficulty**. On Story they are slow to react, hesitate and miss
+  a lot; on Normal they are about as good as a fair player; on Arcade they are quick and sharp, but
+  they still make the odd mistake.
+- **Co-op:** they are your team-mates. They share the score and the lives, so a careless computer
+  costs the team a life just like a person would.
+- **Versus:** they are rivals, each for themselves (or on a team in Rink Rally). One person against
+  one computer is a proper match.
+- **Take turns:** a computer's turn starts by itself after a moment (press **A** to start it at once),
+  so you can watch it play. Its score counts in the standings, but never as a best score.
+- **The four adventure games** (Vine Runners, Keep of Keys, Keep of Keys II and Shaft Rescue) have no
+  computer players: their puzzles and treasure hunts are for people. If you have added computer
+  players they sit those games out, and the game list says so.
+
+| Has computer players | No computer players |
+|---|---|
+| Fuel River, Descent Wave, Skyguard, Drift Field, Iron Yard, Fuse Catch, Four Walls, Maze Dash, Floe Builder, Jungle Strike, Apex Grand Prix, Night Drive, Crossing Rush, Volt Maze, Rink Rally, Hive Breaker | Vine Runners, Keep of Keys, Keep of Keys II, Shaft Rescue |
 
 ---
 

@@ -1,5 +1,6 @@
 // Fuel River — fly up a winding river, shoot what moves, refuel at depots. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { Bot } from '../bots.js';
 import { mix } from '../gfx.js';
 import { clamp } from '../util.js';
 
@@ -207,5 +208,42 @@ export default {
   controls: 'Left/right: steer.  Up/down: speed up / slow down (the squad votes).  A: fire.  Don\'t touch the banks.',
   turns: true, // two or more players can also take turns, one full game each
   icon: ['XX.bb.XX', 'XX.bb.XX', 'X..bb..X', 'X.bbbb.X', 'X.bbobbX', 'X.boooXX', 'X..bob.X', 'XX.bb.XX'],
+  // Bot: look ahead up the river and keep to the channel that stays open (left or right of an
+  // island). It lines up on the next enemy and shoots it, dodges what it can't shoot in time, and
+  // heads for fuel depots when the tank gets low. Steers gently, so it doesn't overshoot into a bank.
+  bot(g, p, m) {
+    const look = (dy) => g.rowAt(p.wy + dy);
+    const side = (look(110).il != null || look(0).il != null) ? (p.x < 320 ? -1 : 1) : 0;
+    const span = (from, to, pad) => {
+      let lo = -1e9, hi = 1e9;
+      for (let dy = from; dy <= to; dy += 8) {
+        const r = look(dy);
+        let a = r.l + pad, b = r.r - pad;
+        if (r.il != null) { if (side < 0) b = r.il - pad; else a = r.ir + pad; }
+        lo = Math.max(lo, a); hi = Math.min(hi, b);
+      }
+      return [lo, hi];
+    };
+    let [lo, hi] = span(0, 100, 15);
+    if (lo > hi) [lo, hi] = span(0, 40, 12);
+    if (lo > hi) { const c = (lo + hi) / 2; lo = c; hi = c; }
+    const scroll = 75 * g.diff.speed;
+    const speedOf = (e) => (e.type === 'jet' ? 180 : e.type === 'heli' ? 55 : 40) * g.diff.speed;
+    const at = (e, t) => (e.active ? e.x + e.dir * speedOf(e) * t : e.x);
+    const ahead = g.ents.filter((e) => !e.gone && e.wy > p.wy - 10 && e.wy < p.wy + 240);
+    const foes = ahead.filter((e) => e.type !== 'fuel' && e.type !== 'bridge');
+    let tx = (lo + hi) / 2 + (g.n > 1 ? (p.i - (g.n - 1) / 2) * 24 : 0);
+    const fuel = g.fuel < 0.6 && ahead.filter((e) => e.type === 'fuel' && e.wy > p.wy + 20 && e.x > lo && e.x < hi).sort((a, b) => a.wy - b.wy)[0];
+    const prey = foes.filter((e) => e.wy > p.wy + 50 && e.wy < p.wy + 200 && e.type !== 'jet').sort((a, b) => a.wy - b.wy)[0];
+    if (fuel) tx = fuel.x;
+    else if (prey) tx = at(prey, (prey.wy - p.wy) / 480);
+    // dodge whatever will reach us soon (boats and helicopters may turn back, so keep wide)
+    const threat = foes.filter((e) => e.wy < p.wy + 70 && (Math.abs(at(e, (e.wy - p.wy) / scroll) - p.x) < 30 || (e.type !== 'jet' && Math.abs(e.x - p.x) < 30)))[0];
+    if (threat) { const fx = at(threat, (threat.wy - p.wy) / scroll); tx = fx > p.x ? fx - 46 : fx + 46; if (tx < lo || tx > hi) tx = fx > p.x ? fx + 46 : fx - 46; }
+    tx = Math.max(lo, Math.min(hi, tx + Bot.miss(m, 6)));
+    const shoot = ahead.some((e) => e.type !== 'fuel' && Math.abs(at(e, (e.wy - p.wy) / 480) - p.x) < (e.type === 'bridge' ? e.w / 2 : 13));
+    const d = tx - p.x;
+    return { x: Math.abs(d) < 2 ? 0 : Math.sign(d) * Math.min(1, Math.abs(d) / 40), a: shoot };
+  },
   Game: FuelRiver,
 };

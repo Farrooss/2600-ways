@@ -160,6 +160,16 @@ are easy to understand and everyone is busy at once. For something deeper, try *
 Try **Easy** or **Story** in the settings row. They slow everything down, add lives and turn on
 assists. With more players there are also more enemies, so a group may prefer one level lower.
 
+**Can I play alone against the computer, or with it?**
+Yes, in sixteen of the twenty games. On *Who is playing?* press **right** to add a computer player (or
+use the **Computer** setting in the game list). Computers play as your team-mates in co-op and as rivals
+in versus and take turns, and they get better as you raise the difficulty. See
+[Computer players](guide.md#computer-players).
+
+**Why don't the computer players join Keep of Keys?**
+The four adventure games (Vine Runners, Keep of Keys, Keep of Keys II and Shaft Rescue) are about
+exploring and puzzles, so they have no computer players. Any you have added sit those games out.
+
 **What happens when I die?**
 You come back after a moment, blinking and safe for two seconds, as long as the team has lives left.
 When the team runs out, players who die are out for the rest of the game. See

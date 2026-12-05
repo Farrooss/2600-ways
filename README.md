@@ -37,7 +37,7 @@ system step by step, including the one-time security prompts on Windows, macOS a
 ## Play in 30 seconds
 
 1. **Install** the file for your system and open **2600 Ways**.
-2. **Join:** everyone presses **A** on their own keys or gamepad. Up to 4 players.
+2. **Join:** everyone presses **A** on their own keys or gamepad. Up to 4 players. Press **right** to add a computer player.
 3. **Pick a game** and press **A**. With two or more players, choose **Co-op**, **Versus** or **Take turns**.
    Pause any time with **Esc** or **Start** (on a touchscreen, the corners: ⏸ top right, ◀ back top left).
 
@@ -93,6 +93,10 @@ With two or more players, choosing a game asks how you want to play:
 | 🤝 **Co-op** | Everyone on the **same team**: one score, one pool of lives. More players means more enemies, so a full team gets a busier screen, not an easier one. | all 20 |
 | ⚔️ **Versus** | Everyone **at the same time, against each other**: a tank duel, last wall standing, maze races (four kinds: plain, in the dark, with walls to drop behind you, or catching runaway sparks), 2-on-2 air hockey and score battles. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field |
 | 🔁 **Take turns** | **One full game each**, handing over the controls in between. Highest score wins. | Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker |
+
+🤖 **Playing alone?** Add **computer players** (press **right** when joining) as team-mates or rivals in
+16 of the 20 games, in every mode. They get sharper as you raise the difficulty.
+[More about computer players](docs/guide.md#computer-players).
 
 <p align="center">
   <img src="docs/media/versus/rink-rally.gif" alt="Rink Rally in versus mode: two against two" width="360">

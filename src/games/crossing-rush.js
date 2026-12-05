@@ -1,5 +1,6 @@
 // Crossing Rush — hop through traffic and across a river to fill the five docks. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { Bot } from '../bots.js';
 import { mix } from '../gfx.js';
 import { clamp, wrap } from '../util.js';
 
@@ -133,5 +134,33 @@ export default {
   controls: 'Stick/arrows: one hop per press.  Each player has their own countdown clock.',
   turns: true, // two or more players can also take turns, one full game each
   icon: ['oo.oo.oo', '........', 'bbbXXXbb', 'bXXXbbbb', '........', 'rr...cc.', '...yyy..', '...o....'],
+  // Bot: hop up when the square ahead stays safe for a moment, slide sideways toward an empty dock
+  // or out of trouble, and step back when the square it stands on is about to be hit.
+  bot(g, p, m) {
+    if (p.hop > 0) return {};
+    const look = 0.15 + 0.2 * m.skill;
+    const safe = (row, x) => {
+      if (x < 12 || x > 628) return false;
+      if (row === 0) return g.docks.some((k) => Math.abs(k.x - x) < 12 && !k.full);
+      if (row > 12) return false;
+      const l = g.laneFor(row);
+      if (!l) return true;
+      const sp = g.spans(l);
+      if (l.row <= 5) return l.items.some((it, k) => { const [a, b] = sp[k]; return x > a + 8 && x < b - 8 && x + l.speed * look > 14 && x + l.speed * look < 626 && !g.sinking(l, it); });
+      return sp.every(([a, b]) => [0, look, look * 2].every((t) => x < a + l.speed * t - 14 || x > b + l.speed * t + 14));
+    };
+    const TS = 24;
+    // the dock to aim for decides which way to drift
+    const d = g.docks.filter((k) => !k.full).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
+    const side = d && Math.abs(d.x - p.x) > 10 ? Math.sign(d.x - p.x) : 0;
+    if (p.row === 1 && side && safe(1, p.x + side * TS)) return { x: side, tap: true };
+    if (safe(p.row - 1, p.x)) return { y: -1, tap: true };
+    if (!safe(p.row, p.x)) {
+      for (const [x, y] of [[side || 1, 0], [-(side || 1), 0], [0, 1]]) if (safe(p.row + y, p.x + x * TS)) return { x, y, tap: true };
+    }
+    // on a quiet road square, shuffle toward the dock column
+    if (p.row >= 6 && side && safe(p.row, p.x + side * TS) && safe(p.row - 1, p.x + side * TS) === safe(p.row - 1, p.x) && m.rnd() < 0.3) return { x: side, tap: true };
+    return {};
+  },
   Game: CrossingRush,
 };

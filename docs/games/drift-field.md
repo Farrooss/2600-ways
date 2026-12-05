@@ -80,6 +80,12 @@ Everyone is on one team, with one score and one pool of lives.
 - Each player has **their own lives**. Highest score wins, with the same last-survivor rule as Descent Wave.
 - The top bar shows how each player is doing, in their own colour. At the end you see who won and the full standings.
 
+### Computer players
+
+Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in versus, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+
+- It turns away from rocks on a collision course, brakes before it gets too fast, and shoots the nearest rock or saucer (in versus, rivals too).
+
 ## Difficulty
 
 - **Story, Easy:** hyperspace is always safe.

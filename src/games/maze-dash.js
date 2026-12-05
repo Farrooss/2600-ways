@@ -1,5 +1,6 @@
 // Maze Dash — everyone through the maze to the exit before the hunters catch you. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { Bot } from '../bots.js';
 import { makeMaze, mazeToTiles, bfsStep } from '../util.js';
 
 const TS = 16, OX = 8, OY = 23;
@@ -277,5 +278,47 @@ export default {
     { id: 'catch', name: 'Catch', line: 'No hunters. Catch the runaway sparks (+1 each); the exit opens once all are caught.' },
   ],
   icon: ['XXXXXXXX', 'X...X..X', 'X.X.X.XX', 'X.X...g.', 'X.XXXX.X', 'X.o..r.X', 'X...X..X', 'XXXXXXXX'],
+  // Bot: run the shortest way to its goal (the exit; a gem nearby in co-op; the nearest spark in
+  // Catch), keeping away from hunters: squares near a hunter count as walls while it plans.
+  // In Blockers it drops a wall when a rival is right behind it.
+  bot(g, p, m) {
+    if (p.done) return {};
+    const cx = Math.round(p.x), cy = Math.round(p.y);
+    let goal = { x: g.tw - 1, y: g.exitRow };
+    if (g.sparks.length) {
+      const sp = Bot.near(p, g.sparks.filter((k) => !k.got));
+      if (sp) goal = { x: Math.round(sp.x), y: Math.round(sp.y) };
+    } else if (!g.versus) {
+      const gem = g.gems.filter((k) => !k.got && Math.abs(k.x - p.x) + Math.abs(k.y - p.y) < 10 && g.timeLeft > 25).sort((a, b) => Math.abs(a.x - p.x) + Math.abs(a.y - p.y) - Math.abs(b.x - p.x) - Math.abs(b.y - p.y))[0];
+      if (gem) goal = gem;
+    }
+    // how many steps each square is from the nearest hunter (along the corridors)
+    const W = g.tw, hD = new Array(W * g.th).fill(1e9), q = [];
+    for (const h of g.hunters) { const k = Math.round(h.y) * W + Math.round(h.x); hD[k] = 0; q.push(k); }
+    for (let i = 0; i < q.length; i++) {
+      const k = q[i], x = k % W, y = (k - x) / W;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nk = (y + dy) * W + x + dx; if (g.open(x + dx, y + dy) && hD[nk] > hD[k] + 1) { hD[nk] = hD[k] + 1; q.push(nk); } }
+    }
+    // a square is safe if we get there well before any hunter can (hunters are slower than us)
+    const care = g.versus ? 1 : 1 + Math.round(2 * m.skill); // in a race a catch only costs time
+    const me = Bot.bfs(W, g.th, (x, y) => g.open(x, y), cx, cy);
+    const rate = (g.hunters[0] ? g.hunters[0].speed : 4) / 6.5;
+    const danger = (x, y) => hD[y * W + x] <= care + Math.min(2, me[y * W + x] * rate * 0.5);
+    let D = Bot.bfs(g.tw, g.th, (x, y) => g.open(x, y) && !danger(x, y), goal.x, goal.y);
+    if (D[cy * g.tw + cx] >= 1e9) D = Bot.bfs(g.tw, g.th, (x, y) => g.open(x, y), goal.x, goal.y);
+    const dirs = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] };
+    let best = null, bd = D[cy * g.tw + cx];
+    for (const [k, [dx, dy]] of Object.entries(dirs)) {
+      const v = D[(cy + dy) * g.tw + cx + dx];
+      if (g.open(cx + dx, cy + dy) && v < bd && !danger(cx + dx, cy + dy)) { bd = v; best = k; }
+    }
+    // nowhere good: step to the neighbour furthest from any hunter
+    if (!best && hD[cy * W + cx] <= care + 4) {
+      best = Object.keys(dirs).filter((k) => g.open(cx + dirs[k][0], cy + dirs[k][1])).sort((a, b) => hD[(cy + dirs[b][1]) * W + cx + dirs[b][0]] - hD[(cy + dirs[a][1]) * W + cx + dirs[a][0]])[0];
+    }
+    const out = best ? { x: dirs[best][0], y: dirs[best][1] } : {};
+    if (g.variant === 'blockers' && p.blocksLeft > 0 && g.players.some((q) => q !== p && !q.done && !q.dead && Math.abs(q.x - p.x) + Math.abs(q.y - p.y) < 3.2 && Math.abs(q.x - p.x) + Math.abs(q.y - p.y) > 1.6)) { out.a = true; out.tap = true; out.holdDir = true; }
+    return out;
+  },
   Game: MazeDash,
 };

@@ -1,5 +1,6 @@
 // Rink Rally — team air hockey against the machine. First to seven. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { Bot } from '../bots.js';
 import { clamp } from '../util.js';
 
 const X0 = 20, X1 = 620, Y0 = 40, Y1 = 340, MID = 320;
@@ -155,5 +156,24 @@ export default {
   controls: 'Move your striker in your half.  Hit the puck by moving into it.  A next to the puck: power shot at the goal.',
   versus: 'Left against right: P1 and P3 play left, P2 and P4 right. First to 7 goals wins.',
   icon: ['dddddddd', 'd...r..d', 'd.X.r..d', 'g...ro.g', 'g...r..g', 'd...r.rd', 'd...r..d', 'dddddddd'],
+  // Bot: on its own half, the player nearest the puck attacks (gets behind it, lined up with the
+  // goal it attacks, then pushes through with A); a team-mate guards the goal. Otherwise it waits
+  // at the centre line, level with the puck.
+  bot(g, p, m) {
+    const pk = g.puck, right = g.versus && p.team === 1;
+    const goalX = right ? 20 : 620, homeX = right ? 600 : 40, side = right ? 1 : -1;
+    const mine = right ? pk.x > 320 : pk.x < 320;
+    if (!mine) return Bot.to(p, 320 + side * 40, pk.y + Bot.miss(m, 40), 6);
+    const mates = g.players.filter((q) => q !== p && !q.dead && (!g.versus || q.team === p.team));
+    const closer = mates.some((q) => Bot.dist(q, pk) < Bot.dist(p, pk) - 20);
+    if (closer) return Bot.to(p, homeX - side * -30, Math.max(150, Math.min(230, pk.y)), 6);
+    const aimY = 190 + Bot.miss(m, 60);
+    const dx = goalX - pk.x, dy = aimY - pk.y, d = Math.hypot(dx, dy) || 1;
+    const bx = pk.x - (dx / d) * 26, by = pk.y - (dy / d) * 26;
+    const behind = right ? p.x > pk.x + 4 : p.x < pk.x - 4;
+    const lined = behind && Math.hypot(p.x - bx, p.y - by) < 12;
+    const t = lined ? { x: pk.x + (dx / d) * 10, y: pk.y + (dy / d) * 10 } : behind ? { x: bx, y: by } : { x: pk.x - (dx / d) * 40, y: pk.y + (p.y < pk.y ? -34 : 34) };
+    return { ...Bot.to(p, t.x, t.y, 3), a: Bot.dist(p, pk) < 34, tap: true, holdDir: true };
+  },
   Game: RinkRally,
 };

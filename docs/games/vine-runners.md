@@ -71,6 +71,10 @@ Everyone is on one team, with one score and one pool of lives.
 
 Vine Runners is co-op only: there's no competitive mode.
 
+### Computer players
+
+Vine Runners has no computer players: it is for people only. Computer players you have added sit this game out. See [Computer players](../guide.md#computer-players).
+
 ## Difficulty
 
 - **Story, Easy:** about 7½ and 6½ minutes on the clock.

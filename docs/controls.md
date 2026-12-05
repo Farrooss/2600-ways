@@ -21,7 +21,10 @@ touchscreen. Every player gets the same two buttons, called **A** and **B**, plu
 2. On the **Who is playing?** screen, every other player presses **A** on their own keys or
    gamepad. They become player 2 (red), 3 (green) and 4 (yellow), in the order they join.
 3. Press **B** to leave again.
-4. When everyone is in, **player 1** presses **A** once more (or Esc / Start) to continue to the game list.
+4. To add a **computer player**, press **right**; **left** takes the last one away again. On a
+   touchscreen, tap an empty card to add one and tap a computer's card to remove it. See
+   [Computer players](guide.md#computer-players).
+5. When everyone is in, **player 1** presses **A** once more (or Esc / Start) to continue to the game list.
 
 To change the players later, choose **Players** in the settings row of the game list, or press **B**
 in the game list.

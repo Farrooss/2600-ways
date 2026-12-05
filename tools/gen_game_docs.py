@@ -406,6 +406,25 @@ VARIANTS = {
     'Sparks are slower than you, but they head for the far corners: corner them in dead ends. Five mazes; most points wins.']),
  ],
 }
+# How each game's computer players play (games missing here have none). Keep in step with each game's bot().
+BOTS = {
+ 'fuel-river': 'It keeps to the middle of the channel, picks a side round islands, shoots ships and helicopters lined up ahead, and flies over fuel depots when the tank runs low (it never shoots them).',
+ 'descent-wave': 'It dodges falling bombs, leads its shots at the lowest invaders and the saucer, and keeps some room from its team-mates.',
+ 'skyguard': 'It picks the missile closest to the ground and puts the crosshair where its shot will meet it, skipping missiles a blast already covers.',
+ 'drift-field': 'It turns away from rocks on a collision course, brakes before it gets too fast, and shoots the nearest rock or saucer (in versus, rivals too).',
+ 'iron-yard': 'It finds its way round walls to the nearest enemy, turns and fires once it has a clear line, and backs out when it gets stuck.',
+ 'fuse-catch': 'It catches the lowest bomb it can reach in time, and otherwise shadows the bomber.',
+ 'four-walls': 'It works out where the next ball will cross its wall, bounces off the side walls included, and lets a ball go only when it can\'t reach it in time.',
+ 'maze-dash': 'It takes the shortest way to the exit (a gem nearby in co-op, the nearest spark in Catch), keeps its distance from hunters, and in Blockers drops a wall on a rival right behind it.',
+ 'floe-builder': 'It hops to the nearest row of white floes, waits on the shore for a floe to come, keeps clear of the bear and the crabs, and walks into the igloo once it is built.',
+ 'jungle-strike': 'It sidesteps bullets, shoots the nearest soldier, cage or bunker, throws grenades at bunkers, rocks and the fort, and pushes north.',
+ 'apex-gp': 'It keeps the gas down and picks the line through the next stretch with the fewest cars and oil slicks, inside the bridge rails.',
+ 'night-drive': 'It moves to the clearest part of the road ahead, steers against the bends, and lifts off the gas only when a car ahead can\'t be dodged.',
+ 'crossing-rush': 'It hops forward when the square ahead stays safe for a moment, slides toward an empty dock, and steps aside or back when its square is about to be hit.',
+ 'volt-maze': 'It sidesteps robot shots, fires at robots lined up with it, stuns the grinner when it comes close, and leaves by the safest door when the room is clear or time is short.',
+ 'rink-rally': 'The team-mate nearest the puck gets behind it, lined up with the goal, and shoots; the other guards the goal.',
+ 'hive-breaker': 'It chews the shield round the core\'s row, runs from the mine and the swirl, calls the cannon at 5 energy and fires it when the channel lines up with where the core will be.',
+}
 TURNS = {'fuel-river', 'skyguard', 'fuse-catch', 'floe-builder', 'crossing-rush', 'volt-maze', 'hive-breaker'}
 
 def modes_of(g):
@@ -476,6 +495,15 @@ for n, g in enumerate(G):
                  "and a good turn can set a new best score.\n")
     else:
         L.append(f"{g['title']} is co-op only: there's no competitive mode.\n")
+    L.append("### Computer players\n")
+    if g['id'] in BOTS:
+        L.append("Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. "
+                 + ("They play as team-mates in co-op and as rivals in " + ("versus" if g['id'] in VERSUS else "take turns") + ", " if g['id'] in VERSUS or g['id'] in TURNS else "They play as your team-mates, ")
+                 + "and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).\n")
+        L.append("- " + BOTS[g['id']] + "\n")
+    else:
+        L.append(f"{g['title']} has no computer players: it is for people only. Computer players you have added sit this game out. "
+                 "See [Computer players](../guide.md#computer-players).\n")
     L.append("## Difficulty\n")
     L += [f"- {x}" for x in g['diff']]
     L.append("- More players also means more enemies (about a third more per extra player) and one extra team life per player.")
@@ -502,6 +530,7 @@ I = ["# The games\n", "Twenty games for 1 to 4 people. Every game can be played 
      "| Co-op (1–4 players) | All 20 |",
      "| Versus (2–4 players, at the same time) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in G if g['id'] in VERSUS) + " |",
      "| Take turns (2–4 players, one after another) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in G if g['id'] in TURNS) + " |",
+     "| With computer players (team-mates or rivals) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in G if g['id'] in BOTS) + " |",
      ""]
 rows = [G[i:i + 2] for i in range(0, len(G), 2)]
 I.append("<table>")
@@ -509,7 +538,7 @@ for r in rows:
     I.append("<tr>")
     for g in r:
         n = order.index(g['id']) + 1
-        I.append(f"<td width=\"50%\" valign=\"top\"><a href=\"{g['id']}.md\"><img src=\"../media/games/{g['id']}.png\" alt=\"{g['title']}\"></a><br><b>{n}. <a href=\"{g['id']}.md\">{g['title']}</a></b> · <i>{g['genre']}</i><br>{g['tag']}<br><sub>Modes: {' · '.join(modes_of(g))}</sub></td>")
+        I.append(f"<td width=\"50%\" valign=\"top\"><a href=\"{g['id']}.md\"><img src=\"../media/games/{g['id']}.png\" alt=\"{g['title']}\"></a><br><b>{n}. <a href=\"{g['id']}.md\">{g['title']}</a></b> · <i>{g['genre']}</i><br>{g['tag']}<br><sub>Modes: {' · '.join(modes_of(g))}{' · computer players' if g['id'] in BOTS else ''}</sub></td>")
     I.append("</tr>")
 I.append("</table>\n")
 I.append("Back to the [main page](../../README.md) · [How to play](../guide.md) · [Controls](../controls.md) · [FAQ](../faq.md)\n")

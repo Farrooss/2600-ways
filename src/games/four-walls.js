@@ -1,5 +1,6 @@
 // Four Walls — paddles on every side, a brick fortress in the middle. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { Bot } from '../bots.js';
 import { clamp } from '../util.js';
 
 const L = 0, R = 640, T = 22, B = 360;
@@ -237,5 +238,28 @@ export default {
   controls: 'Left/right (or up/down on side walls): move paddle.  A: serve.  Where you hit the ball on the paddle sets its angle.',
   versus: 'Last wall standing: each wall has 5 shields. Every ball past your paddle breaks one.',
   icon: ['........', '.XXXXXX.', '.X....X.', '.X.yy.X.', '.X....X.', '.XXXXXX.', '....o...', '..oooo..'],
+  // Bot: guard its wall. Of the balls heading its way, meet the one that arrives first, at the
+  // point where it will cross the paddle line (bounces off the side walls included).
+  bot(g, p, m) {
+    if (g.balls.some((b) => b.held === p)) return { a: m.rnd() < 0.3, tap: true };
+    const horiz = p.side < 2, line = [346, 36, 20, 620][p.side];
+    const fold = (v, lo, hi) => { const w = hi - lo; let k = (((v - lo) % (2 * w)) + 2 * w) % (2 * w); return lo + (k > w ? 2 * w - k : k); };
+    // the next ball to reach our line that we can still get to in time (skip one that is lost anyway)
+    const coming = [];
+    for (const b of g.balls) {
+      if (b.held) continue;
+      const v = horiz ? b.vy : b.vx, d = line - (horiz ? b.y : b.x);
+      if (!v || Math.sign(v) !== Math.sign(d)) continue;
+      const t = d / v;
+      coming.push({ t, at: horiz ? fold(b.x + b.vx * t, 0, 640) : fold(b.y + b.vy * t, 22, 360) });
+    }
+    coming.sort((a, b) => a.t - b.t);
+    const reach = (c) => Math.max(0, Math.abs(c.at - p.pos) - 30) / 380 < c.t + 0.05;
+    const best = (coming.find(reach) || coming[0] || {}).at ?? null;
+    const want = best == null ? (horiz ? 320 : 191) : best + Bot.miss(m, 40);
+    const d = want - p.pos;
+    const v = Math.abs(d) < 6 ? 0 : Math.sign(d) * Math.min(1, Math.abs(d) / 24);
+    return horiz ? { x: v } : { y: v };
+  },
   Game: FourWalls,
 };

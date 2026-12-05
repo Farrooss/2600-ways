@@ -1,5 +1,6 @@
 // Apex Grand Prix — a top-down side-scrolling race through traffic, oil and bridges. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { Bot } from '../bots.js';
 import { clamp } from '../util.js';
 
 const TOPY = 64, BOTY = 336;
@@ -164,5 +165,27 @@ export default {
   blurb: 'Race flat out along a side-scrolling circuit full of slower traffic, oil slicks and narrow bridges. Reach the next checkpoint before the clock runs out. The team only finishes when the last car crosses the line.',
   controls: 'A or right: gas.  B or left: brake.  Up/down: steer.  Crashing costs time; oil spins you.',
   icon: ['........', '.oo..oo.', 'XXXXXXXX', 'XXo..XXX', 'XXXXXXXX', '.oo..oo.', '........', 'y.y.y.y.'],
+  // Bot: flat out, picking the line through the next stretch with the fewest cars and oil slicks
+  // in it (and inside the bridge rails), and braking only when every line ahead is blocked.
+  bot(g, p, m) {
+    if (p.stun > 0) return {};
+    const reach = 80 + p.v * (0.4 + 0.5 * m.skill);
+    let lo = -1e9, hi = 1e9;
+    for (let x = p.wx; x < p.wx + reach; x += 20) { const [t, b] = g.bounds(x + 14); lo = Math.max(lo, t + 16); hi = Math.min(hi, b - 16); }
+    if (lo > hi) { const [t, b] = g.bounds(p.wx + 14); lo = t + 12; hi = b - 12; }
+    const hits = [];
+    for (const c of g.traffic) {
+      const gap = c.wx - p.wx, rel = Math.max(20, p.v - c.v);
+      if (gap > -30 && gap < reach) hits.push({ y: c.y, w: 22, t: Math.max(0, gap) / rel });
+    }
+    for (const o of g.oil) { const gap = o.x - p.wx; if (gap > -20 && gap < reach) hits.push({ y: o.y, w: 18, t: Math.max(0, gap) / Math.max(40, p.v) }); }
+    const cost = (y) => hits.reduce((s, h) => s + (Math.abs(h.y - y) < h.w ? 3 / (0.3 + h.t) : 0), 0) + Math.abs(y - p.y) * 0.004;
+    let best = Math.max(lo, Math.min(hi, p.y)), bc = cost(best);
+    for (let y = lo; y <= hi; y += 6) { const c = cost(y) + (Math.abs(y - p.y) / 160); if (c < bc) { bc = c; best = y; } }
+    if (!m.ty || Math.abs(m.ty - best) > 10 || m.rnd() < 0.2) m.ty = best;
+    const dy = m.ty - p.y;
+    const blocked = hits.some((h) => h.t < 0.6 && Math.abs(h.y - p.y) < h.w) && bc > 4;
+    return { a: !blocked, b: blocked && p.v > 140, y: Math.abs(dy) < 3 ? 0 : Math.max(-1, Math.min(1, dy / 14)) };
+  },
   Game: ApexGP,
 };

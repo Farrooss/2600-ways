@@ -133,14 +133,15 @@ if (!only) {
   await step(p, 40);
   await p.screenshot({ path: media + 'title.png' });
   await press('Space', 20); // the key that leaves the title screen joins as player 1
-  for (const k of ['Enter', 'KeyU', 'Numpad0']) await press(k, 15);
+  await press('Enter', 15);
+  for (const k of ['KeyD', 'KeyD']) await press(k, 15); // P1 adds two computer players
   await step(p, 30);
   await p.screenshot({ path: media + 'join.png' });
   await press('KeyF', 20);
   for (const k of ['KeyD', 'KeyD']) await press(k, 8); // Fuel River
   await step(p, 20);
   await p.screenshot({ path: media + 'hub.png' });
-  await press('KeyF', 20); // four players: the mode picker opens
+  await press('KeyF', 20); // four players (two people, two computers): the mode picker opens
   await press('KeyF', 240); // co-op
   await press('Escape', 20);
   await press('KeyS', 10);

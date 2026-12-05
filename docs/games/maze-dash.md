@@ -104,6 +104,12 @@ There are 4 kinds of versus game, each a separate choice when you pick the game:
 - The exit is **locked** until every spark has been caught. Then the race is on: first out scores 3, second 2, third 1.
 - Sparks are slower than you, but they head for the far corners: corner them in dead ends. Five mazes; most points wins.
 
+### Computer players
+
+Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in versus, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+
+- It takes the shortest way to the exit (a gem nearby in co-op, the nearest spark in Catch), keeps its distance from hunters, and in Blockers drops a wall on a rival right behind it.
+
 ## Difficulty
 
 - **Story, Easy:** a bigger circle of light in dark mazes.
