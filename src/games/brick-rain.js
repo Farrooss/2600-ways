@@ -304,107 +304,59 @@ class BrickRain extends Game {
     const i = this.wells.indexOf(w), colW = W / this.n;
     return Math.floor(i * colW + (colW - ww - 36) / 2);
   }
-  // block shades, worked out once per palette: face, light edge, dark edge
-  shades() {
-    const P = this.pal;
-    if (this._sp === P) return this._sh;
-    const light = P.mode === 'light', hiC = light ? P.bg : P.fg, loC = light ? P.fg : P.bg;
-    const sh = {};
-    const make = (c) => ({ c, hi: mix(c, hiC, 0.45), lo: mix(c, loC, 0.45) });
-    for (const k of KINDS) sh[k] = make(P[COLOR[k]]);
-    sh[JUNK] = make(mix(P.dim, P.bg2, 0.25)); // junk rows: a neutral grey, never a player colour
-    sh.out = make(mix(P.dim, P.bg2, 0.45)); // the bricks of a player who topped out
-    this._sp = P; this._sh = sh;
-    return sh;
+  block(g, x, y, s, col, P) {
+    g.rect(x, y, s, s, col);
+    g.alpha(0.35); g.rect(x + 1, y + 1, s - 2, Math.max(1, s / 5), P.fg); g.alpha(1);
+    g.alpha(0.3); g.rect(x, y + s - 2, s, 2, P.bg); g.rect(x + s - 2, y, 2, s, P.bg); g.alpha(1);
   }
-  block(g, x, y, s, sh, junk = false) {
-    g.rect(x, y, s, s, sh.lo);
-    g.rect(x, y, s - 1, s - 1, sh.hi);
-    g.rect(x + 1, y + 1, s - 2, s - 2, sh.c);
-    if (junk) { // rivets: junk looks like stone, not like a brick
-      const r = Math.max(1, Math.floor(s / 6));
-      g.rect(x + 2, y + 2, r, r, sh.lo); g.rect(x + s - 2 - r, y + s - 2 - r, r, r, sh.lo);
-    } else if (s >= 8) {
-      g.rect(x + 2, y + 2, Math.max(2, Math.floor(s / 4)), 2, sh.hi); // a glint
-    }
-  }
-  drawShape(g, k, rot, x, y, s) {
-    const sh = this.shades()[k];
-    for (const [cx, cy] of TURNS[k][rot]) this.block(g, x + cx * s, y + cy * s, s, sh);
-  }
-  // rain falling behind the wells
-  drawRain(g) {
-    const P = this.pal, h = H - TOP;
-    g.alpha(0.5);
-    for (let i = 0; i < 36; i++) {
-      const sp = 40 + (i % 4) * 18, len = 5 + (i % 3) * 3;
-      const y = TOP + ((i * 53 + this.t * sp) % (h + len)) - len;
-      g.rect((i * 97 + 13) % W, Math.max(TOP, y), 1, len, P.line);
-    }
-    g.alpha(1);
+  drawShape(g, k, rot, x, y, s, P, col) {
+    for (const [cx, cy] of TURNS[k][rot]) this.block(g, x + cx * s, y + cy * s, s, col || P[COLOR[k]], P);
   }
   draw(g) {
-    const P = this.pal, s = this.cs, sh = this.shades();
-    this.drawRain(g);
+    const P = this.pal, s = this.cs;
     for (const w of this.wells) {
       const X = this.wellX(w), Y = this.wellY, ww = w.cols * s, wh = 20 * s;
       const solo = this.versus ? w.owners[0] : null;
-      const frameCol = solo ? (solo.out ? P.dim : solo.color) : P.line;
-      // the well: a dark shaft with a base slab
-      g.rect(X - 6, Y + wh + 2, ww + 12, 4, P.line);
-      g.rect(X - 3, Y + wh + 6, ww + 6, 2, mix(P.line, P.bg, 0.5));
+      const frameCol = solo ? solo.color : P.line;
       g.rect(X, Y, ww, wh, P.bg2);
-      g.alpha(0.35); g.rect(X, Y, ww, 4, P.bg); g.rect(X, Y, 3, wh, P.bg); g.rect(X + ww - 3, Y, 3, wh, P.bg); g.alpha(1);
-      // faint column lines help to aim, and a tick every five rows
+      // faint column lines help to aim
       g.alpha(0.25);
       for (let c = 1; c < w.cols; c++) g.rect(X + c * s, Y, 1, wh, P.line);
-      for (let r = 5; r < 20; r += 5) { g.rect(X, Y + r * s, 3, 1, P.dim); g.rect(X + ww - 3, Y + r * s, 3, 1, P.dim); }
       g.alpha(1);
-      // in co-op a marker shows where each player's bricks appear
+      // in co-op a faint tint shows where each player's bricks appear
       if (!this.versus && this.n > 1) for (const q of w.owners) {
         if (q.out) continue;
-        const lx = X + (this.laneX(q, 'T') + 1.5) * s, bob = Math.sin(this.t * 4 + q.i) * 1.5;
-        g.alpha(0.8); g.poly([lx - 5, Y - 8 + bob, lx + 5, Y - 8 + bob, lx, Y - 2 + bob], q.color); g.alpha(1);
+        const lx = X + (this.laneX(q, 'T') + 1.5) * s;
+        g.alpha(0.6); g.poly([lx - 5, Y - 7, lx + 5, Y - 7, lx, Y - 1], q.color); g.alpha(1);
       }
-      const dead = solo && solo.out;
       for (let y = HIDDEN; y < ROWS; y++) for (let x = 0; x < w.cols; x++) {
         const k = w.cells[y][x];
-        if (k) this.block(g, X + x * s, Y + (y - HIDDEN) * s, s, dead ? sh.out : sh[k], k === JUNK);
+        if (k) this.block(g, X + x * s, Y + (y - HIDDEN) * s, s, solo && solo.out ? P.dim : k === JUNK ? mix(P.dim, P.bg2, 0.25) : P[COLOR[k]], P);
       }
-      // rows melting: a bright bar that thins out
-      for (const f of w.flash) {
-        const a = f.t / 0.3, hh = Math.max(1, s * a);
-        g.alpha(0.85 * a); g.rect(X, Y + (f.y - HIDDEN + 0.5) * s - hh / 2, ww, hh, P.fg);
-        g.alpha(a); g.rect(X - 4, Y + (f.y - HIDDEN + 0.5) * s - 1, ww + 8, 2, P.fg); g.alpha(1);
-      }
-      // junk just rose: the stack shudders with a light wash over the new rows
+      for (const f of w.flash) { g.alpha(f.t / 0.3 * 0.8); g.rect(X, Y + (f.y - HIDDEN) * s, ww, s, P.fg); g.alpha(1); }
+      // junk just rose: a light wash over the bottom rows
       if (w.rise > 0) { g.alpha(w.rise); g.rect(X, Y + wh - 4 * s, ww, 4 * s, P.dim); g.alpha(1); }
       // falling bricks: where each will land, then the brick itself ringed in its player's colour
       for (const q of w.owners) {
         if (!q.piece) continue;
         const pc = q.piece, gy = this.ghostY(q);
-        for (const [cx, cy] of this.cellsOf(pc, pc.x, gy)) if (cy >= HIDDEN) {
-          g.alpha(0.12); g.rect(X + cx * s + 1, Y + (cy - HIDDEN) * s + 1, s - 2, s - 2, q.color);
-          g.alpha(0.5); g.frame(X + cx * s + 1, Y + (cy - HIDDEN) * s + 1, s - 2, s - 2, q.color, 1.5);
-        }
+        g.alpha(0.45);
+        for (const [cx, cy] of this.cellsOf(pc, pc.x, gy)) if (cy >= HIDDEN) g.frame(X + cx * s + 1, Y + (cy - HIDDEN) * s + 1, s - 2, s - 2, q.color, 1.5);
         g.alpha(1);
         for (const [cx, cy] of this.cellsOf(pc)) {
           if (cy < HIDDEN) continue;
-          this.block(g, X + cx * s, Y + (cy - HIDDEN) * s, s, sh[pc.k]);
+          this.block(g, X + cx * s, Y + (cy - HIDDEN) * s, s, P[COLOR[pc.k]], P);
         }
         g.glow(q.color, 8);
         for (const [cx, cy] of this.cellsOf(pc)) if (cy >= HIDDEN) g.frame(X + cx * s, Y + (cy - HIDDEN) * s, s, s, q.color, 1.5);
         g.noGlow();
       }
-      if (solo && !solo.out) g.glow(frameCol, 6);
       g.frame(X - 2, Y - 2, ww + 4, wh + 4, frameCol, 2);
-      g.noGlow();
       // next bricks
       if (this.versus) {
         const q = w.owners[0], nx = X + ww + 8, ns = Math.max(6, Math.floor(s * 0.6));
         g.text('NEXT', nx, Y, { size: 8, color: P.dim, bold: true });
-        g.alpha(0.6); g.frame(nx - 3, Y + 9, 4 * ns + 6, 2 * ns + 8, P.line, 1); g.alpha(1);
-        if (!q.out) this.drawShape(g, q.next, 0, nx, Y + 12, ns);
+        if (!q.out) this.drawShape(g, q.next, 0, nx, Y + 12, ns, P);
         g.text('P' + (q.i + 1), X + ww / 2, Y - 16, { size: 10, color: q.color, align: 'center', bold: true });
         g.text('LV ' + q.level, nx, Y + 50, { size: 8, color: P.cyan, bold: true });
         g.text(q.lines + ' L', nx, Y + 62, { size: 8, color: P.dim, bold: true });
@@ -417,10 +369,9 @@ class BrickRain extends Game {
         const nx = X + ww + 14;
         g.text('NEXT', nx, Y, { size: 9, color: P.dim, bold: true });
         w.owners.forEach((q, k) => {
-          const y = Y + 16 + k * 52, bx = nx + (this.n > 1 ? 16 : 0);
-          g.alpha(0.6); g.frame(bx - 4, y - 4, 44, 26, P.line, 1); g.alpha(1);
+          const y = Y + 16 + k * 52;
           if (this.n > 1) g.text('P' + (q.i + 1), nx, y, { size: 8, color: q.color, bold: true });
-          if (!q.out) this.drawShape(g, q.next, 0, bx, y, 9);
+          if (!q.out) this.drawShape(g, q.next, 0, nx + (this.n > 1 ? 16 : 0), y, 9, P);
         });
         const lx = X - 14;
         g.text('LINES', lx, Y, { size: 9, color: P.dim, bold: true, align: 'right' });

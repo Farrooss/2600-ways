@@ -176,7 +176,8 @@ dict(id='four-walls', title='Four Walls', genre='Paddle and bricks',
       'Player 1 guards the bottom, player 2 the top, player 3 the left and player 4 the right.',
       'Where the ball hits your paddle sets its angle: the edges send it off sharply.',
       'Some bricks hold a power-up that adds a second ball (**MULTI-BALL**).',
-      'Every ball that gets past a paddle costs the team one life, and that player serves again.'],
+      'Every ball that gets past a paddle costs the team one life, and that player serves again.',
+      '**With 2–4 players** each fortress starts with **one ball**. Another ball joins about every 15 seconds (sooner on harder difficulties), until there is one per player. A lost ball takes the count back down by one, so the team gets a breather. New balls wait a moment on the paddle and start a little slower.'],
  controls=[('Move paddle', 'Left / right (bottom and top walls), up / down (side walls)'), ('Serve', 'A')],
  score=[('Brick', '10 × ring × fortress number (inner rings are worth more)'), ('Gem', '2,000'), ('Fortress cleared', '1,000 × fortress number')],
  winlose='Fortresses keep coming: play for score. The game ends when the team runs out of lives. ' + LIVES,
@@ -406,6 +407,7 @@ VERSUS = {
  'brick-rain': ('A well each, side by side', [
    'The screen splits into **a well for each player**, side by side. Everybody gets the same kind of start and plays at the same time.',
    'Each well has its own level: clear 10 rows and your bricks fall faster.',
+   '**Send junk rows.** Clear 2, 3 or 4 rows at once to send 1, 2 or 4 grey junk rows to the opponent in the lead. Junk rises from the bottom of their well with one gap per row (the meter left of each well shows what is coming). Clearing rows first cancels junk on its way to you.',
    'When your bricks reach the top you are **out** and your well greys over.',
    'Highest score wins. A last player who is behind keeps playing until they take the lead or top out.']),
  'drift-field': ('Score battle with friendly fire', [

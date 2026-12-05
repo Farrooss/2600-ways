@@ -1,18 +1,22 @@
 // Vine Runners — race through jungle screens for treasure, swinging over pits. GPL-3.0-or-later.
 import { Game } from '../game.js';
 import { clamp, rng } from '../util.js';
-import { mix } from '../gfx.js';
 
 const GY = 250; // ground surface
 const SCREENS = 24;
-// Runner: H hat, F face, e eye, X body (player colour). Rows 0-4 are shared; the last three are legs.
-const HEAD = ['.HHH.', 'HHHHH', '.FFe.', 'XXXXX', '.XXX.'];
-const RUNNER = [...HEAD, '.X.X.', '.X.X.', '.X.X.'];
+const RUNNER = [
+  '.XX.',
+  '.XX.',
+  'XXXX',
+  'XXXX',
+  '.XX.',
+  '.XX.',
+  'X..X',
+];
 // run cycle (legs apart, passing, stride) and a jump pose with the legs tucked up
-const RUN = [[...HEAD, '.X.X.', 'X...X', 'X...X'], [...HEAD, '..XX.', '..X..', '..XX.'], [...HEAD, '.XX..', '.X..X', 'X....']];
-const JUMP = [...HEAD, 'XX.XX', 'X...X', '.....'];
-// hanging from the vine: arms up past the hat
-const HANG = ['X...X', 'XHHHX', 'HHHHH', '.FFe.', '.XXX.', '.XXX.', '.X.X.', '.X.X.'];
+const BODY = RUNNER.slice(0, 5);
+const RUN = [RUNNER, [...BODY, '.XX.', '.XX.'], [...BODY, 'XX..', 'X...']];
+const JUMP = [...BODY, 'X..X', '....'];
 
 class VineRunners extends Game {
   constructor(s) {
@@ -51,24 +55,7 @@ class VineRunners extends Game {
     }
     this.vine = w.kind === 'pit' ? { px: 320, py: 40, L: 165, A: 0.85, w: 2.2 } : null;
     this.crocs = w.kind === 'croc' ? [262, 320, 378].map((x, i) => ({ x, phase: i * 0.7 })) : [];
-    this.scenery(w);
     this.hazard = w.kind === 'fire' ? { x: 320, w: 18, kind: 'fire' } : w.kind === 'snake' ? { x: 340, w: 22, kind: 'snake' } : null;
-  }
-  // Background decoration for a screen (drawn only; separate random stream so rules don't change).
-  scenery(w) {
-    const sr = rng(w.seed ^ 0x5bd1e995);
-    const pit = w.kind === 'pit' ? [215, 425] : w.kind === 'croc' ? [205, 435] : null;
-    const free = (x, r) => !pit || x + r < pit[0] || x - r > pit[1];
-    const sc = { back: [], trunks: [], lianas: [], ferns: [], flies: [] };
-    for (let x = sr.int(0, 40); x < 660; x += sr.int(38, 70)) sc.back.push({ x, w: sr.int(5, 9) });
-    for (let x = sr.int(20, 60); x < 640; x += sr.int(80, 120)) {
-      const tw = sr.int(10, 16);
-      if (free(x, tw)) sc.trunks.push({ x, w: tw });
-    }
-    for (let i = 0; i < 7; i++) sc.lianas.push({ x: sr.int(10, 630), len: sr.int(18, 60), ph: sr() * 6 });
-    for (let x = sr.int(0, 30); x < 640; x += sr.int(30, 70)) if (free(x, 10)) sc.ferns.push({ x, s: sr.range(0.7, 1.2) });
-    for (let i = 0; i < 6; i++) sc.flies.push({ x: sr.int(20, 620), y: sr.int(90, 220), ph: sr() * 6 });
-    this.sc = sc;
   }
   pitRange() {
     const k = this.world[this.screen].kind;
@@ -163,205 +150,69 @@ class VineRunners extends Game {
       for (const p of this.players) if (!p.dead) { p.x = this.entryX + p.i * 14 * flip; p.y = Math.min(p.y, GY); p.vine = false; if (p.y >= GY) p.ground = true; }
     }
   }
-  // Derived colours, worked out once per palette. Hazards keep clear of every player colour in every
-  // theme (some themes repeat colours: Rose Pine cyan == green, orange == yellow).
-  colors(P) {
-    if (this._cp === P) return this._c;
-    this._cp = P;
-    this._maps = new Map();
-    const wood = mix(P.orange, P.bg2, 0.5);
-    this._c = {
-      backTrunk: mix(P.line, P.bg, 0.7), trunk: mix(P.line, P.bg, 0.3), backLeaf: mix(P.green, P.bg, 0.8),
-      leaf: mix(P.green, P.bg, 0.6), leafHi: mix(P.green, P.bg, 0.42), liana: mix(P.green, P.bg, 0.62),
-      bark: mix(P.line, P.bg, 0.65), fern: mix(P.green, P.bg2, 0.6), fly: mix(P.yellow, P.green, 0.4),
-      grass: mix(P.green, P.bg2, 0.45), dirt: mix(P.orange, P.bg2, 0.55), dirtDot: mix(P.orange, P.bg2, 0.75),
-      tar: mix(P.bg, P.purple, 0.1), tarHi: mix(P.bg, P.purple, 0.28),
-      water: mix(P.blue, P.bg, 0.6), waterHi: mix(P.blue, P.fg, 0.35), reed: mix(P.green, P.bg, 0.5),
-      croc: mix(P.green, P.bg, 0.5), crocDark: mix(P.green, P.bg, 0.7), mouth: mix(P.red, P.bg, 0.55),
-      vine: mix(mix(P.green, P.orange, 0.45), P.bg, 0.2), vineLeaf: mix(P.green, P.bg, 0.35),
-      flame: mix(P.red, P.bg2, 0.3), ember: mix(P.red, P.bg2, 0.45),
-      wood, woodDark: mix(P.orange, P.bg2, 0.75),
-      snake: mix(P.purple, P.pink, 0.3), snakeDark: mix(P.purple, P.bg, 0.5),
-    };
-    return this._c;
-  }
-  // colour map for a player's sprite (cached per colour)
-  runnerMap(P, color) {
-    let m = this._maps.get(color);
-    if (!m) { m = { X: color, F: color, H: mix(color, P.fg, 0.45), e: P.bg }; this._maps.set(color, m); }
-    return m;
-  }
   draw(g) {
-    const P = this.pal, C = this.colors(P), sc = this.sc, t = this.t;
-    // far trees and canopy
-    for (const b of sc.back) g.rect(b.x, 40, b.w, GY - 40, C.backTrunk);
-    for (let x = -10; x < 660; x += 22) g.circle(x, 74 + ((x * 7) % 9), 15, C.backLeaf);
-    // near trunks with roots and bark lines
-    for (const k of sc.trunks) {
-      const x = k.x - k.w / 2;
-      g.rect(x, 40, k.w, GY - 40, C.trunk);
-      g.poly([x - 7, GY, x, GY - 16, x + k.w, GY - 16, x + k.w + 7, GY], C.trunk);
-      for (let y = 70 + (k.x % 23); y < GY - 20; y += 34) g.rect(x + 3, y, 2, 10, C.bark);
-    }
-    // canopy: a dark leafy band with lighter clumps
-    g.rect(0, 22, 640, 26, C.leaf);
-    for (let x = 0; x < 640; x += 16) g.circle(x + 8, 48 + ((x / 16) % 3) * 2, 10, C.leaf);
-    for (let x = 4; x < 640; x += 23) g.circle(x + ((x * 13) % 11), 36 + ((x * 7) % 13), 2 + ((x * 5) % 4), C.leafHi);
-    // short hanging lianas (scenery, too high to grab)
-    for (const l of sc.lianas) {
-      const sw = Math.sin(t * 1.3 + l.ph) * 2;
-      g.line(l.x, 50, l.x + sw, 50 + l.len, C.liana, 1.5);
-      g.rect(l.x + sw - 2, 48 + l.len, 4, 3, C.leafHi);
-    }
-    // fireflies
-    for (const f of sc.flies) {
-      const a = Math.sin(t * 3 + f.ph);
-      if (a < 0) continue;
-      g.alpha(a);
-      g.rect(f.x + Math.sin(t * 0.7 + f.ph) * 12, f.y + Math.cos(t * 0.9 + f.ph) * 6, 2, 2, C.fly);
-    }
-    g.alpha(1);
-    // ground: grass edge, dirt with pebbles, rock layer below
-    g.rect(0, GY, 640, 14, C.dirt);
-    for (let x = 6; x < 640; x += 19) g.rect(x, GY + 5 + (x % 3) * 2, 3, 2, C.dirtDot);
-    g.rect(0, GY, 640, 3, C.grass);
+    const P = this.pal;
+    // canopy and trunks
+    g.rect(0, 22, 640, 30, P.green);
+    for (let x = 0; x < 640; x += 16) g.circle(x + 8, 52, 9, P.green);
+    for (let i = 0; i < 7; i++) g.rect(30 + i * 96, 52, 10, GY - 52, P.line);
+    // ground
+    g.rect(0, GY, 640, 14, P.yellow);
     g.rect(0, GY + 14, 640, 96, P.bg2);
     for (let x = 0; x < 640; x += 40) g.rect(x + 10, GY + 40, 20, 6, P.line);
-    for (let x = 30; x < 640; x += 40) g.rect(x + 4, GY + 66, 14, 5, P.line);
-    // ferns at the foot of the trees
-    for (const f of sc.ferns) {
-      const h = 10 * f.s;
-      g.poly([f.x - 8 * f.s, GY, f.x - 2, GY - h, f.x, GY], C.fern);
-      g.poly([f.x, GY, f.x + 2, GY - h * 1.2, f.x + 8 * f.s, GY], C.fern);
-    }
     const pit = this.pitRange();
     const w = this.world[this.screen];
     if (pit) {
-      const pw = pit[1] - pit[0];
-      if (w.kind === 'croc') {
-        g.rect(pit[0], GY, pw, 30, C.water);
-        for (let x = pit[0]; x < pit[1] - 8; x += 12) g.rect(x + ((t * 20) % 12) * 0.6, GY + 5 + ((x / 12) % 2) * 6, 6, 1, C.waterHi);
-        // reeds at the banks
-        for (const rx of [pit[0] + 3, pit[0] + 8, pit[1] - 5, pit[1] - 10]) g.line(rx, GY + 4, rx + Math.sin(t * 2 + rx) * 1.5, GY - 9, C.reed, 1.5);
-      } else {
-        g.rect(pit[0], GY, pw, 30, C.tar);
-        g.rect(pit[0], GY + 4, pw, 1, C.tarHi);
-        for (let i = 0; i < 5; i++) {
-          const ph = (t * 0.6 + i * 0.37) % 1;
-          g.ring(pit[0] + 20 + i * ((pw - 40) / 4), GY + 6 - ph * 2, 1 + ph * 3, C.tarHi, 1);
-        }
-      }
-      g.rect(pit[0] - 2, GY, 2, 30, P.line);
-      g.rect(pit[1], GY, 2, 30, P.line);
+      const water = w.kind === 'croc';
+      g.rect(pit[0], GY, pit[1] - pit[0], 30, water ? P.blue : P.bg);
+      if (water) for (let x = pit[0]; x < pit[1]; x += 12) g.rect(x + ((this.t * 20) % 12), GY + 4, 6, 2, P.cyan);
     }
     for (const c of this.crocs) {
-      const open = this.crocOpen(c), x = c.x;
-      // lower jaw / back at water level, head pointing right
-      g.rect(x - 14, GY - 2, 28, 7, C.croc);
-      g.rect(x - 14, GY + 3, 28, 2, C.crocDark);
-      for (let k = 0; k < 3; k++) g.rect(x - 12 + k * 6, GY - 4, 3, 2, C.crocDark);
-      if (open) {
-        g.poly([x - 6, GY - 2, x + 14, GY - 2, x + 14, GY - 4], C.mouth);
-        g.poly([x - 10, GY - 2, x - 4, GY - 12, x + 14, GY - 18, x + 14, GY - 14, x - 2, GY - 4], C.croc);
-        for (let k = 0; k < 3; k++) {
-          g.poly([x + 2 + k * 4, GY - 6 - k * 1.5, x + 4 + k * 4, GY - 3 - k * 1.5, x + 5 + k * 4, GY - 7 - k * 1.5], P.fg);
-          g.poly([x + 2 + k * 4, GY - 2, x + 3.5 + k * 4, GY - 5, x + 5 + k * 4, GY - 2], P.fg);
-        }
-        g.rect(x - 6, GY - 13, 4, 3, C.croc);
-        g.rect(x - 5, GY - 12, 2, 2, P.fg);
-      } else {
-        g.rect(x - 8, GY - 5, 5, 3, C.croc);
-        g.rect(x - 7, GY - 5, 2, 2, P.fg);
-        g.rect(x + 11, GY - 3, 2, 1, C.crocDark);
-      }
+      const open = this.crocOpen(c);
+      g.rect(c.x - 14, GY - 2, 28, 8, P.green);
+      if (open) { g.poly([c.x - 14, GY - 2, c.x + 14, GY - 2, c.x + 14, GY - 16], P.green); g.rect(c.x - 6, GY - 12, 2, 2, P.fg); }
+      else g.rect(c.x - 8, GY - 4, 2, 2, P.fg);
     }
     if (this.vine) {
-      const v = this.vine, tip = this.vineTip();
-      g.line(v.px, v.py, tip.x, tip.y, C.vine, 3);
-      for (let i = 1; i < 8; i++) {
-        const k = i / 8, lx = v.px + (tip.x - v.px) * k, ly = v.py + (tip.y - v.py) * k, s = i % 2 ? 1 : -1;
-        g.poly([lx, ly, lx + s * 6, ly - 2, lx + s * 4, ly + 3], C.vineLeaf);
-      }
-      g.circle(tip.x, tip.y, 3, C.vine);
+      const t = this.vineTip();
+      g.line(this.vine.px, this.vine.py, t.x, t.y, P.green, 2);
     }
     if (this.hazard) {
       const h = this.hazard;
       if (h.kind === 'fire') {
-        // crossed logs under a flickering fire
-        g.poly([h.x - 11, GY, h.x - 9, GY - 4, h.x + 11, GY - 1, h.x + 10, GY + 2], C.wood);
-        g.poly([h.x + 11, GY, h.x + 9, GY - 4, h.x - 11, GY - 1, h.x - 10, GY + 2], C.woodDark);
         g.glow(P.orange, 12);
-        for (let i = 0; i < 4; i++) {
-          const fx = h.x - 8 + i * 5.3, fh = 16 + Math.sin(t * 14 + i * 1.7) * 5 + (i === 1 || i === 2 ? 7 : 0);
-          g.poly([fx - 4, GY - 2, fx + Math.sin(t * 9 + i) * 2, GY - 2 - fh, fx + 4, GY - 2], i % 2 ? C.flame : C.ember);
-        }
+        for (let i = 0; i < 3; i++) g.poly([h.x - 9 + i * 6, GY, h.x - 6 + i * 6, GY - 14 - Math.sin(this.t * 14 + i) * 4, h.x - 3 + i * 6, GY], i === 1 ? P.yellow : P.orange);
         g.noGlow();
-        g.poly([h.x - 4, GY - 2, h.x + Math.sin(t * 11) * 1.5, GY - 13 - Math.sin(t * 13) * 3, h.x + 4, GY - 2], P.fg);
-        for (let i = 0; i < 3; i++) {
-          const ph = (t * 0.9 + i / 3) % 1;
-          g.alpha(1 - ph);
-          g.rect(h.x - 4 + i * 4 + Math.sin(t * 5 + i) * 3, GY - 16 - ph * 24, 2, 2, C.flame);
-        }
-        g.alpha(1);
       } else {
-        // coiled snake with a swaying head and flicking tongue
-        const x = h.x, sway = Math.sin(t * 6) * 2;
-        g.rect(x - 11, GY - 5, 22, 5, C.snake);
-        g.rect(x - 8, GY - 9, 14, 4, C.snake);
-        for (let k = 0; k < 4; k++) g.rect(x - 9 + k * 5, GY - 4, 2, 2, C.snakeDark);
-        g.rect(x - 5, GY - 8, 2, 2, C.snakeDark);
-        g.rect(x + 5 + sway, GY - 15, 4, 8, C.snake);
-        g.rect(x + 5 + sway, GY - 16, 7, 4, C.snake);
-        g.rect(x + 9 + sway, GY - 15, 1, 1, P.fg);
-        if (Math.floor(t * 5) % 3 === 0) g.rect(x + 12 + sway, GY - 14, 3, 1, P.pink);
+        g.rect(h.x - 11, GY - 5, 22, 5, P.red);
+        g.rect(h.x + 6 + Math.sin(this.t * 6) * 2, GY - 12, 5, 8, P.red);
       }
     }
     for (const L of this.logs) {
-      const a = -L.x / 7;
-      g.circle(L.x, GY - 7, 7, C.woodDark);
-      g.circle(L.x, GY - 7, 5.5, C.wood);
-      g.ring(L.x, GY - 7, 3, C.woodDark, 1);
-      g.line(L.x, GY - 7, L.x + Math.cos(a) * 5, GY - 7 + Math.sin(a) * 5, C.woodDark, 1);
+      g.circle(L.x, GY - 7, 7, P.orange);
+      g.ring(L.x, GY - 7, 3, P.bg2, 1);
     }
     const tr = w.treasure;
     if (tr && !tr.got) {
-      const by = GY - Math.abs(Math.sin(t * 2.5)) * 2;
       g.glow(P.yellow, 10);
-      if (tr.kind === 'bar') {
-        g.poly([tr.x - 8, by, tr.x - 6, by - 8, tr.x + 6, by - 8, tr.x + 8, by], P.yellow);
-        g.noGlow();
-        g.rect(tr.x - 5, by - 7, 8, 2, P.fg);
-      } else if (tr.kind === 'gem') {
-        g.poly([tr.x, by - 16, tr.x + 7, by - 8, tr.x, by, tr.x - 7, by - 8], P.cyan);
-        g.noGlow();
-        g.poly([tr.x, by - 16, tr.x + 7, by - 8, tr.x, by - 8], P.fg);
-      } else {
-        g.ring(tr.x, by - 8, 6, P.yellow, 3);
-        g.noGlow();
-        g.rect(tr.x - 2, by - 17, 4, 3, P.cyan);
-      }
-      // twinkle
-      const tw = (t * 1.5) % 1;
-      if (tw < 0.3) {
-        const s = 4 * Math.sin((tw / 0.3) * Math.PI);
-        g.line(tr.x + 6 - s, by - 14, tr.x + 6 + s, by - 14, P.fg, 1);
-        g.line(tr.x + 6, by - 14 - s, tr.x + 6, by - 14 + s, P.fg, 1);
-      }
+      if (tr.kind === 'bar') g.rect(tr.x - 8, GY - 8, 16, 8, P.yellow);
+      else if (tr.kind === 'gem') g.poly([tr.x, GY - 16, tr.x + 7, GY - 8, tr.x, GY, tr.x - 7, GY - 8], P.cyan);
+      else g.ring(tr.x, GY - 8, 6, P.yellow, 3);
+      g.noGlow();
     }
     for (const p of this.players) {
       if (this.hidden(p)) continue;
       g.glow(p.color, 6);
       const moving = p.ground && Math.abs(p.vx) > 1;
-      const spr = p.vine ? HANG : !p.ground ? JUMP : moving ? RUN[Math.floor(this.t * 10) % RUN.length] : RUNNER;
-      g.sprite(spr, p.x, p.y - (p.vine ? 6 : 12), 3, this.runnerMap(P, p.color), { flip: p.face < 0 });
+      const spr = p.vine || !p.ground ? JUMP : moving ? RUN[Math.floor(this.t * 10) % RUN.length] : RUNNER;
+      g.sprite(spr, p.x, p.y - 11, 3, { X: p.color }, { flip: p.face < 0 });
     }
     g.noGlow();
     // mini map of treasure screens
-    g.rect(320 - SCREENS * 5 - 3, 341, SCREENS * 10 + 4, 14, P.bg);
     for (let i = 0; i < SCREENS; i++) {
       const x = 320 - SCREENS * 5 + i * 10;
-      const tt = this.world[i].treasure;
-      g.rect(x, 344, 8, 8, i === this.screen ? P.fg : tt && !tt.got ? P.yellow : P.line);
+      const t = this.world[i].treasure;
+      g.rect(x, 344, 8, 8, i === this.screen ? P.fg : t && !t.got ? P.yellow : P.line);
     }
   }
 }

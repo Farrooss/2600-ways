@@ -31,6 +31,7 @@ Break every brick of the fortress, then hit the **gem** at its heart.
 - Where the ball hits your paddle sets its angle: the edges send it off sharply.
 - Some bricks hold a power-up that adds a second ball (**MULTI-BALL**).
 - Every ball that gets past a paddle costs the team one life, and that player serves again.
+- **With 2–4 players** each fortress starts with **one ball**. Another ball joins about every 15 seconds (sooner on harder difficulties), until there is one per player. A lost ball takes the count back down by one, so the team gets a breather. New balls wait a moment on the paddle and start a little slower.
 
 ## Controls
 

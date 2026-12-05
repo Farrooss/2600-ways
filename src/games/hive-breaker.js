@@ -2,7 +2,6 @@
 import { Game } from '../game.js';
 import { Bot } from '../bots.js';
 import { clamp, wrap } from '../util.js';
-import { mix } from '../gfx.js';
 
 const TOPY = 22, FH = 338;
 const CS = 8, CC = 8, CR = 22;
@@ -12,11 +11,6 @@ class HiveBreaker extends Game {
   constructor(s) {
     super(s);
     this.levelLabel = 'HIVE';
-    // backdrop stars (own little generator, so the game's random sequence is untouched)
-    let h = 12345;
-    const rnd = () => ((h = (h * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
-    this.stars = [];
-    for (let i = 0; i < 70; i++) this.stars.push({ x: rnd() * 640, y: TOPY + rnd() * FH, v: i % 3 === 0 ? 14 : 5, s: i % 3 === 0 ? 2 : 1 });
     this.newHive(1);
   }
   newHive(w) {
@@ -152,120 +146,49 @@ class HiveBreaker extends Game {
     this.say(msg, 1.5);
     this.newHive(this.level + 1);
   }
-  // Colours worked out once per palette. The hive, core, swirl, mine and cannon use pink, purple
-  // and fg shades: in every theme they differ from all four player colours.
-  colors() {
-    const P = this.pal;
-    if (this._cP === P) return this._c;
-    const cellA = P.purple, cellB = mix(P.purple, P.pink, 0.5);
-    this._c = {
-      star: P.dim, zone: mix(P.bg, P.purple, 0.3), zoneEdge: mix(P.purple, P.fg, 0.3), zoneBand: [P.purple, P.dim, P.pink, mix(P.purple, P.fg, 0.4)],
-      cells: [cellA, cellB], hot: [mix(cellA, P.fg, 0.45), mix(cellB, P.fg, 0.45)], nuc: [mix(cellA, P.bg, 0.45), mix(cellB, P.bg, 0.45)],
-      core: mix(P.pink, P.fg, 0.35), coreIn: mix(P.pink, P.bg, 0.3),
-      bolt: mix(P.fg, P.pink, 0.4),
-      ship: this.players.map((p) => ({ hi: mix(p.color, P.fg, 0.6), flame: mix(p.color, P.fg, 0.35) })),
-    };
-    this._cP = P;
-    return this._c;
-  }
   draw(g) {
-    const P = this.pal, C = this.colors(), t = this.t;
-    // drifting stars, two depths
-    for (const st of this.stars) {
-      const x = ((st.x - t * st.v) % 640 + 640) % 640;
-      g.alpha(st.s > 1 ? 0.7 : 0.45);
-      g.rect(x, st.y, st.s, st.s, C.star);
-    }
-    // neutral zone: a soft band with slow rolling light and dashed edges
-    g.alpha(0.55); g.rect(NZ0, TOPY, NZ1 - NZ0, FH, C.zone);
+    const P = this.pal;
+    // neutral zone shimmer
     for (let y = TOPY; y < 360; y += 6) {
-      const k = Math.floor(t * 20 + y * 0.35) % 4, a = 0.12 + 0.1 * Math.sin(t * 3 + y * 0.05);
-      g.alpha(a);
-      g.rect(NZ0, y, NZ1 - NZ0, 5, C.zoneBand[k]);
+      const k = Math.floor(this.t * 30 + y * 7) % 5;
+      g.alpha(0.35);
+      g.rect(NZ0, y, NZ1 - NZ0, 6, [P.purple, P.blue, P.cyan, P.pink, P.green][k]);
     }
-    g.alpha(0.8);
-    for (let y = TOPY + ((t * 20) % 12); y < 360; y += 12) { g.rect(NZ0, y, 2, 6, C.zoneEdge); g.rect(NZ1 - 2, y, 2, 6, C.zoneEdge); }
     g.alpha(1);
-    // the living shield: cells with a dark nucleus and a pulse that runs down the rows
-    const wave = Math.floor(t * 10);
     for (const c of this.cells) {
-      const pos = this.cellPos(c), k = (c.r + c.c) % 2;
-      g.rect(pos.x, pos.y, CS - 1, CS - 1, (c.r + c.c * 2 + wave) % 14 === 0 ? C.hot[k] : C.cells[k]);
-      g.rect(pos.x + 2, pos.y + 2, 3, 3, C.nuc[k]);
+      const pos = this.cellPos(c);
+      g.rect(pos.x, pos.y, CS - 1, CS - 1, (c.r + c.c) % 2 ? P.orange : P.red);
     }
     const core = this.corePos();
     const s = this.swirl;
-    // the core: a throbbing eye that watches the nearest player
-    if (s.state === 'core') {
-      const r = 9 + Math.sin(t * 6) * 1;
-      g.glow(C.core, 12);
-      g.circle(core.x, core.y, r, C.core);
-      g.noGlow();
-      g.ring(core.x, core.y, r + 3, C.core, 1);
-      let tx = 0, ty = 0, bd = 1e9;
-      for (const p of this.players) { if (p.dead) continue; const d = Math.hypot(p.x - core.x, p.y - core.y); if (d < bd) { bd = d; tx = (p.x - core.x) / d; ty = (p.y - core.y) / d; } }
-      g.circle(core.x + tx * 3, core.y + ty * 3, 4, C.coreIn);
-      g.circle(core.x + tx * 4, core.y + ty * 4, 1.5, P.bg);
-    }
+    if (s.state === 'core') { g.glow(P.yellow, 10); g.rect(core.x - 9, core.y - 9, 18, 18, P.yellow); }
     const drawSwirl = (x, y) => {
       g.glow(P.pink, 14);
       for (let k = 0; k < 4; k++) {
-        const a = t * 14 + (k * Math.PI) / 2;
+        const a = this.t * 14 + (k * Math.PI) / 2;
         g.line(x, y, x + Math.cos(a) * 12, y + Math.sin(a) * 12, P.pink, 3);
-        g.line(x + Math.cos(a) * 12, y + Math.sin(a) * 12, x + Math.cos(a + 0.6) * 14, y + Math.sin(a + 0.6) * 14, P.pink, 2);
       }
-      g.noGlow();
-      g.circle(x, y, 3, P.fg);
     };
-    if (s.state === 'spin') { g.ring(core.x, core.y, 16 + Math.sin(t * 20) * 2, C.core, 1); drawSwirl(core.x, core.y); }
-    if (s.state === 'fly') {
-      g.alpha(0.25); g.circle(s.x - s.vx * 0.04, s.y - s.vy * 0.04, 8, P.pink); g.alpha(1);
-      drawSwirl(s.x, s.y);
-    }
-    // the mine: a spinning spiked star, blinking pink and white
-    {
-      const m = this.mine, a = t * 6, col = Math.floor(t * 8) % 2 ? P.pink : P.fg;
-      g.glow(P.pink, 8);
-      const pts = this._mp || (this._mp = new Array(16));
-      for (let k = 0; k < 8; k++) { const rr = k % 2 ? 2.5 : 6.5, q = a + (k * Math.PI) / 4; pts[k * 2] = m.x + Math.cos(q) * rr; pts[k * 2 + 1] = m.y + Math.sin(q) * rr; }
-      g.poly(pts, col);
-      g.noGlow();
-      g.rect(m.x - 1, m.y - 1, 2, 2, P.bg);
-    }
-    // the cannon: a white gun on the left edge with its owner's stripe; its shot is a hot bolt
+    if (s.state === 'spin') drawSwirl(core.x, core.y);
+    if (s.state === 'fly') drawSwirl(s.x, s.y);
+    g.noGlow();
+    // mine
+    g.glow(P.red, 8);
+    g.rect(this.mine.x - 3, this.mine.y - 3, 6, 6, Math.floor(this.t * 8) % 2 ? P.red : P.fg);
+    g.noGlow();
     const c = this.cannon;
     if (c) {
-      if (!c.fired) {
-        g.glow(P.fg, 8);
-        g.rect(2, c.y - 8, 14, 16, P.fg); g.rect(16, c.y - 3, 8, 6, P.fg);
-        g.noGlow();
-        g.rect(4, c.y - 2, 10, 4, c.owner.color);
-        g.alpha(0.3 + 0.2 * Math.sin(t * 10));
-        g.rect(26, c.y - 0.5, 614, 1, C.bolt);
-        g.alpha(1);
-      } else {
-        g.alpha(0.35); g.rect(c.x - 40, c.y - 2, 32, 4, C.bolt); g.alpha(1);
-        g.glow(C.bolt, 12);
-        g.rect(c.x - 8, c.y - 4, 16, 8, C.bolt);
-        g.noGlow();
-        g.rect(c.x - 4, c.y - 2, 10, 4, P.fg);
-      }
+      g.glow(P.yellow, 10);
+      if (!c.fired) { g.rect(2, c.y - 8, 14, 16, P.yellow); g.rect(16, c.y - 3, 8, 6, P.yellow); }
+      else g.rect(c.x - 8, c.y - 4, 16, 8, P.yellow);
+      g.noGlow();
     }
-    for (const sh of this.shots) {
-      g.alpha(0.4); g.rect(sh.x - sh.vx * 0.02, sh.y - 0.5, sh.vx * 0.02, 1, sh.owner.color); g.alpha(1);
-      g.rect(sh.x - 2, sh.y - 1, 4, 2, sh.owner.color);
-    }
-    // players: winged darts with a cockpit and a flickering engine
+    for (const sh of this.shots) g.rect(sh.x - 2, sh.y - 1, 4, 2, sh.owner.color);
     for (const p of this.players) {
       if (this.hidden(p)) continue;
-      const f = Math.floor(t * 16) % 2, d = p.face, sc = C.ship[p.i];
-      g.alpha(0.8);
-      g.poly([p.x - d * 3, p.y - 2, p.x - d * (7 + (f ? 5 : 2)), p.y, p.x - d * 3, p.y + 2], sc.flame);
-      g.alpha(1);
+      const f = Math.floor(this.t * 16) % 2;
       g.glow(p.color, 8);
-      g.poly([p.x + d * 9, p.y, p.x - d * 6, p.y - (f ? 9 : 4), p.x - d * 2, p.y, p.x - d * 6, p.y + (f ? 9 : 4)], p.color);
-      g.noGlow();
-      g.rect(p.x + d * 2 - 1, p.y - 1, 3, 2, sc.hi);
+      g.poly([p.x + p.face * 9, p.y, p.x - p.face * 6, p.y - (f ? 9 : 4), p.x - p.face * 2, p.y, p.x - p.face * 6, p.y + (f ? 9 : 4)], p.color);
     }
     g.noGlow();
   }

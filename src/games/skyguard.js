@@ -2,7 +2,6 @@
 import { Game } from '../game.js';
 import { Bot } from '../bots.js';
 import { clamp, dist } from '../util.js';
-import { mix } from '../gfx.js';
 
 const GROUND = 334;
 
@@ -23,12 +22,6 @@ class Skyguard extends Game {
     this.interceptors = [];
     this.blasts = [];
     this.bonusAt = 10000;
-    // scenery (fixed): stars and a far ridge
-    this.stars = [];
-    for (let i = 0; i < 40; i++) this.stars.push({ x: this.r() * 640, y: 26 + this.r() * 220, k: this.r() * 6 });
-    this.ridge = [0, GROUND];
-    for (let x = 0; x <= 640; x += 32) this.ridge.push(x, GROUND - 18 - this.r() * 26);
-    this.ridge.push(640, GROUND);
     this.newWave(1);
   }
   spawn(p) { p.x = this.spread(p.i, 160, 480); p.y = 170; }
@@ -101,7 +94,7 @@ class Skyguard extends Game {
         if (!m.dead && dist(m.x, m.y, b.x, b.y) < b.r) {
           m.dead = true;
           this.add(25);
-          this.blasts.push({ x: m.x, y: m.y, r: 0, t: 0.2, color: this.pal.mode === 'light' ? this.pal.orange : mix(this.pal.orange, this.pal.fg, 0.45) });
+          this.blasts.push({ x: m.x, y: m.y, r: 0, t: 0.2, color: this.pal.yellow });
         }
       }
     }
@@ -140,91 +133,44 @@ class Skyguard extends Game {
     this.sfx('laser');
   }
   draw(g) {
-    const P = this.pal, t = this.t, light = P.mode === 'light';
-    // Enemy warheads use a pink/purple mix: it differs from every player colour in every theme.
-    const foe = mix(P.pink, P.purple, 0.5);
-    // sky: faint stars, a glow over the horizon and a far ridge
-    if (!light) {
-      for (const st of this.stars) {
-        g.alpha(0.25 + 0.25 * Math.sin(t * 1.5 + st.k));
-        g.rect(st.x, st.y, 1.5, 1.5, P.fg);
-      }
-    }
-    g.alpha(0.25);
-    for (let k = 0; k < 4; k++) g.rect(0, GROUND - 90 + k * 22, 640, 90 - k * 22, P.bg2);
-    g.alpha(1);
-    g.poly(this.ridge, mix(P.bg2, P.line, 0.5));
+    const P = this.pal;
     g.rect(0, GROUND, 640, 26, P.bg2);
-    g.rect(0, GROUND, 640, 2, P.line);
-    for (let x = 6; x < 640; x += 22) g.rect(x, GROUND + 4 + (x % 3) * 5, 6, 1, P.line);
-    const town = P.cyan, lit = mix(P.cyan, P.fg, 0.65), dark = mix(P.cyan, P.bg, 0.5);
+    g.rect(0, GROUND, 640, 2, P.yellow);
     for (const c of this.cities) {
-      const x = c.x;
       if (c.alive) {
-        g.rect(x - 9, GROUND - 10, 6, 10, dark);
-        g.rect(x - 4, GROUND - 17, 6, 17, town);
-        g.rect(x + 3, GROUND - 12, 6, 12, town);
-        g.rect(x - 2, GROUND - 20, 2, 3, town);
-        for (let k = 0; k < 3; k++) {
-          if ((Math.floor(t * 0.7 + x + k) % 4) !== 0) g.rect(x - 3, GROUND - 15 + k * 4, 1.5, 2, lit);
-          if ((Math.floor(t * 0.5 + x * 3 + k) % 5) !== 0) g.rect(x - 0.5, GROUND - 15 + k * 4, 1.5, 2, lit);
-        }
-        g.rect(x + 5, GROUND - 9, 2, 2, lit); g.rect(x + 5, GROUND - 5, 2, 2, lit);
-      } else {
-        g.poly([x - 10, GROUND, x - 7, GROUND - 4, x - 3, GROUND - 2, x + 1, GROUND - 6, x + 5, GROUND - 3, x + 10, GROUND], P.dim);
-        if (Math.floor(t * 4 + x) % 3 === 0) { g.alpha(0.4); g.rect(x - 1, GROUND - 12 - ((t * 10 + x) % 8), 2, 2, P.dim); g.alpha(1); } // smoke
-      }
+        g.rect(c.x - 9, GROUND - 8, 18, 8, P.cyan);
+        g.rect(c.x - 6, GROUND - 13, 4, 5, P.cyan);
+        g.rect(c.x + 1, GROUND - 16, 4, 8, P.cyan);
+      } else g.rect(c.x - 9, GROUND - 3, 18, 3, P.dim);
     }
     this.bases.forEach((b, i) => {
-      const p = i < this.n ? this.players[i] : null;
-      const col = p ? p.color : P.fg;
+      const col = i < this.n ? this.players[i].color : P.fg;
       if (b.alive) {
-        // the barrel follows its player's crosshair
-        const ax = p && !p.out ? p.x : b.x, ay = p && !p.out ? p.y : GROUND - 60;
-        const a = Math.atan2(ay - (GROUND - 12), ax - b.x);
-        g.line(b.x, GROUND - 12, b.x + Math.cos(a) * 12, GROUND - 12 + Math.sin(a) * 12, mix(col, P.fg, 0.4), 3);
-        g.circle(b.x, GROUND - 11, 6, col);
-        g.poly([b.x - 16, GROUND, b.x - 8, GROUND - 10, b.x + 8, GROUND - 10, b.x + 16, GROUND], col);
-        g.rect(b.x - 8, GROUND - 10, 16, 1, mix(col, P.fg, 0.4));
+        g.poly([b.x - 16, GROUND, b.x - 8, GROUND - 14, b.x + 8, GROUND - 14, b.x + 16, GROUND], col);
         for (let k = 0; k < b.ammo; k++) g.rect(b.x - 14 + (k % 8) * 3.6, GROUND + 6 + Math.floor(k / 8) * 4, 2, 3, P.fg);
-      } else {
-        g.poly([b.x - 16, GROUND, b.x - 10, GROUND - 4, b.x - 2, GROUND - 2, b.x + 6, GROUND - 5, b.x + 16, GROUND], P.dim);
-      }
+      } else g.rect(b.x - 16, GROUND - 3, 32, 3, P.dim);
     });
     for (const m of this.missiles) {
-      g.alpha(0.35); g.line(m.x0, m.y0, m.x, m.y, foe, 3); g.alpha(1);
-      g.line(m.x0, m.y0, m.x, m.y, foe, 1);
-      g.glow(foe, 8);
-      g.poly([m.x + m.vx * 4, m.y + m.vy * 4, m.x - m.vy * 2.5, m.y + m.vx * 2.5, m.x - m.vx * 2, m.y - m.vy * 2, m.x + m.vy * 2.5, m.y - m.vx * 2.5], P.fg);
+      g.line(m.x0, m.y0, m.x, m.y, P.red, 1);
+      g.glow(P.red, 6);
+      g.rect(m.x - 1.5, m.y - 1.5, 3, 3, P.fg);
       g.noGlow();
     }
     for (const it of this.interceptors) {
       g.line(it.sx, it.sy, it.x, it.y, it.color, 1);
-      g.rect(it.x - 1.5, it.y - 1.5, 3, 3, P.fg);
-      g.line(it.tx - 3, it.ty - 3, it.tx + 3, it.ty + 3, it.color, 1.5);
-      g.line(it.tx - 3, it.ty + 3, it.tx + 3, it.ty - 3, it.color, 1.5);
+      g.rect(it.tx - 2, it.ty - 2, 4, 4, it.color);
     }
     for (const b of this.blasts) {
-      if (b.r <= 0) continue;
-      const c = b.enemy ? foe : b.color || P.orange;
-      g.alpha(0.4); g.circle(b.x, b.y, b.r, c); g.alpha(1);
-      g.glow(c, 12);
-      g.ring(b.x, b.y, b.r, c, 2);
-      g.noGlow();
-      g.alpha(Math.floor(b.t * 20) % 2 ? 0.9 : 0.5);
-      g.circle(b.x, b.y, b.r * 0.45, mix(c, light ? P.bg : P.fg, 0.6));
-      g.alpha(1);
+      g.glow(b.color || P.orange, 12);
+      g.circle(b.x, b.y, b.r, Math.floor(b.t * 20) % 2 ? (b.color || P.orange) : P.fg);
     }
+    g.noGlow();
     for (const p of this.players) {
       if (p.out) continue;
-      const x = p.x, y = p.y;
-      for (let k = 0; k < 2; k++) {
-        const c = k ? p.color : P.bg, w = k ? 2 : 4; // a dark edge keeps it readable over blasts
-        g.line(x - 9, y, x - 3, y, c, w); g.line(x + 3, y, x + 9, y, c, w);
-        g.line(x, y - 9, x, y - 3, c, w); g.line(x, y + 3, x, y + 9, c, w);
-      }
-      g.alpha(0.45); g.ring(x, y, 6, p.color, 1); g.alpha(1);
-      g.rect(x - 1, y - 1, 2, 2, p.color);
+      g.line(p.x - 8, p.y, p.x - 3, p.y, p.color, 2);
+      g.line(p.x + 3, p.y, p.x + 8, p.y, p.color, 2);
+      g.line(p.x, p.y - 8, p.x, p.y - 3, p.color, 2);
+      g.line(p.x, p.y + 3, p.x, p.y + 8, p.color, 2);
     }
   }
 }

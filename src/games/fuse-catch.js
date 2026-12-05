@@ -1,7 +1,6 @@
 // Fuse Catch — catch the falling bombs before they hit the ground. GPL-3.0-or-later.
 import { Game } from '../game.js';
 import { Bot } from '../bots.js';
-import { mix } from '../gfx.js';
 import { clamp } from '../util.js';
 
 const BW = 44, BH = 10, GAP = 15;
@@ -14,8 +13,6 @@ class FuseCatch extends Game {
     this.lives = 3 + Math.floor(this.diff.lives / 3) + (this.n - 1);
     this.bomber = { x: 320, tx: 320, speed: 120 };
     this.bombs = [];
-    this.fx = []; // catch rings and blast flashes (drawing only)
-    this.dropK = 0; // time since the last drop, for the bomber's throw pose
     this.players.forEach((p) => this.spawn(p));
     this.startWave(1);
   }
@@ -37,9 +34,6 @@ class FuseCatch extends Game {
       p.x = clamp(p.x + p.input.x * 380 * dt, BW / 2, 640 - BW / 2);
     }
     const b = this.bomber;
-    for (const f of this.fx) f.t += dt;
-    this.fx = this.fx.filter((f) => f.t < f.life);
-    this.dropK += dt;
     if (this.pauseT > 0) { this.pauseT -= dt; return; }
     if (Math.abs(b.tx - b.x) < 4 || this.r() < 0.01) b.tx = 40 + this.r() * 560;
     b.x += Math.sign(b.tx - b.x) * Math.min(Math.abs(b.tx - b.x), b.speed * dt);
@@ -48,7 +42,6 @@ class FuseCatch extends Game {
       if (this.dropT <= 0) {
         this.bombs.push({ x: b.x, y: 66, wob: this.r() * 6 });
         this.toDrop--;
-        this.dropK = 0;
         this.dropT = this.rate * (0.6 + this.r() * 0.8);
         this.sfx('tick');
       }
@@ -68,8 +61,7 @@ class FuseCatch extends Game {
             bm.caught = true;
             this.add(this.level);
             this.sfx('pick', 1 + (this.level % 6) * 0.08);
-            this.burst(bm.x, by, p.color, 6, 60);
-            this.fx.push({ x: bm.x, y: by, t: 0, life: 0.3, r: 18, color: p.color });
+            this.burst(bm.x, by, this.pal.cyan, 5, 60);
           }
         }
         if (bm.caught) break;
@@ -79,10 +71,7 @@ class FuseCatch extends Game {
     if (this.bombs.some((bm) => bm.y > 350)) this.miss();
   }
   miss() {
-    for (const bm of this.bombs) {
-      this.burst(bm.x, Math.min(bm.y, 345), this.pal.orange, 10);
-      this.fx.push({ x: bm.x, y: Math.min(bm.y, 345), t: 0, life: 0.5, r: 40, color: this.pal.orange, blast: true });
-    }
+    for (const bm of this.bombs) this.burst(bm.x, Math.min(bm.y, 345), this.pal.orange, 10);
     this.bombs = [];
     this.sfx('boom');
     this.shake = 0.4;
@@ -91,131 +80,44 @@ class FuseCatch extends Game {
     this.pauseT = 1.4;
     this.startWave(Math.max(1, this.level - 1));
   }
-  // Palette-derived colours, worked out once per palette.
-  colors() {
-    const P = this.pal;
-    if (this._c && this._c.P === P) return this._c;
-    // seeded-free layout for the skyline so the game's own random numbers stay untouched
-    const town = [];
-    let x = -10, k = 7;
-    const h = () => { k = (k * 1103515245 + 12345) & 0x7fffffff; return k / 0x7fffffff; };
-    while (x < 650) {
-      const w = 34 + Math.floor(h() * 40), top = 190 + Math.floor(h() * 110);
-      const lit = [];
-      for (let wy = top + 8; wy < 340; wy += 14) for (let wx = x + 6; wx < x + w - 8; wx += 10) if (h() < 0.22) lit.push(wx, wy);
-      town.push({ x, w, top, lit, ant: h() < 0.3 });
-      x += w + 2 + Math.floor(h() * 10);
-    }
-    const stars = [];
-    for (let i = 0; i < 40; i++) stars.push(Math.floor(h() * 640), 80 + Math.floor(h() * 140), h());
-    this._c = {
-      P, town, stars,
-      town1: mix(P.bg, P.bg2, 0.55), town2: mix(P.bg, P.bg2, 0.3), win: mix(P.bg2, P.yellow, 0.22),
-      roof: P.bg2, brick: mix(P.bg2, P.line, 0.6), mortar: mix(P.bg2, P.bg, 0.5),
-      bomb: mix(P.dim, P.bg, 0.15), bombHi: mix(P.dim, P.fg, 0.6), spark: P.fg,
-      hat: mix(P.purple, P.bg, 0.25), knit1: mix(P.purple, P.bg2, 0.55), knit2: P.dim,
-      ground: P.line, street: mix(P.line, P.dim, 0.5), shadow: P.bg,
-    };
-    return this._c;
-  }
   draw(g) {
-    const P = this.pal, C = this.colors();
-    // night sky, stars and a sleeping town behind the play area
-    for (let i = 0; i < C.stars.length; i += 3) {
-      g.alpha(0.25 + 0.35 * Math.abs(Math.sin(this.t * 0.8 + C.stars[i + 2] * 9)));
-      g.rect(C.stars[i], C.stars[i + 1], 1.5, 1.5, P.dim);
-    }
-    g.alpha(1);
-    for (const b of C.town) {
-      g.rect(b.x, b.top, b.w, 350 - b.top, C.town1);
-      g.rect(b.x, b.top, b.w, 3, C.town2);
-      if (b.ant) g.rect(b.x + b.w / 2, b.top - 12, 1.5, 12, C.town1);
-      for (let i = 0; i < b.lit.length; i += 2) g.rect(b.lit[i], b.lit[i + 1], 4, 6, C.win);
-    }
-    // rooftop the bomber paces along: a brick parapet
-    g.rect(0, 22, 640, 50, C.roof);
-    g.rect(28, 30, 22, 30, C.brick); g.rect(25, 28, 28, 4, C.mortar);
-    g.rect(596, 36, 18, 24, C.brick); g.rect(593, 34, 24, 4, C.mortar);
-    g.rect(0, 60, 640, 14, C.brick);
-    for (let r = 0; r < 2; r++) {
-      g.rect(0, 60 + r * 7, 640, 1, C.mortar);
-      for (let x = (r ? 10 : 0); x < 640; x += 20) g.rect(x, 60 + r * 7, 1, 7, C.mortar);
-    }
+    const P = this.pal;
+    g.rect(0, 22, 640, 50, P.bg2);
     g.rect(0, 72, 640, 2, P.line);
-    // bomber: steps while walking, arms up just after a throw
+    // bomber
     const b = this.bomber;
-    const walking = Math.abs(b.tx - b.x) > 4 && !(this.pauseT > 0);
-    const step = walking && Math.floor(this.t * 10) % 2;
-    const throwing = this.dropK < 0.18;
-    const rows = throwing ? BOMBER_UP : step ? BOMBER_B : BOMBER_A;
-    g.sprite(rows, b.x, 46 - (step ? 1 : 0), 3, { H: C.hat, F: P.fg, e: P.bg, m: P.bg, t: P.fg, S: C.knit1, s: C.knit2, A: P.fg, L: P.dim });
-    // bombs, with a shadow on the street and a fuse that burns down as they fall
+    const bob = Math.abs(b.tx - b.x) > 4 && Math.floor(this.t * 12) % 2 ? -2 : 0;
+    g.sprite(BOMBER, b.x, 50 + bob, 3, { X: P.fg, o: P.bg, r: P.red });
+    // bombs
     for (const bm of this.bombs) {
-      const sw = 4 + (bm.y / 350) * 10;
-      g.alpha(0.25 + 0.35 * (bm.y / 350)); g.rect(bm.x - sw / 2, 349, sw, 2, C.shadow); g.alpha(1);
-      const sway = Math.sin(this.t * 6 + bm.wob) * 0.25;
-      g.circle(bm.x, bm.y, 6, C.bomb);
-      g.ring(bm.x, bm.y, 6, C.bombHi, 1);
-      g.circle(bm.x - 2, bm.y - 2, 1.6, C.bombHi);
-      g.rect(bm.x - 2, bm.y - 8, 4, 3, C.bombHi);
-      const fl = 2 + 5 * Math.max(0, 1 - (bm.y - 66) / 284);
-      const fx = bm.x + Math.sin(sway) * fl, fy = bm.y - 8 - Math.cos(sway) * fl;
-      g.line(bm.x, bm.y - 8, fx, fy, P.dim, 1.5);
+      g.circle(bm.x, bm.y, 6, P.fg);
       g.glow(P.orange, 10);
-      g.circle(fx, fy, Math.floor(this.t * 20 + bm.wob) % 2 ? 2.2 : 1.4, C.spark);
+      g.rect(bm.x - 1, bm.y - 11, 2, 5, Math.floor(this.t * 20) % 2 ? P.yellow : P.orange);
       g.noGlow();
     }
-    // buckets: tied together with rope, rim and band in the player's colour
+    // buckets
     for (const p of this.players) {
       if (p.out) continue;
       const n = this.stack(p);
-      const dark = mix(p.color, P.bg, 0.45), rim = mix(p.color, P.fg, 0.4);
-      for (let k = 0; k < n - 1; k++) {
-        const y = p.y + k * GAP;
-        g.rect(p.x - BW / 2 + 7, y + BH, 1.5, GAP - BH, dark);
-        g.rect(p.x + BW / 2 - 8.5, y + BH, 1.5, GAP - BH, dark);
-      }
       g.glow(p.color, 8);
       for (let k = 0; k < n; k++) {
         const y = p.y + k * GAP;
         g.poly([p.x - BW / 2, y, p.x + BW / 2, y, p.x + BW / 2 - 5, y + BH, p.x - BW / 2 + 5, y + BH], p.color);
       }
       g.noGlow();
-      for (let k = 0; k < n; k++) {
-        const y = p.y + k * GAP;
-        g.rect(p.x - BW / 2, y, BW, 2, rim);
-        g.rect(p.x - BW / 2 + 4, y + 5, BW - 8, 1.5, dark);
-        g.rect(p.x - BW / 2 + 9, y + 2, 1.5, BH - 3, dark);
-        g.rect(p.x + BW / 2 - 10.5, y + 2, 1.5, BH - 3, dark);
-      }
     }
-    // catch rings and blast flashes
-    for (const f of this.fx) {
-      const k = f.t / f.life;
-      g.alpha(1 - k);
-      if (f.blast) { g.glow(f.color, 14); g.circle(f.x, f.y, f.r * k * 0.6, mix(f.color, P.fg, 0.3)); g.noGlow(); }
-      g.ring(f.x, f.y, 4 + f.r * k, f.color, f.blast ? 3 : 1.5);
-    }
-    g.alpha(1);
-    // the street
-    g.rect(0, 350, 640, 10, C.ground);
-    for (let x = 8; x < 640; x += 32) g.rect(x, 354, 14, 1.5, C.street);
+    g.rect(0, 350, 640, 10, P.line);
   }
 }
 
-// The rooftop bomber: a grinning figure in a wide hat and a striped jumper.
-const BOMBER_TOP = [
-  '....HHH....',
-  '...HHHHH...',
-  '.HHHHHHHHH.',
-  '...FFFFF...',
-  '...FeFeF...',
-  '...mtmtm...',
-  '....FFF....',
+const BOMBER = [
+  '..XXXXX..',
+  '.XXXXXXX.',
+  'XXoXXXoXX',
+  'XXXXXXXXX',
+  '.XXrrrXX.',
+  '..XXXXX..',
 ];
-const BOMBER_A = [...BOMBER_TOP, '.A.SSSSS.A.', '.A.sssss.A.', '...SSSSS...', '...L...L...'];
-const BOMBER_B = [...BOMBER_TOP, '.A.SSSSS.A.', '.A.sssss.A.', '...SSSSS...', '....L.L....'];
-const BOMBER_UP = [...BOMBER_TOP.slice(0, 6), 'A...FFF...A', '.A.SSSSS.A.', '...sssss...', '...SSSSS...', '...L...L...'];
 
 export default {
   id: 'fuse-catch',
