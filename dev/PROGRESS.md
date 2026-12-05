@@ -35,8 +35,8 @@ Read this first when you pick the project up. Update it at the end of every work
   WebKitGTK/GStreamer 1.20 (Ubuntu 22.04) looks for plugins in Ubuntu's folder, finds no audio sink on
   Arch/SteamOS and the games are silent. System GStreamer plugins don't load into the bundled 1.20.
 - Tested: starts on Omarchy (AppImage and tar.gz); on a Steam Machine with a Steam Controller in Desktop
-  Mode and through Steam (gamepad works well). Still to check: sound on SteamOS with the 0c2810b build, Game Mode,
-  Windows/macOS web views, gamepads in WebKitGTK.
+  Mode and through Steam (gamepad works well). **Sound confirmed working** by the owner on the Steam Machine
+  with the GStreamer AppImage (0c2810b, 2026-12-06). Still to check: Game Mode, Windows/macOS web views.
 - **Idea: slim SteamOS-only AppImage (3–4 MB)** using libraries SteamOS already has. First check on SteamOS:
   `pacman -Q qt6-base qt6-webengine qt6-webchannel webkit2gtk-4.1`. If webkit2gtk-4.1 is there, a slim
   Tauri AppImage is simplest; if only qt6-webengine, a small C++ Qt shell (Chromium engine, same
@@ -216,7 +216,8 @@ Read this first when you pick the project up. Update it at the end of every work
   three `ANDROID_*` secrets (dev/RELEASING.md).
 - macOS build is ad-hoc signed only (Gatekeeper warns on first open). Windows build is unsigned (SmartScreen warns).
 - Tauri builds not yet tried on real machines: Windows, macOS, arm64 Linux, the pacman package, SteamOS
-  Game Mode; and listen for sound on SteamOS with the GStreamer AppImage (dev/TAURI.md "Tested so far").
+  Game Mode (dev/TAURI.md "Tested so far"). Done: the AppImage with bundled GStreamer has sound on SteamOS
+  (owner checked on a Steam Machine, 2026-12-06).
 - Social preview image: upload docs/media/social-preview.png in Settings → General → Social preview.
 - Difficulty is tuned only by automated bots. It still needs real playtests, with 1 and with 4 players.
 - **Gamepad can't reach the Quit ✕ button** in the top-left of the hub header (found 2026-12-05 with a

@@ -55,7 +55,7 @@ The Build workflow's `sizes` job compares every package with the latest release 
 - Linux x64 (Omarchy/Arch): AppImage and tar.gz start; the AppImage's audio errors are gone with
   GStreamer bundled.
 - A Steam Machine with SteamOS: Desktop Mode and through Steam with a Steam Controller (worked well);
-  the first AppImage was silent (fixed by bundling GStreamer; still needs a listening test).
+  the first AppImage was silent; with GStreamer bundled the owner confirmed sound works (2026-12-06).
 - Not yet on real machines: Windows, macOS, arm64 Linux, SteamOS Game Mode, the pacman package.
 - Saved settings and best scores live in the web view's storage, which is in a different place than
   Electron's, so players upgrading from v0.5.0 or older start with default settings and no best scores.
