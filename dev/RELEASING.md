@@ -11,6 +11,11 @@ Either way builds every package, tests, and publishes a GitHub release with all 
 The version shown on the title screen and in the packages comes from the tag, so `package.json`
 doesn't need to be bumped by hand. The release text comes from `.github/release-notes.md`.
 
+**Release notes:** before each release, rewrite `.github/release-notes.md` with only what's new in
+*that* release, for players. No download table, install steps or developer section (the README and
+docs/install.md cover those, and GitHub lists the files), and nothing already announced in an earlier
+release.
+
 ## Android signing key (do once)
 
 Without it, each build is signed with a different throwaway debug key, so players must uninstall
