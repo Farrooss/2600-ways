@@ -164,13 +164,26 @@ class FuelRiver extends Game {
     const foe = mix(P.pink, P.purple, 0.5);
     g.rect(0, 22, 640, 338, land);
     const first = Math.floor(this.scroll / RH);
+    // banks first, then water and islands on top, so rows don't leave seams
+    for (let i = first; i < first + 46; i++) {
+      const row = this.rows[i];
+      if (row) g.rect(row.l - 3, this.sy(i * RH) - RH, row.r - row.l + 6, RH + 0.5, shore);
+    }
     for (let i = first; i < first + 46; i++) {
       const row = this.rows[i];
       if (!row) continue;
       const y = this.sy(i * RH) - RH;
-      g.rect(row.l - 3, y, row.r - row.l + 6, RH + 0.5, shore);
       g.rect(row.l, y, row.r - row.l, RH + 0.5, water);
-      if (row.il != null) { g.rect(row.il, y, row.ir - row.il, RH + 0.5, shore); g.rect(row.il + 3, y, row.ir - row.il - 6, RH + 0.5, land); }
+    }
+    for (let i = first; i < first + 46; i++) {
+      const row = this.rows[i];
+      if (row && row.il != null) g.rect(row.il, this.sy(i * RH) - RH, row.ir - row.il, RH + 0.5, shore);
+    }
+    for (let i = first; i < first + 46; i++) {
+      const row = this.rows[i];
+      if (!row) continue;
+      const y = this.sy(i * RH) - RH;
+      if (row.il != null) g.rect(row.il + 3, y, row.ir - row.il - 6, RH + 0.5, land);
       // ripples drift with the current; fixed in the world so they scroll with it
       const h = hash(i);
       if (h < 0.45) {
@@ -183,6 +196,7 @@ class FuelRiver extends Game {
       const row = this.rows[i];
       if (!row || i % 2) continue;
       const y = this.sy(i * RH) - RH / 2, h = hash(i + 999);
+      if (y < 28) continue;
       if (row.l > 40) this.tree(g, 8 + h * (row.l - 40), y, h, tree, land);
       if (row.r < 600) this.tree(g, row.r + 18 + ((h * 3.7) % 1) * (622 - row.r - 18), y, h, tree, land);
       if (row.il != null && row.ir - row.il > 40 && h < 0.6) this.tree(g, row.il + 18 + ((h * 5.1) % 1) * (row.ir - row.il - 36), y, h, tree, land);
@@ -237,7 +251,7 @@ class FuelRiver extends Game {
       const tilt = p.input.x, x = p.x, y = p.y;
       const pts = [x, y - 10, x + 3, y - 2, x + 11 - tilt * 3, y + 2, x + 3, y + 3, x + 5, y + 8, x - 5, y + 8, x - 3, y + 3, x - 11 - tilt * 3, y + 2, x - 3, y - 2];
       // shadow on the water below and to the right
-      g.alpha(0.35); g.save(); g.translate(7, 9); g.poly(pts, P.bg); g.restore(); g.alpha(1);
+      g.alpha(light ? 0.18 : 0.35); g.save(); g.translate(7, 9); g.poly(pts, light ? P.fg : P.bg); g.restore(); g.alpha(1);
       // engine flame, longer when speeding up
       const fl = 3 + Math.max(0, -p.input.y) * 4 + (Math.floor(t * 30) % 2) * 2;
       g.poly([x - 2, y + 8, x + 2, y + 8, x, y + 8 + fl], mix(p.color, P.fg, 0.5));

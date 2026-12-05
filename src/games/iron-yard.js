@@ -173,7 +173,10 @@ class IronYard extends Game {
     this._c = {
       P, foe, foeArmour: mix(foe, P.fg, 0.4),
       plate: mix(P.bg, P.line, light ? 0.45 : 0.3), rivet: mix(P.bg, P.line, light ? 0.8 : 0.6),
-      wall: P.line, wallHi: mix(P.line, P.fg, 0.25), wallLo: mix(P.line, P.bg, 0.5), bolt: mix(P.line, P.fg, 0.45),
+      // 'shade' darkens and 'shine' lightens in both dark and light themes
+      shade: light ? P.fg : P.bg, shine: light ? P.bg : P.fg, sh: light ? 0.6 : 1,
+      wall: P.line, wallHi: mix(P.line, light ? P.bg : P.fg, 0.25), wallLo: mix(P.line, light ? P.fg : P.bg, light ? 0.3 : 0.5),
+      bolt: mix(P.line, P.fg, light ? 0.3 : 0.45),
       tint: {},
     };
     return this._c;
@@ -184,8 +187,8 @@ class IronYard extends Game {
     return c.tint[k] || (c.tint[k] = mix(col, to, t));
   }
   drawTank(g, t, col, foe) {
-    const P = this.pal;
-    const dark = this.tint(col, P.bg, 0.55), lug = this.tint(col, P.bg, 0.8), hi = this.tint(col, P.fg, 0.3);
+    const P = this.pal, C = this.cols();
+    const dark = this.tint(col, C.shade, 0.55 * C.sh), lug = this.tint(col, C.shade, 0.8 * C.sh), hi = this.tint(col, C.shine, 0.3);
     g.save();
     g.translate(t.x, t.y);
     g.rotate(t.a);
@@ -200,7 +203,7 @@ class IronYard extends Game {
       g.poly([-9, -6, 6, -6, 10, 0, 6, 6, -9, 6], col);
       g.noGlow();
       g.poly([-9, 2, 8, 2, 6, 6, -9, 6], dark);
-      if (t.hp > 1) { g.rect(-10, -7, 15, 2, this.cols().foeArmour); g.rect(-10, 5, 15, 2, this.cols().foeArmour); }
+      if (t.hp > 1) { g.rect(-10, -7, 15, 2, C.foeArmour); g.rect(-10, 5, 15, 2, C.foeArmour); }
       g.rect(2, -3.5, 12, 2, col); g.rect(2, 1.5, 12, 2, col);
       g.poly([-5, -4, 1, -4, 4, 0, 1, 4, -5, 4], hi);
       g.rect(-7, -1, 3, 2, dark);
@@ -208,7 +211,7 @@ class IronYard extends Game {
       // player: square hull, round turret, single long barrel
       g.rect(-9, -6, 18, 12, col);
       g.noGlow();
-      g.rect(-9, 2, 18, 4, this.tint(col, P.bg, 0.25));
+      g.rect(-9, 2, 18, 4, this.tint(col, C.shade, 0.25 * C.sh));
       g.rect(6, -6, 3, 12, hi);
       g.rect(2, -1.5, 12, 3, col);
       g.rect(12, -2.5, 3, 5, hi);

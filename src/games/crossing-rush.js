@@ -87,45 +87,126 @@ class CrossingRush extends Game {
     }
     this.extra = 'TIME ' + this.players.filter((p) => !p.dead).map((p) => Math.ceil(p.clock)).join('/');
   }
-  draw(g) {
+  // Palette-derived colours, worked out once per palette.
+  colors() {
     const P = this.pal;
-    g.rect(0, rowY(0), 640, TS, P.green);
+    if (this._c && this._c.P === P) return this._c;
+    const deep = P.mode === 'light' ? P.fg : P.bg; // logs stay dark wood in a light theme too
+    this._c = {
+      P,
+      hedge: mix(P.green, P.bg, 0.5), bush: mix(P.green, P.bg, 0.35), pocket: P.bg, pocketRim: mix(P.green, P.bg, 0.7),
+      water: mix(P.blue, P.bg, 0.7), wave: mix(P.blue, P.fg, 0.35),
+      log: mix(P.orange, deep, 0.5), bark: mix(P.orange, deep, 0.72), logEnd: mix(P.orange, P.fg, 0.25),
+      raft: mix(P.fg, P.bg, 0.3), raftGap: mix(P.fg, P.bg, 0.6), sunk: mix(P.fg, P.blue, 0.5),
+      walk: mix(P.purple, P.bg, 0.55), tile: mix(P.purple, P.bg, 0.72), curb: mix(P.purple, P.fg, 0.2),
+      road: P.bg2, dash: P.dim, edge: mix(P.fg, P.bg2, 0.55),
+      car: mix(P.purple, P.bg2, 0.3), car2: mix(P.pink, P.bg, 0.4), fast: mix(P.pink, P.bg2, 0.3),
+      cab: mix(P.pink, P.fg, 0.2), trailer: mix(P.purple, P.bg, 0.4), glass: mix(P.fg, P.bg2, 0.45),
+      lamp: mix(P.yellow, P.fg, 0.5), wheel: P.bg,
+    };
+    return this._c;
+  }
+  draw(g) {
+    const P = this.pal, C = this.colors();
+    // docks in a hedge
+    const y0 = rowY(0);
+    g.rect(0, y0, 640, TS, C.hedge);
+    for (let x = 8; x < 640; x += 16) g.circle(x, y0 + 4 + (x % 32 ? 2 : 0), 7, C.bush);
     for (const d of this.docks) {
-      g.rect(d.x - 16, rowY(0) + 2, 32, TS - 2, P.bg);
-      if (d.full) { g.glow(d.full, 8); g.rect(d.x - 7, rowY(0) + 7, 14, 12, d.full); g.noGlow(); }
+      g.rect(d.x - 17, y0 + 1, 34, TS - 1, C.pocketRim);
+      g.rect(d.x - 16, y0 + 2, 32, TS - 2, C.pocket);
+      if (d.full) { g.glow(d.full, 8); g.sprite(FROG_SIT, d.x, y0 + 13, 3, { X: d.full, o: P.fg }); g.noGlow(); }
     }
-    g.rect(0, rowY(1), 640, TS * 5, mix(P.blue, P.bg, 0.6)); // dark water keeps every player colour visible
-    g.rect(0, rowY(6), 640, TS, P.purple);
-    g.rect(0, rowY(7), 640, TS * 5, P.bg2);
-    for (let r = 8; r < 12; r++) for (let x = 0; x < 640; x += 40) g.rect(x, rowY(r) - 1, 20, 2, P.dim);
-    g.rect(0, rowY(12), 640, TS, P.purple);
+    // river with drifting ripples
+    g.rect(0, rowY(1), 640, TS * 5, C.water); // dark water keeps every player colour visible
+    g.alpha(0.35);
+    for (let r = 1; r <= 5; r++) {
+      const l = this.laneFor(r), off = wrap(this.t * l.speed * 0.5, 80);
+      for (let x = -80; x < 640; x += 80) {
+        g.rect(x + off + (r % 2) * 40, rowY(r) + 5, 12, 1.5, C.wave);
+        g.rect(x + off + 30 + (r % 2) * 40, rowY(r) + 18, 8, 1.5, C.wave);
+      }
+    }
+    g.alpha(1);
+    // pavements: the middle strip and the start
+    for (const r of [6, 12]) {
+      const y = rowY(r);
+      g.rect(0, y, 640, TS, C.walk);
+      g.rect(0, y + TS / 2, 640, 1, C.tile);
+      for (let x = 0; x < 640; x += 32) g.rect(x + (r === 6 ? 0 : 16), y, 1, TS, C.tile);
+      g.rect(0, r === 6 ? y + TS - 2 : y, 640, 2, C.curb);
+    }
+    // road
+    g.rect(0, rowY(7), 640, TS * 5, C.road);
+    for (let r = 8; r < 12; r++) for (let x = 0; x < 640; x += 40) g.rect(x, rowY(r) - 1, 20, 2, C.dash);
+    g.rect(0, rowY(7) + 1, 640, 1, C.edge);
+    g.rect(0, rowY(12) - 2, 640, 1, C.edge);
     for (const l of this.lanes) {
       const y = rowY(l.row);
+      const dir = l.speed > 0 ? 1 : -1;
       this.spans(l).forEach(([a, b], k) => {
-        const it = l.items[k];
-        if (l.kind === 'log') { g.rect(a, y + 3, b - a, TS - 6, P.orange); g.rect(a + 4, y + 9, b - a - 8, 2, P.bg2); }
-        else if (l.kind === 'raft') {
+        const it = l.items[k], w = b - a;
+        if (l.kind === 'log') {
+          g.rect(a, y + 3, w, TS - 6, C.log);
+          g.rect(a + 4, y + 7, w - 8, 1.5, C.bark);
+          g.rect(a + 10, y + 13, w - 20, 1.5, C.bark);
+          g.rect(a, y + 3, 4, TS - 6, C.logEnd);
+          g.rect(b - 4, y + 3, 4, TS - 6, C.logEnd);
+        } else if (l.kind === 'raft') {
+          const sv = this.level > 1 ? Math.sin(this.t * 1.3 + it.x * 0.01) : 0;
           const sink = this.sinking(l, it);
-          for (let x = a; x < b - 2; x += TS) g.rect(x + 2, y + 4, TS - 4, TS - 8, sink ? P.blue : P.fg);
-          if (sink) for (let x = a; x < b - 2; x += TS) g.frame(x + 2, y + 4, TS - 4, TS - 8, P.cyan);
+          const warn = !sink && sv > 0.3; // about to go under: it bobs
+          const dy = warn ? (Math.floor(this.t * 14) % 2 ? 1 : -1) : 0;
+          if (sink) g.alpha(0.35);
+          for (let x = a; x < b - 2; x += TS) {
+            g.rect(x + 2, y + 4 + dy, TS - 4, TS - 8, sink ? C.sunk : C.raft);
+            g.rect(x + 2, y + 9 + dy, TS - 4, 1, C.raftGap);
+            g.rect(x + 2, y + 14 + dy, TS - 4, 1, C.raftGap);
+          }
+          g.alpha(1);
+          if (sink || warn) for (let x = a; x < b - 2; x += TS) g.ring(x + TS / 2, y + TS / 2, 9 + (this.t * 8 % 3), C.wave, 1);
+        } else if (l.kind === 'truck') {
+          const cabX = dir > 0 ? b - 18 : a, trX = dir > 0 ? a : a + 20;
+          for (const wx of [a + 6, a + w / 2 - 4, b - 14]) { g.rect(wx, y + 3, 8, 2, C.wheel); g.rect(wx, y + 19, 8, 2, C.wheel); }
+          g.rect(trX, y + 4, w - 20, TS - 8, C.trailer);
+          for (let x = trX + 8; x < trX + w - 24; x += 8) g.rect(x, y + 5, 1, TS - 10, C.road);
+          g.rect(cabX, y + 5, 18, TS - 10, C.cab);
+          g.rect(cabX + (dir > 0 ? 9 : 4), y + 7, 5, TS - 14, C.glass);
+          g.rect(dir > 0 ? b - 2 : a, y + 6, 2, 3, C.lamp); g.rect(dir > 0 ? b - 2 : a, y + 15, 2, 3, C.lamp);
         } else {
-          const col = l.kind === 'truck' ? P.yellow : l.kind === 'fast' ? P.red : P.cyan;
-          g.rect(a, y + 4, b - a, TS - 8, col);
-          const front = l.speed > 0 ? b - 6 : a + 2;
-          g.rect(front, y + 6, 4, TS - 12, P.fg);
+          const fast = l.kind === 'fast';
+          const body = fast ? C.fast : k % 2 ? C.car2 : C.car;
+          g.rect(a + 3, y + 3, 6, 2, C.wheel); g.rect(b - 9, y + 3, 6, 2, C.wheel);
+          g.rect(a + 3, y + 19, 6, 2, C.wheel); g.rect(b - 9, y + 19, 6, 2, C.wheel);
+          g.rect(a, y + 5, w, TS - 10, body);
+          g.rect(a + 1, y + 4, w - 2, 1, body); g.rect(a + 1, y + TS - 5, w - 2, 1, body);
+          if (fast) g.rect(a + 2, y + 11, w - 4, 2, P.fg);
+          const wx = dir > 0 ? b - 10 : a + 6;
+          g.rect(wx, y + 7, 4, TS - 14, C.glass);
+          g.rect(dir > 0 ? a + 5 : b - 9, y + 8, 3, TS - 16, C.glass);
+          g.rect(dir > 0 ? b - 2 : a, y + 6, 2, 3, C.lamp); g.rect(dir > 0 ? b - 2 : a, y + 15, 2, 3, C.lamp);
         }
       });
     }
+    // players: an outline in the background colour keeps them clear on any surface
     for (const p of this.players) {
       if (this.hidden(p)) continue;
-      const y = rowY(p.row) + TS / 2 - (p.hop > 0 ? 4 : 0);
+      const hop = p.hop > 0;
+      const y = rowY(p.row) + TS / 2 - (hop ? 4 : 0);
+      const rows = hop ? FROG_HOP : FROG;
+      if (hop) { g.alpha(0.4); g.rect(p.x - 7, rowY(p.row) + TS - 5, 14, 2, P.bg); g.alpha(1); }
+      for (const [ox, oy] of OUTLINE) g.sprite(rows, p.x + ox, y + oy, 3, { X: P.bg, o: P.bg, e: P.bg });
       g.glow(p.color, 8);
-      const legs = p.hop > 0 ? ['.XXXX.', '.X..X.', 'X....X'] : ['.XXXX.', 'X....X'];
-      g.sprite(['X.XX.X', '.XXXX.', 'XXooXX', ...legs], p.x, y, 3, { X: p.color, o: P.fg });
+      g.sprite(rows, p.x, y, 3, { X: p.color, o: P.fg, e: P.bg });
+      g.noGlow();
     }
-    g.noGlow();
   }
 }
+
+const OUTLINE = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+const FROG = ['X.XX.X', '.XXXX.', 'XoeoeX', '.XXXX.', 'X....X'];
+const FROG_HOP = ['X.XX.X', '.XXXX.', 'XoeoeX', '.XXXX.', '.X..X.', 'X....X'];
+const FROG_SIT = ['.oeoe.', 'XXXXXX', '.XXXX.', 'X.XX.X'];
 
 export default {
   id: 'crossing-rush',

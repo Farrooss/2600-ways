@@ -1,5 +1,6 @@
 // Jungle Strike — a commando squad fights its way up through the jungle. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { mix } from '../gfx.js';
 import { Bot } from '../bots.js';
 import { clamp, circleRect } from '../util.js';
 
@@ -17,6 +18,7 @@ class JungleStrike extends Game {
     this.cam = 0; // world y of the top of the screen; decreases as we go up
     this.trees = []; this.rocks = []; this.turrets = []; this.cages = [];
     this.enemies = []; this.shots = []; this.eshots = []; this.nades = []; this.pows = [];
+    this.fx = []; // visual only: grenade blast rings
     this.genTo = 360;
     this.gen(-STAGE_LEN);
     this.spawnT = 2;
@@ -150,7 +152,7 @@ class JungleStrike extends Game {
     for (const s of this.shots) {
       s.x += s.vx * dt; s.wy += s.vy * dt; s.life -= dt;
       if (this.trees.some((t) => Math.hypot(t.x - s.x, t.wy - s.wy) < t.r - 3) || this.rocks.some((k) => s.x > k.x && s.x < k.x + k.w && s.wy > k.wy && s.wy < k.wy + k.h)) s.life = 0;
-      for (const e of this.enemies) if (s.life > 0 && !e.dead && Math.hypot(e.x - s.x, e.wy - s.wy) < 10) { e.dead = true; s.life = 0; this.add(100); this.burst(e.x, this.sy(e.wy), this.pal.red, 8); this.sfx('hit'); }
+      for (const e of this.enemies) if (s.life > 0 && !e.dead && Math.hypot(e.x - s.x, e.wy - s.wy) < 10) { e.dead = true; s.life = 0; this.add(100); this.burst(e.x, this.sy(e.wy), this.cols().foe, 8); this.sfx('hit'); }
       for (const t of this.turrets) if (s.life > 0 && t.hp > 0 && Math.abs(t.x - s.x) < 14 && Math.abs(t.wy - s.wy) < 14) { s.life = 0; this.hurtTurret(t, 1); }
       for (const c of this.cages) if (s.life > 0 && c.hp > 0 && Math.abs(c.x - s.x) < 12 && Math.abs(c.wy - s.wy) < 12) { s.life = 0; this.hurtCage(c, 1); }
       if (s.life > 0 && b.alive && Math.abs(b.x - s.x) < 40 && Math.abs(b.wy - s.wy) < 26) { s.life = 0; this.hurtBoss(1); }
@@ -167,6 +169,7 @@ class JungleStrike extends Game {
         this.sfx('boom');
         this.shake = 0.25;
         this.burst(n.x1, this.sy(n.wy1), this.pal.orange, 26, 150);
+        this.fx.push({ x: n.x1, wy: n.wy1, t: 0 });
         const R = 40;
         for (const e of this.enemies) if (Math.hypot(e.x - n.x1, e.wy - n.wy1) < R) { e.dead = true; this.add(100); }
         for (const t of this.turrets) if (t.hp > 0 && Math.hypot(t.x - n.x1, t.wy - n.wy1) < R + 10) this.hurtTurret(t, 4);
@@ -188,6 +191,8 @@ class JungleStrike extends Game {
     this.enemies = this.enemies.filter((e) => !e.dead);
     this.nades = this.nades.filter((n) => !n.done);
     this.pows = this.pows.filter((w) => !w.done);
+    for (const f of this.fx) f.t += dt;
+    this.fx = this.fx.filter((f) => f.t < 0.4);
     this.extra = 'GRENADES ' + this.players.map((p) => p.nades).join('/');
     if (!b.alive) {
       this.clearT = (this.clearT || 0) + dt;
@@ -208,70 +213,204 @@ class JungleStrike extends Game {
     this.sfx('hit', 0.4);
     if (b.hp <= 0 && b.alive) { b.alive = false; this.burst(b.x, this.sy(b.wy), this.pal.orange, 60, 220); this.sfx('boom'); this.say('FORT DESTROYED!', 1.5); }
   }
-  draw(g) {
+  // Colours worked out once per palette. Enemies use a pink-purple blend that differs from every
+  // player colour in every theme (Rose Pine and others repeat some palette keys); rocks are grey
+  // stone and prisoners are fg, so nothing but players wears a player colour.
+  cols() {
     const P = this.pal;
-    g.rect(0, 22, 640, 338, P.bg2);
-    // ground speckle
+    if (this._c && this._c.P === P) return this._c;
+    const light = P.mode === 'light';
+    const foe = mix(P.pink, P.purple, 0.5), shade = light ? P.fg : P.bg, shine = light ? P.bg : P.fg;
+    this._c = {
+      P, foe, shade, shine,
+      foeDark: mix(foe, shade, light ? 0.35 : 0.45), foeHelm: mix(foe, P.dim, 0.5),
+      ground: P.bg2, shadow: mix(P.bg2, shade, light ? 0.12 : 0.5),
+      trail: mix(P.bg2, P.orange, light ? 0.08 : 0.05), grass: mix(P.bg2, P.green, light ? 0.35 : 0.3),
+      leafDark: mix(P.green, shade, light ? 0.45 : 0.6), leaf: mix(P.green, shade, light ? 0.25 : 0.38), leafHi: mix(P.green, shade, 0.15),
+      trunk: mix(P.orange, shade, 0.6),
+      stone: mix(P.dim, P.bg2, 0.25), stoneHi: mix(P.dim, shine, 0.3), stoneLo: mix(P.dim, shade, 0.45),
+      bamboo: mix(P.dim, P.fg, 0.35), tie: mix(P.orange, P.dim, 0.5),
+      bunker: mix(P.dim, P.bg2, 0.35), bunkerTop: mix(P.dim, shine, 0.15), bag: mix(P.dim, P.yellow, 0.2),
+      fort: mix(P.line, P.dim, 0.4), fortHi: mix(P.line, shine, 0.3), fortLo: mix(P.line, shade, 0.4),
+      nade: mix(P.dim, P.fg, 0.3), gun: mix(P.fg, P.dim, 0.4), tint: {},
+    };
+    return this._c;
+  }
+  tint(col, to, t) {
+    const c = this.cols(), k = col + to + t;
+    return c.tint[k] || (c.tint[k] = mix(col, to, t));
+  }
+  // cheap repeatable hash for scenery details
+  hash(k) { const v = Math.sin(k * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
+  drawGround(g, C) {
+    g.rect(0, 22, 640, 338, C.ground);
+    // a winding dirt trail up the middle (scenery only)
+    const top = Math.floor(this.cam / 12);
+    for (let i = 0; i < 30; i++) {
+      const wy = (top + i) * 12, y = this.sy(wy);
+      const cx = 320 + Math.sin(wy / 260) * 110 + Math.sin(wy / 90) * 20;
+      g.rect(cx - 38, y, 76, 12, C.trail);
+    }
+    // grass tufts
     const base = Math.floor(this.cam / 30);
     for (let i = 0; i < 13; i++) {
-      const k = base + i, wy = k * 30;
-      for (let j = 0; j < 3; j++) g.rect(((k * 157 + j * 211) % 640 + 640) % 640, this.sy(wy), 3, 3, P.line);
-    }
-    for (const k of this.rocks) { const y = this.sy(k.wy); if (y > -20 && y < 380) g.rect(k.x, y, k.w, k.h, P.yellow); }
-    for (const c of this.cages) {
-      const y = this.sy(c.wy);
-      if (y < -20 || y > 380) continue;
-      if (c.hp > 0) { g.frame(c.x - 10, y - 10, 20, 20, P.fg, 2); g.rect(c.x - 1, y - 10, 2, 20, P.fg); g.rect(c.x - 3, y - 3, 6, 6, P.cyan); }
-    }
-    for (const t of this.turrets) {
-      const y = this.sy(t.wy);
-      if (y < -20 || y > 380) continue;
-      if (t.hp > 0) { g.rect(t.x - 12, y - 12, 24, 24, P.dim); g.circle(t.x, y, 7, P.red); }
-      else g.rect(t.x - 12, y - 4, 24, 8, P.line);
-    }
-    const b = this.boss, by = this.sy(b.wy);
-    if (by > -80) {
-      g.rect(0, by - 60, 640, 40, P.line);
-      g.rect(b.x - 60, by - 30, 120, 50, b.alive ? P.dim : P.line);
-      if (b.alive) {
-        g.glow(P.red, 10); g.circle(b.x, by, 14, P.red); g.noGlow();
-        g.rect(b.x - 50, by - 42, 100 * (b.hp / b.max), 5, P.red);
+      const k = base + i, y = this.sy(k * 30);
+      for (let j = 0; j < 4; j++) {
+        const x = Math.floor(this.hash(k * 7 + j) * 630);
+        g.rect(x, y, 2, 5, C.grass); g.rect(x - 3, y + 2, 2, 3, C.grass); g.rect(x + 3, y + 1, 2, 4, C.grass);
       }
     }
-    for (const e of this.enemies) {
-      const y = this.sy(e.wy);
-      const es = e.vx || e.vy ? (Math.floor(this.t * 8 + e.x) % 2 ? 2 : -2) : 0;
-      g.rect(e.x - 5, y + 6 + Math.max(0, es), 4, 3, P.red); g.rect(e.x + 1, y + 6 + Math.max(0, -es), 4, 3, P.red);
-      g.rect(e.x - 5, y - 7, 10, 14, P.red);
-      g.rect(e.x - 4, y - 10, 8, 4, P.orange);
+  }
+  drawTree(g, t, y, C) {
+    const r = t.r, s = Math.sin(this.t * 1.3 + t.x * 0.05) * 0.8;
+    g.circle(t.x + 4, y + 5, r, C.shadow);
+    g.circle(t.x, y, r, C.leafDark);
+    for (let j = 0; j < 5; j++) {
+      const a = j * 1.2566 + t.x;
+      g.circle(t.x + Math.cos(a) * r * 0.55 + s, y + Math.sin(a) * r * 0.55, r * 0.5, C.leaf);
     }
-    for (const w of this.pows) g.rect(w.x - 4, this.sy(w.wy) - 6, 8, 12, P.cyan);
-    for (const n of this.nades) {
-      const x = n.x0 + (n.x1 - n.x0) * n.t, wy = n.wy0 + (n.wy1 - n.wy0) * n.t;
-      g.circle(x, this.sy(wy) - Math.sin(n.t * Math.PI) * 30, 3.5, P.green);
+    g.circle(t.x - r * 0.3 + s, y - r * 0.3, r * 0.38, C.leafHi);
+  }
+  drawRock(g, k, y, C) {
+    g.rect(k.x + 3, y + 4, k.w, k.h, C.shadow);
+    g.rect(k.x, y, k.w, k.h, C.stone);
+    g.rect(k.x, y, k.w, 3, C.stoneHi);
+    g.rect(k.x, y + k.h - 3, k.w, 3, C.stoneLo);
+    for (let x = k.x + 20; x < k.x + k.w; x += 20) g.rect(x, y + 3, 1, k.h - 6, C.stoneLo);
+  }
+  drawMan(g, x, y, body, wave) {
+    // a small prisoner figure (fg), arms up when waving
+    g.circle(x, y - 5, 2.5, body);
+    g.rect(x - 2, y - 2, 4, 6, body);
+    const up = wave ? (Math.floor(this.t * 6) % 2 ? 3 : 1) : 0;
+    g.rect(x - 4, y - 3 - up, 2, 3, body); g.rect(x + 2, y - 3 - (wave ? 4 - up : 0), 2, 3, body);
+    g.rect(x - 2, y + 4, 1.5, 3, body); g.rect(x + 0.5, y + 4, 1.5, 3, body);
+  }
+  drawBunker(g, t, y, C, alive) {
+    if (!alive) {
+      g.circle(t.x, y, 13, C.shadow);
+      g.rect(t.x - 12, y - 3, 8, 6, C.stoneLo); g.rect(t.x - 2, y - 6, 7, 7, C.stone); g.rect(t.x + 6, y, 7, 5, C.stoneLo);
+      return;
     }
-    for (const p of this.players) {
-      if (this.hidden(p)) continue;
-      const y = this.sy(p.wy);
-      g.glow(p.color, 8);
-      const ps = Math.hypot(p.input?.x || 0, p.input?.y || 0) > 0.2 ? (Math.floor(this.t * 10) % 2 ? 2 : -2) : 0;
-      g.rect(p.x - 6, y + 5 + Math.max(0, ps), 4, 3, p.color); g.rect(p.x + 2, y + 5 + Math.max(0, -ps), 4, 3, p.color);
-      g.circle(p.x, y, 7, p.color);
-      g.line(p.x, y, p.x + p.ax * 12, y + p.ay * 12, P.fg, 3);
-      g.rect(p.x - 7, y - 3, 14, 2, P.red);
-    }
+    g.circle(t.x + 3, y + 4, 15, C.shadow);
+    // sandbag ring
+    for (let j = 0; j < 8; j++) { const a = j * 0.785; g.circle(t.x + Math.cos(a) * 12, y + Math.sin(a) * 12, 4, C.bag); }
+    g.rect(t.x - 9, y - 9, 18, 18, C.bunker);
+    g.rect(t.x - 9, y - 9, 18, 3, C.bunkerTop);
+    // gun barrel at the nearest player
+    let tx = t.x, ty = t.wy + 50, bd = 1e9;
+    for (const p of this.players) { if (p.dead) continue; const d = Math.abs(p.x - t.x) + Math.abs(p.wy - t.wy); if (d < bd) { bd = d; tx = p.x; ty = p.wy; } }
+    const a = Math.atan2(ty - t.wy, tx - t.x);
+    g.line(t.x, y, t.x + Math.cos(a) * 15, y + Math.sin(a) * 15, C.stoneLo, 4);
+    g.glow(C.foe, 8);
+    g.circle(t.x, y, 4.5, C.foe);
     g.noGlow();
-    for (const s of this.shots) g.rect(s.x - 1.5, this.sy(s.wy) - 1.5, 3, 3, s.owner.color);
-    for (const s of this.eshots) g.circle(s.x, this.sy(s.wy), 2.5, P.orange);
+    if (t.hp < 4) g.rect(t.x - 8, y + 6, 16 * (t.hp / 4), 2, C.foe);
+  }
+  drawFort(g, b, by, C) {
+    const P = this.pal;
+    // wall across the top with battlements
+    g.rect(0, by - 60, 640, 40, C.fort);
+    g.rect(0, by - 60, 640, 4, C.fortHi);
+    g.rect(0, by - 24, 640, 4, C.fortLo);
+    for (let x = 0; x < 640; x += 32) { g.rect(x + 2, by - 68, 18, 8, C.fort); g.rect(x + 2, by - 68, 18, 2, C.fortHi); }
+    for (let x = 16; x < 640; x += 64) g.rect(x, by - 50, 1, 22, C.fortLo);
+    // gun house
+    g.rect(b.x - 60, by - 30, 120, 50, b.alive ? C.fort : C.fortLo);
+    g.rect(b.x - 60, by - 30, 120, 4, C.fortHi);
+    g.rect(b.x - 60, by + 16, 120, 4, C.fortLo);
+    if (b.alive) {
+      const sw = Math.sin(this.t) * 0.3;
+      for (const da of [-0.5, 0, 0.5]) {
+        const a = Math.PI / 2 + da + sw;
+        g.line(b.x, by, b.x + Math.cos(a) * 26, by + Math.sin(a) * 26, C.fortLo, 5);
+      }
+      const pulse = 1 + Math.sin(this.t * 6) * 0.12;
+      g.glow(C.foe, 12); g.circle(b.x, by, 14 * pulse, C.foe); g.noGlow();
+      g.circle(b.x, by, 6, C.foeDark);
+      g.rect(b.x - 50, by - 44, 100, 5, C.fortLo);
+      g.rect(b.x - 50, by - 44, 100 * (b.hp / b.max), 5, C.foe);
+    } else {
+      g.circle(b.x, by, 16, C.shadow);
+      g.rect(b.x - 20, by - 6, 14, 10, C.fortLo); g.rect(b.x + 4, by - 2, 16, 8, C.fortLo);
+      g.alpha(0.5 + 0.3 * Math.sin(this.t * 9)); g.circle(b.x, by - 4, 5, P.orange); g.alpha(1);
+    }
+  }
+  drawFoe(g, e, y, C) {
+    const moving = e.vx || e.vy;
+    const es = moving ? (Math.floor(this.t * 8 + e.x) % 2 ? 2 : -2) : 0;
+    g.rect(e.x - 5, y + 5 + Math.max(0, es), 4, 4, C.foeDark); g.rect(e.x + 1, y + 5 + Math.max(0, -es), 4, 4, C.foeDark);
+    g.rect(e.x - 5, y - 5, 10, 11, C.foe);
+    g.rect(e.x - 5, y + 2, 10, 2, C.foeDark); // belt
+    // helmet with a wide brim: a different outline from the players' round bodies
+    g.rect(e.x - 7, y - 7, 14, 2, C.foeHelm);
+    g.rect(e.x - 4, y - 11, 8, 4, C.foeHelm);
+    // rifle pointing where it walks (down toward the squad when standing)
+    const m = Math.hypot(e.vx, e.vy) || 1, ax = moving ? e.vx / m : 0, ay = moving ? e.vy / m : 1;
+    g.line(e.x + ax * 3, y + ay * 3, e.x + ax * 11, y + ay * 11, C.gun, 2);
+  }
+  drawPlayer(g, p, y, C) {
+    const P = this.pal, col = p.color;
+    const moving = Math.hypot(p.input?.x || 0, p.input?.y || 0) > 0.2;
+    const ps = moving ? (Math.floor(this.t * 10) % 2 ? 2 : -2) : 0;
+    const dark = this.tint(col, C.shade, P.mode === 'light' ? 0.3 : 0.45);
+    g.rect(p.x - 6, y + 5 + Math.max(0, ps), 4, 3, dark); g.rect(p.x + 2, y + 5 + Math.max(0, -ps), 4, 3, dark);
+    g.rect(p.x - p.ax * 6 - 3, y - p.ay * 6 - 3, 6, 6, dark); // backpack
+    g.glow(col, 8);
+    g.circle(p.x, y, 7, col);
+    g.noGlow();
+    // beret, rifle, and a flash while firing
+    g.circle(p.x - 1.5, y - 3, 3.5, dark);
+    g.line(p.x, y, p.x + p.ax * 12, y + p.ay * 12, P.fg, 3);
+    if (p.input?.a && p.cool > 0.07) { g.circle(p.x + p.ax * 15, y + p.ay * 15, 3, P.fg); g.circle(p.x + p.ax * 15, y + p.ay * 15, 1.5, P.yellow); }
+  }
+  draw(g) {
+    const P = this.pal, C = this.cols();
+    this.drawGround(g, C);
+    for (const k of this.rocks) { const y = this.sy(k.wy); if (y > -20 && y < 380) this.drawRock(g, k, y, C); }
+    for (const c of this.cages) {
+      const y = this.sy(c.wy);
+      if (y < -20 || y > 380 || c.hp <= 0) continue;
+      g.rect(c.x - 9, y - 7, 20, 20, C.shadow);
+      this.drawMan(g, c.x, y + 1, P.fg, true);
+      for (let x = -10; x <= 8; x += 6) g.rect(c.x + x, y - 10, 2, 20, C.bamboo);
+      g.rect(c.x - 11, y - 11, 22, 3, C.bamboo); g.rect(c.x - 11, y + 8, 22, 3, C.bamboo);
+      g.rect(c.x - 10, y - 2, 20, 1, C.tie);
+    }
+    for (const t of this.turrets) { const y = this.sy(t.wy); if (y > -20 && y < 380) this.drawBunker(g, t, y, C, t.hp > 0); }
+    const b = this.boss, by = this.sy(b.wy);
+    if (by > -80) this.drawFort(g, b, by, C);
+    for (const e of this.enemies) this.drawFoe(g, e, this.sy(e.wy), C);
+    for (const w of this.pows) this.drawMan(g, w.x, this.sy(w.wy), P.fg, true);
+    for (const n of this.nades) {
+      const x = n.x0 + (n.x1 - n.x0) * n.t, y = this.sy(n.wy0 + (n.wy1 - n.wy0) * n.t);
+      g.circle(x, y, 3, C.shadow);
+      g.circle(x, y - Math.sin(n.t * Math.PI) * 30, 3.5, C.nade);
+    }
+    for (const f of this.fx) {
+      const k = f.t / 0.4;
+      g.alpha(1 - k); g.ring(f.x, this.sy(f.wy), 8 + k * 32, P.orange, 3); g.circle(f.x, this.sy(f.wy), 18 * (1 - k), P.yellow); g.alpha(1);
+    }
+    for (const p of this.players) if (!this.hidden(p)) this.drawPlayer(g, p, this.sy(p.wy), C);
+    for (const s of this.shots) {
+      const y = this.sy(s.wy);
+      g.alpha(0.5); g.line(s.x - s.vx * 0.02, y - s.vy * 0.02, s.x, y, s.owner.color, 2); g.alpha(1);
+      g.rect(s.x - 1.5, y - 1.5, 3, 3, s.owner.color);
+    }
+    g.glow(C.foe, 6);
+    for (const s of this.eshots) g.circle(s.x, this.sy(s.wy), 2.8, C.foe);
+    g.noGlow();
+    for (const s of this.eshots) g.circle(s.x, this.sy(s.wy), 1.1, P.fg);
     for (const t of this.trees) {
       const y = this.sy(t.wy);
       if (y < -30 || y > 390) continue;
-      g.circle(t.x, y, t.r, P.green);
-      g.circle(t.x - t.r * 0.3, y - t.r * 0.3, t.r * 0.5, P.line);
+      this.drawTree(g, t, y, C);
     }
-    // progress bar
+    // progress bar, with the fort at the top
     const prog = clamp(-this.cam / STAGE_LEN, 0, 1);
     g.rect(630, 40, 4, 300, P.line);
+    g.rect(630, 40 + 300 * (1 - prog), 4, 300 * prog, C.grass);
+    g.rect(627, 32, 10, 6, C.foe);
     g.rect(628, 40 + 300 * (1 - prog) - 3, 8, 6, P.yellow);
   }
 }

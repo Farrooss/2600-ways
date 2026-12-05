@@ -112,7 +112,7 @@ class FuseCatch extends Game {
       P, town, stars,
       town1: mix(P.bg, P.bg2, 0.55), town2: mix(P.bg, P.bg2, 0.3), win: mix(P.bg2, P.yellow, 0.22),
       roof: P.bg2, brick: mix(P.bg2, P.line, 0.6), mortar: mix(P.bg2, P.bg, 0.5),
-      bomb: mix(P.dim, P.bg, 0.15), bombHi: mix(P.dim, P.fg, 0.6), spark: mix(P.fg, P.orange, 0.35),
+      bomb: mix(P.dim, P.bg, 0.15), bombHi: mix(P.dim, P.fg, 0.6), spark: P.fg,
       hat: mix(P.purple, P.bg, 0.25), knit1: mix(P.purple, P.bg2, 0.55), knit2: P.dim,
       ground: P.line, street: mix(P.line, P.dim, 0.5), shadow: P.bg,
     };
