@@ -142,7 +142,7 @@ for **A**, and X or G for **B**.
 
 **How do I quit?**
 In the desktop app, Esc steps back one screen at a time: from the game list to *Who is playing?*, then it
-clears the players, then it asks *Quit 2600 Ways?*: press **Enter**. (Or pick **Quit ✕** at the top right
+clears the players, then it asks *Quit 2600 Ways?*: press **Enter**. On a controller, **B** does the same, and **A** confirms. (Or pick **Quit ✕** at the top right
 of the game list, or **Quit the game** in the pause menu.) In a browser, close the tab. On a phone, use your
 phone's home or back gesture.
 

@@ -96,6 +96,9 @@ function tappedItem(taps, y0, lh, n) {
   return -1;
 }
 
+// B on a gamepad, which has no Esc key: on the title and an empty join screen it steps back like Esc.
+const padBackP = () => Object.keys(input.devices).some((id) => id.startsWith('gp') && input.devices[id] && input.devices[id].bp);
+
 // ---------- scenes ----------
 let scene = null;
 let sceneT = 0;
@@ -104,7 +107,7 @@ function go(s) { scene = s; sceneT = 0; if (s.enter) s.enter(); }
 const Title = {
   update() {
     const a = input.any();
-    if (a.escP) { askQuit(); return; }
+    if (a.escP || (padBackP() && CAN_QUIT())) { askQuit(); return; }
     const j = input.joinPresses();
     const tapped = tapsLogical().length > 0;
     if (j.length || a.startP || input.anyKey && a.ap || tapped) {
@@ -131,7 +134,7 @@ const Title = {
     }
     if (Math.floor(sceneT * 2) % 2 === 0)
       g.text(input.touchUsed() ? 'TAP TO START' : 'PRESS  SPACE / ENTER / A  OR TAP  TO START', W / 2, 290, { size: 12, color: p.yellow, align: 'center', bold: true });
-    g.text('H: controls' + (CAN_QUIT() ? '   ·   Esc: quit' : ''), 8, H - 14, { size: 8, color: p.dim });
+    g.text('H: controls' + (CAN_QUIT() ? '   ·   Esc / B: quit' : ''), 8, H - 14, { size: 8, color: p.dim });
     g.text('v' + VERSION + '  ·  GPL-3.0', W - 8, H - 14, { size: 8, color: p.dim, align: 'right' });
   },
 };
@@ -175,7 +178,11 @@ const Join = {
       if (s && s.bp) {
         const i = slots.findIndex((x) => x.device === id);
         if (i >= 0) { slots.splice(i, 1); if (!humans().length) slots = []; audio.play('back'); }
-        else if (!slots.length) { audio.play('back'); go(Title); return; }
+        else if (!slots.length) {
+          // a gamepad's B steps back like Esc: with nobody joined it asks to quit (desktop app)
+          if (id.startsWith('gp') && CAN_QUIT()) { askQuit(); return; }
+          audio.play('back'); go(Title); return;
+        }
       }
     }
     const a = input.any();
@@ -207,7 +214,7 @@ const Join = {
     }
     if (!tch) g.text('Keyboard zones:  WASD+F/G   ·   Arrows+Enter/Shift   ·   IJKL+U/O   ·   Numpad 8456+0/.   ·   or up to 4 gamepads', W / 2, 250, { size: 9, color: p.dim, align: 'center' });
     if (!tch) g.text('Playing alone on a keyboard?  Any arrows/WASD work, Space or Z = A, X = B.', W / 2, 266, { size: 9, color: p.dim, align: 'center' });
-    if (!tch) g.text(slots.length ? 'Esc: clear the players' : CAN_QUIT() ? 'Esc: quit' : 'Esc: back to the title', W - 8, H - 14, { size: 8, color: p.dim, align: 'right' });
+    if (!tch) g.text(slots.length ? 'Esc: clear the players' : CAN_QUIT() ? 'Esc / B: quit' : 'Esc / B: back to the title', W - 8, H - 14, { size: 8, color: p.dim, align: 'right' });
     if (input.steamInput) g.text('Steam Input is on: Steam handles the controllers (change their buttons in Steam).', W / 2, 280, { size: 9, color: p.cyan, align: 'center' });
     if (slots.length) {
       const pulse = Math.floor(sceneT * 2) % 2 === 0;
@@ -388,11 +395,18 @@ const Hub = {
       if (hit >= 0) { const it = this.settingsItems()[hit]; this.row = 1; it.act(1); audio.play('select'); persist(); return; }
     }
     if (this.row !== 1) {
-      const items = this.settingsItems();
-      if (a.leftP) { this.setSel = (this.setSel + items.length - 1) % items.length; audio.play('blip'); }
-      if (a.rightP) { this.setSel = (this.setSel + 1) % items.length; audio.play('blip'); }
+      // The header's Quit button (desktop app) is the last stop of the settings row, so a gamepad
+      // can reach it: right from the last setting, or up from the row.
+      const items = this.settingsItems(), n = items.length + (CAN_QUIT() ? 1 : 0);
+      if (this.setSel >= n) this.setSel = n - 1;
+      if (a.leftP) { this.setSel = (this.setSel + n - 1) % n; audio.play('blip'); }
+      if (a.rightP) { this.setSel = (this.setSel + 1) % n; audio.play('blip'); }
+      if (a.upP && CAN_QUIT()) { this.setSel = items.length; audio.play('blip'); }
       if (a.downP || a.bp) { this.row = 1; audio.play('blip'); }
-      if (a.ap) { items[this.setSel].act(1); audio.play('select'); persist(); }
+      if (a.ap) {
+        if (this.setSel === items.length) { askQuit(); return; }
+        items[this.setSel].act(1); audio.play('select'); persist();
+      }
     }
     if (a.startP && this.row === 1) { audio.play('select'); this.choose(GAMES[this.sel]); }
   },
@@ -404,8 +418,9 @@ const Hub = {
     g.text('2600', hx, 6, { size: 14, color: p.purple, bold: true });
     g.text('WAYS TO FEEL NOSTALGIC', hx + 42, 9, { size: 10, color: p.fg, bold: true });
     if (CAN_QUIT()) {
-      g.rect(W - 58, 5, 50, 16, p.bg2);
-      g.text('Quit \u2715', W - 33, 9, { size: 9, color: p.fg, align: 'center' });
+      const on = this.row === 0 && this.setSel === this.settingsItems().length;
+      g.rect(W - 58, 5, 50, 16, on ? p.purple : p.bg2);
+      g.text('Quit \u2715', W - 33, 9, { size: 9, color: on ? p.bg : p.fg, align: 'center' });
     }
     // settings row
     const items = this.settingsItems();
@@ -1006,6 +1021,7 @@ window.__w2600 = {
   get scene() { return scene === Play ? (Play.paused ? 'paused' : 'play') : scene === Over ? 'over' : scene === Turn ? 'turn' : scene === Hub ? (Hub.picker ? 'picker' : 'hub') : scene === Join ? 'join' : 'title'; },
   hub() { if (!slots.length) slots = [{ device: 'k1' }]; go(Hub); },
   hubSel(i) { Hub.sel = i; Hub.row = 1; },
+  get hubFocus() { return Hub.row === 1 ? 'game' : Hub.setSel === Hub.settingsItems().length ? 'quit' : 'setting'; },
   get quitOpen() { return Quit.open; },
   get helpOpen() { return Help.open; },
   get music() { return audio.playing; },

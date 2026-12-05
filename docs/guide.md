@@ -250,7 +250,7 @@ menu shows the current game's controls (and, in versus, its rules) and lets you 
 or go **Back to the games**. Esc again resumes.
 
 **Quitting** (desktop app): Esc steps back one screen at a time. In the game list it goes to *Who is
-playing?*; there it clears the players, and pressed once more it asks to quit: confirm with **Enter**. Or choose **Quit ✕**
+playing?*; there it clears the players, and pressed once more it asks to quit: confirm with **Enter**. On a controller, **B** takes the same steps. Or choose **Quit ✕**
 at the top right of the game list, or **Quit the game** in the pause menu. See
 [Quitting](controls.md#quitting).
 
