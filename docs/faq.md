@@ -229,8 +229,8 @@ On your device, in the app's own storage (or the browser's, for the web version)
 device.
 
 **How do I reset my scores?**
-- **Desktop:** uninstall the game and delete its folder in your user data
-  (Windows `%APPDATA%`, macOS `~/Library/Application Support`, Linux `~/.config`), named after the game.
+- **Desktop:** quit the game and delete its data folder, `io.github.farrooss.w2600`: on Windows in
+  `%LOCALAPPDATA%`, on macOS in `~/Library/WebKit`, on Linux in `~/.local/share`.
 - **Android:** Settings → Apps → 2600 Ways → Storage → **Clear storage**.
 - **Browser:** clear the site data for the page.
 

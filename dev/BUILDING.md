@@ -5,11 +5,11 @@ Players don't need any of this. Everything here is done automatically by the **B
 ## Setup
 
 ```sh
-npm ci                  # set ELECTRON_SKIP_BINARY_DOWNLOAD=1 if you only need the web build
+npm ci
 npm run serve           # play the source at http://localhost:8123/ (ES modules, no build step)
 npm run build           # dist/: index.html + game.js, 2600-ways.html (single file), sw.js, icons
-npm run desktop         # run the desktop app (Electron)
-npm run dist:desktop    # package for the current OS into release/
+npm run desktop         # run the desktop app (Tauri; needs Rust, see dev/TAURI.md)
+npm run dist:desktop    # package for the current OS into src-tauri/target/release/bundle/
 npm run android         # Android project (npx cap add android first; needs JDK 21 and the Android SDK)
 ```
 
@@ -26,6 +26,8 @@ node tests/mechanics.mjs  # targeted rule checks
 node tests/flow.mjs       # real key presses through title → join → hub → mode picker → game → pause
 node tests/modes.mjs      # every game's modes; every versus game ends with 2/3/4 players; take-turns flow; touch back
 node tests/bots.mjs       # computer players: beat idle, join co-op/versus/turns, sit out the adventures
+node tests/gamepads.mjs   # gamepad mapping and Steam Input (no browser needed)
+cargo test --manifest-path src-tauri/Cargo.toml   # Add to Steam (Rust), after npm run build
 ```
 
 ## Screenshots and GIFs (docs/media)
@@ -51,12 +53,13 @@ Upload `docs/media/social-preview.png` in the repository's Settings → General 
 
 ## Packages
 
-`package.json` → `build` configures electron-builder:
+The desktop app is built with Tauri (`src-tauri/tauri.conf.json`, details in dev/TAURI.md) by the
+`desktop` job of the Build workflow:
 
 | OS | Targets |
 |---|---|
-| Linux | AppImage, deb, tar.gz (x64 + arm64), rpm, pacman (x64) |
-| Windows | NSIS installer, portable exe (x64) |
+| Linux | AppImage, deb, rpm, tar.gz (x64 on ubuntu-22.04, arm64 on ubuntu-22.04-arm), pacman (x64, the .deb repacked with makepkg) |
+| Windows | NSIS installer, MSI, portable exe (x64) |
 | macOS | universal dmg + zip, ad-hoc signed (not notarised) |
 
 The workflow renames the files to stable names (`2600-ways-<os>-<arch>.<ext>`), so the README's
@@ -74,7 +77,7 @@ src/themes.js           colour themes (every game colour comes from here)
 src/game.js             base class: team lives, respawns, difficulty presets, particles
 src/games/*.js          one file per game, listed in src/games/index.js
 scripts/build.mjs       bundles into dist/
-electron/               desktop wrapper
+src-tauri/              desktop app (Tauri): window, desktop bridge, Add to Steam (steam.rs)
 tests/                  Playwright smoke, mechanics, menu-flow and modes tests
 tools/                  screenshot/GIF capture, how-to clips, banner, game-page generator
 docs/                   player documentation (install, guide, controls, FAQ, one page per game)

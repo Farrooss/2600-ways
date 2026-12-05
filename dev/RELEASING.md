@@ -42,5 +42,8 @@ uninstall once more, after which updates install normally.
 
 Without certificates, Windows SmartScreen and macOS Gatekeeper warn on first launch; the
 [install guide](../docs/install.md) tells players how to get past that. To remove the warnings you'd need a
-Windows code-signing certificate (`CSC_LINK` / `CSC_KEY_PASSWORD` secrets) and an Apple Developer
-ID plus notarisation (`APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`) for electron-builder.
+Windows code-signing certificate and an Apple Developer ID plus notarisation. Tauri reads them from
+environment variables in the `desktop` job: for macOS `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`,
+`APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD` and `APPLE_TEAM_ID` (then remove
+`"signingIdentity": "-"`, the ad-hoc signature, from `src-tauri/tauri.conf.json`); for Windows see Tauri's
+"Windows code signing" guide. None of this is set up.
