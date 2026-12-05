@@ -2,16 +2,16 @@
 
 ### What's new
 
-**Two new games replace the castle quests.** Keep of Keys and Keep of Keys II make way for Firefly Hedge and Brick Rain.
+**Much smaller downloads.** The desktop app is rebuilt on a lighter engine, so the downloads are about 97% smaller: the Windows installer is now about 2 MB instead of 116 MB, and the macOS download about 4 MB instead of 214 MB.
 
-**Firefly Hedge.** Fly your fireflies through a night-garden hedge maze and gather every drop of dew while spiders creep out of their web to hunt you. Eat a moonflower and, for a few seconds, the spiders flee: catch them for big points. Clear three gardens and **part two** begins, where the garden fights back: a new maze every time, thorn gates that open and close, a garden that wraps top to bottom, spiders that change how they hunt and spin sticky webs, a beetle that runs away dropping seeds, and a story between gardens. Works with computer players and in take turns.
+**Fresh start after upgrading.** Because of the new engine, the desktop app starts with default settings and no best scores the first time you open this version.
 
-**Brick Rain.** Bricks of four squares rain into the well: turn and slide them to fill whole rows, and a full row melts away. In co-op everybody drops their own bricks into **one wide well at the same time**. In versus the screen splits into a well for each player, side by side; top out and you are out. You can also take turns. Computer players join as team-mates or rivals, at an easy pace you can follow.
+**More downloads.** New: a Windows .msi installer, and an arm64 .rpm for Linux on ARM. On Arch, Debian, Fedora and friends the packages now pull in the sound libraries they need.
 
-**Esc steps back.** In the game list, Esc goes back to *Who is playing?*. There it clears the players, and pressed once more it asks whether to quit.
+**Controllers step back with B.** B works like Esc: from the game list it goes back to *Who is playing?*, then clears the players, then asks whether to quit. On the title screen B asks straight away.
 
-**No more sliding figures.** Characters now move like they mean it: the Vine Runners run and leap, Volt Maze heroes and robots take real steps, Jungle Strike soldiers march, Floe Builder hoppers run and tuck their legs mid-jump, Crossing Rush hoppers stretch out on every hop, Iron Yard tank treads roll, the Fuse Catch bomber scurries along the roof and the trapped miner in Shaft Rescue waves for help.
+**Quit with a controller.** The **Quit ✕** button at the top of the game list can now be reached with the d-pad: go up from the settings row, or right past the last setting.
 
-**Vine Runners starts calmly.** The team no longer bounces between jungle screens at the start of a game or in the game list's preview: after a screen change, everyone gets a moment before the next one.
+**Four Walls: a fair start for the whole team.** With 2–4 players each fortress now starts with one ball, and another joins about every 15 seconds until there is one per player. Losing a ball gives the team a breather, and new balls wait a moment on the paddle before they go.
 
-**Fresh pictures.** Every screenshot and how-to clip in the guides shows the new games and animations.
+**Brick Rain versus: send junk rows.** Clear 2, 3 or 4 rows at once to send 1, 2 or 4 grey junk rows to the player in the lead. They rise from the bottom of their well with one gap per row, and a meter beside each well shows what is on its way. Clear rows quickly to cancel junk heading for you.
