@@ -60,7 +60,7 @@ class DescentWave extends Game {
   }
   update(dt) {
     for (const q of this.pops) q.t -= dt;
-    if (this.pops.length && this.pops[0].t <= 0) this.pops = this.pops.filter((q) => q.t > 0);
+    if (this.pops.some((q) => q.t <= 0)) this.pops = this.pops.filter((q) => q.t > 0);
     if (this.over) return;
     const live = this.aliens.filter((a) => a.alive);
     // players
@@ -251,6 +251,7 @@ class DescentWave extends Game {
     g.noGlow();
     // hit flashes and the mothership's points
     for (const q of this.pops) {
+      if (q.t <= 0) continue;
       if (q.txt) {
         g.alpha(Math.min(1, q.t * 2));
         g.text(q.txt, q.x, q.y - 14 - (0.9 - q.t) * 16, { size: 11, color: q.c, align: 'center', bold: true });
