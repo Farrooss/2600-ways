@@ -23,11 +23,12 @@ const DRUMS = {
   disco: 'khhhskhhkhhhskhh',
   sparse: 'k.......h.......',
   shuffle: 'k..hs..hk..hs.hh',
+  chase: 'k.hsk.hsk.hsk.ss',
   none: '................',
 };
 
 // Each game's style. prog: chord roots as scale degrees over 4 bars (played twice).
-// bass: pulse | octave | walk | drone | march;  arp: none | up | updown | slow;  lead: notes per bar (0..1).
+// bass: pulse | octave | walk | drone | march | creep (chromatic sneak);  arp: none | up | updown | slow;  lead: notes per bar (0..1).
 const STYLES = {
   'vine-runners': { bpm: 138, key: 'D', scale: 'dorian', prog: [0, 3, 0, 4], bass: 'octave', arp: 'none', drums: 'jungle', lead: 0.55, wave: 'square' },
   'keep-of-keys': { bpm: 84, key: 'A', scale: 'harmonic', prog: [0, 5, 3, 4], bass: 'drone', arp: 'slow', drums: 'none', lead: 0.3, wave: 'triangle' },
@@ -39,7 +40,8 @@ const STYLES = {
   'fuse-catch': { bpm: 164, key: 'G', scale: 'major', prog: [0, 3, 4, 0], bass: 'octave', arp: 'none', drums: 'drive', lead: 0.6, wave: 'square' },
   'four-walls': { bpm: 120, key: 'A', scale: 'mixolydian', prog: [0, 6, 3, 0], bass: 'walk', arp: 'none', drums: 'disco', lead: 0.45, wave: 'square' },
   'shaft-rescue': { bpm: 100, key: 'B', scale: 'minor', prog: [0, 5, 3, 4], bass: 'pulse', arp: 'slow', drums: 'half', lead: 0.3, wave: 'triangle' },
-  'maze-dash': { bpm: 150, key: 'C', scale: 'harmonic', prog: [0, 3, 4, 0], bass: 'octave', arp: 'none', drums: 'rock', lead: 0.55, wave: 'square' },
+  // cops and robbers: a sneaky caper bass that creeps up the scale under a fast chase beat
+  'maze-dash': { bpm: 172, key: 'E', scale: 'harmonic', prog: [0, 0, 5, 4], bass: 'creep', arp: 'none', drums: 'chase', lead: 0.4, wave: 'square', stab: true },
   'floe-builder': { bpm: 112, key: 'F', scale: 'major', prog: [0, 5, 3, 4], bass: 'walk', arp: 'up', drums: 'sparse', lead: 0.4, wave: 'triangle' },
   'jungle-strike': { bpm: 146, key: 'E', scale: 'phrygian', prog: [0, 1, 6, 0], bass: 'pulse', arp: 'none', drums: 'march', lead: 0.5, wave: 'sawtooth' },
   'keep-of-keys-2': { bpm: 76, key: 'C#', scale: 'phrygian', prog: [0, 1, 5, 4], bass: 'drone', arp: 'slow', drums: 'none', lead: 0.25, wave: 'triangle' },
@@ -101,6 +103,7 @@ export function gameTrack(id) {
       else if (st.bass === 'walk' && i % 4 === 0) f = note(deg + [0, 2, 4, 5][i / 4], 0);
       else if (st.bass === 'drone' && i === 0) f = b;
       else if (st.bass === 'march' && i % 4 === 0) f = i % 8 === 0 ? b : b5;
+      else if (st.bass === 'creep' && i % 2 === 0) f = b + [0, 0, 3, 4, 7, 6, 5, 3][i / 2];
       bass[base + i] = f ? hz(f) : 0;
     }
   }
@@ -110,6 +113,6 @@ export function gameTrack(id) {
   if (st.drums !== 'none') for (let i = L - 4; i < L; i++) drums[i] = i % 2 ? 's' : 't';
   return {
     bpm: st.bpm, len: L, lead, arp, bass, drums,
-    leadWave: st.wave, leadLen: st.bpm < 100 ? 2.6 : 1.6, drone: st.bass === 'drone', gain: 0.2,
+    leadWave: st.wave, leadLen: st.stab ? 0.8 : st.bpm < 100 ? 2.6 : 1.6, drone: st.bass === 'drone', gain: 0.2,
   };
 }

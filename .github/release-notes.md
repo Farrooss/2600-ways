@@ -9,7 +9,11 @@ in the two driving games), and **computer players** in 16. Pick the file for you
 **Music in every game.** Each of the 20 games now has its own original tune in the mood of its genre:
 a jungle groove, slow mysterious tunes for the castle quests, a march for the tanks, a night-time synth
 drive, disco for the paddle and puck games and more. It plays a little quieter than the menu music so
-the sound effects stay clear. **Sound → no music** in the settings row turns it off.
+the sound effects stay clear. **Maze Dash** gets a fast cops-and-robbers chase tune. **Sound → no music**
+in the settings row turns it off.
+
+**Easier on the Steam Deck.** The install guide's Steam Deck steps now say exactly where to download from
+and how to open the on-screen keyboard.
 
 ### Also new since v0.3.0 (v0.4.0)
 

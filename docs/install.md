@@ -131,7 +131,9 @@ There's also a plain **`.tar.gz`**: unpack it anywhere and run the `2600-ways` p
 ### Steam Deck
 
 1. Hold the power button and choose **Switch to Desktop**.
-2. In the browser, download **`2600-ways-linux-x64.AppImage`** from the Releases page.
+2. Open the browser and go to **github.com/Farrooss/2600-ways**, then tap the
+   **2600-ways-linux-x64.AppImage** link in the download table. (No keyboard? Press **Steam + X** for
+   the on-screen keyboard. The link always gets the newest version.)
 3. In Dolphin (the file manager), right-click the file → **Properties → Permissions →** tick
    **Is executable**. Tip: move it to a folder you'll keep, such as `~/Games`, first.
 4. Double-click it to start the game, then add it to Steam. See [Add to Steam](#add-to-steam) below.
