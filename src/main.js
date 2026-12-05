@@ -750,7 +750,7 @@ function drawStars(p) {
   }
 }
 
-// The desktop app (Electron) exposes a small bridge; in a browser this is undefined.
+// The desktop app (Tauri) exposes a small bridge; in a browser this is undefined.
 const DESKTOP = typeof window !== 'undefined' ? window.w2600Desktop : undefined;
 
 let toast = null; // { text, t } short message in the game list
