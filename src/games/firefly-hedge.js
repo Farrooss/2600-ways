@@ -9,7 +9,8 @@ const DIRS = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] };
 const BACK = { l: 'r', r: 'l', u: 'd', d: 'u' };
 
 // Left halves of the gardens (column 19 is the middle column; the right half is a mirror).
-// # hedge  . dew  o moonflower  ' ' path  = web wall  - web door  n inside the web  T tunnel  S start
+// # hedge  . dew  o moonflower  ' ' path  = web wall  - web door  n inside the web  T side tunnel
+// V top/bottom tunnel  S start  g h thorn gates (the g gates and the h gates open and close in turn)
 export const GARDENS = {
   A: [
     '####################',
@@ -30,7 +31,7 @@ export const GARDENS = {
   ],
   B: [
     '####################',
-    '#..o......#.........',
+    '#..o......g.........',
     '#.####.##.#.######.#',
     '#.#.......#......#.#',
     '#.#.#####.###.##.#.#',
@@ -38,7 +39,7 @@ export const GARDENS = {
     '#.###.#.#######.#=--',
     'T...#.#...#...#.#=nn',
     '###.#.###.#.#.#.#=nn',
-    'T.....#.....#...#===',
+    'T.....#.....h...#===',
     '#.###.#.#####.#.....',
     '#.#.....#...#.#.##.#',
     '#.#.###.#.#.#.#....#',
@@ -47,42 +48,59 @@ export const GARDENS = {
   ],
   C: [
     '####################',
-    '#....#....o.........',
+    '#....g....o.........',
     '#.##.#.######.##.##.',
     '#.#..............#..',
     '#.#.####.####.##.#.#',
     '#...#...............',
     '###.#.##.####.##.=--',
-    'T.....#....#...#.=nn',
+    'T.....#....h...#.=nn',
     '###.#.#.##.#.#.#.=nn',
-    '#...#...#....#...===',
+    '#...#...g....#...===',
     '#.#####.#.####.#....',
     '#o..............#.#.',
     '#.####.#.######.#.#.',
-    '#......#........#S..',
+    '#......h........#S..',
     '####################',
   ],
   D: [
     '####################',
-    '#o.............#....',
+    '#o.............g....',
     '#.###.#.#.####.#.##.',
     '#.#...#.#....#......',
     '#.#.###.####.#.####.',
     '#..............#....',
     '#.#####.##.###.#.=--',
-    'T.#.........#....=nn',
+    'T.h.........#....=nn',
     '#.#.#.#####.#.##.=nn',
-    'T...#.......#....===',
+    'T...#.......g....===',
     '#.#.#.####.##.#.....',
-    '#.#...#......o#.#.#.',
+    '#.#...h......o#.#.#.',
     '#.###.#.####.##.#.#.',
     '#...............#S..',
     '####################',
   ],
+  E: [
+    '###V################',
+    '#o.........g........',
+    '#.#.######.#.######.',
+    '#.#......h...#......',
+    '#.####.#.#.#.#.####.',
+    '#......#...#........',
+    '###.##.###.#.##.#=--',
+    'T.............g.#=nn',
+    '###.#.#.#####.#.#=nn',
+    '#...#...#.......#===',
+    '#.###.#.#.#####.....',
+    '#.....#...h...#.#.#.',
+    '#.#.####.##.#.#.#.#.',
+    '#o..........#...#S..',
+    '###V################',
+  ],
 };
 
 // Hedge colour per garden, from the theme palette.
-const HEDGE = { A: 'green', B: 'orange', C: 'purple', D: 'blue' };
+const HEDGE = { A: 'green', B: 'orange', C: 'purple', D: 'blue', E: 'cyan' };
 const SPIDERS = ['purple', 'orange', 'cyan', 'pink'];
 const CHAIN = [200, 400, 800, 1600];
 
@@ -95,28 +113,26 @@ export class HedgeGame extends Game {
   }
   gardenFor(level) {
     if (!this.variant2) return 'A';
-    if (level <= 2) return 'B';
-    if (level <= 5) return 'C';
-    if (level <= 8) return 'D';
-    return ['B', 'C', 'D'][Math.floor((level - 9) / 3) % 3];
+    return ['B', 'C', 'D', 'E'][(level - 1) % 4]; // a different garden every time
   }
   newGarden(level) {
     this.level = level;
     this.garden = this.gardenFor(level);
     const rows = GARDENS[this.garden].map((r) => r + r.slice(0, 19).split('').reverse().join(''));
     this.th = rows.length; this.tw = rows[0].length;
-    this.tiles = []; this.dew = []; this.starts = []; this.nest = []; this.tunnelRows = new Set();
+    this.tiles = []; this.dew = []; this.starts = []; this.nest = []; this.tunnelRows = new Set(); this.tunnelCols = new Set();
     this.dewLeft = 0;
     for (let y = 0; y < this.th; y++) {
       const tr = [], dr = [];
       for (let x = 0; x < this.tw; x++) {
         const c = rows[y][x];
-        tr.push(c === '#' ? 1 : c === '=' ? 2 : c === '-' ? 3 : c === 'n' ? 4 : 0);
+        tr.push(c === '#' ? 1 : c === '=' ? 2 : c === '-' ? 3 : c === 'n' ? 4 : c === 'g' ? 5 : c === 'h' ? 6 : 0);
         dr.push(c === '.' ? 1 : c === 'o' ? 2 : 0);
         if (c === '.' || c === 'o') this.dewLeft++;
         if (c === 'S') this.starts.push(x);
         if (c === 'n') this.nest.push({ x, y });
         if (c === 'T') this.tunnelRows.add(y);
+        if (c === 'V') this.tunnelCols.add(x);
         if (c === 'S') this.startRow = y;
       }
       this.tiles.push(tr); this.dew.push(dr);
@@ -128,7 +144,7 @@ export class HedgeGame extends Game {
     this.outX = Math.floor(this.tw / 2); this.outY = this.doorY - 1;
     const nc = this.nest[Math.floor(this.nest.length / 2)];
     this.nestC = { x: nc.x, y: nc.y };
-    this.homeDist = Bot.bfs(this.tw, this.th, (x, y) => this.tiles[y][x] !== 1 && this.tiles[y][x] !== 2, nc.x, nc.y);
+    this.homeDist = Bot.bfs(this.tw, this.th, (x, y) => this.tiles[y][x] === 0 || this.tiles[y][x] >= 3, nc.x, nc.y);
     const corners = [{ x: 1, y: 1 }, { x: this.tw - 2, y: 1 }, { x: 1, y: this.th - 2 }, { x: this.tw - 2, y: this.th - 2 }];
     const ns = Math.min(4, Math.max(2, Math.round((2 + Math.min(2, Math.floor(level / 2))) * Math.sqrt(this.diff.density))));
     this.spiders = [];
@@ -140,11 +156,13 @@ export class HedgeGame extends Game {
     this.huntClock = 0;
     this.berry = null; this.berriesShown = 0;
     this.beetle = null; this.beetleT = this.variant2 ? 10 + this.r() * 8 : 1e9;
+    this.seeds = []; this.webs = []; this.gateT = 0; this.interlude = null;
     this.clearT = 0;
     this.freeze = 1.6; // everybody holds still for a moment at the start of a garden
     this.dewSfx = 0;
     for (const p of this.players) if (!p.out) { p.dead = false; this.spawn(p); p.inv = 1; }
-    this.say('GARDEN ' + level + (this.variant2 && level > 1 && this.garden !== this.gardenFor(level - 1) ? ' — A NEW GARDEN' : ''), 1.6);
+    const gates = this.tiles.some((r) => r.includes(5));
+    this.say('GARDEN ' + level + (this.variant2 ? (this.tunnelCols.size ? ' — TOP AND BOTTOM MEET' : gates ? ' — THORN GATES' : '') : ''), 1.8);
   }
   spawn(p) {
     const xs = [this.starts[0], this.starts[1], this.starts[0] + 1, this.starts[1] - 1];
@@ -155,11 +173,15 @@ export class HedgeGame extends Game {
   wrapX(x) { return ((x % this.tw) + this.tw) % this.tw; }
   // can a mover enter this square? Fireflies keep to the paths; spiders may use the web door.
   open(x, y, spider = false) {
-    if (y < 0 || y >= this.th) return false;
+    if (y < 0 || y >= this.th) { if (!this.tunnelCols.has(x)) return false; y = ((y % this.th) + this.th) % this.th; }
     if (x < 0 || x >= this.tw) { if (!this.tunnelRows.has(y)) return false; x = this.wrapX(x); }
     const t = this.tiles[y][x];
+    if (t === 5 || t === 6) return this.gateOpen(t - 5);
     return t === 0 || (spider && (t === 3 || t === 4));
   }
+  // Thorn gates: the g gates are open for 4 s, then the h gates, and so on. One set is always open.
+  gateOpen(k) { return Math.floor(this.gateT / 4) % 2 === k; }
+  gateWarn() { return this.gateT % 4 > 3.3; }
   // Grid movement: turns only on square centres; reversing is allowed at any time.
   stepMover(m, want, speed, dt, spider = false) {
     let left = speed * dt;
@@ -180,9 +202,11 @@ export class HedgeGame extends Game {
       // through a side tunnel to the other edge
       if (m.gx < -0.5) m.gx += this.tw;
       if (m.gx > this.tw - 0.5) m.gx -= this.tw;
+      if (m.gy < -0.5) m.gy += this.th;
+      if (m.gy > this.th - 0.5) m.gy -= this.th;
     }
   }
-  gap(a, b) { const dx = Math.abs(a.gx - b.gx); return Math.hypot(Math.min(dx, this.tw - dx), a.gy - b.gy); }
+  gap(a, b) { const dx = Math.abs(a.gx - b.gx), dy = Math.abs(a.gy - b.gy); return Math.hypot(Math.min(dx, this.tw - dx), this.tunnelCols.size ? Math.min(dy, this.th - dy) : dy); }
   inTunnel(m) { return this.tunnelRows.has(Math.round(m.gy)) && (m.gx < 4 || m.gx > this.tw - 5); }
   hunting() { return this.huntClock % 27 >= 7; } // 7 s of rest (spiders go to their corners), 20 s of hunting
   spiderTarget(s, targets) {
@@ -200,7 +224,11 @@ export class HedgeGame extends Game {
       s.bob += dt;
       if (this.freeze > 0) return;
       s.wait -= dt;
-      if (s.wait <= 0) { s.state = 'out'; s.gx = this.outX; s.gy = this.outY; s.dir = this.r() < 0.5 ? 'l' : 'r'; }
+      if (s.wait <= 0) {
+        s.state = 'out'; s.gx = this.outX; s.gy = this.outY; s.dir = this.r() < 0.5 ? 'l' : 'r';
+        // II: every time a spider leaves the web it picks a new way to hunt, so no route stays safe
+        if (this.variant2) { s.kind = this.r.int(0, 3); s.webT = 4 + this.r() * 5; }
+      }
       return;
     }
     if (this.freeze > 0) return;
@@ -209,9 +237,13 @@ export class HedgeGame extends Game {
     if (s.state === 'scared') speed *= 0.55;
     if (s.state === 'home') speed = 12;
     if (this.inTunnel(s) && s.state !== 'home') speed *= 0.6;
+    if (s.webT > 0 && s.state === 'out') s.webT -= dt;
     const cx = Math.round(s.gx), cy = Math.round(s.gy);
     const atC = Math.abs(s.gx - cx) < 1e-6 && Math.abs(s.gy - cy) < 1e-6;
     let want = s.dir;
+    if (atC && this.variant2 && s.state === 'out' && s.webT <= 0 && this.tiles[cy] && this.tiles[cy][this.wrapX(cx)] === 0 && this.webs.length < 8 && !this.webs.some((w) => w.x === this.wrapX(cx) && w.y === cy)) {
+      this.webs.push({ x: this.wrapX(cx), y: cy, t: 14 }); s.webT = 5 + this.r() * 5;
+    }
     if (atC) {
       const opts = Object.keys(DIRS).filter((k) => k !== BACK[s.dir] && this.open(cx + DIRS[k][0], cy + DIRS[k][1], s.state === 'home'));
       if (s.state === 'home') {
@@ -250,6 +282,8 @@ export class HedgeGame extends Game {
   eat(p) {
     const x = this.wrapX(Math.round(p.gx)), y = Math.round(p.gy);
     if (Math.abs(p.gx - Math.round(p.gx)) > 0.35 || Math.abs(p.gy - y) > 0.35) return;
+    const sd = this.seeds.findIndex((q) => q.x === x && q.y === y);
+    if (sd >= 0) { this.seeds.splice(sd, 1); this.add(50, p); this.sfx('pick', 1.5); }
     const d = this.dew[y] && this.dew[y][x];
     if (!d) return;
     this.dew[y][x] = 0; this.dewLeft--; this.eaten++;
@@ -263,6 +297,7 @@ export class HedgeGame extends Game {
       // moonlight: the spiders curl up their courage and flee
       this.scareT = Math.max(2, 7.5 - this.level * 0.6) * (this.diff.assist ? 1.3 : 1);
       this.chain = 0;
+      if (this.webs.length) { for (const w of this.webs) this.burst(OX + w.x * TX + TX / 2, OY + w.y * TY + TY / 2, this.pal.fg, 4, 60); this.webs = []; } // moonlight melts the webs
       for (const s of this.spiders) if (s.state === 'out' || s.state === 'scared') { s.state = 'scared'; if (s.dir) s.dir = BACK[s.dir]; }
     }
     // a berry appears below the web twice per garden (the second garden game has a beetle instead)
@@ -274,7 +309,19 @@ export class HedgeGame extends Game {
   bonus() { return [100, 300, 500, 700, 1000, 2000, 3000, 5000][Math.min(7, this.level - 1)]; }
   update(dt) {
     if (this.over) return;
-    if (this.clearT > 0) { this.clearT -= dt; if (this.clearT <= 0) this.newGarden(this.level + 1); return; }
+    if (this.interlude) { this.playInterlude(dt); return; }
+    if (this.clearT > 0) {
+      this.clearT -= dt;
+      if (this.clearT <= 0) {
+        // II: a short story scene every second garden
+        if (this.variant2 && this.level % 2 === 0) this.interlude = { act: (this.level / 2 - 1) % 3, t: 0 };
+        else this.newGarden(this.level + 1);
+      }
+      return;
+    }
+    if (this.freeze <= 0) this.gateT += dt;
+    for (const w of this.webs) w.t -= dt;
+    this.webs = this.webs.filter((w) => w.t > 0);
     if (this.freeze > 0) this.freeze -= dt;
     if (this.dewSfx > 0) this.dewSfx -= dt;
     this.extra = 'DEW ' + this.dewLeft + (this.scareT > 0 ? '   MOONLIGHT ' + Math.ceil(this.scareT) : '');
@@ -289,7 +336,8 @@ export class HedgeGame extends Game {
       if (Math.abs(i.x || 0) > Math.abs(i.y || 0)) want = i.x < 0 ? 'l' : 'r';
       else if (i.y) want = i.y < 0 ? 'u' : 'd';
       if (want) p.want = want;
-      if (this.freeze <= 0) this.stepMover(p, p.want, 7, dt);
+      const webbed = this.webs.some((w) => w.x === this.wrapX(Math.round(p.gx)) && w.y === Math.round(p.gy));
+      if (this.freeze <= 0) this.stepMover(p, p.want, (this.variant2 ? 7.6 : 7) * (webbed ? 0.5 : 1), dt);
       this.sync(p);
       this.eat(p);
       if (this.berry && this.gap(p, this.berry) < 0.7) {
@@ -330,7 +378,7 @@ export class HedgeGame extends Game {
       this.beetleT -= dt;
       if (this.beetleT > 0 || !rowsT.length || this.freeze > 0) return;
       const y = this.r.pick(rowsT), fromLeft = this.r() < 0.5;
-      this.beetle = { gx: fromLeft ? 0 : this.tw - 1, gy: y, dir: fromLeft ? 'r' : 'l', life: 14 };
+      this.beetle = { gx: fromLeft ? 0 : this.tw - 1, gy: y, dir: fromLeft ? 'r' : 'l', life: 16, seedT: 1 };
     }
     const b = this.beetle;
     b.life -= dt;
@@ -345,13 +393,104 @@ export class HedgeGame extends Game {
         const tx = cx < this.tw / 2 ? -3 : this.tw + 2;
         let bv = 1e9;
         for (const k of opts) { const v = Math.hypot(cx + DIRS[k][0] - tx, cy + DIRS[k][1] - ty); if (v < bv) { bv = v; want = k; } }
-      } else want = opts.length ? this.r.pick(opts) : BACK[b.dir];
+      } else if (opts.length) {
+        // it runs from the nearest firefly: the way that ends up furthest from it, now and then a random one
+        const near = this.alive().reduce((a, p) => (!a || this.gap(p, b) < this.gap(a, b) ? p : a), null);
+        if (near && this.r() > 0.2) {
+          let bv = -1;
+          for (const k of opts) { const v = Math.hypot(cx + DIRS[k][0] - near.gx, cy + DIRS[k][1] - near.gy); if (v > bv) { bv = v; want = k; } }
+        } else want = this.r.pick(opts);
+      } else want = BACK[b.dir];
+      // a trail of seeds behind it, 50 points each
+      b.seedT -= 1;
+      const sx = this.wrapX(cx);
+      if (b.seedT <= 0 && this.tiles[cy][sx] === 0 && !this.dew[cy][sx] && !this.seeds.some((q) => q.x === sx && q.y === cy)) { this.seeds.push({ x: sx, y: cy }); b.seedT = 3; }
     }
-    this.stepMover(b, want, 3.4 * Math.sqrt(this.diff.speed), dt);
+    this.stepMover(b, want, 4.6 * Math.sqrt(this.diff.speed), dt);
     if (!b.dir) b.dir = BACK[want] || 'l';
     this.sync(b);
   }
+  // ---- II: the interludes, a three-act story between gardens (A skips) ----
+  playInterlude(dt) {
+    const it = this.interlude;
+    it.t += dt;
+    this.banner = null; // no messages over the story
+    if (it.t > 1 && this.players.some((p) => p.input && p.input.ap)) it.t = 99;
+    if (it.t >= 8) { this.interlude = null; this.newGarden(this.level + 1); }
+  }
+  drawInterlude(g) {
+    const P = this.pal, it = this.interlude, t = Math.min(it.t, 8);
+    const ease = (a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+    const lerp = (a, b, k) => a + (b - a) * k;
+    const fly = (x, y, color, i, dir) => this.drawFirefly(g, { x, y, color, i, dir });
+    const crawl = (x, y, color, dir = 'l') => this.spiderBody(g, x, y, color, false, { dir });
+    g.rect(0, 22, 640, 338, P.bg);
+    for (let k = 0; k < 40; k++) g.rect((k * 157) % 640, 30 + ((k * 89) % 150), 1.5, 1.5, P.dim); // stars
+    // the moon, the branch, the grass
+    const moonX = 470, moonY = 110;
+    const bright = it.act === 2 ? ease(4.5, 6.5) : 0;
+    g.glow(P.fg, 10 + bright * 30); g.circle(moonX, moonY, 42, P.fg); g.noGlow();
+    g.circle(moonX - 12, moonY - 8, 8, P.bg2); g.circle(moonX + 14, moonY + 12, 5, P.bg2);
+    g.rect(0, 300, 640, 60, P.bg2);
+    for (let x = 0; x < 640; x += 12) g.poly([x, 300, x + 6, 288 - (x * 7) % 9, x + 12, 300], P.green);
+    g.line(0, 236, 640, 226, P.line, 6);
+    for (let x = 40; x < 640; x += 90) g.poly([x, 232, x + 14, 220, x + 26, 230], P.green);
+    // the web across the moon: spun in act 1, still there in act 3 until the fireflies tear it away
+    const strands = 8;
+    const spun = it.act === 0 ? ease(0.5, 4) : it.act === 2 ? 1 : 0;
+    const torn = it.act === 2 ? ease(2.2, 4.5) : 0;
+    if (spun > 0) {
+      g.alpha(0.85);
+      for (let k = 0; k < strands; k++) {
+        if (k / strands > spun) break;
+        if (torn > 0 && k / strands < torn) continue;
+        const a = (k * Math.PI * 2) / strands, drop = it.act === 2 ? torn * 80 : 0;
+        g.line(moonX, moonY + drop, moonX + Math.cos(a) * 70, moonY + Math.sin(a) * 60 + drop, P.fg, 1.2);
+      }
+      for (const r of [18, 34, 52]) if (r / 52 <= spun * 1.3 && torn < 0.8) { g.ring(moonX, moonY + (it.act === 2 ? torn * 80 : 0), r, P.fg, 1); }
+      g.alpha(1);
+    }
+    const titles = ['ACT 1 · THE WEB IS SPUN', 'ACT 2 · THE FLIGHT', 'ACT 3 · MOONRISE'];
+    const lines = ['The spiders weave a web across the moon, and the garden goes dark.', 'Two fireflies lead the spiders on a chase until they tangle in their own thread.', 'Together the fireflies tear the web away. The moon shines on the garden again.'];
+    if (it.act === 0) {
+      // two spiders climb up and spin; two fireflies arrive and look up at the dark moon
+      crawl(lerp(380, moonX - 70, ease(0, 3)), lerp(330, moonY + 50, ease(0, 3)), P.purple, 'u');
+      crawl(lerp(580, moonX + 70, ease(0.4, 3.4)), lerp(330, moonY + 50, ease(0.4, 3.4)), P.orange, 'u');
+      const k = ease(4, 6.5), bob = Math.sin(this.t * 4) * 3;
+      fly(lerp(-20, 160, k), 190 + bob, P.blue, 0, 'r'); fly(lerp(-60, 120, k), 175 - bob, P.red, 1, 'r');
+    } else if (it.act === 1) {
+      // the fireflies race along the branch, the spiders in pursuit; they swoop up, the spiders collide
+      const run = ease(0, 3.5), loop = ease(3.5, 5);
+      const fx = lerp(-20, 420, run) + loop * 60, fy = 205 - Math.sin(loop * Math.PI) * 110;
+      fly(fx, fy, P.blue, 0, loop > 0 && loop < 1 ? 'u' : 'r'); fly(fx - 34, fy + 12, P.red, 1, loop > 0 && loop < 1 ? 'u' : 'r');
+      const tangle = ease(4.6, 5.2), fall = ease(5.2, 7);
+      if (fall <= 0) {
+        crawl(lerp(-140, 470, Math.min(1, ease(0.6, 4.6))) - (1 - tangle) * 0, 218, P.purple, 'r');
+        crawl(lerp(780, 500, ease(3, 4.6)), 218, P.orange, 'l');
+      } else {
+        // tangled together in thread, they drop into the grass
+        const y = 218 + fall * 90;
+        g.alpha(0.8); for (let k = 0; k < 6; k++) g.ring(485, y, 8 + k * 2, P.fg, 1); g.alpha(1);
+        crawl(478, y, P.purple, 'r'); crawl(492, y + 4, P.orange, 'l');
+      }
+      if (tangle > 0) { g.glow(P.yellow, 20); g.circle(fx, fy, 3 + tangle * 6, P.yellow); g.noGlow(); }
+    } else {
+      // the fireflies take the web at both sides and pull it down; then many small lights rise
+      const k = ease(0, 2.2), bob = Math.sin(this.t * 5) * 3;
+      fly(lerp(80, moonX - 74, k), lerp(200, moonY + bob, k) + ease(2.2, 4.5) * 80, P.blue, 0, 'r');
+      fly(lerp(600, moonX + 74, k), lerp(200, moonY - bob, k) + ease(2.2, 4.5) * 80, P.red, 1, 'l');
+      const rise = ease(4.5, 8);
+      for (let n = 0; n < 24; n++) {
+        const x = (n * 53) % 640, y = 300 - rise * (120 + (n * 37) % 160) - Math.sin(this.t * 2 + n) * 4;
+        if (rise > 0) { g.glow(P.yellow, 8); g.circle(x, y, 2, n % 3 ? P.yellow : P.green); g.noGlow(); }
+      }
+    }
+    g.text(titles[it.act], 320, 34, { size: 14, color: P.yellow, align: 'center', bold: true });
+    g.text(lines[it.act], 320, 318, { size: 10, color: P.fg, align: 'center' });
+    if (it.t > 1) g.text('A: skip', 632, 344, { size: 8, color: P.dim, align: 'right' });
+  }
   draw(g) {
+    if (this.interlude) return this.drawInterlude(g);
     const P = this.pal;
     const flash = this.clearT > 0 && Math.floor(this.clearT * 6) % 2;
     const hedge = flash ? P.fg : P[HEDGE[this.garden]];
@@ -365,7 +504,17 @@ export class HedgeGame extends Game {
         g.rect(sx + 10 - (h % 4), sy + 13 - (h % 2) * 3, 2, 2, P.bg2);
       } else if (t === 2) g.rect(sx, sy, TX, TY, P.line);
       else if (t === 3) { g.alpha(0.6); g.line(sx, sy + TY / 2, sx + TX, sy + TY / 2, P.fg, 1); g.alpha(1); }
+      else if (t === 5 || t === 6) this.drawGate(g, sx, sy, this.gateOpen(t - 5), hedge);
     }
+    // sticky webs the spiders leave on the paths
+    for (const w of this.webs) {
+      const cx = OX + w.x * TX + TX / 2, cy = OY + w.y * TY + TY / 2;
+      g.alpha(w.t < 2 ? w.t / 2 * 0.7 : 0.7);
+      for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 4; g.line(cx - Math.cos(a) * 8, cy - Math.sin(a) * 9, cx + Math.cos(a) * 8, cy + Math.sin(a) * 9, P.fg, 1); }
+      g.ring(cx, cy, 4, P.fg, 1); g.ring(cx, cy, 7.5, P.fg, 1);
+      g.alpha(1);
+    }
+    for (const q of this.seeds) g.circle(OX + q.x * TX + TX / 2, OY + q.y * TY + TY / 2, 2.5, P.yellow);
     // the web inside the nest
     const n0 = this.nest[0], n1 = this.nest[this.nest.length - 1];
     const wx = OX + ((n0.x + n1.x) / 2) * TX + TX / 2, wy = OY + ((n0.y + n1.y) / 2) * TY + TY / 2;
@@ -391,6 +540,20 @@ export class HedgeGame extends Game {
     if (this.beetle) this.drawBeetle(g, this.beetle);
     for (const s of this.spiders) this.drawSpider(g, s);
     for (const p of this.players) if (!this.hidden(p)) this.drawFirefly(g, p);
+  }
+  // A thorn gate: a bramble across the path when shut; a few thorn stubs on the edges when open.
+  drawGate(g, sx, sy, isOpen, hedge) {
+    const P = this.pal;
+    if (isOpen) {
+      g.alpha(0.5);
+      g.poly([sx, sy, sx + 4, sy + 3, sx, sy + 6], hedge); g.poly([sx + TX, sy + TY, sx + TX - 4, sy + TY - 3, sx + TX, sy + TY - 6], hedge);
+      g.alpha(1);
+      return;
+    }
+    const warn = this.gateWarn() && Math.floor(this.t * 10) % 2;
+    g.rect(sx + 2, sy + 2, TX - 4, TY - 4, warn ? P.fg : hedge);
+    for (let k = 0; k < 3; k++) g.poly([sx + 3 + k * 4, sy + 2, sx + 5 + k * 4, sy - 2, sx + 7 + k * 4, sy + 2], P.red);
+    g.line(sx + 3, sy + 4, sx + TX - 3, sy + TY - 4, P.bg2, 1.5); g.line(sx + TX - 3, sy + 4, sx + 3, sy + TY - 4, P.bg2, 1.5);
   }
   drawBerry(g, x, y) {
     const P = this.pal;

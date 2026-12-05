@@ -49,8 +49,11 @@ Read this first when you pick the project up. Update it at the end of every work
   `firefly-hedge-2.js` (variant 2). Original maze-chase games: fireflies, spiders, a web, dew,
   moonflowers, a beetle; the gardens are original 39x15 layouts (left half + mirror), checked for no
   dead ends and every dew reachable. Grid positions are `gx/gy` (tiles); `x/y` are pixels (synced).
-- II: gardens B → C → D on gardens 1, 3, 6, then rotating; beetle with a berry via the tunnels;
-  spiders leave sooner, are 5% faster and never rest.
+- II amplifies what sets a genre sequel apart: a new garden every time (B C D E rotate; E wraps top to
+  bottom via `V` columns), thorn gates `g`/`h` that take turns every 4 s (`gateT`), spiders that pick a
+  new temperament on every outing and spin sticky webs (half speed; moonlight melts them), a beetle that
+  flees and drops 50-point seeds, an original three-act story (`interlude`) after every second garden,
+  and slightly faster fireflies. Gates are only shortcuts: every dew is reachable with all gates shut.
 - Both have bots and take turns. Only Vine Runners and Shaft Rescue are left without bots.
 - Never name or copy a real game's characters, mazes, names or tunes (see .claude/CLAUDE.md).
 
