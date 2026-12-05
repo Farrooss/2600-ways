@@ -12,7 +12,9 @@ export const DIFFICULTIES = [
 ];
 
 export class Game {
-  // shell: { players:[{color, colorKey, device, input}], diff, pal, seed }
+  // shell: { players:[{color, colorKey, device, input, slot}], diff, pal, seed, mode }
+  // mode: 'coop' (default, one team), 'versus' (players against each other, at the same time)
+  // or 'turns' (the shell runs one solo game per player; the game itself sees a normal solo game).
   constructor(shell) {
     this.shell = shell;
     this.pal = shell.pal;
@@ -20,9 +22,13 @@ export class Game {
     this.r = rng(shell.seed || Date.now());
     this.W = W; this.H = H; this.TOP = TOP;
     this.players = shell.players.map((p, i) => ({
-      i, color: p.color, input: p.input,
-      x: 0, y: 0, dead: false, out: false, respawnT: 0, inv: 0,
+      i, slot: p.slot ?? i, color: p.color, input: p.input,
+      x: 0, y: 0, dead: false, out: false, respawnT: 0, inv: 0, score: 0, lives: this.diff.lives,
     }));
+    this.versus = shell.mode === 'versus' && shell.players.length > 1;
+    // Versus: 'last' = last player standing wins; 'score' = highest score wins, and a last survivor
+    // who is behind keeps playing until they take the lead or lose their last life.
+    this.versusEnd = 'last';
     this.n = this.players.length;
     this.crowd = 1 + 0.35 * (this.n - 1); // scales enemy counts with player count
     this.score = 0;
@@ -42,7 +48,8 @@ export class Game {
   }
 
   sfx(name, pitch) { audio.play(name, pitch); }
-  add(pts) { this.score += Math.round(pts); }
+  // Points go to the team score and, when a player is given, to that player's own score.
+  add(pts, p) { pts = Math.round(pts); this.score += pts; if (p) p.score += pts; }
   say(text, t = 2) { this.banner = { text, t }; }
   alive() { return this.players.filter((p) => !p.dead); }
   living() { return this.players.filter((p) => !p.out); }
@@ -54,6 +61,12 @@ export class Game {
     this.sfx('die');
     this.burst(p.x, p.y, p.color, 18);
     this.shake = 0.25;
+    if (this.versus) {
+      // Each player has their own lives (Infinity = always comes back).
+      if (p.lives > 0) { p.lives--; p.respawnT = 1.6; }
+      else { p.out = true; p.outAt = this.t; }
+      return true;
+    }
     if (this.lives > 0) {
       this.lives--;
       p.respawnT = 1.6;
@@ -99,6 +112,35 @@ export class Game {
     for (const q of this.particles) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.96; q.vy *= 0.96; q.life -= dt; }
     this.particles = this.particles.filter((q) => q.life > 0);
     this.update(dt);
+    if (this.versus && !this.over) this.checkVersusEnd();
+  }
+
+  checkVersusEnd() {
+    const live = this.living();
+    if (!live.length) { this.end(true); return; }
+    if (live.length > 1) return;
+    if (this.versusEnd === 'last') { this.end(true); return; }
+    if (this.versusEnd === 'score') {
+      const lead = Math.max(...this.players.filter((q) => q !== live[0]).map((q) => q.score));
+      if (live[0].score > lead) this.end(true);
+    }
+  }
+
+  // Versus result for the end screen: { title, color, rows: [{ p, text }] } with the winner(s) first.
+  // Default: highest score wins. Games override for other rules.
+  standings() {
+    const rows = [...this.players].sort((a, b) => b.score - a.score || (b.outAt ?? 1e9) - (a.outAt ?? 1e9));
+    return this.resultFrom(rows, (p) => p.score, (p) => p.score + ' pts');
+  }
+  resultFrom(rows, key, text) {
+    const top = key(rows[0]);
+    const winners = rows.filter((p) => key(p) === top);
+    const draw = winners.length > 1;
+    return {
+      title: draw ? 'DRAW' : 'P' + (winners[0].i + 1) + ' WINS',
+      color: draw ? this.pal.fg : winners[0].color,
+      rows: rows.map((p) => ({ p, text: text(p), win: winners.includes(p) })),
+    };
   }
 
   drawParticles(g) {

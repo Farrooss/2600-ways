@@ -17,7 +17,8 @@ const STORE = 'w2600.v1';
 const save = (() => {
   try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; }
 })();
-const settings = Object.assign({ theme: 0, diff: 2, glow: true, sound: true, volume: 0.5, crt: true }, save.settings || {});
+const settings = Object.assign({ theme: 0, diff: 2, glow: true, sound: true, volume: 0.5, crt: true, modes: {} }, save.settings || {});
+if (!settings.modes) settings.modes = {};
 const best = save.best || {};
 function persist() {
   try { localStorage.setItem(STORE, JSON.stringify({ settings, best })); } catch {}
@@ -28,11 +29,34 @@ audio.setVolume(settings.volume);
 
 // ---------- players ----------
 let slots = []; // {device}
-function playerList() {
+function playerList(only = null) {
   return slots.map((s, i) => {
     const key = PLAYER_KEYS[i];
-    return { device: s.device, colorKey: key, color: pal()[key], input: input.get(s.device) };
-  });
+    return { slot: i, device: s.device, colorKey: key, color: pal()[key], input: input.get(s.device) };
+  }).filter((p) => only === null || p.slot === only);
+}
+
+// Modes a game offers besides co-op: 'versus' (at the same time) or 'turns' (one game each, best score wins).
+const MODE_INFO = {
+  coop: { name: 'Co-op', line: 'Everyone on one team: shared score and lives.' },
+  versus: { name: 'Versus', line: '' },
+  turns: { name: 'Take turns', line: 'Each player plays a full game in turn. Highest score wins.' },
+};
+function gameModes(def) { return ['coop', ...(def.versus ? ['versus'] : []), ...(def.turns ? ['turns'] : [])]; }
+function modeLine(def, m) { return m === 'versus' ? def.versus : MODE_INFO[m].line; }
+
+// Logical screen position of a touch (fractions of the canvas) and the taps since last frame.
+function tapsLogical() {
+  return input.takeTaps().map((t) => ({ x: (t.x * window.innerWidth - ox) / scale, y: (t.y * window.innerHeight - oy) / scale }));
+}
+// Index of the tapped menu line, for menus drawn as centred lines starting at y0, lh apart.
+function tappedItem(taps, y0, lh, n) {
+  for (const t of taps) {
+    if (t.x < W / 2 - 160 || t.x > W / 2 + 160) continue;
+    const i = Math.floor((t.y - y0 + 6) / lh);
+    if (i >= 0 && i < n) return i;
+  }
+  return -1;
 }
 
 // ---------- scenes ----------
@@ -136,7 +160,44 @@ const Hub = {
   sel: 0,
   row: 1, // 0 = settings row, 1 = grid
   setSel: 0,
-  enter() {},
+  picker: null, // { def, modes, sel } while choosing co-op / versus / turns
+  enter() { this.picker = null; },
+  choose(def) {
+    const modes = gameModes(def);
+    if (slots.length < 2 || modes.length < 2) { startGame(def, 'coop'); return; }
+    const last = settings.modes[def.id];
+    this.picker = { def, modes, sel: Math.max(0, modes.indexOf(last)) };
+  },
+  updatePicker(a, taps) {
+    const pk = this.picker;
+    if (a.upP) { pk.sel = (pk.sel + pk.modes.length - 1) % pk.modes.length; audio.play('blip'); }
+    if (a.downP) { pk.sel = (pk.sel + 1) % pk.modes.length; audio.play('blip'); }
+    const t = tappedItem(taps, 150, 40, pk.modes.length);
+    if (t >= 0) pk.sel = t;
+    if (a.ap || a.startP || t >= 0) {
+      audio.play('select');
+      settings.modes[pk.def.id] = pk.modes[pk.sel];
+      persist();
+      this.picker = null;
+      startGame(pk.def, pk.modes[pk.sel]);
+      return;
+    }
+    if (a.bp || a.backP) { audio.play('back'); this.picker = null; }
+  },
+  drawPicker(p) {
+    const pk = this.picker;
+    g.alpha(0.96); g.rect(0, 0, W, H, p.bg); g.alpha(1);
+    g.text(pk.def.title, W / 2, 84, { size: 20, color: p.yellow, align: 'center', bold: true });
+    g.text('How do you want to play?  (' + slots.length + ' players)', W / 2, 114, { size: 11, color: p.dim, align: 'center' });
+    pk.modes.forEach((m, i) => {
+      const on = i === pk.sel, y = 150 + i * 40;
+      g.rect(W / 2 - 200, y - 6, 400, 34, on ? p.bg2 : p.bg);
+      if (on) g.frame(W / 2 - 200, y - 6, 400, 34, p.yellow, 2);
+      g.text(MODE_INFO[m].name, W / 2, y, { size: 13, color: on ? p.yellow : p.fg, align: 'center', bold: true });
+      g.text(modeLine(pk.def, m), W / 2, y + 16, { size: 9, color: p.dim, align: 'center' });
+    });
+    g.text('Up/down: choose   ·   A: play   ·   B: back', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
+  },
   settingsItems() {
     return [
       { label: 'Players: ' + slots.length, act: () => go(Join) },
@@ -150,6 +211,8 @@ const Hub = {
   },
   update() {
     const a = input.any();
+    const taps = tapsLogical();
+    if (this.picker) { this.updatePicker(a, taps); return; }
     if (this.row === 1) {
       const c = this.sel % COLS, r = Math.floor(this.sel / COLS);
       if (a.leftP) { this.sel = r * COLS + ((c + COLS - 1) % COLS); audio.play('blip'); }
@@ -161,8 +224,17 @@ const Hub = {
         audio.play('blip');
       }
       this.sel = Math.min(this.sel, GAMES.length - 1);
-      if (a.ap) { audio.play('select'); startGame(GAMES[this.sel]); }
-      if (a.bp) { audio.play('back'); go(Join); }
+      // Touch: tap a game to select it, tap it again to play.
+      for (const t of taps) {
+        const c = Math.floor((t.x - 10) / 76), r = Math.floor((t.y - 52) / 62);
+        if (c < 0 || c >= COLS || r < 0 || t.x > 390) continue;
+        const i = r * COLS + c;
+        if (i >= GAMES.length) continue;
+        if (i === this.sel) { audio.play('select'); this.choose(GAMES[i]); return; }
+        this.sel = i; audio.play('blip');
+      }
+      if (a.ap) { audio.play('select'); this.choose(GAMES[this.sel]); return; }
+      if (a.bp || a.backP) { audio.play('back'); go(Join); }
     } else {
       const items = this.settingsItems();
       if (a.leftP) { this.setSel = (this.setSel + items.length - 1) % items.length; audio.play('blip'); }
@@ -170,14 +242,15 @@ const Hub = {
       if (a.downP || a.bp) { this.row = 1; audio.play('blip'); }
       if (a.ap) { items[this.setSel].act(1); audio.play('select'); persist(); }
     }
-    if (a.startP && this.row === 1) { audio.play('select'); startGame(GAMES[this.sel]); }
+    if (a.startP && this.row === 1) { audio.play('select'); this.choose(GAMES[this.sel]); }
   },
   draw() {
     const p = pal();
     g.clear();
     // header
-    g.text('2600', 10, 6, { size: 14, color: p.purple, bold: true });
-    g.text('WAYS TO FEEL NOSTALGIC', 52, 9, { size: 10, color: p.fg, bold: true });
+    const hx = input.touchUsed() ? 36 : 10; // room for the touch back button
+    g.text('2600', hx, 6, { size: 14, color: p.purple, bold: true });
+    g.text('WAYS TO FEEL NOSTALGIC', hx + 42, 9, { size: 10, color: p.fg, bold: true });
     // settings row
     const items = this.settingsItems();
     let x = 10;
@@ -210,7 +283,7 @@ const Hub = {
     g.text(gm.title, px + pw / 2, py + 50, { size: 14, color: p.yellow, align: 'center', bold: true });
     g.text(gm.genre, px + pw / 2, py + 67, { size: 9, color: p.dim, align: 'center' });
     // Pick the largest text size at which the description and controls fit above the best score.
-    const tw = pw - 20, room = ph - 84 - 26;
+    const tw = pw - 20, room = ph - 84 - 40;
     let fit = null;
     for (const [bs, bl, cs, cl] of [[10, 13, 9, 12], [9, 12, 9, 11], [9, 11, 8, 10], [8, 10, 8, 10]]) {
       const b = wrapLines(gm.blurb, tw, bs), c = wrapLines(gm.controls, tw, cs);
@@ -223,6 +296,7 @@ const Hub = {
     g.text('CONTROLS', px + 10, ty, { size: 8, color: p.dim, bold: true });
     ty += 11;
     for (const l of fit.c) { g.text(l, px + 10, ty, { size: fit.cs, color: p.fg }); ty += fit.cl; }
+    g.text('MODES: ' + gameModes(gm).map((m) => MODE_INFO[m].name).join('  ·  '), px + 10, py + ph - 30, { size: 8, color: p.cyan, bold: true });
     const bk = best[gm.id + ':' + settings.diff] || 0;
     g.text('BEST (' + DIFFICULTIES[settings.diff].name + '): ' + bk, px + 10, py + ph - 16, { size: 9, color: p.green, bold: true });
     // footer
@@ -235,40 +309,91 @@ const Hub = {
       lines.forEach((l, i) => g.text(l, W / 2, ty + 6 + i * 13, { size: 10, color: p.fg, align: 'center' }));
     }
     g.text('Arrows / stick: choose   ·   A: play   ·   Up from the top row: settings   ·   B: players', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
+    if (this.picker) this.drawPicker(p);
   },
 };
 
 let game = null;
 let currentDef = null;
-function startGame(def) {
+// The current match: mode, and for 'turns' whose turn it is and the scores so far.
+let match = { mode: 'coop', turn: 0, results: [] };
+function startGame(def, mode = match.mode) {
   currentDef = def;
-  const players = playerList();
-  game = new def.Game({ players, diff: DIFFICULTIES[settings.diff], pal: pal(), seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0 });
+  if (mode !== 'coop' && slots.length < 2) mode = 'coop';
+  match = { mode, turn: 0, results: [] };
+  if (mode === 'turns') { go(Turn); return; }
+  newGame();
   go(Play);
 }
+function newGame() {
+  const players = match.mode === 'turns' ? playerList(match.turn) : playerList();
+  game = new currentDef.Game({ players, mode: match.mode, diff: DIFFICULTIES[settings.diff], pal: pal(), seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0 });
+}
+function recordBest(score) {
+  const k = currentDef.id + ':' + settings.diff;
+  if (score > (best[k] || 0)) { best[k] = score; persist(); return true; }
+  return false;
+}
+
+// Between turns: shows whose turn is next and the scores so far.
+const Turn = {
+  update() {
+    const a = input.any();
+    const taps = tapsLogical();
+    if (sceneT < 0.4) return;
+    if (a.ap || a.startP || taps.some((t) => t.y > 60)) { audio.play('select'); newGame(); go(Play); }
+    else if (a.bp || a.backP) { audio.play('back'); go(Hub); }
+  },
+  draw() {
+    const p = pal(), i = match.turn, col = p[PLAYER_KEYS[i]];
+    g.clear();
+    drawStars(p);
+    g.text(currentDef.title.toUpperCase() + '  ·  TAKE TURNS', W / 2, 40, { size: 12, color: p.dim, align: 'center', bold: true });
+    g.glow(col, 12);
+    g.text('P' + (i + 1) + "'S TURN", W / 2, 80, { size: 30, color: col, align: 'center', bold: true });
+    g.noGlow();
+    g.text(deviceLabel(slots[i].device), W / 2, 122, { size: 10, color: p.dim, align: 'center' });
+    slots.forEach((s, j) => {
+      const r = match.results.find((x) => x.slot === j);
+      const c = p[PLAYER_KEYS[j]];
+      g.text('P' + (j + 1), W / 2 - 90, 160 + j * 22, { size: 12, color: c, bold: true });
+      g.text(r ? r.score + ' pts' : j === i ? 'up now' : 'waiting', W / 2 + 90, 160 + j * 22, { size: 12, color: r ? p.fg : p.dim, align: 'right', bold: !!r });
+    });
+    if (Math.floor(sceneT * 2) % 2 === 0) g.text('Hand over the controls, then press A to start', W / 2, 270, { size: 12, color: p.yellow, align: 'center', bold: true });
+    g.text('B: back to the games', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
+  },
+};
 
 const Play = {
   paused: false,
   pauseSel: 0,
   update(dt) {
     const any = input.any();
+    const taps = tapsLogical();
     if (game.over && game.overT <= 0) { go(Over); return; }
     if (this.paused) {
       if (any.upP) this.pauseSel = (this.pauseSel + 2) % 3;
       if (any.downP) this.pauseSel = (this.pauseSel + 1) % 3;
-      if (any.ap) {
+      const t = tappedItem(taps, 150, 24, 3);
+      if (any.backP && this.pauseSel === 2) { audio.play('select'); this.paused = false; go(Hub); return; }
+      if (any.backP) { this.pauseSel = 2; audio.play('blip'); return; }
+      if (any.ap || t >= 0) {
+        if (t >= 0) this.pauseSel = t;
         audio.play('select');
         this.paused = false;
-        if (this.pauseSel === 1) startGame(currentDef);
+        if (this.pauseSel === 1) { newGame(); this.paused = false; }
         if (this.pauseSel === 2) go(Hub);
+        return;
       }
       if (any.startP || any.bp) { this.paused = false; }
       return;
     }
     if (any.startP) { this.paused = true; this.pauseSel = 0; audio.play('back'); return; }
+    // Touch back button: pause with "Back to the games" selected; tap it again to leave.
+    if (any.backP) { this.paused = true; this.pauseSel = 2; audio.play('back'); return; }
     // refresh player input references
     const bot = window.__w2600 && window.__w2600.bot; // test/capture hook
-    game.players.forEach((p, i) => { p.input = (bot && bot(i, game, p)) || input.get(slots[i].device); });
+    game.players.forEach((p, i) => { p.input = (bot && bot(i, game, p)) || input.get(slots[p.slot].device); });
     game.step(dt);
   },
   draw() {
@@ -298,6 +423,8 @@ const Play = {
         g.text((on ? '> ' : '  ') + s, W / 2, 150 + i * 24, { size: 14, color: on ? p.yellow : p.dim, align: 'center', bold: on });
       });
       wrapText(currentDef.controls, 60, 250, W - 120, 9, p.dim, 13, 'center');
+      if (match.mode === 'versus') wrapText('VERSUS: ' + currentDef.versus, 60, 300, W - 120, 9, p.cyan, 13, 'center');
+      if (match.mode === 'turns') g.text("TAKE TURNS: P" + (match.turn + 1) + "'s game", W / 2, 300, { size: 9, color: p.cyan, align: 'center' });
     }
   },
 };
@@ -308,6 +435,11 @@ function drawHud(p) {
   g.alpha(1);
   g.rect(0, TOP - 2, W, 1, p.line);
   g.text(currentDef.title.toUpperCase(), 8, 5, { size: 10, color: p.purple, bold: true });
+  if (game.versus) { drawVersusHud(p); return; }
+  if (match.mode === 'turns') {
+    const col = p[PLAYER_KEYS[match.turn]];
+    g.text('P' + (match.turn + 1), 160, 5, { size: 10, color: col, bold: true });
+  }
   g.text('SCORE ' + game.score, 200, 5, { size: 10, color: p.fg, bold: true });
   let x = 320;
   if (game.showLives) {
@@ -316,40 +448,87 @@ function drawHud(p) {
   }
   if (game.levelLabel) g.text(game.levelLabel + ' ' + game.level, x, 5, { size: 10, color: p.cyan, bold: true });
   if (game.extra) g.text(game.extra, W - 8, 5, { size: 10, color: p.yellow, align: 'right', bold: true });
-  if (input.touchUsed()) {
-    g.text('II', W - 24, 30, { size: 14, color: p.dim, bold: true });
-  }
+}
+
+// Versus: one coloured score (and lives) per player instead of the team score.
+function drawVersusHud(p) {
+  const x0 = 16 + g.textWidth(currentDef.title.toUpperCase(), 10, true);
+  const ew = game.extra ? g.textWidth(game.extra, 10, true) + 16 : 0;
+  const per = Math.min(96, (W - 8 - ew - x0) / game.n);
+  game.players.forEach((q, i) => {
+    const x = x0 + i * per;
+    const lives = game.showLives && q.lives !== Infinity ? ' ' + (q.out ? 'OUT' : '\u2665' + Math.max(0, q.lives)) : '';
+    const label = (game.vsLabel ? game.vsLabel(q) : 'P' + (i + 1) + ' ' + q.score) + lives;
+    g.text(label, x, 5, { size: per < 80 ? 9 : 10, color: q.out ? p.dim : q.color, bold: true });
+  });
+  if (game.extra) g.text(game.extra, W - 8, 5, { size: 10, color: p.yellow, align: 'right', bold: true });
 }
 
 const Over = {
   enter() {
-    const k = currentDef.id + ':' + settings.diff;
-    this.isBest = game.score > (best[k] || 0);
-    if (this.isBest) { best[k] = game.score; persist(); }
     this.sel = 0;
+    this.isBest = false;
+    this.result = null;
+    if (match.mode === 'versus' && game.versus) this.result = game.standings();
+    else if (match.mode === 'turns') {
+      match.results.push({ slot: match.turn, score: game.score, level: game.level });
+      this.isBest = recordBest(game.score);
+      if (match.results.length < slots.length) { match.turn++; this.next = true; go(Turn); return; }
+      this.result = turnsResult();
+    } else this.isBest = recordBest(game.score);
   },
+  menuY() { return this.result ? 286 : 220; },
   update() {
     const a = input.any();
+    const taps = tapsLogical();
     if (sceneT < 0.5) return;
     if (a.upP || a.downP) this.sel = 1 - this.sel;
-    if (a.ap || a.startP) { audio.play('select'); if (this.sel === 0) startGame(currentDef); else go(Hub); }
-    if (a.bp) { audio.play('back'); go(Hub); }
+    const t = tappedItem(taps, this.menuY(), 24, 2);
+    if (t >= 0) this.sel = t;
+    if (a.ap || a.startP || t >= 0) { audio.play('select'); if (this.sel === 0) startGame(currentDef, match.mode); else go(Hub); }
+    if (a.bp || a.backP) { audio.play('back'); go(Hub); }
   },
   draw() {
     const p = pal();
     g.clear();
     game.draw(g);
     g.alpha(0.82); g.rect(0, 0, W, H, p.bg); g.alpha(1);
-    g.text(game.won ? 'YOU MADE IT' : 'GAME OVER', W / 2, 90, { size: 28, color: game.won ? p.green : p.red, align: 'center', bold: true });
-    g.text(currentDef.title, W / 2, 128, { size: 12, color: p.dim, align: 'center' });
-    g.text('SCORE ' + game.score, W / 2, 156, { size: 18, color: p.fg, align: 'center', bold: true });
-    if (this.isBest) g.text('NEW BEST!', W / 2, 182, { size: 12, color: p.yellow, align: 'center', bold: true });
+    if (this.result) {
+      const r = this.result;
+      g.glow(r.color, 12);
+      g.text(r.title, W / 2, 60, { size: 28, color: r.color, align: 'center', bold: true });
+      g.noGlow();
+      g.text(currentDef.title + '  ·  ' + (match.mode === 'turns' ? 'Take turns' : 'Versus'), W / 2, 98, { size: 12, color: p.dim, align: 'center' });
+      r.rows.forEach((row, i) => {
+        const y = 128 + i * 24;
+        g.text((i + 1) + '.', W / 2 - 130, y, { size: 13, color: p.dim, bold: true });
+        g.text('P' + (row.p.i + 1), W / 2 - 100, y, { size: 13, color: row.p.color, bold: true });
+        g.text(row.text, W / 2 + 130, y, { size: 13, color: row.win ? p.yellow : p.fg, align: 'right', bold: row.win });
+      });
+      if (this.isBest) g.text('NEW BEST!', W / 2, 252, { size: 11, color: p.yellow, align: 'center', bold: true });
+    } else {
+      g.text(game.won ? 'YOU MADE IT' : 'GAME OVER', W / 2, 90, { size: 28, color: game.won ? p.green : p.red, align: 'center', bold: true });
+      g.text(currentDef.title, W / 2, 128, { size: 12, color: p.dim, align: 'center' });
+      g.text('SCORE ' + game.score, W / 2, 156, { size: 18, color: p.fg, align: 'center', bold: true });
+      if (this.isBest) g.text('NEW BEST!', W / 2, 182, { size: 12, color: p.yellow, align: 'center', bold: true });
+    }
     ['Play again', 'Back to the games'].forEach((s, i) => {
       const on = i === this.sel;
-      g.text((on ? '> ' : '  ') + s, W / 2, 220 + i * 24, { size: 14, color: on ? p.yellow : p.dim, align: 'center', bold: on });
+      g.text((on ? '> ' : '  ') + s, W / 2, this.menuY() + i * 24, { size: 14, color: on ? p.yellow : p.dim, align: 'center', bold: on });
     });
   },
 };
+
+function turnsResult() {
+  const rows = [...match.results].sort((a, b) => b.score - a.score);
+  const top = rows[0].score, winners = rows.filter((r) => r.score === top);
+  const P = pal(), who = (r) => ({ i: r.slot, color: P[PLAYER_KEYS[r.slot]] });
+  return {
+    title: winners.length > 1 ? 'DRAW' : 'P' + (winners[0].slot + 1) + ' WINS',
+    color: winners.length > 1 ? P.fg : P[PLAYER_KEYS[winners[0].slot]],
+    rows: rows.map((r) => ({ p: who(r), text: r.score + ' pts', win: r.score === top })),
+  };
+}
 
 // ---------- helpers ----------
 const PLAYER_SPRITE = [
@@ -421,7 +600,17 @@ function toggleFullscreen() {
 }
 
 function drawTouch(p) {
-  if (!input.touchUsed() || scene !== Play) return;
+  if (!input.touchUsed() || scene === Title) return;
+  // Back button, top left (in game: opens the pause menu on "Back to the games").
+  if (scene !== Join) {
+    const y = scene === Play ? 38 : 14;
+    g.alpha(0.35);
+    g.circle(18, y, 12, input.touch.back ? p.yellow : p.fg);
+    g.alpha(1);
+    g.poly([12, y, 20, y - 6, 20, y + 6], p.bg);
+  }
+  if (scene !== Play) return;
+  g.text('II', W - 24, 30, { size: 14, color: p.dim, bold: true });
   const t = input.touch;
   g.alpha(0.25);
   if (t.active) {
@@ -498,13 +687,16 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.W26
 // Hooks for automated tests.
 window.__w2600 = {
   games: GAMES.map((d) => d.id),
-  start(id, devices = ['k1']) {
+  start(id, devices = ['k1'], mode = 'coop') {
     slots = devices.map((d) => ({ device: d }));
-    startGame(GAMES.find((d) => d.id === id));
+    startGame(GAMES.find((d) => d.id === id), mode);
   },
+  get match() { return match; },
+  modes: Object.fromEntries(GAMES.map((d) => [d.id, gameModes(d)])),
+  pick(id) { Hub.sel = GAMES.findIndex((d) => d.id === id); Hub.row = 1; Hub.choose(GAMES[Hub.sel]); },
   step(frames = 60) { for (let i = 0; i < frames; i++) tick(STEP); render(); },
   get game() { return game; },
-  get scene() { return scene === Play ? 'play' : scene === Over ? 'over' : scene === Hub ? 'hub' : scene === Join ? 'join' : 'title'; },
+  get scene() { return scene === Play ? (Play.paused ? 'paused' : 'play') : scene === Over ? 'over' : scene === Turn ? 'turn' : scene === Hub ? (Hub.picker ? 'picker' : 'hub') : scene === Join ? 'join' : 'title'; },
   hub() { if (!slots.length) slots = [{ device: 'k1' }]; go(Hub); },
   setTheme(i) { settings.theme = i; },
   setDiff(i) { settings.diff = i; },

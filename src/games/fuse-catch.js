@@ -123,6 +123,7 @@ export default {
   genre: 'Reflex catcher',
   blurb: 'A grinning bomber on the rooftop drops lit bombs ever faster. Slide your buckets underneath and catch every one. One miss and the whole wave goes up.',
   controls: 'Left/right: move your buckets. More players = more buckets on the field, same shared stock.',
+  turns: true, // two or more players can also take turns, one full game each
   icon: ['..XXX...', '.X...X..', '........', '...oo...', '..oooo..', '...oo...', 'yyyyyyyy', '.yyyyyy.'],
   Game: FuseCatch,
 };

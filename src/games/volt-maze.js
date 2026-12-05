@@ -216,6 +216,7 @@ export default {
   genre: 'Maze shooter',
   blurb: 'Every wall here is electrified. Shoot your way through rooms of clumsy robots; they also fry on walls and on each other. Take too long and an unstoppable grinning ball bounces in.',
   controls: 'Move in 8 directions.  Hold A to stop and fire the way you face.  Leave through any open door.',
+  turns: true, // two or more players can also take turns, one full game each
   icon: ['bbbbbbbb', 'b......b', 'b.yy...b', 'b.yy..Xb', '.....XX.', 'b.....Xb', 'b..bbbbb', 'bbbb...b'],
   Game: VoltMaze,
 };

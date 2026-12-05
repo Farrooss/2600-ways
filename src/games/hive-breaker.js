@@ -199,6 +199,7 @@ export default {
   genre: 'Shield-chewing shooter',
   blurb: 'A hive core hides behind a living shield. Chew or shoot holes in the shield to build energy, then call your cannon and fire it at the core. Beware the swirl it spits and the mine that hunts you. Inside the shimmering zone the mine cannot touch you, but you cannot shoot either.',
   controls: 'Fly in 8 directions (the screen wraps top to bottom).  A: shoot.  B with 5 energy: call the cannon; B again: fire it.  Dodge the cannon shot!',
+  turns: true, // two or more players can also take turns, one full game each
   icon: ['....rrX.', '...rrrX.', '..rrrXy.', 'o.rrrXyy', '..rrrXy.', '...rrrX.', '....rrX.', '........'],
   Game: HiveBreaker,
 };

@@ -16,7 +16,9 @@ class RinkRally extends Game {
   newMatch(w) {
     this.level = w;
     this.us = 0; this.them = 0;
-    const nAI = clamp(this.n, 1, 3);
+    // Versus: P1 and P3 play left, P2 and P4 play right. With three players the machine helps P2.
+    if (this.versus) { this.levelLabel = ''; for (const p of this.players) p.team = p.i % 2; }
+    const nAI = this.versus ? (this.n === 3 ? 1 : 0) : clamp(this.n, 1, 3);
     this.ai = [];
     for (let i = 0; i < nAI; i++) this.ai.push({ x: 540, y: this.spread2(i, nAI), vx: 0, vy: 0, role: i === 0 ? 'keeper' : 'attack', i });
     this.players.forEach((p) => this.spawn(p));
@@ -24,7 +26,20 @@ class RinkRally extends Game {
     this.say('MATCH ' + w + ' — FIRST TO 7', 1.6);
   }
   spread2(i, n) { return n === 1 ? 190 : 100 + (180 * i) / (n - 1); }
-  spawn(p) { p.x = 100; p.y = this.spread(p.i, 90, 290); p.vx = 0; p.vy = 0; }
+  spawn(p) {
+    if (this.versus) {
+      const mates = this.players.filter((q) => q.team === p.team), k = mates.indexOf(p);
+      p.x = p.team ? 540 : 100; p.y = mates.length === 1 ? 190 : 120 + 140 * k;
+    } else { p.x = 100; p.y = this.spread(p.i, 90, 290); }
+    p.vx = 0; p.vy = 0;
+  }
+  vsLabel(p) { return 'P' + (p.i + 1) + (p.team ? ' RIGHT' : ' LEFT'); }
+  standings() {
+    const rows = [...this.players].sort((a, b) => b.score - a.score || a.i - b.i);
+    const r = this.resultFrom(rows, (p) => p.score, (p) => p.score + ' goals');
+    if (this.n > 2 && r.title !== 'DRAW') r.title = (rows[0].team ? 'RIGHT' : 'LEFT') + ' TEAM WINS';
+    return r;
+  }
   faceoff(toward) {
     this.puck = { x: MID + toward * -60, y: 190 + (Math.random() - 0.5) * 40, vx: 0, vy: 0 };
     this.pause = 1;
@@ -47,16 +62,17 @@ class RinkRally extends Game {
   update(dt) {
     if (this.over) return;
     const pk = this.puck;
-    this.extra = `YOU ${this.us} - ${this.them} CPU`;
+    this.extra = this.versus ? `LEFT ${this.us} - ${this.them} RIGHT` : `YOU ${this.us} - ${this.them} CPU`;
     if (this.pause > 0) { this.pause -= dt; }
     for (const p of this.players) {
       const ox = p.x, oy = p.y;
-      p.x = clamp(p.x + p.input.x * 270 * dt, X0 + SR, MID - SR);
+      const right = this.versus && p.team === 1;
+      p.x = clamp(p.x + p.input.x * 270 * dt, right ? MID + SR : X0 + SR, right ? X1 - SR : MID - SR);
       p.y = clamp(p.y + p.input.y * 270 * dt, Y0 + SR, Y1 - SR);
       p.vx = (p.x - ox) / dt; p.vy = (p.y - oy) / dt;
       if (p.input.ap && Math.hypot(pk.x - p.x, pk.y - p.y) < SR + PR + 14) {
         // A gives a little power shot toward the right goal
-        const a = Math.atan2(190 - p.y, X1 - p.x);
+        const a = Math.atan2(190 - p.y, (right ? X0 : X1) - p.x);
         pk.vx += Math.cos(a) * 260; pk.vy += Math.sin(a) * 260;
         this.sfx('hit', 1.4);
       }
@@ -97,10 +113,17 @@ class RinkRally extends Game {
       for (const a of this.ai) this.collide(a, pk);
     }
     pk.vx *= 1 - 0.25 * dt; pk.vy *= 1 - 0.25 * dt;
-    if (pk.x < X0 - 6) { this.them++; this.sfx('lose'); this.say('CPU SCORES', 1); this.burst(X0, pk.y, this.pal.red, 20); this.after(); this.faceoff(1); }
+    if (pk.x < X0 - 6 && this.versus) { this.them++; this.sfx('coin'); this.say('RIGHT SCORES', 1); this.burst(X0, pk.y, this.pal.red, 20); this.after(); this.faceoff(1); }
+    else if (pk.x > X1 + 6 && this.versus) { this.us++; this.sfx('coin'); this.say('LEFT SCORES', 1); this.burst(X1, pk.y, this.pal.blue, 20); this.after(); this.faceoff(-1); }
+    else if (pk.x < X0 - 6) { this.them++; this.sfx('lose'); this.say('CPU SCORES', 1); this.burst(X0, pk.y, this.pal.red, 20); this.after(); this.faceoff(1); }
     else if (pk.x > X1 + 6) { this.us++; this.add(1000 * this.level); this.sfx('coin'); this.say('GOAL!', 1); this.burst(X1, pk.y, this.pal.green, 30); this.after(); this.faceoff(-1); }
   }
   after() {
+    if (this.versus) {
+      for (const p of this.players) p.score = p.team ? this.them : this.us;
+      if (this.us >= 7 || this.them >= 7) this.end(true);
+      return;
+    }
     if (this.us >= 7) { this.add(5000 * this.level); this.sfx('win'); this.newMatch(this.level + 1); }
     else if (this.them >= 7) { this.end(this.level > 1); }
   }
@@ -119,8 +142,8 @@ class RinkRally extends Game {
     g.glow(P.fg, 12);
     g.circle(this.puck.x, this.puck.y, PR, P.fg);
     g.noGlow();
-    g.text(String(this.us), MID - 40, 344, { size: 12, color: P.green, align: 'center', bold: true });
-    g.text(String(this.them), MID + 40, 344, { size: 12, color: P.red, align: 'center', bold: true });
+    g.text(String(this.us), MID - 40, 344, { size: 12, color: this.versus ? this.players[0].color : P.green, align: 'center', bold: true });
+    g.text(String(this.them), MID + 40, 344, { size: 12, color: this.versus ? this.players[1].color : P.red, align: 'center', bold: true });
   }
 }
 
@@ -130,6 +153,7 @@ export default {
   genre: 'Air hockey',
   blurb: 'Your team guards the left half of the rink, and the machine plays one skater for each of you. Bat the puck into the right-hand goal. First to seven wins, and every match after that is faster.',
   controls: 'Move your striker in your half.  Hit the puck by moving into it.  A next to the puck: power shot at the goal.',
+  versus: 'Left against right: P1 and P3 play left, P2 and P4 right. First to 7 goals wins.',
   icon: ['dddddddd', 'd...r..d', 'd.X.r..d', 'g...ro.g', 'g...r..g', 'd...r.rd', 'd...r..d', 'dddddddd'],
   Game: RinkRally,
 };

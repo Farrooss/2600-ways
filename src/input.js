@@ -12,12 +12,12 @@ const padLabels = {}; // gamepad id -> 'Xbox controller 1', 'Steam controller 2'
 const SOLO_EXTRA = { a: ['KeyZ'], b: ['KeyX'] };
 
 const down = new Set();
-const touch = { active: false, used: false, sx: 0, sy: 0, x: 0, y: 0, a: false, b: false, pause: false, stickId: null };
+const touch = { active: false, used: false, sx: 0, sy: 0, x: 0, y: 0, a: false, b: false, pause: false, back: false, stickId: null, taps: [] };
 
 function blank() {
   return {
-    x: 0, y: 0, a: false, b: false, start: false,
-    ap: false, bp: false, startP: false,
+    x: 0, y: 0, a: false, b: false, start: false, back: false,
+    ap: false, bp: false, startP: false, backP: false,
     upP: false, downP: false, leftP: false, rightP: false,
     left: false, right: false, up: false, down: false,
   };
@@ -47,11 +47,19 @@ export const input = {
     const handle = (e) => {
       e.preventDefault();
       touch.used = true;
-      touch.a = false; touch.b = false; touch.pause = false;
+      touch.a = false; touch.b = false; touch.pause = false; touch.back = false;
+      if (e.type === 'touchstart') for (const t of e.changedTouches) {
+        const p = toLocal(t);
+        if (touch.taps.length < 8) touch.taps.push(p);
+        // corner buttons are latched until the next poll, so a quick tap is never missed
+        if (p.y < 0.12 && p.x > 0.88) touch.pauseTap = true;
+        if (p.y < 0.12 && p.x < 0.12) touch.backTap = true;
+      }
       let stickSeen = false;
       for (const t of e.touches) {
         const p = toLocal(t);
         if (p.x > 0.88 && p.y < 0.12) { touch.pause = true; continue; }
+        if (p.x < 0.12 && p.y < 0.12) { touch.back = true; continue; }
         if (p.x < 0.5) {
           stickSeen = true;
           if (touch.stickId !== t.identifier) { touch.stickId = t.identifier; touch.sx = p.x; touch.sy = p.y; }
@@ -117,7 +125,10 @@ export const input = {
         if (Math.abs(x) < 0.2) x = 0;
         if (Math.abs(y) < 0.2) y = 0;
       }
-      raw.touch = { x, y, a: touch.a, b: touch.b, start: touch.pause };
+      // a latched tap counts as pressed this poll and released the next
+      raw.touch = { x, y, a: touch.a, b: touch.b, start: touch.pause || (touch.pauseTap && !(prev.touch && prev.touch.start)), back: touch.back || (touch.backTap && !(prev.touch && prev.touch.back)) };
+      if (!(prev.touch && prev.touch.start)) touch.pauseTap = false;
+      if (!(prev.touch && prev.touch.back)) touch.backTap = false;
     } else raw.touch = null;
 
     for (const id of Object.keys(raw)) {
@@ -125,15 +136,18 @@ export const input = {
       if (!r) { state[id] = null; prev[id] = null; continue; }
       const p = prev[id] || blank();
       const s = blank();
-      s.x = r.x; s.y = r.y; s.a = r.a; s.b = r.b; s.start = r.start;
+      s.x = r.x; s.y = r.y; s.a = r.a; s.b = r.b; s.start = r.start; s.back = !!r.back;
       s.left = r.x < -0.5; s.right = r.x > 0.5; s.up = r.y < -0.5; s.down = r.y > 0.5;
-      s.ap = s.a && !p.a; s.bp = s.b && !p.b; s.startP = s.start && !p.start;
+      s.ap = s.a && !p.a; s.bp = s.b && !p.b; s.startP = s.start && !p.start; s.backP = s.back && !p.back;
       s.leftP = s.left && !p.left; s.rightP = s.right && !p.right;
       s.upP = s.up && !p.up; s.downP = s.down && !p.down;
       state[id] = s;
       prev[id] = s;
     }
   },
+
+  // Taps since the last call, as fractions of the canvas (0..1), for tapping menu items.
+  takeTaps() { const t = touch.taps; touch.taps = []; return t; },
 
   get(id) {
     return state[id] || blank();

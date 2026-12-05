@@ -180,6 +180,7 @@ export default {
   genre: 'Missile defence',
   blurb: 'Warheads rain toward six towns. Aim your crosshair and burst interceptors in their path. Bases share ammo: if yours runs dry, the nearest friend fires for you.',
   controls: 'Stick/arrows: move crosshair.  A: fire an interceptor to the crosshair.',
+  turns: true, // two or more players can also take turns, one full game each
   icon: ['r......r', '.r....r.', '..r..r..', '...yy...', '..yyyy..', '...yy...', '........', 'c.cc.c.c'],
   Game: Skyguard,
 };

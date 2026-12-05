@@ -205,6 +205,7 @@ export default {
   genre: 'Scrolling river shooter',
   blurb: 'Fly a squadron up a narrow, winding river. Shoot boats, choppers and jets, and blow up bridges to move on. The whole team shares one fuel tank, so fly over depots to fill it.',
   controls: 'Left/right: steer.  Up/down: speed up / slow down (the squad votes).  A: fire.  Don\'t touch the banks.',
+  turns: true, // two or more players can also take turns, one full game each
   icon: ['XX.bb.XX', 'XX.bb.XX', 'X..bb..X', 'X.bbbb.X', 'X.bbobbX', 'X.boooXX', 'X..bob.X', 'XX.bb.XX'],
   Game: FuelRiver,
 };

@@ -131,6 +131,7 @@ export default {
   genre: 'Lane crosser',
   blurb: 'Hop across five lanes of traffic, then over a river on drifting logs and rafts, and park in one of the five docks. Fill all the docks as a team to move on. Some rafts sink for a moment.',
   controls: 'Stick/arrows: one hop per press.  Each player has their own countdown clock.',
+  turns: true, // two or more players can also take turns, one full game each
   icon: ['oo.oo.oo', '........', 'bbbXXXbb', 'bXXXbbbb', '........', 'rr...cc.', '...yyy..', '...o....'],
   Game: CrossingRush,
 };

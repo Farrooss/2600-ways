@@ -13,6 +13,8 @@ class DescentWave extends Game {
   constructor(s) {
     super(s);
     this.levelLabel = 'WAVE';
+    // Versus: a score battle. Everyone has their own lives; highest score wins.
+    this.versusEnd = 'score';
     this.players.forEach((p) => { this.spawn(p); p.cool = 0; });
     this.shots = [];
     this.bombs = [];
@@ -111,14 +113,14 @@ class DescentWave extends Game {
       for (const a of live) {
         if (!s.dead && Math.abs(s.x - a.x) < 12 && Math.abs(s.y - a.y) < 10) {
           a.alive = false; s.dead = true;
-          this.add([30, 20, 10][a.t]);
+          this.add([30, 20, 10][a.t], s.owner);
           this.burst(a.x, a.y, this.pal[['pink', 'cyan', 'green'][a.t]], 8);
           this.sfx('hit');
         }
       }
       if (!s.dead && this.ufo && Math.abs(s.x - this.ufo.x) < 16 && Math.abs(s.y - 38) < 8) {
         s.dead = true;
-        this.add(this.r.pick([50, 100, 150, 300]));
+        this.add(this.r.pick([50, 100, 150, 300]), s.owner);
         this.burst(this.ufo.x, 38, this.pal.red, 16);
         this.ufo = null;
         this.sfx('boom');
@@ -141,7 +143,7 @@ class DescentWave extends Game {
     // aliens eat shields and reach the ground
     for (const a of live) {
       for (const c of this.cells) if (c.alive && Math.abs(c.x - a.x) < 14 && Math.abs(c.y - a.y) < 10) c.alive = false;
-      if (a.y > 318) { this.end(false); return; }
+      if (a.y > 318) { this.end(this.versus); return; }
     }
     if (!live.length) {
       this.add(500 * this.level);
@@ -199,6 +201,7 @@ export default {
   genre: 'Fixed shooter',
   blurb: 'A formation of drones marches side to side and steps closer every time it hits the edge. The fewer there are, the faster they come. Shoot them all before they land.',
   controls: 'Left/right: move.  A: fire.  Hide behind the bunkers; they crumble.',
+  versus: 'Score battle: same formation, own lives. Highest score wins when the last ship is gone.',
   icon: ['.X....X.', '..XXXX..', '.XoXXoX.', 'XXXXXXXX', 'X.X..X.X', '........', '...XX...', '..XXXX..'],
   Game: DescentWave,
 };

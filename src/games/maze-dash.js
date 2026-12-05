@@ -9,8 +9,16 @@ class MazeDash extends Game {
   constructor(s) {
     super(s);
     this.levelLabel = 'MAZE';
+    if (this.versus) {
+      // Versus: a race over five mazes. First out scores 3, second 2, third 1.
+      // Hunters send you back to the start instead of taking a life.
+      this.rounds = 5;
+      this.showLives = false;
+      for (const p of this.players) p.lives = Infinity;
+    }
     this.newMaze(1);
   }
+  vsLabel(p) { return 'P' + (p.i + 1) + ' ' + p.score + (p.score === 1 ? ' pt' : ' pts'); }
   newMaze(w) {
     this.level = w;
     const cells = makeMaze(19, 10, this.r, w > 2 ? 0.25 : 0.1);
@@ -19,9 +27,10 @@ class MazeDash extends Game {
     this.exitRow = 1 + 2 * this.r.int(0, 9);
     this.tiles[this.exitRow][this.tw - 1] = 0;
     this.dark = w >= 3;
-    this.timeLeft = 60 + 10 * this.n;
+    this.timeLeft = this.versus ? 60 : 60 + 10 * this.n;
+    this.place = 0;
     this.gems = [];
-    for (let i = 0; i < 6; i++) this.gems.push({ x: 1 + 2 * this.r.int(2, 17), y: 1 + 2 * this.r.int(0, 9) });
+    if (!this.versus) for (let i = 0; i < 6; i++) this.gems.push({ x: 1 + 2 * this.r.int(2, 17), y: 1 + 2 * this.r.int(0, 9) });
     for (const p of this.players) { p.done = false; if (!p.out) { p.dead = false; this.spawn(p); p.inv = 1; } }
     const nh = Math.max(1, Math.round((1 + Math.floor(w / 2)) * this.diff.density * Math.sqrt(this.crowd)));
     this.hunters = [];
@@ -29,11 +38,12 @@ class MazeDash extends Game {
       const x = 1 + 2 * this.r.int(8, 18), y = 1 + 2 * this.r.int(0, 9);
       this.hunters.push({ x, y, dir: 'l', speed: (3.6 + w * 0.25) * this.diff.speed, think: 0 });
     }
-    this.say('MAZE ' + w + (this.dark ? ' — LIGHTS OUT' : ''), 1.5);
+    this.say((this.versus ? 'RACE ' + w + ' OF ' + this.rounds : 'MAZE ' + w) + (this.dark ? ' — LIGHTS OUT' : ''), 1.5);
   }
   spawn(p) {
     const rows = [1, 7, 13, 19];
-    p.x = 1; p.y = rows[p.i % 4]; p.dir = null; p.want = null;
+    // in a race everyone starts on the same square, the one furthest from the exit
+    p.x = 1; p.y = this.versus ? (this.exitRow < 10 ? 19 : 1) : rows[p.i % 4]; p.dir = null; p.want = null;
   }
   open(x, y) { return y >= 0 && y < this.th && x >= 0 && x < this.tw && !this.tiles[y][x]; }
   stepMover(m, want, speed, dt) {
@@ -62,6 +72,7 @@ class MazeDash extends Game {
     if (this.over) return;
     this.timeLeft -= dt;
     this.extra = 'TIME ' + Math.max(0, Math.ceil(this.timeLeft));
+    if (this.timeLeft <= 0 && this.versus) { this.nextRace(); return; }
     if (this.timeLeft <= 0) {
       for (const p of this.alive()) if (!p.done) this.kill(p, { force: true });
       this.timeLeft = 30;
@@ -77,7 +88,11 @@ class MazeDash extends Game {
       if (!want && p.dir) { /* keep gliding to the next centre */ }
       if (p.x >= this.tw - 1.2 && Math.round(p.y) === this.exitRow) {
         p.done = true;
-        this.add(500 + Math.ceil(this.timeLeft) * 20);
+        if (this.versus) {
+          const pts = [3, 2, 1][this.place++] || 0;
+          this.add(pts, p);
+          this.say('P' + (p.i + 1) + ' +' + pts, 0.8);
+        } else this.add(500 + Math.ceil(this.timeLeft) * 20);
         this.sfx('coin');
       }
       for (const gm of this.gems) if (!gm.got && Math.abs(gm.x - p.x) < 0.6 && Math.abs(gm.y - p.y) < 0.6) { gm.got = true; this.add(100); this.sfx('pick'); }
@@ -106,11 +121,17 @@ class MazeDash extends Game {
       for (const p of targets) if (Math.abs(p.x - h.x) < 0.7 && Math.abs(p.y - h.y) < 0.7) this.kill(p);
     }
     const left = this.players.filter((p) => !p.out && !p.done);
+    if (this.versus) { if (left.length <= 1) this.nextRace(); return; }
     if (!left.length && this.players.some((p) => p.done)) {
       this.add(1000 * this.level);
       this.sfx('win');
       this.newMaze(this.level + 1);
     }
+  }
+  nextRace() {
+    if (this.level >= this.rounds) { this.end(true); return; }
+    this.sfx('win');
+    this.newMaze(this.level + 1);
   }
   draw(g) {
     const P = this.pal;
@@ -130,7 +151,8 @@ class MazeDash extends Game {
     for (const p of this.players) {
       if (this.hidden(p) || p.done) continue;
       g.glow(p.color, 10);
-      g.circle(OX + p.x * TS + 8, OY + p.y * TS + 8, 6, p.color);
+      const o = this.versus ? [[-2, -2], [2, 2], [2, -2], [-2, 2]][p.i] : [0, 0];
+      g.circle(OX + p.x * TS + 8 + o[0], OY + p.y * TS + 8 + o[1], 6, p.color);
     }
     g.noGlow();
     if (this.dark) {
@@ -157,6 +179,7 @@ export default {
   genre: 'Maze race',
   blurb: 'A new maze every round. Get everybody out through the green exit on the right before time runs out, and stay away from the hunters. From maze 3 the lights go out and you only see what is near you.',
   controls: 'Stick/arrows: run (turns happen at junctions).  Grab the gems for points.  Escaped players wait at the exit.',
+  versus: 'Race over five mazes: first out scores 3, second 2, third 1. Hunters send you back to the start.',
   icon: ['XXXXXXXX', 'X...X..X', 'X.X.X.XX', 'X.X...g.', 'X.XXXX.X', 'X.o..r.X', 'X...X..X', 'XXXXXXXX'],
   Game: MazeDash,
 };

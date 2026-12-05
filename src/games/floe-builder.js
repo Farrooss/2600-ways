@@ -197,6 +197,7 @@ export default {
   genre: 'Arctic hopper',
   blurb: 'Jump from row to row of drifting ice. Every white row you land on adds a block to the igloo on the shore. Finish it and walk inside before you freeze. Geese shove you, crabs bite, fish are a free snack.',
   controls: 'Up/down: jump between rows.  Left/right: walk.  A: reverse the row you stand on (costs a block).',
+  turns: true, // two or more players can also take turns, one full game each
   icon: ['........', '...cc...', '..cccc..', '.cc..cc.', '........', 'oo..oo..', '........', '..oo..oo'],
   Game: FloeBuilder,
 };

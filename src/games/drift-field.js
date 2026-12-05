@@ -10,6 +10,8 @@ class DriftField extends Game {
   constructor(s) {
     super(s);
     this.levelLabel = 'FIELD';
+    // Versus: a score battle where shots also hit rival ships (+300). Own lives; highest score wins.
+    this.versusEnd = 'score';
     this.players.forEach((p) => { this.spawn(p); p.cool = 0; p.hyper = 0; });
     this.shots = [];
     this.rocks = [];
@@ -84,13 +86,13 @@ class DriftField extends Game {
       for (const s of this.shots) {
         if (s.life > 0 && !r.dead && Math.hypot(s.x - r.x, s.y - r.y) < r.r) {
           s.life = 0;
-          this.breakRock(r, born);
+          this.breakRock(r, born, s.owner);
         }
       }
       for (const p of this.players) {
         if (!p.dead && !r.dead && p.inv <= 0 && Math.hypot(p.x - r.x, p.y - r.y) < r.r + 6) {
           this.kill(p);
-          this.breakRock(r, born);
+          this.breakRock(r, born, p);
         }
       }
     }
@@ -119,19 +121,25 @@ class DriftField extends Game {
       if (sc.x < -20 || sc.x > 660) this.saucer = null;
       for (const s of this.shots) {
         if (this.saucer && s.owner && s.life > 0 && Math.hypot(s.x - sc.x, s.y - sc.y) < (sc.small ? 8 : 14)) {
-          s.life = 0; this.add(sc.small ? 1000 : 200); this.burst(sc.x, sc.y, this.pal.red, 20); this.saucer = null; this.sfx('boom');
+          s.life = 0; this.add(sc.small ? 1000 : 200, s.owner); this.burst(sc.x, sc.y, this.pal.red, 20); this.saucer = null; this.sfx('boom');
         }
       }
     }
     for (const s of this.shots) {
-      if (s.owner || s.life <= 0) continue;
-      for (const p of this.players) if (!p.dead && Math.hypot(s.x - p.x, s.y - p.y) < 8) { s.life = 0; this.kill(p); }
+      if (s.life <= 0) continue;
+      if (s.owner && !this.versus) continue;
+      for (const p of this.players) {
+        if (p === s.owner || p.dead || s.life <= 0 || Math.hypot(s.x - p.x, s.y - p.y) >= 8) continue;
+        if (s.owner && p.inv > 0) continue;
+        s.life = 0;
+        if (this.kill(p) && s.owner) { this.add(300, s.owner); this.say('P' + (s.owner.i + 1) + ' HITS P' + (p.i + 1), 0.8); }
+      }
     }
     if (!this.rocks.length) { this.add(this.level * 250); this.newField(this.level + 1); }
   }
-  breakRock(r, born) {
+  breakRock(r, born, by) {
     r.dead = true;
-    this.add(PTS[r.size]);
+    this.add(PTS[r.size], by);
     this.burst(r.x, r.y, this.pal.fg, 6 + r.size * 3);
     this.sfx(r.size === 3 ? 'boom' : 'smallboom');
     if (r.size > 1) for (let i = 0; i < 2; i++) {
@@ -177,6 +185,7 @@ export default {
   genre: 'Vector space shooter',
   blurb: 'Drift through a wrap-around asteroid belt. Big rocks split into smaller, faster ones. Watch for the saucer: it shoots back.',
   controls: 'Left/right: turn.  Up: thrust.  Down: brake.  A: fire.  B: hyperspace jump.',
+  versus: 'Score battle: your shots hit rivals too (+300). Own lives; highest score wins.',
   icon: ['..XXX...', '.X...X..', 'X.....X.', 'X....X..', '.XXXX...', '......o.', '.....ooo', '......o.'],
   Game: DriftField,
 };

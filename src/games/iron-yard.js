@@ -16,12 +16,29 @@ class IronYard extends Game {
     this.levelLabel = 'SQUAD';
     this.shells = [];
     this.enemies = [];
-    this.newSquad(1);
+    if (this.versus) this.newDuel();
+    else this.newSquad(1);
   }
   spawn(p) {
-    p.x = 40; p.y = this.spread(p.i, 70, 320); p.a = 0; p.cool = 0;
+    if (this.versus) {
+      // corners of the yard, facing the middle
+      const c = [[40, 60, 0], [600, 324, Math.PI], [600, 60, Math.PI], [40, 324, 0]][p.i];
+      p.x = c[0]; p.y = c[1]; p.a = c[2]; p.cool = 0;
+    } else { p.x = 40; p.y = this.spread(p.i, 70, 320); p.a = 0; p.cool = 0; }
     this.unstick(p);
   }
+  // Versus: tanks only, two minutes, most hits wins (first to 10 ends it early).
+  newDuel() {
+    this.levelLabel = '';
+    this.showLives = false;
+    this.clock = 120;
+    const L = LAYOUTS[this.r.int(0, LAYOUTS.length - 1)];
+    this.walls = L.map(([x, y, ww, h]) => ({ x, y: y + 4, w: ww, h }));
+    this.walls.push({ x: 0, y: 22, w: 640, h: 6 }, { x: 0, y: 354, w: 640, h: 6 }, { x: 0, y: 22, w: 6, h: 338 }, { x: 634, y: 22, w: 6, h: 338 });
+    for (const p of this.players) { p.lives = Infinity; this.spawn(p); p.inv = 1.5; }
+    this.say('DUEL — MOST HITS WINS', 1.6);
+  }
+  vsLabel(p) { return 'P' + (p.i + 1) + ' ' + p.score + (p.score === 1 ? ' hit' : ' hits'); }
   newSquad(w) {
     this.level = w;
     const L = LAYOUTS[(w - 1) % LAYOUTS.length];
@@ -66,6 +83,12 @@ class IronYard extends Game {
   }
   update(dt) {
     if (this.over) return;
+    if (this.versus) {
+      this.clock -= dt;
+      const c = Math.max(0, Math.ceil(this.clock));
+      this.extra = Math.floor(c / 60) + ':' + String(c % 60).padStart(2, '0');
+      if (this.clock <= 0 || this.players.some((p) => p.score >= 10)) { this.end(true); return; }
+    }
     for (const p of this.players) {
       if (p.dead) continue;
       const fwd = -p.input.y;
@@ -112,8 +135,16 @@ class IronYard extends Game {
         for (const e of this.enemies) {
           if (!e.dead && s.life > 0 && Math.hypot(e.x - s.x, e.y - s.y) < 11) {
             s.life = 0;
-            if (--e.hp <= 0) { e.dead = true; this.add(100 * this.level); this.burst(e.x, e.y, this.pal.orange, 20); this.sfx('boom'); }
+            if (--e.hp <= 0) { e.dead = true; this.add(100 * this.level, s.owner); this.burst(e.x, e.y, this.pal.orange, 20); this.sfx('boom'); }
             else this.sfx('hit');
+          }
+        }
+        if (this.versus) {
+          for (const p of this.players) {
+            if (p !== s.owner && !p.dead && p.inv <= 0 && s.life > 0 && Math.hypot(p.x - s.x, p.y - s.y) < 10) {
+              s.life = 0;
+              if (this.kill(p)) this.add(1, s.owner);
+            }
           }
         }
       } else {
@@ -122,7 +153,7 @@ class IronYard extends Game {
     }
     this.shells = this.shells.filter((s) => s.life > 0);
     this.enemies = this.enemies.filter((e) => !e.dead);
-    if (!this.enemies.length) { this.add(300 * this.level); this.sfx('win'); this.newSquad(this.level + 1); }
+    if (!this.enemies.length && !this.versus) { this.add(300 * this.level); this.sfx('win'); this.newSquad(this.level + 1); }
   }
   drawTank(g, t, col) {
     g.save();
@@ -150,6 +181,7 @@ export default {
   genre: 'Tank arena',
   blurb: 'Your tank platoon faces enemy squads across a walled yard. Shells bounce once off walls, so trick shots around corners work for both sides.',
   controls: 'Up/down: drive.  Left/right: turn.  A: fire (two shells at a time).',
+  versus: 'Tank duel: two minutes, most hits wins. First to 10 ends it early.',
   icon: ['........', 'XXXXX...', '.XXXXXXX', '.XXXX...', 'XXXXX...', '........', '...r....', '........'],
   Game: IronYard,
 };

@@ -12,7 +12,21 @@ class FourWalls extends Game {
     super(s);
     this.balls = [];
     this.players.forEach((p, i) => { p.side = SIDES_BY_COUNT[this.n - 1][i]; p.pos = p.side < 2 ? 320 : 190; });
+    if (this.versus) {
+      // Versus: each wall has its own shields. A ball past your paddle breaks one; at zero you're out
+      // and your wall turns solid. Last wall standing wins.
+      const shields = this.diff.assist ? 7 : 5;
+      for (const p of this.players) p.lives = shields;
+      this.showLives = false;
+      this.levelLabel = '';
+      this.extraBallT = 25;
+    }
     this.newLevel(1);
+  }
+  vsLabel(p) { return 'P' + (p.i + 1) + (p.out ? ' OUT' : ' SHIELDS ' + p.lives); }
+  standings() {
+    const rows = [...this.players].sort((a, b) => (b.out ? b.outAt : 1e9) - (a.out ? a.outAt : 1e9) || b.lives - a.lives || b.score - a.score);
+    return this.resultFrom(rows, (p) => (p.out ? p.outAt : 1e9), (p) => (p.out ? 'out' : p.lives + ' shields left'));
   }
   spawn(p) {
     p.pos = p.side < 2 ? 320 : 190;
@@ -59,6 +73,16 @@ class FourWalls extends Game {
       if (p.side < 2) p.pos = clamp(p.pos + p.input.x * 380 * dt, L + len / 2, R - len / 2);
       else p.pos = clamp(p.pos + p.input.y * 380 * dt, T + len / 2, B - len / 2);
     }
+    if (this.versus) {
+      // more balls as the match goes on
+      this.extraBallT -= dt;
+      if (this.extraBallT <= 0 && this.balls.length < 6) {
+        this.extraBallT = 20;
+        const a = this.r() * Math.PI * 2, sp = this.speed();
+        this.balls.push({ x: 320, y: 191 - 90, vx: Math.cos(a) * sp, vy: Math.abs(Math.sin(a)) * sp * this.r.sign(), owner: this.r.pick(this.living()) });
+        this.say('EXTRA BALL', 1);
+      }
+    }
     const sideOwned = (s) => this.players.some((p) => p.side === s && !p.out);
     for (const b of this.balls) {
       if (b.held) {
@@ -89,9 +113,23 @@ class FourWalls extends Game {
         b.lost = true;
         const side = b.y > B ? 0 : b.y < T ? 1 : b.x < L ? 2 : 3;
         const p = this.players.find((q) => q.side === side) || b.owner;
-        this.lives--;
         this.sfx('die');
         this.shake = 0.3;
+        if (this.versus) {
+          if (p.out) continue;
+          p.lives--;
+          if (p.lives <= 0) {
+            p.out = true; p.outAt = this.t;
+            this.balls = this.balls.filter((o) => o.held !== p);
+            const r = this.paddleRect(p);
+            this.burst(r.x + r.w / 2, r.y + r.h / 2, p.color, 30, 160);
+            this.say('P' + (p.i + 1) + ' IS OUT', 1.2);
+            continue;
+          }
+          if (!this.balls.some((o) => o.held === p)) this.serve(p);
+          continue;
+        }
+        this.lives--;
         if (this.lives < 0) { this.lives = 0; this.end(false); return; }
         if (!this.balls.some((o) => o.held === p)) this.serve(p);
       }
@@ -143,7 +181,7 @@ class FourWalls extends Game {
         b.x += b.vx * dt * 1.5; b.y += b.vy * dt * 1.5;
         if (--k.hp <= 0) {
           k.dead = true;
-          this.add(10 * k.ring * this.level);
+          this.add(10 * k.ring * this.level, b.owner);
           this.burst(k.x + 7, k.y + 7, b.owner.color, 6, 70);
           if (k.power) { this.balls.push({ x: b.x, y: b.y, vx: -b.vy, vy: b.vx, owner: b.owner }); this.say('MULTI-BALL', 1); this.sfx('power'); }
           this.sfx('hit', 1 + k.ring * 0.1);
@@ -154,7 +192,7 @@ class FourWalls extends Game {
     this.bricks = this.bricks.filter((k) => !k.dead);
     if (!this.core.dead && Math.hypot(b.x - this.core.x, b.y - this.core.y) < this.core.r + 3 && this.bricks.length < 1) {
       this.core.dead = true;
-      this.add(2000);
+      this.add(2000, b.owner);
       this.burst(this.core.x, this.core.y, this.pal.yellow, 40, 200);
       this.sfx('boom');
     } else if (!this.core.dead && Math.hypot(b.x - this.core.x, b.y - this.core.y) < this.core.r + 3) {
@@ -197,6 +235,7 @@ export default {
   genre: 'Paddle and bricks',
   blurb: 'A brick fortress sits in the middle of the arena with a gem at its heart. Each player guards one wall with a paddle. Break every brick, then hit the gem.',
   controls: 'Left/right (or up/down on side walls): move paddle.  A: serve.  Where you hit the ball on the paddle sets its angle.',
+  versus: 'Last wall standing: each wall has 5 shields. Every ball past your paddle breaks one.',
   icon: ['........', '.XXXXXX.', '.X....X.', '.X.yy.X.', '.X....X.', '.XXXXXX.', '....o...', '..oooo..'],
   Game: FourWalls,
 };
