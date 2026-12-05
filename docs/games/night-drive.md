@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/night-drive.gif" alt="Night Drive being played by four players" width="640"></p>
 
-**Endurance racer** · Game 16 of 20 · 1–4 players · Co-op
+**Endurance racer** · Game 16 of 20 · 1–4 players · Co-op · Split screen
 
 > Drive as a convoy from morning, through snow and dusk, into the night.
 
@@ -57,6 +57,8 @@ Days keep coming: play for score. If the quota isn't met when the day ends, the 
 
 ## Modes: co-op and competitive
 
+With two or more players, choosing this game asks **how you want to play**. The choice is remembered for next time. See [Game modes](../guide.md#game-modes).
+
 ### Co-op (1–4 players)
 
 Everyone is on one team, with one score and one pool of lives.
@@ -64,11 +66,19 @@ Everyone is on one team, with one score and one pool of lives.
 - Spread across the lanes, but stay out of each other's way: cars bump each other sideways.
 - One crash slows everyone, so call out traffic.
 
-Night Drive is co-op only: there's no competitive mode.
+### Split screen (2–4 players)
+
+<img src="../media/versus/night-drive-split.gif" alt="Night Drive in split screen" width="400">
+
+- The screen splits into **one view per player**: two players one above the other, three or four in four corners. It is **one race on one road**: each view is the race seen from that player's car, with the same traffic and the same bends.
+- There is no convoy: your gas and brake are your own. Rivals show up as cars in their own colour (lit even at night). Run into the back of a rival and you slow down.
+- The race lasts **three days**. At the end of each day, anyone who passed fewer cars than the quota is out.
+- **Highest score wins** (20 points a car, times the day, plus 1000 times the day for each quota met).
+- The top bar shows how each player is doing, in their own colour. With three players the fourth corner shows the standings. At the end you see who won and the full standings.
 
 ### Computer players
 
-Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as your team-mates, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in split screen, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
 - It moves to the clearest part of the road ahead, steers against the bends, and lifts off the gas only when a car ahead can't be dodged.
 

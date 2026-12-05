@@ -5,17 +5,22 @@ import { clamp } from '../util.js';
 
 const TOPY = 64, BOTY = 336;
 const CP = 3000;
+const SPLIT_LEN = 18000; // length of the one split-screen race
+const ORD = ['1st', '2nd', '3rd', '4th'];
 
 class ApexGP extends Game {
   constructor(s) {
     super(s);
     this.levelLabel = 'RACE';
     this.showLives = false;
+    this.vw = 640; // world pixels across a view
+    this.finished = 0;
+    if (this.split) { this.versusEnd = null; this.levelLabel = ''; }
     this.newRace(1);
   }
   newRace(w) {
     this.level = w;
-    this.length = 12000 + 2500 * w;
+    this.length = this.split ? SPLIT_LEN : 12000 + 2500 * w;
     this.time = 32 - Math.min(8, w);
     this.cam = 0;
     this.nextCP = CP;
@@ -27,9 +32,15 @@ class ApexGP extends Game {
     this.spawnX = 700;
     for (const p of this.players) p.wx = NaN;
     for (const p of this.players) if (!p.out) { p.dead = false; this.spawn(p); }
-    this.say('RACE ' + w + ' — GREEN LIGHT!', 1.5);
+    this.say(this.split ? 'FIRST TO THE FLAG WINS!' : 'RACE ' + w + ' — GREEN LIGHT!', 1.5);
   }
   spawn(p) {
+    if (this.split) {
+      // Split screen: everyone starts on the line, with their own clock and camera.
+      p.wx = 60; p.cam = 0; p.time = this.time; p.nextCP = CP; p.done = false;
+      p.y = this.spread(p.i, 110, 290); p.v = 0; p.stun = 0; p.spin = 0; p.msg = null;
+      return;
+    }
     const lead = this.players.find((q) => q !== p && !q.dead && Number.isFinite(q.wx) && q.wx > this.cam);
     p.wx = lead ? Math.max(this.cam + 60, lead.wx - 40) : this.cam + 60 + p.i * 6;
     p.y = this.spread(p.i, 120, 280);
@@ -42,12 +53,15 @@ class ApexGP extends Game {
   }
   update(dt) {
     if (this.over) return;
-    this.time -= dt;
-    if (this.time <= 0) { this.time = 0; this.end(false); return; }
+    if (!this.split) {
+      this.time -= dt;
+      if (this.time <= 0) { this.time = 0; this.end(false); return; }
+    }
     const vmax = 330 * (0.85 + 0.15 * this.diff.speed);
     for (const p of this.players) {
       if (p.dead) continue;
       const i = p.input;
+      if (this.split && this.splitCar(p, dt)) continue;
       if (p.stun > 0) { p.stun -= dt; p.v *= 1 - 3 * dt; p.spin += dt * 20; }
       else {
         const gas = i.a || i.x > 0.3, brake = i.b || i.x < -0.3;
@@ -69,12 +83,13 @@ class ApexGP extends Game {
           this.crash(p);
           c.wx += 20;
         }
-        if (!c.passed?.has(p.i) && p.wx > c.wx + 30) { (c.passed ||= new Set()).add(p.i); this.add(50); }
+        if (!c.passed?.has(p.i) && p.wx > c.wx + 30) { (c.passed ||= new Set()).add(p.i); this.add(50, p); }
       }
       if (p.v > 30 && Math.floor(this.t * 12) % 3 === 0) this.sfx('engine', 0.6 + p.v / 300);
     }
     const alive = this.alive();
-    if (alive.length) {
+    if (this.split) this.splitRace();
+    else if (alive.length) {
       const lead = Math.max(...alive.map((p) => p.wx));
       this.cam = Math.max(this.cam, lead - 420);
       for (const p of alive) if (p.wx < this.cam + 24) { p.wx = this.cam + 24; p.v = Math.max(p.v, 120); }
@@ -92,8 +107,10 @@ class ApexGP extends Game {
         return;
       }
     }
-    // traffic
-    while (this.spawnX < this.cam + 900) {
+    // traffic (spawned ahead of the camera furthest along, kept while any racing camera can see it)
+    const cams = this.split ? this.players.map((p) => p.cam) : [this.cam];
+    const racing = this.split ? this.players.filter((p) => !p.out).map((p) => p.cam) : cams;
+    while (this.spawnX < Math.max(...cams) + (this.split ? 1280 : 640) + 260) {
       this.spawnX += this.r.range(140, 320) / (this.diff.density * (0.7 + 0.3 * this.crowd));
       if (this.spawnX > this.length) break;
       const [t, b] = this.bounds(this.spawnX);
@@ -104,14 +121,58 @@ class ApexGP extends Game {
       const [t, b] = this.bounds(c.wx);
       c.y = clamp(c.y, t + 12, b - 12);
     }
-    this.traffic = this.traffic.filter((c) => c.wx > this.cam - 100);
+    const back = Math.min(...(racing.length ? racing : cams)) - 100;
+    this.traffic = this.traffic.filter((c) => c.wx > back);
+    if (this.split) { this.extra = ''; return; }
     this.extra = `TIME ${Math.ceil(this.time)}   ${Math.min(100, Math.floor((Math.max(...this.players.map((p) => p.wx)) / this.length) * 100))}%`;
   }
   crash(p) {
     p.stun = 0.9; p.v *= 0.2;
     this.sfx('hit', 0.5);
-    this.shake = 0.2;
-    this.burst(p.wx - this.cam, p.y, this.pal.orange, 10);
+    this.shake = this.split ? 0 : 0.2;
+    // split screen keeps sparks in world coordinates (each view draws them under its own camera)
+    this.burst(this.split ? p.wx : p.wx - this.cam, p.y, this.pal.orange, 10);
+  }
+  // Split screen: a car that has finished or run out of time rolls to a stop (returns true: no driving).
+  // Otherwise its own clock ticks; at zero the car is out.
+  splitCar(p, dt) {
+    if (p.msg && (p.msgT -= dt) <= 0) p.msg = null;
+    if (p.out) { p.v = Math.max(0, p.v - 300 * dt); p.wx += p.v * dt; p.stun = 0; p.spin = 0; return true; }
+    p.time -= dt;
+    if (p.time <= 0) { p.time = 0; p.out = true; p.outAt = this.t; this.sfx('lose'); return true; }
+    return false;
+  }
+  // Split screen: each camera follows its own car; checkpoints add to that player's clock; the
+  // finish line gives a place. The race ends when every car has finished or run out of time.
+  splitRace() {
+    for (const p of this.players) {
+      const look = this.n <= 2 ? 300 : 170;
+      p.cam = Math.max(p.cam, p.wx - look);
+      if (p.out) continue;
+      if (p.wx > p.nextCP && p.nextCP < this.length) {
+        p.nextCP += CP;
+        p.time += 12 + (this.diff.assist ? 6 : 0);
+        p.msg = 'CHECKPOINT +TIME'; p.msgT = 1;
+        this.sfx('power');
+      }
+      if (p.wx > this.length) {
+        p.done = true; p.out = true; p.outAt = this.t;
+        p.place = ++this.finished; p.raceT = this.t;
+        this.add([1000, 600, 300, 100][p.place - 1] + Math.floor(p.time) * 20, p);
+        this.say('P' + (p.i + 1) + ' FINISHES ' + ORD[p.place - 1].toUpperCase() + '!', 1.5);
+        this.sfx('win');
+      }
+    }
+    if (this.players.every((p) => p.out)) this.end(true);
+  }
+  pct(p) { return Math.min(100, Math.floor((p.wx / this.length) * 100)); }
+  vsLabel(p) { return 'P' + (p.i + 1) + ' ' + (p.done ? ORD[p.place - 1].toUpperCase() : this.pct(p) + '%'); }
+  // Split-screen result: finishing order first, then the furthest of those who ran out of time.
+  standings() {
+    if (!this.split) return super.standings();
+    const key = (p) => (p.done ? 1e6 - p.place : p.wx);
+    const rows = [...this.players].sort((a, b) => key(b) - key(a));
+    return this.resultFrom(rows, key, (p) => (p.done ? ORD[p.place - 1] + '  ' + p.raceT.toFixed(1) + ' s' : 'out of time at ' + this.pct(p) + '%'));
   }
   drawCar(g, x, y, col, P, spin = 0) {
     g.save();
@@ -124,14 +185,38 @@ class ApexGP extends Game {
     g.restore();
   }
   draw(g) {
-    const P = this.pal;
-    g.rect(0, 22, 640, 338, P.green);
-    g.rect(0, TOPY, 640, BOTY - TOPY, P.line);
+    if (!this.split) {
+      this.drawScene(g);
+      this.players.forEach((p, i) => {
+        g.text('P' + (i + 1) + ' ' + Math.round(p.v) + ' km/h', 10 + i * 120, 342, { size: 9, color: p.color, bold: true });
+      });
+      return;
+    }
+    const views = this.splitViews(), P = this.pal;
+    for (const v of views) {
+      const p = v.p;
+      this.cam = p.cam; this.vw = v.w / v.s;
+      this.inView(g, v, () => this.drawScene(g, p));
+      const col = p.time < 6 && !p.out && Math.floor(this.t * 4) % 2 ? P.red : P.yellow;
+      g.text(p.done ? '' : 'TIME ' + Math.ceil(p.time), v.x + v.w - 6, v.y + 4, { size: 10, color: col, align: 'right', bold: true });
+      g.text(Math.round(p.v) + ' km/h  ' + this.pct(p) + '%', v.x + 30, v.y + 4, { size: 9, color: P.fg, bold: true });
+      if (p.msg) g.text(p.msg, v.x + v.w / 2, v.y + 18, { size: 10, color: P.yellow, align: 'center', bold: true });
+    }
+    this.vw = 640;
+    this.drawSplitFrame(g, views,
+      (p) => (p.done ? 'FINISHED ' + ORD[p.place - 1].toUpperCase() : p.out ? 'OUT OF TIME' : ''),
+      (p) => this.vsLabel(p) + (p.out && !p.done ? '  OUT' : ''));
+  }
+  // The track as seen from this.cam, this.vw world pixels wide. In split screen, `me` is drawn last.
+  drawScene(g, me = null) {
+    const P = this.pal, VW = this.vw;
+    g.rect(0, 22, VW, 338, P.green);
+    g.rect(0, TOPY, VW, BOTY - TOPY, P.line);
     // lane marks
-    for (let x = -((this.cam) % 60); x < 640; x += 60) for (const y of [132, 200, 268]) g.rect(x, y, 26, 2, P.dim);
+    for (let x = -((this.cam) % 60); x < VW; x += 60) for (const y of [132, 200, 268]) g.rect(x, y, 26, 2, P.dim);
     for (const b of this.bridges) {
       const x = b.x - this.cam;
-      if (x > 700 || x + b.w < -20) continue;
+      if (x > VW + 60 || x + b.w < -20) continue;
       g.rect(x, TOPY, b.w, b.top - TOPY, P.blue);
       g.rect(x, b.bot, b.w, BOTY - b.bot, P.blue);
       g.rect(x, b.top - 4, b.w, 4, P.fg);
@@ -139,22 +224,25 @@ class ApexGP extends Game {
     }
     for (let k = CP; k < this.length; k += CP) {
       const x = k - this.cam;
-      if (x > -10 && x < 650) g.rect(x, TOPY, 4, BOTY - TOPY, P.yellow);
+      if (x > -10 && x < VW + 10) g.rect(x, TOPY, 4, BOTY - TOPY, P.yellow);
     }
     const fx = this.length - this.cam;
-    if (fx > -20 && fx < 660) for (let j = 0; j < 17; j++) g.rect(fx, TOPY + j * 16, 8, 8, j % 2 ? P.fg : P.bg), g.rect(fx + 8, TOPY + j * 16 + 8, 8, 8, j % 2 ? P.fg : P.bg);
-    for (const o of this.oil) { const x = o.x - this.cam; if (x > -30 && x < 670) g.circle(x, o.y, 12, P.bg); }
+    if (fx > -20 && fx < VW + 20) for (let j = 0; j < 17; j++) g.rect(fx, TOPY + j * 16, 8, 8, j % 2 ? P.fg : P.bg), g.rect(fx + 8, TOPY + j * 16 + 8, 8, 8, j % 2 ? P.fg : P.bg);
+    for (const o of this.oil) { const x = o.x - this.cam; if (x > -30 && x < VW + 30) g.circle(x, o.y, 12, P.bg); }
     const tc = [P.purple, P.cyan, P.orange];
-    for (const c of this.traffic) { const x = c.wx - this.cam; if (x > -40 && x < 680) this.drawCar(g, x, c.y, tc[c.kind], P); }
-    for (const p of this.players) {
+    for (const c of this.traffic) { const x = c.wx - this.cam; if (x > -40 && x < VW + 40) this.drawCar(g, x, c.y, tc[c.kind], P); }
+    // In split screen rival cars are ghosts (cars don't touch each other) and your own car is on top.
+    for (const p of [...this.players.filter((q) => q !== me), ...(me ? [me] : [])]) {
       if (this.hidden(p)) continue;
+      if (me && p !== me) g.alpha(0.55);
       g.glow(p.color, 8);
       this.drawCar(g, p.wx - this.cam, p.y, p.color, P, p.spin);
       g.noGlow();
+      g.alpha(1);
     }
-    this.players.forEach((p, i) => {
-      g.text('P' + (i + 1) + ' ' + Math.round(p.v) + ' km/h', 10 + i * 120, 342, { size: 9, color: p.color, bold: true });
-    });
+    if (me) {
+      g.save(); g.translate(-this.cam, 0); this.drawParticles(g, true); g.restore();
+    }
   }
 }
 
@@ -164,6 +252,8 @@ export default {
   genre: 'Overhead racer',
   blurb: 'Race flat out along a side-scrolling circuit full of slower traffic, oil slicks and narrow bridges. Reach the next checkpoint before the clock runs out. The team only finishes when the last car crosses the line.',
   controls: 'A or right: gas.  B or left: brake.  Up/down: steer.  Crashing costs time; oil spins you.',
+  // Split screen: one view per player, one race, first to the flag wins.
+  variants: [{ id: 'split', name: 'Split-screen race', title: 'Split screen', line: 'Every player gets their own part of the screen and their own clock. First to the flag wins.' }],
   icon: ['........', '.oo..oo.', 'XXXXXXXX', 'XXo..XXX', 'XXXXXXXX', '.oo..oo.', '........', 'y.y.y.y.'],
   // Bot: flat out, picking the line through the next stretch with the fewest cars and oil slicks
   // in it (and inside the bridge rails), and braking only when every line ahead is blocked.

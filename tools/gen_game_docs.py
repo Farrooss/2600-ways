@@ -406,6 +406,19 @@ VARIANTS = {
     'Sparks are slower than you, but they head for the far corners: corner them in dead ends. Five mazes; most points wins.']),
  ],
 }
+# Split screen (mode 'versus:split', a view per player); keep in step with the games' variants.
+SPLIT = {
+ 'apex-gp': [
+   'The screen splits into **one view per player**: two players one above the other, three or four in four corners. Each view follows its own car.',
+   'One long race. Everyone starts on the line with **their own clock**; each checkpoint you pass adds time to yours.',
+   'If your clock runs out, you are out of the race. Cars don\'t bump each other: rivals show as see-through cars.',
+   '**First to the flag wins**; the others are placed in the order they finish. Anyone who ran out of time is ranked by how far they got.'],
+ 'night-drive': [
+   'The screen splits into **one view per player**: two players one above the other, three or four in four corners. It is **one race on one road**: each view is the race seen from that player\'s car, with the same traffic and the same bends.',
+   'There is no convoy: your gas and brake are your own. Rivals show up as cars in their own colour (lit even at night). Run into the back of a rival and you slow down.',
+   'The race lasts **three days**. At the end of each day, anyone who passed fewer cars than the quota is out.',
+   '**Highest score wins** (20 points a car, times the day, plus 1000 times the day for each quota met).'],
+}
 # How each game's computer players play (games missing here have none). Keep in step with each game's bot().
 BOTS = {
  'fuel-river': 'It keeps to the middle of the channel, picks a side round islands, shoots ships and helicopters lined up ahead, and flies over fuel depots when the tank runs low (it never shoots them).',
@@ -431,6 +444,7 @@ def modes_of(g):
     m = ['Co-op']
     if g['id'] in VERSUS: m.append('Versus' + (f" ({len(VARIANTS[g['id']]) + 1} kinds)" if g['id'] in VARIANTS else ''))
     if g['id'] in TURNS: m.append('Take turns')
+    if g['id'] in SPLIT: m.append('Split screen')
     return m
 
 order = [g['id'] for g in G]
@@ -487,6 +501,12 @@ for n, g in enumerate(G):
             L.append(f"<img src=\"../media/versus/{g['id']}-{vid}.gif\" alt=\"{g['title']}, versus: {vname}\" width=\"400\">\n")
             L += [f"- {x}" for x in vrules]
             L.append("")
+    elif g['id'] in SPLIT:
+        L.append("### Split screen (2–4 players)\n")
+        L.append(f"<img src=\"../media/versus/{g['id']}-split.gif\" alt=\"{g['title']} in split screen\" width=\"400\">\n")
+        L += [f"- {x}" for x in SPLIT[g['id']]]
+        L.append("- The top bar shows how each player is doing, in their own colour. With three players the fourth corner shows the standings. At the end you see who won and the full standings.")
+        L.append("")
     elif g['id'] in TURNS:
         L.append("### Take turns (2–4 players)\n")
         L.append("For a contest the classic way: **each player plays a full one-player game, one after another**. "
@@ -498,7 +518,7 @@ for n, g in enumerate(G):
     L.append("### Computer players\n")
     if g['id'] in BOTS:
         L.append("Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. "
-                 + ("They play as team-mates in co-op and as rivals in " + ("versus" if g['id'] in VERSUS else "take turns") + ", " if g['id'] in VERSUS or g['id'] in TURNS else "They play as your team-mates, ")
+                 + ("They play as team-mates in co-op and as rivals in " + ("versus" if g['id'] in VERSUS else "split screen" if g['id'] in SPLIT else "take turns") + ", " if g['id'] in VERSUS or g['id'] in TURNS or g['id'] in SPLIT else "They play as your team-mates, ")
                  + "and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).\n")
         L.append("- " + BOTS[g['id']] + "\n")
     else:
@@ -523,13 +543,15 @@ for n, g in enumerate(G):
     open(os.path.join(OUT, g['id'] + '.md'), 'w').write("\n".join(L))
 
 # Index page with a picture grid.
-I = ["# The games\n", "Twenty games for 1 to 4 people. Every game can be played together in **co-op**; thirteen also have a "
-     "**competitive** mode: **Versus** (everyone at once) or **Take turns** (one full game each, best score wins). "
+I = ["# The games\n", "Twenty games for 1 to 4 people. Every game can be played together in **co-op**; fifteen also have a "
+     "**competitive** mode: **Versus** (everyone at once), **Take turns** (one full game each, best score wins) "
+     "or **Split screen** (a view for each player, in the driving games). "
      "Click a game for its full guide, with a step-by-step *How to play*.\n",
      "| Mode | Games |\n|---|---|",
      "| Co-op (1–4 players) | All 20 |",
      "| Versus (2–4 players, at the same time) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in G if g['id'] in VERSUS) + " |",
      "| Take turns (2–4 players, one after another) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in G if g['id'] in TURNS) + " |",
+     "| Split screen (2–4 players, a view each) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in G if g['id'] in SPLIT) + " |",
      "| With computer players (team-mates or rivals) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in G if g['id'] in BOTS) + " |",
      ""]
 rows = [G[i:i + 2] for i in range(0, len(G), 2)]

@@ -1,12 +1,13 @@
 # The games
 
-Twenty games for 1 to 4 people. Every game can be played together in **co-op**; thirteen also have a **competitive** mode: **Versus** (everyone at once) or **Take turns** (one full game each, best score wins). Click a game for its full guide, with a step-by-step *How to play*.
+Twenty games for 1 to 4 people. Every game can be played together in **co-op**; fifteen also have a **competitive** mode: **Versus** (everyone at once), **Take turns** (one full game each, best score wins) or **Split screen** (a view for each player, in the driving games). Click a game for its full guide, with a step-by-step *How to play*.
 
 | Mode | Games |
 |---|---|
 | Co-op (1–4 players) | All 20 |
 | Versus (2–4 players, at the same time) | [Descent Wave](descent-wave.md), [Drift Field](drift-field.md), [Iron Yard](iron-yard.md), [Four Walls](four-walls.md), [Maze Dash](maze-dash.md), [Rink Rally](rink-rally.md) |
 | Take turns (2–4 players, one after another) | [Fuel River](fuel-river.md), [Skyguard](skyguard.md), [Fuse Catch](fuse-catch.md), [Floe Builder](floe-builder.md), [Crossing Rush](crossing-rush.md), [Volt Maze](volt-maze.md), [Hive Breaker](hive-breaker.md) |
+| Split screen (2–4 players, a view each) | [Apex Grand Prix](apex-gp.md), [Night Drive](night-drive.md) |
 | With computer players (team-mates or rivals) | [Fuel River](fuel-river.md), [Descent Wave](descent-wave.md), [Skyguard](skyguard.md), [Drift Field](drift-field.md), [Iron Yard](iron-yard.md), [Fuse Catch](fuse-catch.md), [Four Walls](four-walls.md), [Maze Dash](maze-dash.md), [Floe Builder](floe-builder.md), [Jungle Strike](jungle-strike.md), [Apex Grand Prix](apex-gp.md), [Night Drive](night-drive.md), [Crossing Rush](crossing-rush.md), [Volt Maze](volt-maze.md), [Rink Rally](rink-rally.md), [Hive Breaker](hive-breaker.md) |
 
 <table>
@@ -39,8 +40,8 @@ Twenty games for 1 to 4 people. Every game can be played together in **co-op**; 
 <td width="50%" valign="top"><a href="keep-of-keys-2.md"><img src="../media/games/keep-of-keys-2.png" alt="Keep of Keys II"></a><br><b>14. <a href="keep-of-keys-2.md">Keep of Keys II</a></b> · <i>Castle quest II</i><br>A bigger, darker realm with three keeps locked one inside another, and a magpie that steals.<br><sub>Modes: Co-op</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="apex-gp.md"><img src="../media/games/apex-gp.png" alt="Apex Grand Prix"></a><br><b>15. <a href="apex-gp.md">Apex Grand Prix</a></b> · <i>Overhead racer</i><br>Race flat out along a side-scrolling circuit and beat the clock to every checkpoint.<br><sub>Modes: Co-op · computer players</sub></td>
-<td width="50%" valign="top"><a href="night-drive.md"><img src="../media/games/night-drive.png" alt="Night Drive"></a><br><b>16. <a href="night-drive.md">Night Drive</a></b> · <i>Endurance racer</i><br>Drive as a convoy from morning, through snow and dusk, into the night.<br><sub>Modes: Co-op · computer players</sub></td>
+<td width="50%" valign="top"><a href="apex-gp.md"><img src="../media/games/apex-gp.png" alt="Apex Grand Prix"></a><br><b>15. <a href="apex-gp.md">Apex Grand Prix</a></b> · <i>Overhead racer</i><br>Race flat out along a side-scrolling circuit and beat the clock to every checkpoint.<br><sub>Modes: Co-op · Split screen · computer players</sub></td>
+<td width="50%" valign="top"><a href="night-drive.md"><img src="../media/games/night-drive.png" alt="Night Drive"></a><br><b>16. <a href="night-drive.md">Night Drive</a></b> · <i>Endurance racer</i><br>Drive as a convoy from morning, through snow and dusk, into the night.<br><sub>Modes: Co-op · Split screen · computer players</sub></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="crossing-rush.md"><img src="../media/games/crossing-rush.png" alt="Crossing Rush"></a><br><b>17. <a href="crossing-rush.md">Crossing Rush</a></b> · <i>Lane crosser</i><br>Hop across a busy road and a river, and park in all five docks.<br><sub>Modes: Co-op · Take turns · computer players</sub></td>

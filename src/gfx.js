@@ -98,6 +98,7 @@ export class Gfx {
   restore() { this.ctx.restore(); }
   translate(x, y) { this.ctx.translate(x, y); }
   rotate(a) { this.ctx.rotate(a); }
+  scale(s) { this.ctx.scale(s, s); }
   clip(x, y, w, h) {
     this.ctx.beginPath();
     this.ctx.rect(x, y, w, h);

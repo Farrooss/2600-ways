@@ -10,7 +10,8 @@ A 20-game arcade collection, vanilla JS + Canvas 2D, no runtime dependencies. Re
 - Each game is one file in `src/games/`, extends `Game` from `src/game.js`, and must work for
   1–4 players in co-op at all five difficulties. Games whose genre had competitive local play declare
   `versus: '<rules>'` (simultaneous, see dev/BUILDING.md "Game modes"; extra rule sets via `variants`) or `turns: true` (one game each);
-  keep `tools/gen_game_docs.py` VERSUS/TURNS and tests/modes.mjs in step. Colours come only from the theme palette
+  the driving games also have split screen (`variants` id `split`, see dev/BUILDING.md "Game modes");
+  keep `tools/gen_game_docs.py` VERSUS/TURNS/SPLIT and tests/modes.mjs in step. Colours come only from the theme palette
   (`this.pal`), never hard-coded hex. Every player colour (blue, red, green, yellow) must stay
   visible on the game's backgrounds in every theme.
 - Give every game a computer player (`bot(g, p, m)` in its def, see dev/BUILDING.md "Computer players")

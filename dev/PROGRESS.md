@@ -4,7 +4,8 @@ Read this first when you pick the project up. Update it at the end of every work
 
 ## State (2026-12-05)
 
-- v0.3.0 released 2026-12-05 (computer players, Maze Dash race kinds). All 20 games play with 1–4 players in co-op at five
+- v0.3.0 released 2026-12-05 (computer players, Maze Dash race kinds). After it (not released yet):
+  split screen in Apex Grand Prix and Night Drive. All 20 games play with 1–4 players in co-op at five
   difficulties; 13 also have a competitive mode (versus or take turns); 16 have computer players.
 - **Packages** (Build workflow): Windows installer + portable exe; macOS universal dmg + zip (ad-hoc signed);
   Linux deb, rpm, pacman, AppImage, tar.gz (x64, plus arm64 for deb/AppImage/tar.gz); Android APK;
@@ -17,6 +18,24 @@ Read this first when you pick the project up. Update it at the end of every work
 - Fixed this session: player 1's blue was invisible on the blue water in Fuel River, Floe Builder and
   Crossing Rush (water is now darker); the pause screen's controls hint ran off the screen (now wrapped);
   long game descriptions overlapped the CONTROLS heading in the game list (now sized to fit).
+
+## Split screen in the driving games (added 2026-12-05, after v0.3.0)
+
+- The user asked for an extra split-screen mode for up to 4 players in the driving game, and then
+  clarified: **one race, the same cars, seen from each player's car**. Both driving games have it
+  (mode `versus:split`, shown as "Split screen"). Generic support in `src/game.js` (`split`,
+  `splitViews`, `inView`, `drawSplitFrame`), `scale()` in gfx.js, mode title in main.js.
+- Apex Grand Prix: one 18000-unit race; a camera and a clock per car; checkpoints add 12 s (+6 on
+  Story/Easy); first to the flag wins, then finish order, then distance for those out of time. Rivals
+  are see-through (cars don't collide).
+- Night Drive: one shared road; bends are fixed along the road (`curveAt(d)`), traffic is shared
+  (`this.cars`, by distance) and topped up out of everyone's sight; rivals are drawn as cars in their
+  colour (lit at night) and running into one slows you. Three days; under the quota at day's end = out;
+  highest score wins. Passing is a little easier than solo co-op because cars passed by one player are
+  passed again by the others. Balanced by bots only: needs a playtest with people.
+- Night Drive traffic no longer uses pink (it looked like P2's red).
+- Docs: guide "Split screen", game pages, README (📺 mark), FAQ, controls. Clips:
+  docs/media/versus/apex-gp-split.gif, night-drive-split.gif. tests/modes.mjs covers it.
 
 ## Computer players (added 2026-12-05, v0.3.0)
 

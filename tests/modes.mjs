@@ -18,10 +18,13 @@ const VERSUS = ['iron-yard', 'four-walls', 'maze-dash', 'rink-rally', 'descent-w
 const TURNS = ['fuel-river', 'skyguard', 'fuse-catch', 'floe-builder', 'crossing-rush', 'volt-maze', 'hive-breaker'];
 for (const id of VERSUS) check(modes[id].includes('versus'), id + ' offers versus');
 for (const id of TURNS) check(modes[id].includes('turns'), id + ' offers take turns');
+// Split screen (a versus rule set, 'versus:split'): the driving games.
+const SPLIT = ['apex-gp', 'night-drive'];
+for (const id of SPLIT) check(modes[id].includes('versus:split'), id + ' offers split screen');
 
 // Every versus game runs to an end with random bots, for 2, 3 and 4 players, and names a winner.
 // Games' own versus rule sets ('versus:<id>') are run too.
-const RUNS = VERSUS.flatMap((id) => modes[id].filter((m) => m.startsWith('versus')).map((mode) => [id, mode]));
+const RUNS = [...VERSUS, ...SPLIT].flatMap((id) => modes[id].filter((m) => m.startsWith('versus')).map((mode) => [id, mode]));
 check(modes['maze-dash'].filter((m) => m.startsWith('versus:')).length === 3, 'maze-dash offers 3 extra versus rule sets');
 for (const [id, mode] of RUNS) {
   for (const n of [2, 3, 4]) {
@@ -71,6 +74,36 @@ const md = await page.evaluate(() => {
 });
 check(md.blocked && md.gone, 'maze-dash blockers: a wall blocks its square, then disappears ' + JSON.stringify(md));
 check(md.locked && md.opened, 'maze-dash catch: exit locked until the sparks are caught, no hunters');
+
+// Split screen: one view per player, each with its own camera / road; Apex finish order decides.
+const sp = await page.evaluate(() => {
+  const w = window.__w2600; w.manual = true; w.bot = () => ({ x: 0, y: 0 });
+  w.start('apex-gp', ['k1', 'k2', 'k3'], 'versus:split');
+  const g = w.game, views = g.splitViews().length;
+  const [a, b, c] = g.players;
+  a.wx = g.length - 5; a.v = 300; b.wx = g.length - 400; b.v = 300; c.time = 0.01;
+  g.traffic = []; g.oil = []; g.spawnX = 1e9; w.bot = () => ({ a: true });
+  w.step(30);
+  const first = a.place, cOut = c.out && !c.done;
+  w.step(60 * 3);
+  const res = g.over ? g.standings() : null;
+  w.start('night-drive', ['k1', 'k2'], 'versus:split');
+  const n = w.game;
+  // one shared race: a car ahead of P1 shows in P2's view at the same distance, and rivals show as cars
+  n.cars = [{ d: 300, lat: 0.5, v: 0, col: 'cyan', drift: 0, behind: new Set() }];
+  n.players[0].dist = 100; n.players[1].dist = 200;
+  w.step(1);
+  const v1 = n.players[0].road.traffic, v2 = n.players[1].road.traffic;
+  const car1 = v1.find((c) => !c.rival), car2 = v2.find((c) => !c.rival);
+  const roads = Math.round(car1.z - car2.z), own = v1.some((c) => c.rival && c.color === n.players[1].color);
+  n.players[0].passed = 999; n.dayT = 79.99;
+  w.step(5);
+  const nd = { day: n.level, p2out: n.players[1].out, p1in: !n.players[0].out, over: n.over };
+  w.bot = null; w.manual = false;
+  return { views, first, cOut, title: res && res.title, roads, own, nd };
+});
+check(sp.views === 3 && sp.first === 1 && sp.cOut && sp.title === 'P1 WINS', 'apex-gp split: own views, finish order, out of time ' + JSON.stringify(sp));
+check(sp.roads === 100 && sp.own && sp.nd.p2out && sp.nd.p1in, 'night-drive split: one shared race seen from each car, missing the quota puts you out ' + JSON.stringify(sp));
 
 // Take turns: P1 plays, then P2's turn screen, then P2 plays, then the results.
 const t = await page.evaluate(() => {

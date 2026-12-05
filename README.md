@@ -38,7 +38,7 @@ system step by step, including the one-time security prompts on Windows, macOS a
 
 1. **Install** the file for your system and open **2600 Ways**.
 2. **Join:** everyone presses **A** on their own keys or gamepad. Up to 4 players. Press **right** to add a computer player.
-3. **Pick a game** and press **A**. With two or more players, choose **Co-op**, **Versus** or **Take turns**.
+3. **Pick a game** and press **A**. With two or more players, choose **Co-op**, **Versus**, **Take turns** or **Split screen**.
    Pause any time with **Esc** or **Start** (on a touchscreen, the corners: ⏸ top right, ◀ back top left).
 
 <p align="center">
@@ -49,7 +49,7 @@ system step by step, including the one-time security prompts on Windows, macOS a
 
 All twenty are playable alone or together. Click a game for its guide: a step-by-step *how to play* with
 animated clips, rules, controls, scoring, modes, tips and FAQ. ⚔️ marks games with a **Versus** mode, 🔁 games
-you can play **in turns**.
+you can play **in turns**, 📺 games with **split screen**.
 
 <table>
 <tr>
@@ -73,8 +73,8 @@ you can play **in turns**.
 <tr>
 <td align="center" width="25%"><a href="docs/games/jungle-strike.md"><img src="docs/media/games/jungle-strike.png" alt="Jungle Strike"></a><br><b><a href="docs/games/jungle-strike.md">Jungle Strike</a></b><br><sub>Run-and-gun commando</sub></td>
 <td align="center" width="25%"><a href="docs/games/keep-of-keys-2.md"><img src="docs/media/games/keep-of-keys-2.png" alt="Keep of Keys II"></a><br><b><a href="docs/games/keep-of-keys-2.md">Keep of Keys II</a></b><br><sub>Castle quest II</sub></td>
-<td align="center" width="25%"><a href="docs/games/apex-gp.md"><img src="docs/media/games/apex-gp.png" alt="Apex Grand Prix"></a><br><b><a href="docs/games/apex-gp.md">Apex Grand Prix</a></b><br><sub>Overhead racer</sub></td>
-<td align="center" width="25%"><a href="docs/games/night-drive.md"><img src="docs/media/games/night-drive.png" alt="Night Drive"></a><br><b><a href="docs/games/night-drive.md">Night Drive</a></b><br><sub>Endurance racer</sub></td>
+<td align="center" width="25%"><a href="docs/games/apex-gp.md"><img src="docs/media/games/apex-gp.png" alt="Apex Grand Prix"></a><br><b><a href="docs/games/apex-gp.md">Apex Grand Prix</a></b> 📺<br><sub>Overhead racer</sub></td>
+<td align="center" width="25%"><a href="docs/games/night-drive.md"><img src="docs/media/games/night-drive.png" alt="Night Drive"></a><br><b><a href="docs/games/night-drive.md">Night Drive</a></b> 📺<br><sub>Endurance racer</sub></td>
 </tr>
 <tr>
 <td align="center" width="25%"><a href="docs/games/crossing-rush.md"><img src="docs/media/games/crossing-rush.png" alt="Crossing Rush"></a><br><b><a href="docs/games/crossing-rush.md">Crossing Rush</a></b> 🔁<br><sub>Lane crosser</sub></td>
@@ -93,6 +93,7 @@ With two or more players, choosing a game asks how you want to play:
 | 🤝 **Co-op** | Everyone on the **same team**: one score, one pool of lives. More players means more enemies, so a full team gets a busier screen, not an easier one. | all 20 |
 | ⚔️ **Versus** | Everyone **at the same time, against each other**: a tank duel, last wall standing, maze races (four kinds: plain, in the dark, with walls to drop behind you, or catching runaway sparks), 2-on-2 air hockey and score battles. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field |
 | 🔁 **Take turns** | **One full game each**, handing over the controls in between. Highest score wins. | Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker |
+| 📺 **Split screen** | The screen splits into **a view for each player** (up to four), all in the same race and seeing the same cars from their own car: first to the flag, or the most cars passed in three days. | Apex Grand Prix, Night Drive |
 
 🤖 **Playing alone?** Add **computer players** (press **right** when joining) as team-mates or rivals in
 16 of the 20 games, in every mode. They get sharper as you raise the difficulty.

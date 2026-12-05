@@ -311,7 +311,7 @@ step('apex-gp', 'Pass each checkpoint for more time on the clock. On narrow brid
 
 // ---------------- Night Drive ----------------
 const driveBot = (i, g, p) => {
-  const c = g.traffic.filter((c) => c.z > 0 && c.z < 180).sort((a, b) => a.z - b.z)[0];
+  const c = (p.road || g).traffic.filter((c) => c.z > 0 && c.z < 180).sort((a, b) => a.z - b.z)[0];
   let x = 0;
   if (c && Math.abs(c.lat - p.lat) < 0.3) x = c.lat > p.lat ? -1 : 1;
   else x = Math.abs(p.lat) > 0.6 ? -Math.sign(p.lat) : 0;
@@ -403,6 +403,10 @@ const VERSUS = {
   'rink-rally': { players: 4, bot: rinkBot, warm: 60 },
   'descent-wave': { players: 2, bot: waveBot, warm: 60 },
   'drift-field': { players: 3, bot: (i, g, p, t) => { const r = window.H.near(p, [...g.rocks, ...g.players.filter((q) => q !== p && !q.dead)]); if (!r) return {}; const s = window.H.turn(p, r.x, r.y); return { x: s.x, a: s.err < 0.15 && t % 8 === 0 }; }, warm: 60 },
+  // Split screen in the driving games
+  'apex-gp-split': { id: 'apex-gp', mode: 'versus:split', players: 3, bot: raceBot, warm: 240,
+    setup: (g) => { g.players.forEach((p, i) => { p.wx += i * 700; p.cam = Math.max(0, p.wx - 170); }); } },
+  'night-drive-split': { id: 'night-drive', mode: 'versus:split', players: 2, bot: driveBot, warm: 300 },
   // Maze Dash's extra versus rule sets
   'maze-dash-dark': { id: 'maze-dash', mode: 'versus:dark', players: 3, bot: 'mazeBot(toExit)', setup: (g) => { g.hunters = g.hunters.slice(0, 1); }, warm: 120, rec: 260 },
   'maze-dash-blockers': { id: 'maze-dash', mode: 'versus:blockers', players: 3, setup: (g) => { g.hunters = []; }, warm: 0,

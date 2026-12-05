@@ -119,7 +119,7 @@ The stick starts wherever your thumb lands, so you don't need to find a fixed sp
 stick and press A or B at the same time.
 
 **Menus are tappable too:** tap a game in the list to select it and tap it again to play, tap a mode
-(Co-op, Versus, Take turns), and tap the pause and game-over menu items. In the game list the back
+(Co-op, Versus, Take turns, Split screen), and tap the pause and game-over menu items. In the game list the back
 button takes you to *Who is playing?*.
 
 ![Touch controls during a game](media/touch-play.png)
@@ -138,7 +138,7 @@ The touchscreen is one player. More people can join with gamepads.
 | **Who is playing?** | A: join · B: leave (B with nobody joined goes back to the title) · Player 1 presses A again, or Esc / Start: continue |
 | **Game list** | Direction: choose a game · A or Start: play · B: back to *Who is playing?* · Up from the top row: settings |
 | **Settings row** | Left / right: choose a setting · A: change it · Down or B: back to the games |
-| **How do you want to play?** (2+ players, games with a competitive mode) | Up / down: *Co-op*, *Versus* or *Take turns* · A: play · B: back to the games |
+| **How do you want to play?** (2+ players, games with a competitive mode) | Up / down: *Co-op*, *Versus*, *Take turns* or *Split screen* · A: play · B: back to the games |
 | **Whose turn?** (take turns) | The next player hands over and presses A (or Start, or taps) |
 | **Pause** (Esc / Start / top-right corner, or the touch back button) | Up / down: choose · A: confirm · Esc or B: resume |
 | **Game over** | Up / down: *Play again* or *Back to the games* · A: confirm · B: back to the games |

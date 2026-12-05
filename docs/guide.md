@@ -8,7 +8,7 @@ settings, difficulty, lives, scores and themes. For buttons see the [controls gu
 - [The game list](#the-game-list)
 - [Settings](#settings)
 - [Difficulty](#difficulty)
-- [Game modes](#game-modes): [Co-op](#co-op), [Versus](#versus), [Take turns](#take-turns)
+- [Game modes](#game-modes): [Co-op](#co-op), [Versus](#versus), [Take turns](#take-turns), [Split screen](#split-screen)
 - [Computer players](#computer-players)
 - [Lives and respawning](#lives-and-respawning)
 - [The top bar](#the-top-bar)
@@ -26,7 +26,7 @@ settings, difficulty, lives, scores and themes. For buttons see the [controls gu
 3. **Continue.** Player 1 presses **A** again.
 4. **Pick a game** from the list and press **A**.
 5. **Choose a mode** (only with two or more players, in games that have more than co-op): **Co-op**,
-   **Versus** or **Take turns**. See [Game modes](#game-modes).
+   **Versus**, **Take turns** or **Split screen**. See [Game modes](#game-modes).
 
 ![Title, join, game list and play](media/menu.gif)
 
@@ -87,13 +87,14 @@ Each difficulty has its own best-score table, so a Story score never competes wi
 
 ## Game modes
 
-Every game can be played **together** (co-op). Thirteen games can also be played **against each other**:
+Every game can be played **together** (co-op). Fifteen games can also be played **against each other**:
 
 | Mode | Players | How it works | Games |
 |---|---|---|---|
 | **Co-op** | 1–4 | One team, one score, one pool of lives. | All 20 |
 | **Versus** | 2–4 | Everyone plays **at the same time**, against each other. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field |
 | **Take turns** | 2–4 | **One full game each**, one after another. Highest score wins. | Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker |
+| **Split screen** | 2–4 | The screen splits into **a view for each player**; everyone races on their own. | Apex Grand Prix, Night Drive |
 
 When two or more players have joined and you pick a game with a competitive mode, the game asks
 **how you want to play**. Choose with up/down and press **A** (or tap the mode). Your choice is
@@ -152,6 +153,22 @@ full one-player game, one after another.**
 
 Each turn is an ordinary one-player game with one-player lives, so the contest is fair, and a good turn
 can set a new best score. Pausing and choosing **Restart** replays only the current player's turn.
+
+### Split screen
+
+The two driving games can give **every player their own part of the screen**, like a racing game with a
+view per player. Two players get one half each (top and bottom); three or four get a corner each, and
+with three the spare corner shows the standings. It is always **one race**: every view shows the same
+track and the same cars, seen from that player's car.
+
+| Game | The race |
+|---|---|
+| [Apex Grand Prix](games/apex-gp.md) | **First to the flag.** One long race; each player has their own clock, and checkpoints add to it. Run out of time and you're out. Rival cars show as see-through cars: you can't bump each other. |
+| [Night Drive](games/night-drive.md) | **Three days, one road.** Everyone is in the same race with the same traffic, but drives at their own speed. Miss a day's quota and you're out; the highest score after three days wins. |
+
+Computer players get their own view too, so one person can race up to three computers.
+
+![Apex Grand Prix in split screen](media/versus/apex-gp-split.gif)
 
 ---
 

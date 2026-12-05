@@ -95,6 +95,15 @@ and its entry in `tools/gen_game_docs.py`, then generate `docs/games/<id>.md`.
   one): each becomes its own picker choice, mode `'versus:<id>'`; the game reads `this.variant`. Maze
   Dash has `dark`, `blockers` and `catch`. Add them to VARIANTS in `tools/gen_game_docs.py` and a clip
   `<id>-<variant>` in `tools/howto.mjs` VERSUS; tests/modes.mjs runs every rule set.
+- **Split screen** (the rule set id `split`, e.g. `variants: [{ id: 'split', name, title: 'Split screen', line }]`;
+  `title` names the mode on its own instead of "Versus: …"): `this.split` is true. It is one race in one
+  world, drawn once per player: `splitViews()` gives the views (2 players top/bottom, 3–4 in a 2x2 grid,
+  each a full scene at scale 0.5), `inView(g, v, fn, ox)` clips and scales, `drawSplitFrame()` adds
+  frames, player tags, a per-view note and (3 players) a standings corner. Particles are drawn inside the
+  views (`drawParticles(g, true)`), not by the shell. Apex Grand Prix (camera per car, own clock, finish
+  order) and Night Drive (shared road, traffic and bends by distance; `viewOf(p)` builds each car's view)
+  use it. Add the game to SPLIT in `tools/gen_game_docs.py`, a `<id>-split` clip in `tools/howto.mjs`
+  and to SPLIT in tests/modes.mjs.
 - **Take turns** (`turns: true`): the shell runs a normal one-player game per player in turn
   (`match.turn`, `match.results`) and shows the Turn scene in between. No game code needed.
 

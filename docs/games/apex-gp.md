@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/apex-gp.gif" alt="Apex Grand Prix being played by four players" width="640"></p>
 
-**Overhead racer** · Game 15 of 20 · 1–4 players · Co-op
+**Overhead racer** · Game 15 of 20 · 1–4 players · Co-op · Split screen
 
 > Race flat out along a side-scrolling circuit and beat the clock to every checkpoint.
 
@@ -57,6 +57,8 @@ Races keep coming: play for score. The game ends when the clock runs out. There 
 
 ## Modes: co-op and competitive
 
+With two or more players, choosing this game asks **how you want to play**. The choice is remembered for next time. See [Game modes](../guide.md#game-modes).
+
 ### Co-op (1–4 players)
 
 Everyone is on one team, with one score and one pool of lives.
@@ -64,11 +66,19 @@ Everyone is on one team, with one score and one pool of lives.
 - Your team is only as fast as its slowest car. Help stragglers by clearing the way, not racing off.
 - Cars that fall far behind the leader come back next to them.
 
-Apex Grand Prix is co-op only: there's no competitive mode.
+### Split screen (2–4 players)
+
+<img src="../media/versus/apex-gp-split.gif" alt="Apex Grand Prix in split screen" width="400">
+
+- The screen splits into **one view per player**: two players one above the other, three or four in four corners. Each view follows its own car.
+- One long race. Everyone starts on the line with **their own clock**; each checkpoint you pass adds time to yours.
+- If your clock runs out, you are out of the race. Cars don't bump each other: rivals show as see-through cars.
+- **First to the flag wins**; the others are placed in the order they finish. Anyone who ran out of time is ranked by how far they got.
+- The top bar shows how each player is doing, in their own colour. With three players the fourth corner shows the standings. At the end you see who won and the full standings.
 
 ### Computer players
 
-Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as your team-mates, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in split screen, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
 - It keeps the gas down and picks the line through the next stretch with the fewest cars and oil slicks, inside the bridge rails.
 

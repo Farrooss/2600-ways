@@ -28,6 +28,8 @@ export class Game {
     this.versus = /^versus/.test(shell.mode || '') && shell.players.length > 1;
     // a game's own versus rule set ('versus:<id>' → 'id'), null for its standard versus
     this.variant = this.versus ? (shell.mode.split(':')[1] || null) : null;
+    // Split screen ('versus:split'): every player gets their own view of the game (see splitViews()).
+    this.split = this.variant === 'split';
     // Versus: 'last' = last player standing wins; 'score' = highest score wins, and a last survivor
     // who is behind keeps playing until they take the lead or lose their last life.
     this.versusEnd = 'last';
@@ -145,7 +147,10 @@ export class Game {
     };
   }
 
-  drawParticles(g) {
+  // The shell calls this after draw(); split-screen games draw particles inside each view instead
+  // (drawParticles(g, true) under the view's camera).
+  drawParticles(g, inView = false) {
+    if (this.split && !inView) return;
     for (const q of this.particles) {
       g.alpha(Math.max(0, Math.min(1, q.life * 2)));
       g.rect(q.x - 1.5, q.y - 1.5, 3, 3, q.color);
@@ -158,6 +163,48 @@ export class Game {
 
   // Spread players across a range for start positions.
   spread(i, a, b) { return this.n === 1 ? (a + b) / 2 : a + ((b - a) * i) / (this.n - 1); }
+
+  // Split-screen views in screen pixels: two players one above the other, three or four in a 2x2 grid.
+  // A view is half the play area high, so a full 640x338 scene fits at scale 0.5 (s).
+  splitViews() {
+    const h = (H - TOP) / 2;
+    return this.players.map((p, i) => this.n <= 2
+      ? { p, x: 0, y: TOP + i * h, w: W, h, s: 0.5 }
+      : { p, x: (i % 2) * (W / 2), y: TOP + Math.floor(i / 2) * h, w: W / 2, h, s: 0.5 });
+  }
+  // Draw fn() (in normal 640x360 scene coordinates) into a view, clipped. ox shifts the scene right
+  // inside the view, in screen pixels (to centre a 320-wide scene in a 640-wide view).
+  inView(g, v, fn, ox = 0) {
+    g.save();
+    g.clip(v.x, v.y, v.w, v.h);
+    g.rect(v.x, v.y, v.w, v.h, this.pal.bg);
+    g.translate(v.x + ox, v.y - TOP * v.s);
+    g.scale(v.s);
+    fn();
+    g.restore();
+    // a dark bar along the top keeps the view's labels readable on any scenery
+    g.alpha(0.75); g.rect(v.x, v.y, v.w, 17, this.pal.bg2); g.alpha(1);
+  }
+  // Frame lines between views, each view's player tag, an optional note (e.g. 'FINISHED') across
+  // a view, and in a 3-player game the spare quarter shows lines(p) for every player.
+  drawSplitFrame(g, views, note = () => '', lines = null) {
+    const P = this.pal;
+    if (this.n === 3) {
+      const x = W / 2, y = TOP + (H - TOP) / 2, w = W / 2, h = (H - TOP) / 2;
+      g.rect(x, y, w, h, P.bg2);
+      g.text('STANDINGS', x + w / 2, y + 14, { size: 11, color: P.dim, align: 'center', bold: true });
+      if (lines) this.players.forEach((p, i) => g.text(lines(p), x + w / 2, y + 40 + i * 22, { size: 11, color: p.color, align: 'center', bold: true }));
+    }
+    for (const v of views) {
+      g.frame(v.x, v.y, v.w, v.h, v.p.color, 1);
+      g.text('P' + (v.p.i + 1), v.x + 6, v.y + 4, { size: 10, color: v.p.color, bold: true });
+      const t = note(v.p);
+      if (t) {
+        g.alpha(0.7); g.rect(v.x, v.y + v.h / 2 - 14, v.w, 28, P.bg); g.alpha(1);
+        g.text(t, v.x + v.w / 2, v.y + v.h / 2 - 7, { size: 13, color: v.p.color, align: 'center', bold: true });
+      }
+    }
+  }
 
   // Overridables
   spawn(p) {}

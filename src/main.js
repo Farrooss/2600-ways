@@ -66,7 +66,8 @@ const MODE_INFO = {
   versus: { name: 'Versus', line: '' },
   turns: { name: 'Take turns', line: 'Each player plays a full game in turn. Highest score wins.' },
 };
-// A game can add extra versus rule sets: def.variants = [{ id, name, line }] become modes 'versus:<id>'.
+// A game can add extra versus rule sets: def.variants = [{ id, name, line, title? }] become modes 'versus:<id>'
+// (title, if given, replaces "Versus: <name>" in menus). The rule set 'split' is split screen (Game.split).
 function gameModes(def) {
   return ['coop', ...(def.versus ? ['versus'] : []), ...(def.variants || []).map((v) => 'versus:' + v.id), ...(def.turns ? ['turns'] : [])];
 }
@@ -74,7 +75,7 @@ const isVersus = (m) => m === 'versus' || m.startsWith('versus:');
 const variantOf = (def, m) => (def.variants || []).find((v) => 'versus:' + v.id === m);
 function modeName(def, m) {
   const v = variantOf(def, m);
-  if (v) return 'Versus: ' + v.name;
+  if (v) return v.title || 'Versus: ' + v.name;
   if (m === 'versus' && def.versusName) return 'Versus: ' + def.versusName;
   return MODE_INFO[m].name;
 }
@@ -348,8 +349,9 @@ const Hub = {
     g.text('CONTROLS', px + 10, ty, { size: 8, color: p.dim, bold: true });
     ty += 11;
     for (const l of fit.c) { g.text(l, px + 10, ty, { size: fit.cs, color: p.fg }); ty += fit.cl; }
-    const nv = (gm.variants || []).length;
-    g.text('MODES: ' + gameModes(gm).filter((m) => !m.startsWith('versus:')).map((m) => MODE_INFO[m].name + (m === 'versus' && nv ? ' (' + (nv + 1) + ' kinds)' : '')).join('  ·  '), px + 10, py + ph - 30, { size: 8, color: p.cyan, bold: true });
+    const nv = (gm.variants || []).filter((v) => !v.title).length;
+    const own = (gm.variants || []).filter((v) => v.title).map((v) => v.title);
+    g.text('MODES: ' + [...gameModes(gm).filter((m) => !m.startsWith('versus:')).map((m) => MODE_INFO[m].name + (m === 'versus' && nv ? ' (' + (nv + 1) + ' kinds)' : '')), ...own].join('  ·  '), px + 10, py + ph - 30, { size: 8, color: p.cyan, bold: true });
     g.text(gm.bot ? 'COMPUTER PLAYERS: yes' : 'COMPUTER PLAYERS: none, people only', px + 10, py + ph - 43, { size: 8, color: gm.bot || !cpuCount() ? p.dim : p.orange, bold: true });
     const bk = best[gm.id + ':' + settings.diff] || 0;
     g.text('BEST (' + DIFFICULTIES[settings.diff].name + '): ' + bk, px + 10, py + ph - 16, { size: 9, color: p.green, bold: true });
