@@ -50,6 +50,7 @@ The row of buttons at the top is the **settings row**: press **up** from the top
 | **Glow** | Soft neon glow around players and effects. Turn it off on slow computers or if you prefer a crisper look. |
 | **Sound** | Sound effects on or off. |
 | **Fullscreen** | Switch fullscreen on or off (F11 also works in the desktop app). |
+| **Add to Steam** | Desktop app only: adds the game to your Steam library, with artwork. Quit Steam first. See [Add to Steam](install.md#add-to-steam). |
 
 Settings are saved automatically and are remembered next time.
 

@@ -14,4 +14,7 @@ Not sure which one? See the [install guide](https://github.com/{{REPO}}/blob/mai
 | **Android 8+** | `2600-ways-android.apk` |
 | **Any browser** | `2600-ways.html` (one file, works offline) |
 
+**Steam:** on Windows, macOS or Linux (Steam Deck too), choose **Add to Steam** in the game's settings row
+(with Steam closed) and the game shows up in your library with artwork. Steam Input then handles every controller.
+
 Every file is listed in `SHA256SUMS.txt` if you want to check your download.

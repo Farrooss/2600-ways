@@ -6,6 +6,7 @@ touchscreen. Every player gets the same two buttons, called **A** and **B**, plu
 - [Joining a game](#joining-a-game)
 - [Keyboard](#keyboard)
 - [Gamepads](#gamepads)
+- [Steam Input](#steam-input)
 - [Touch](#touch)
 - [Menus](#menus)
 - [Fullscreen and window](#fullscreen-and-window)
@@ -76,6 +77,26 @@ buttons are all B.
 
 If a controller isn't noticed, press any button on it once while the game window is focused. In a
 browser, click the page first. Connect the controller before you start the game if possible.
+
+---
+
+## Steam Input
+
+When the game is started **from Steam** (see [Add to Steam](install.md#add-to-steam)), Steam takes
+care of the controllers:
+
+- **Any controller Steam supports works**, including the Steam Deck's built-in controls, Steam
+  Controllers and many unusual pads, up to four players.
+- **Remap buttons in Steam:** in your library, open the game's **controller settings** (the
+  controller icon, or Steam Deck **⋯** button → Controller settings). The **Gamepad** layout matches
+  the game: the bottom face button is **A**, the right face button is **B**, Start or Menu pauses.
+- The join screen says **"Steam Input is on"** and lists players as **Steam controller 1, 2…**.
+- Each controller counts once. Without Steam a controller can show up twice; the game ignores the
+  extra copy automatically.
+
+To turn Steam Input off for this game (for example to let the game read your controllers
+directly), open the game's **Properties → Controller** in Steam and choose **Disable Steam Input**.
+Both ways work.
 
 ---
 

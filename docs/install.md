@@ -16,6 +16,7 @@ Pick your system below.
 | Arch, Manjaro, EndeavourOS, CachyOS, Omarchy | `2600-ways-linux-x64.pacman` | [Arch family](#arch-manjaro-endeavouros-omarchy) |
 | Any other Linux, or no admin rights | `2600-ways-linux-x64.AppImage` | [AppImage](#any-linux-appimage) |
 | Steam Deck | `2600-ways-linux-x64.AppImage` | [Steam Deck](#steam-deck) |
+| …and I want it in my Steam library | any desktop version | [Add to Steam](#add-to-steam) |
 | Raspberry Pi 4/5 or other 64-bit ARM Linux | `2600-ways-linux-arm64.deb` or `…-arm64.AppImage` | [ARM Linux](#raspberry-pi-and-other-arm-linux) |
 | Android phone or tablet (Android 8 or newer) | `2600-ways-android.apk` | [Android](#android) |
 | Anything with a browser (Chromebook, school PC…) | `2600-ways.html` | [Browser](#web-browser) |
@@ -132,20 +133,57 @@ There's also a plain **`.tar.gz`**: unpack it anywhere and run the `2600-ways` p
 1. Hold the power button and choose **Switch to Desktop**.
 2. In the browser, download **`2600-ways-linux-x64.AppImage`** from the Releases page.
 3. In Dolphin (the file manager), right-click the file → **Properties → Permissions →** tick
-   **Is executable**.
-4. Right-click it again → **Add to Steam**.
-5. Go back to **Gaming Mode**. You'll find *2600-ways-linux-x64.AppImage* under **Library → Non-Steam**.
-   You can rename it and give it artwork in Steam.
+   **Is executable**. Tip: move it to a folder you'll keep, such as `~/Games`, first.
+4. Double-click it to start the game, then add it to Steam. See [Add to Steam](#add-to-steam) below.
+5. Go back to **Gaming Mode**. **2600 Ways to Feel Nostalgic** is in your library under
+   **Non-Steam**, with its own artwork. It starts fullscreen.
 
-The Deck's built-in controls work as player 1. Up to three more controllers can join over Bluetooth
-or USB. If the buttons do odd things, open the game's **controller settings** in Steam and choose the
-**Gamepad** template.
+The Deck's built-in controls are player 1, and up to three more controllers can join. Steam handles
+all of them (see [Steam Input](controls.md#steam-input)).
 
 ### Raspberry Pi and other ARM Linux
 
 Use the **arm64** files: `2600-ways-linux-arm64.deb` (Raspberry Pi OS and other Debian-based systems)
 or `2600-ways-linux-arm64.AppImage`. You need a 64-bit system; a Raspberry Pi 4 or 5 runs the game
 well. If it stutters, turn **Glow** off in the settings.
+
+---
+
+## Add to Steam
+
+Playing through Steam lets **Steam handle every controller** (Steam Input), shows the Steam overlay,
+works in Big Picture mode and on the Steam Deck, and puts the game in your library with proper
+artwork. This works with the Windows, macOS and Linux versions.
+
+**The easy way (built in)**
+
+1. **Quit Steam completely**: in Steam, choose **Steam → Exit** (on the Steam Deck in Desktop mode,
+   right-click the Steam icon in the taskbar → **Exit Steam**). Steam overwrites its game list when
+   it closes, so it must be closed while the game is added.
+2. Start **2600 Ways**, go to the game list, press **up** to reach the settings row, choose
+   **Add to Steam** and press **A**. A message confirms it.
+3. Start Steam again. The game is in your library, under **Non-Steam** if you filter by type.
+
+It's added to every Steam account on the computer. If you move the game file later (for example the
+AppImage), choose **Add to Steam** again and the shortcut is updated: no duplicates.
+
+You can also do it from a terminal: run the game with `--add-to-steam`, for example
+`./2600-ways-linux-x64.AppImage --add-to-steam`.
+
+**The manual way**
+
+In Steam: **Games → Add a Non-Steam Game to My Library… → Browse…**, pick the game
+(the AppImage, `2600 Ways.exe`, or `2600 Ways.app`), then **Add Selected Programs**.
+This works too, just without the artwork.
+
+**Good to know**
+
+- In Steam, the game's **Properties** let you add launch options: `--windowed` always starts in a
+  window, `--fullscreen` always starts fullscreen. By default it starts fullscreen on the Steam Deck
+  and in Big Picture, and in a window otherwise.
+- Using the **Flatpak** version of Steam? Keep the AppImage in your home folder so Flatpak Steam can
+  reach it.
+- **Add to Steam** isn't in the Android or browser versions.
 
 ---
 

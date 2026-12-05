@@ -116,6 +116,7 @@ const Join = {
     }
     g.text('Keyboard zones:  WASD+F/G   ·   Arrows+Enter/Shift   ·   IJKL+U/O   ·   Numpad 8456+0/.   ·   or up to 4 gamepads', W / 2, 250, { size: 9, color: p.dim, align: 'center' });
     g.text('Playing alone on a keyboard?  Any arrows/WASD work, Space or Z = A, X = B.', W / 2, 266, { size: 9, color: p.dim, align: 'center' });
+    if (input.steamInput) g.text('Steam Input is on: Steam handles the controllers (change their buttons in Steam).', W / 2, 280, { size: 9, color: p.cyan, align: 'center' });
     if (slots.length) {
       const pulse = Math.floor(sceneT * 2) % 2 === 0;
       g.text(slots.length + (slots.length === 1 ? ' player' : ' players') + ' ready', W / 2, 296, { size: 12, color: p.green, align: 'center', bold: true });
@@ -144,6 +145,7 @@ const Hub = {
       { label: 'Glow: ' + (settings.glow ? 'on' : 'off'), act: () => { settings.glow = !settings.glow; } },
       { label: 'Sound: ' + (settings.sound ? 'on' : 'off'), act: () => { settings.sound = !settings.sound; audio.enabled = settings.sound; } },
       { label: 'Fullscreen', act: () => toggleFullscreen() },
+      ...(DESKTOP && DESKTOP.info.steam.canAdd && !DESKTOP.info.steam.launched ? [{ label: 'Add to Steam', act: () => addToSteam() }] : []),
     ];
   },
   update() {
@@ -224,6 +226,14 @@ const Hub = {
     const bk = best[gm.id + ':' + settings.diff] || 0;
     g.text('BEST (' + DIFFICULTIES[settings.diff].name + '): ' + bk, px + 10, py + ph - 16, { size: 9, color: p.green, bold: true });
     // footer
+    if (toast && toast.t > 0) {
+      toast.t -= 1 / 60;
+      const lines = wrapLines(toast.text, W - 60, 10);
+      const h = lines.length * 13 + 10, ty = H - 24 - h;
+      g.rect(20, ty, W - 40, h, p.bg2);
+      g.frame(20, ty, W - 40, h, toast.ok === false ? p.red : toast.ok ? p.green : p.yellow);
+      lines.forEach((l, i) => g.text(l, W / 2, ty + 6 + i * 13, { size: 10, color: p.fg, align: 'center' }));
+    }
     g.text('Arrows / stick: choose   ·   A: play   ·   Up from the top row: settings   ·   B: players', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
   },
 };
@@ -391,7 +401,20 @@ function drawStars(p) {
   }
 }
 
+// The desktop app (Electron) exposes a small bridge; in a browser this is undefined.
+const DESKTOP = typeof window !== 'undefined' ? window.w2600Desktop : undefined;
+
+let toast = null; // { text, t } short message in the game list
+function addToSteam() {
+  toast = { text: 'Adding to Steam…', t: 30 };
+  DESKTOP.addToSteam().then((r) => {
+    toast = { text: r.message, t: 8, ok: ['added', 'updated', 'already'].includes(r.status) };
+    audio.play(toast.ok ? 'win' : 'back');
+  }, (e) => { toast = { text: 'Could not add to Steam: ' + e.message, t: 8 }; });
+}
+
 function toggleFullscreen() {
+  if (DESKTOP && DESKTOP.toggleFullscreen) { DESKTOP.toggleFullscreen(); return; }
   const el = document.documentElement;
   if (!document.fullscreenElement) el.requestFullscreen && el.requestFullscreen().catch(() => {});
   else document.exitFullscreen && document.exitFullscreen();

@@ -1,7 +1,7 @@
 {
   "name": "2600-ways",
   "productName": "2600 Ways to Feel Nostalgic",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "20 arcade classics reimagined for 1-4 players in co-op.",
   "license": "GPL-3.0-or-later",
   "author": {
@@ -13,7 +13,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "serve": "python3 -m http.server 8123",
-    "test": "node tests/smoke.mjs && node tests/mechanics.mjs",
+    "test": "node tests/gamepads.mjs && node tests/steam.cjs && node tests/smoke.mjs && node tests/mechanics.mjs",
     "desktop": "npm run build && electron .",
     "dist:desktop": "npm run build && electron-builder --publish never",
     "android": "npm run build && npx cap sync android"
@@ -142,7 +142,13 @@
     },
     "dmg": {
       "title": "2600 Ways"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "assets/steam",
+        "to": "steam"
+      }
+    ]
   },
   "devDependencies": {
     "@capacitor/android": "^9.1.0",

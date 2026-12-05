@@ -1,7 +1,8 @@
-// Renders docs/media/banner.png (README header) and docs/media/social-preview.png (link preview).
+// Renders docs/media/banner.png (README header), docs/media/social-preview.png (link preview)
+// and the Steam library artwork in assets/steam/.
 // Maintainer tool. Run after tools/capture.mjs: NODE_PATH=$(npm root -g) node tools/banner.mjs
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -47,12 +48,50 @@ const social = `<style>${css}
 <div class="tag">20 arcade classics · 1–4 players co-op · Windows · macOS · Linux · Android · Browser</div></div>
 <div class="grid">${['fuel-river', 'four-walls', 'night-drive', 'skyguard', 'keep-of-keys-2', 'rink-rally', 'drift-field', 'apex-gp'].map((g) => `<img class="shot" src="${img(g)}">`).join('')}</div>`;
 
+// Steam library artwork (assets/steam, shipped with the desktop app and copied by "Add to Steam").
+const shots = (ids) => ids.map((g) => `<img class="shot" src="${img(g)}">`).join('');
+const capsule = `<style>${css}
+  body { width: 600px; height: 900px; position: relative; text-align: center; }
+  .head { position: absolute; top: 70px; width: 100%; }
+  .logo { font-size: 150px; line-height: 1; }
+  .sub { font-size: 30px; margin-top: 16px; line-height: 1.35; }
+  .tag { font-size: 20px; margin-top: 16px; }
+  .grid { position: absolute; left: 40px; right: 40px; top: 430px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+</style><div class="stars"></div><div class="head"><div class="logo">2600</div><div class="sub">WAYS TO FEEL<br>NOSTALGIC</div><div class="tag">20 games · 1–4 players co-op</div></div>
+<div class="grid">${shots(['fuel-river', 'four-walls', 'night-drive', 'keep-of-keys-2', 'skyguard', 'rink-rally'])}</div>`;
+const wide = `<style>${css}
+  body { width: 920px; height: 430px; position: relative; }
+  .left { position: absolute; left: 48px; top: 92px; }
+  .logo { font-size: 128px; line-height: 1; }
+  .sub { font-size: 24px; margin-top: 16px; }
+  .tag { font-size: 17px; margin-top: 12px; }
+  .grid { position: absolute; right: 36px; top: 40px; width: 330px; display: grid; grid-template-columns: 1fr; gap: 14px; transform: rotate(-3deg); }
+</style><div class="stars"></div><div class="left"><div class="logo">2600</div><div class="sub">WAYS TO FEEL NOSTALGIC</div><div class="tag">20 arcade classics · 1–4 players co-op</div></div>
+<div class="grid">${shots(['fuel-river', 'night-drive', 'four-walls'])}</div>`;
+const hero = `<style>${css}
+  body { width: 1920px; height: 620px; position: relative; }
+  .grid { position: absolute; left: -40px; right: -40px; top: -60px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; transform: rotate(-4deg); opacity: .9; }
+  .fade { position: absolute; inset: 0; background: linear-gradient(90deg, #1a1b26f0 0%, #1a1b2690 45%, #1a1b2620 100%); }
+</style><div class="grid">${shots(['fuel-river', 'four-walls', 'night-drive', 'keep-of-keys-2', 'skyguard', 'rink-rally', 'drift-field', 'apex-gp', 'crossing-rush', 'shaft-rescue', 'jungle-strike', 'descent-wave', 'maze-dash', 'vine-runners', 'hive-breaker'])}</div><div class="fade"></div>`;
+const logo = `<style>${css}
+  body { width: 1280px; height: 480px; background: transparent; text-align: center; }
+  .logo { font-size: 260px; line-height: 1; padding-top: 30px; }
+  .sub { font-size: 56px; margin-top: 14px; color: #c0caf5; text-shadow: 0 4px 16px #000c; }
+</style><div class="logo">2600</div><div class="sub">WAYS TO FEEL NOSTALGIC</div>`;
+const icon = `<style>${css}
+  body { width: 256px; height: 256px; background: transparent; }
+</style><img src="data:image/png;base64,${readFileSync(root + 'icons/icon-512.png').toString('base64')}" style="width:256px;height:256px">`;
+
 const browser = await chromium.launch();
-for (const [html, w, h, out] of [[banner, 1280, 440, 'banner.png'], [social, 1280, 640, 'social-preview.png']]) {
-  const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: out === 'banner.png' ? 2 : 1 });
+mkdirSync(root + 'assets/steam', { recursive: true });
+const steamDir = root + 'assets/steam/';
+for (const [html, w, h, out, transparent] of [[banner, 1280, 440, media + 'banner.png'], [social, 1280, 640, media + 'social-preview.png'],
+  [capsule, 600, 900, steamDir + 'capsule.png'], [wide, 920, 430, steamDir + 'wide.png'], [hero, 1920, 620, steamDir + 'hero.png'],
+  [logo, 1280, 480, steamDir + 'logo.png', true], [icon, 256, 256, steamDir + 'icon.png', true]]) {
+  const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: out.endsWith('banner.png') ? 2 : 1 });
   await page.setContent(html);
   await page.waitForTimeout(300);
-  await page.screenshot({ path: media + out });
+  await page.screenshot({ path: out, omitBackground: !!transparent });
   await page.close();
 }
 await browser.close();

@@ -98,6 +98,10 @@ Up to four gamepads (Xbox, PlayStation, Switch Pro, Steam Deck and more) and a t
 Playing alone on a keyboard? Any arrows or WASD work, with Space or Z for **A** and X for **B**.
 All the details are in the **[controls guide](docs/controls.md)**.
 
+🎮 **Play through Steam:** choose **Add to Steam** in the game's settings and it appears in your Steam
+library with full artwork. Steam Input then handles all four controllers, the Steam Deck included.
+[How it works](docs/install.md#add-to-steam).
+
 ## Pick your challenge
 
 | | Story | Easy | Normal | Hard | Arcade |

@@ -72,8 +72,20 @@ Uninstall the old version first, then install the new APK. This clears the best 
 Not at the moment.
 
 **Is it on Steam, Flathub or the Play Store?**
-Not yet. On a Steam Deck you can add it to Steam yourself; see the
-[Steam Deck section](install.md#steam-deck).
+Not as a store page, but you can put it in your own Steam library in one step: choose **Add to Steam**
+in the game's settings row (quit Steam first). See [Add to Steam](install.md#add-to-steam).
+
+**"Add to Steam" says Steam is running.**
+Steam must be fully closed: **Steam → Exit** (on a Steam Deck in Desktop mode, right-click the Steam
+icon in the taskbar → **Exit Steam**). Closing the window isn't enough. Then choose **Add to Steam** again.
+
+**"Add to Steam" says Steam wasn't found.**
+Install Steam and sign in at least once, then try again. With the Flatpak or Snap version of Steam,
+use the [manual way](install.md#add-to-steam).
+
+**I added it to Steam, but it isn't in my library.**
+Steam was probably still running and overwrote the list when it closed. Quit Steam, choose
+**Add to Steam** again, then start Steam.
 
 ---
 
@@ -86,6 +98,15 @@ you like. See the [controls guide](controls.md).
 **My controller isn't detected.**
 Press a button on it while the game window is focused. In a browser, click the page first. Make sure it
 works in other games or in your system's controller settings. Wired controllers are the most reliable.
+
+**Does it use Steam Input?**
+Yes, when you start it from Steam. Steam then handles every controller, and you can remap buttons in
+Steam's controller settings for the game. See [Steam Input](controls.md#steam-input).
+
+**When I start it from Steam, my controller joins twice.**
+That shouldn't happen: the game uses only Steam's controllers when they're present. If it does,
+please [report it](https://github.com/Farrooss/2600-ways/issues/new/choose), naming your
+controller and system. As a workaround, turn off Steam Input for the game (Properties → Controller).
 
 **The buttons on my controller are mixed up.**
 The game uses button *positions*: the **bottom** face button is always A, and the other three are B.

@@ -11,6 +11,8 @@ A 20-game arcade collection, vanilla JS + Canvas 2D, no runtime dependencies. Re
   1–4 players in co-op at all five difficulties. Colours come only from the theme palette
   (`this.pal`), never hard-coded hex. Every player colour (blue, red, green, yellow) must stay
   visible on the game's backgrounds in every theme.
+- Gamepads go through `src/gamepads.js` (Steam Input: use only Steam's virtual pads when present).
+  Steam library support lives in `electron/steam.js`; keep tests/gamepads.mjs and tests/steam.cjs passing.
 - Logical screen is 640x360; the HUD takes the top 22 px (`TOP`).
 - Dev: `npm run serve` (source, ES modules). Build: `npm run build` → `dist/`.
 - Test before pushing: serve `dist/` on :8123 and run

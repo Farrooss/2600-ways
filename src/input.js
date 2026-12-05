@@ -1,4 +1,5 @@
 // Input for up to four players: four keyboard zones, gamepads, and touch. GPL-3.0-or-later.
+import { usablePads, isSteamVirtual, padKind } from './gamepads.js';
 
 export const KEY_SCHEMES = {
   k1: { label: 'WASD + F/G', up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'], a: ['KeyF', 'Space'], b: ['KeyG'] },
@@ -7,6 +8,7 @@ export const KEY_SCHEMES = {
   k4: { label: 'Numpad 8456 + 0/.', up: ['Numpad8'], down: ['Numpad5', 'Numpad2'], left: ['Numpad4'], right: ['Numpad6'], a: ['Numpad0'], b: ['NumpadDecimal', 'NumpadEnter'] },
 };
 const KB_IDS = Object.keys(KEY_SCHEMES);
+const padLabels = {}; // gamepad id -> 'Xbox controller 1', 'Steam controller 2'...
 const SOLO_EXTRA = { a: ['KeyZ'], b: ['KeyX'] };
 
 const down = new Set();
@@ -27,6 +29,7 @@ const state = {};
 export const input = {
   devices: state,
   anyKey: false,
+  steamInput: false, // true while Steam Input supplies the controllers
   touchUsed: () => touch.used,
   touch,
   init(canvas) {
@@ -88,9 +91,14 @@ export const input = {
       raw[id] = { x: (anyRight ? 1 : 0) - (anyLeft ? 1 : 0), y: (anyDown ? 1 : 0) - (anyUp ? 1 : 0), a, b, start: down.has('Escape') };
     }
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-    for (let i = 0; i < 4; i++) {
-      const gp = pads && pads[i];
-      if (!gp || !gp.connected) { raw['gp' + i] = null; continue; }
+    const usable = usablePads(pads);
+    this.steamInput = usable.some((u) => isSteamVirtual(u.info));
+    // Gamepads keep their browser index as id, so a player's pad stays theirs while others come and go.
+    for (const id of Object.keys(state)) if (id.startsWith('gp')) raw[id] = null;
+    let ordinal = 0;
+    for (const { pad: gp, info } of usable) {
+      const id = 'gp' + gp.index;
+      padLabels[id] = padKind(info) + ' ' + ++ordinal;
       const btn = (n) => !!(gp.buttons[n] && gp.buttons[n].pressed);
       let x = gp.axes[0] || 0, y = gp.axes[1] || 0;
       if (Math.abs(x) < 0.3) x = 0;
@@ -99,7 +107,7 @@ export const input = {
       if (btn(15)) x = 1;
       if (btn(12)) y = -1;
       if (btn(13)) y = 1;
-      raw['gp' + i] = { x, y, a: btn(0) || btn(7) || btn(5), b: btn(1) || btn(2) || btn(3) || btn(6) || btn(4), start: btn(9) || btn(8) };
+      raw[id] = { x, y, a: btn(0) || btn(7) || btn(5), b: btn(1) || btn(2) || btn(3) || btn(6) || btn(4), start: btn(9) || btn(8) };
     }
     if (touch.used) {
       let x = 0, y = 0;
@@ -158,7 +166,7 @@ export const input = {
 
 export function deviceLabel(id) {
   if (KEY_SCHEMES[id]) return KEY_SCHEMES[id].label;
-  if (id.startsWith('gp')) return 'Gamepad ' + (Number(id.slice(2)) + 1);
+  if (id.startsWith('gp')) return padLabels[id] || 'Gamepad';
   if (id === 'touch') return 'Touch';
   return id;
 }

@@ -17,10 +17,21 @@ Read this first when you pick the project up. Update it at the end of every work
   Crossing Rush (water is now darker); the pause screen's controls hint ran off the screen (now wrapped);
   long game descriptions overlapped the CONTROLS heading in the game list (now sized to fit).
 
+## Steam (added 2026-12-05, v0.1.0)
+
+- `src/gamepads.js`: when Steam Virtual Gamepads (28de:11ff) are present, only those are used, so a
+  controller doesn't join twice under Steam Input (Chromium still sees the physical devices on Linux).
+  All gamepad slots are scanned (Steam's pads are often at index 4+); pad ids are `gp<index>`.
+- `electron/steam.js`: Add to Steam writes `userdata/<id>/config/shortcuts.vdf` (binary VDF) for every
+  Steam account and copies artwork from `assets/steam/` into `config/grid/`. Refuses while Steam runs
+  (Steam would overwrite the file). Settings-row item "Add to Steam" (desktop only, hidden when launched by
+  Steam) and `--add-to-steam` CLI. Fullscreen automatically on Steam Deck / gamescope / Big Picture.
+- Tested: unit tests (tests/gamepads.mjs, tests/steam.cjs), the packaged Linux app under xvfb (CLI and
+  menu item with a fake Steam folder). Not tested with a real Steam client or Steam Deck: check that the
+  shortcut, artwork and Steam Input work on real hardware.
+
 ## Not done yet
 
-- **No release yet.** The cloud session can't push tags or run workflows. Run Actions → Build → Run workflow
-  with version `1.0.0`.
 - **Android signing key** isn't set, so the APK is debug-signed and updates need an uninstall. Add the
   three `ANDROID_*` secrets (dev/RELEASING.md).
 - macOS build is ad-hoc signed only (Gatekeeper warns on first open). Windows build is unsigned (SmartScreen warns).
