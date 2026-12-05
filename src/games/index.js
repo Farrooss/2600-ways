@@ -12,7 +12,7 @@ import shaftRescue from './shaft-rescue.js';
 import mazeDash from './maze-dash.js';
 import floeBuilder from './floe-builder.js';
 import jungleStrike from './jungle-strike.js';
-import fireflyHedge2 from './firefly-hedge-2.js';
+import brickRain from './brick-rain.js';
 import apexGP from './apex-gp.js';
 import nightDrive from './night-drive.js';
 import crossingRush from './crossing-rush.js';
@@ -23,6 +23,6 @@ import hiveBreaker from './hive-breaker.js';
 export const GAMES = [
   vineRunners, fireflyHedge, fuelRiver, descentWave, skyguard,
   driftField, ironYard, fuseCatch, fourWalls, shaftRescue,
-  mazeDash, floeBuilder, jungleStrike, fireflyHedge2, apexGP,
+  mazeDash, floeBuilder, jungleStrike, brickRain, apexGP,
   nightDrive, crossingRush, voltMaze, rinkRally, hiveBreaker,
 ];

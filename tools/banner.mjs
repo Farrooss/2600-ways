@@ -34,7 +34,7 @@ const banner = `<style>${css}
 <div class="left"><div class="logo">2600</div><div class="sub">WAYS TO FEEL NOSTALGIC</div>
 <div class="tag">20 arcade classics for <b class="p1">1</b>–<b class="p4">4</b> players · co-op &amp; versus</div>
 <div class="pills"><span>Windows</span><span>macOS</span><span>Linux</span><span>Android</span><span>Browser</span></div></div>
-<div class="grid">${['fuel-river', 'four-walls', 'night-drive', 'firefly-hedge-2'].map((g) => `<img class="shot" src="${img(g)}">`).join('')}</div>`;
+<div class="grid">${['fuel-river', 'four-walls', 'night-drive', 'brick-rain'].map((g) => `<img class="shot" src="${img(g)}">`).join('')}</div>`;
 
 const social = `<style>${css}
   body { width: 1280px; height: 640px; position: relative; text-align: center; }
@@ -46,7 +46,7 @@ const social = `<style>${css}
 </style><div class="stars"></div>
 <div class="head"><div class="logo">2600</div><div class="sub">WAYS TO FEEL NOSTALGIC</div>
 <div class="tag">20 arcade classics · 1–4 players · co-op &amp; versus · Windows · macOS · Linux · Android · Browser</div></div>
-<div class="grid">${['fuel-river', 'four-walls', 'night-drive', 'skyguard', 'firefly-hedge-2', 'rink-rally', 'drift-field', 'apex-gp'].map((g) => `<img class="shot" src="${img(g)}">`).join('')}</div>`;
+<div class="grid">${['fuel-river', 'four-walls', 'night-drive', 'skyguard', 'brick-rain', 'rink-rally', 'drift-field', 'apex-gp'].map((g) => `<img class="shot" src="${img(g)}">`).join('')}</div>`;
 
 // Steam library artwork (assets/steam, shipped with the desktop app and copied by "Add to Steam").
 const shots = (ids) => ids.map((g) => `<img class="shot" src="${img(g)}">`).join('');
@@ -58,7 +58,7 @@ const capsule = `<style>${css}
   .tag { font-size: 20px; margin-top: 16px; }
   .grid { position: absolute; left: 40px; right: 40px; top: 430px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 </style><div class="stars"></div><div class="head"><div class="logo">2600</div><div class="sub">WAYS TO FEEL<br>NOSTALGIC</div><div class="tag">20 games · 1–4 players · co-op &amp; versus</div></div>
-<div class="grid">${shots(['fuel-river', 'four-walls', 'night-drive', 'firefly-hedge-2', 'skyguard', 'rink-rally'])}</div>`;
+<div class="grid">${shots(['fuel-river', 'four-walls', 'night-drive', 'brick-rain', 'skyguard', 'rink-rally'])}</div>`;
 const wide = `<style>${css}
   body { width: 920px; height: 430px; position: relative; }
   .left { position: absolute; left: 48px; top: 92px; }
@@ -72,7 +72,7 @@ const hero = `<style>${css}
   body { width: 1920px; height: 620px; position: relative; }
   .grid { position: absolute; left: -40px; right: -40px; top: -60px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; transform: rotate(-4deg); opacity: .9; }
   .fade { position: absolute; inset: 0; background: linear-gradient(90deg, #1a1b26f0 0%, #1a1b2690 45%, #1a1b2620 100%); }
-</style><div class="grid">${shots(['fuel-river', 'four-walls', 'night-drive', 'firefly-hedge-2', 'skyguard', 'rink-rally', 'drift-field', 'apex-gp', 'crossing-rush', 'shaft-rescue', 'jungle-strike', 'descent-wave', 'maze-dash', 'vine-runners', 'hive-breaker'])}</div><div class="fade"></div>`;
+</style><div class="grid">${shots(['fuel-river', 'four-walls', 'night-drive', 'brick-rain', 'skyguard', 'rink-rally', 'drift-field', 'apex-gp', 'crossing-rush', 'shaft-rescue', 'jungle-strike', 'descent-wave', 'maze-dash', 'vine-runners', 'hive-breaker'])}</div><div class="fade"></div>`;
 const logo = `<style>${css}
   body { width: 1280px; height: 480px; background: transparent; text-align: center; }
   .logo { font-size: 260px; line-height: 1; padding-top: 30px; }

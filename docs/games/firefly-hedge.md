@@ -2,13 +2,13 @@
 
 <p align="center"><img src="../media/games/firefly-hedge.gif" alt="Firefly Hedge being played by four players" width="640"></p>
 
-**Maze chase I** · Game 2 of 20 · 1–4 players · Co-op · Take turns
+**Maze chase** · Game 2 of 20 · 1–4 players · Co-op · Take turns
 
-> Gather every drop of dew in a night-garden hedge maze while spiders hunt your fireflies.
+> Gather every drop of dew in a night-garden hedge maze while spiders hunt your fireflies. After three gardens, the garden fights back.
 
 ## The goal
 
-Fly your fireflies along the garden paths and pick up **every drop of dew**. Clear a garden and the next one starts, a little faster. Play for the highest score.
+Fly your fireflies along the garden paths and pick up **every drop of dew**. Clear a garden and the next one starts, a little faster. Clear three and **part two** begins, with new gardens and new tricks. Play for the highest score.
 
 ## How to play, step by step
 
@@ -24,6 +24,22 @@ Fly your fireflies along the garden paths and pick up **every drop of dew**. Cle
 
 <img src="../media/howto/firefly-hedge-3.gif" alt="Step 3: The side tunnels lead round to the other edge of the garden" width="400">
 
+**4. After three gardens, part two begins: a new garden every time. Thorn gates take turns: one set opens while the other shuts, every 4 seconds.**
+
+<img src="../media/howto/firefly-hedge-4.gif" alt="Step 4: After three gardens, part two begins: a new garden every time" width="400">
+
+**5. In part two spiders spin sticky webs that slow you down. Moonlight melts them all.**
+
+<img src="../media/howto/firefly-hedge-5.gif" alt="Step 5: In part two spiders spin sticky webs that slow you down" width="400">
+
+**6. A beetle runs away from you and drops seeds (50 each). Corner it for its berry before it leaves through a tunnel.**
+
+<img src="../media/howto/firefly-hedge-6.gif" alt="Step 6: A beetle runs away from you and drops seeds (50 each)" width="400">
+
+**7. A short story leads into part two and goes on after every second garden. Press A to skip it.**
+
+<img src="../media/howto/firefly-hedge-7.gif" alt="Step 7: A short story leads into part two and goes on after every second garden" width="400">
+
 ## The rules in detail
 
 - Fly with the stick or arrows. Your firefly keeps flying until a hedge stops it, and turns at the next opening in the direction you press, so press early.
@@ -31,6 +47,13 @@ Fly your fireflies along the garden paths and pick up **every drop of dew**. Cle
 - Eat a **moonflower** (there is one in each corner) and the spiders turn pale and flee for a few seconds. Catch them for 200, 400, 800 and then 1,600 points. A caught spider curls up and rolls back to the web.
 - The **side tunnels** lead round to the other edge of the garden. Spiders slow down inside them.
 - Twice per garden a **berry** appears below the web for a few seconds. Fly over it for a bonus.
+- **Part two: the garden fights back.** After garden 3 a short story scene plays and the rules change. Your fireflies are a little faster from here on.
+- **A new garden every time** (part two). Four different hedge mazes take turns, each in its own colour. In the cyan garden the paths at the top and bottom edges lead round to the other side.
+- **Thorn gates** (part two) block some paths. They take turns: one set opens while the other closes, every 4 seconds. A gate blinks just before it shuts.
+- **Unpredictable spiders** (part two). Each time a spider leaves the web it picks a new way to hunt, and they never rest in their corners.
+- **Sticky webs** (part two). Spiders spin webs on the paths as they go. A web slows you to half speed. Moonlight melts every web in the garden.
+- **The runaway beetle** (part two) replaces the berry: it comes in through a side tunnel, runs away from the nearest firefly and drops a trail of seeds (50 each). Corner it for the bonus before it leaves.
+- **A story** continues after every second garden of part two: short scenes about the fireflies and the web across the moon. Press A to skip.
 
 ## Controls
 
@@ -39,6 +62,7 @@ Fly your fireflies along the garden paths and pick up **every drop of dew**. Cle
 | Fly | Stick, arrows or WASD (your zone) |
 | Turn | Press the direction before the opening |
 | Turn back | The opposite direction, any time |
+| Skip a story scene | A |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
 | Back to the games (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Back to the games*) |
 
@@ -49,9 +73,10 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 | What | Points |
 |---|---|
 | Dew | 10 |
+| Seed (part two) | 50 |
 | Moonflower | 50 |
 | Scared spider | 200, 400, 800, 1,600 (one moonflower in a row) |
-| Berry | 100 in garden 1, more in later gardens (up to 5,000) |
+| Berry or beetle | 100 in garden 1, more in later gardens (up to 5,000) |
 | Garden cleared | 1,000 × the garden number |
 
 ## Winning and losing
@@ -91,11 +116,19 @@ Short of players? Add **computer players** when joining (press right) or with th
 - Save the moonflowers until the spiders are close: then you can catch several in one go.
 - The four spiders hunt differently: one heads straight for you, one tries to cut you off, one wanders, and one keeps its distance.
 - Spiders are slow in the side tunnels: a good escape route.
+- Part two: a blinking thorn gate is about to shut, so do not plan your escape through it. Spiders are not slowed by their own webs.
+- Part two: corner the beetle from two sides; it runs from the nearest firefly.
 
 ## FAQ
 
 **My firefly will not turn.**  
 You can only turn where there is an opening. Hold the direction a little before you reach it.
+
+**Where did Firefly Hedge II go?**  
+It is part two of this game now: clear three gardens and it begins.
+
+**Can I skip the story?**  
+Yes, press A once the scene has started.
 
 **Can the computer players join?**  
 Yes. They gather dew, run from hunting spiders and chase scared ones.

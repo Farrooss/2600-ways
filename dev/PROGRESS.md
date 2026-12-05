@@ -43,6 +43,29 @@ Read this first when you pick the project up. Update it at the end of every work
   player's keys in their colour. The settings row shrinks its text when it would overflow.
 - tools/capture.mjs `menus` re-makes only the menu pictures (now incl. controls-help.png).
 
+## Brick Rain, one Firefly Hedge, Esc steps back (2026-12-05, after v0.4.2, not released)
+
+- **Esc** (src/main.js): game list → *Who is playing?* → Esc clears the players → Esc asks
+  "Quit 2600 Ways?" (desktop) or goes to the title (browser). Title Esc still asks to quit. tests/flow.mjs covers it.
+- **Firefly Hedge I and II are one game** (`firefly-hedge`): gardens 1–3 are part one (garden A); clearing
+  garden 3 plays story act 1 with "PART TWO · THE GARDEN FIGHTS BACK" (`interlude.part2`), then part two's
+  rules apply (`get variant2()` = level > `PART1`), gardens B C D E rotate, and a story scene follows every
+  second part-two garden. firefly-hedge-2.js and its docs/media are gone.
+- **Brick Rain** (`src/games/brick-rain.js`, slot 14): falling blocks with the seven four-square shapes.
+  Co-op: one `Well` of 10 + 6 per extra player columns; every player has their own falling brick above
+  their lane (arrow), ringed in their colour with a landing outline; falling bricks block each other (a
+  brick resting on a team-mate's falling brick doesn't lock). Rescues (well wiped on top-out): Story 2,
+  Easy 1, else none. Versus: a 10-wide well each, side by side (own drawing, not `split`), top-out = out,
+  `versusEnd = 'score'`. Also take turns. Gravity follows the usual level curve / `diff.speed`; 10 rows a level.
+- Brick Rain bot (`brickBot`): tries every turn and column, scores the stack (height, holes, rows with
+  holes, bumpiness, rows cleared). Co-op: works its lane ±2 columns, plans around team-mates' planned
+  landing spots *and* their fall paths (without that they filled each other's gaps and stacked towers),
+  re-plans only while near the top or when a sideways step was blocked. Normal, 6 runs each:
+  solo never topped out in 3 min (~95 rows); 2 bots 47–180 s; 4 bots 36–88 s. Co-op is hard by nature
+  (one gap blocks a 28-wide row): **needs a playtest with people**, may want slower co-op gravity.
+- **Later (owner's plan):** in versus, ways for players to hurt each other (e.g. sending rows). The
+  wells are separate `Well` objects per player, so an attack can push rows into `w.cells` directly.
+
 ## Firefly Hedge I and II replace Keep of Keys I and II (2026-12-05, after v0.4.2)
 
 - `src/games/firefly-hedge.js` (class `HedgeGame`, `hedgeBot`, the four `GARDENS`) and
@@ -55,6 +78,7 @@ Read this first when you pick the project up. Update it at the end of every work
   flees and drops 50-point seeds, an original three-act story (`interlude`) after every second garden,
   and slightly faster fireflies. Gates are only shortcuts: every dew is reachable with all gates shut.
 - Both have bots and take turns. Only Vine Runners and Shaft Rescue are left without bots.
+- (Later the same day merged into one game; see the section above.)
 - Never name or copy a real game's characters, mazes, names or tunes (see .claude/CLAUDE.md).
 
 ## Animation pass (2026-12-05, after v0.4.2)

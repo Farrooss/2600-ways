@@ -6,7 +6,7 @@ body:
     id: game
     attributes:
       label: Which game?
-      placeholder: e.g. Firefly Hedge II (or "the whole app")
+      placeholder: e.g. Brick Rain (or "the whole app")
     validations: { required: true }
   - type: dropdown
     id: difficulty

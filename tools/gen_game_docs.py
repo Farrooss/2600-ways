@@ -35,16 +35,23 @@ dict(id='vine-runners', title='Vine Runners', genre='Jungle platformer',
  faq=[('I keep falling off the vine.', 'Jump *into* the vine while it swings toward you, not away. You hold on automatically until you press A or down.'),
       ('Which way should I go first?', 'Either. The jungle loops, so running left from the first screen takes you to the last one.')]),
 
-dict(id='firefly-hedge', title='Firefly Hedge', genre='Maze chase I',
- tag='Gather every drop of dew in a night-garden hedge maze while spiders hunt your fireflies.',
- goal='Fly your fireflies along the garden paths and pick up **every drop of dew**. Clear a garden and the next one starts, a little faster. Play for the highest score.',
+dict(id='firefly-hedge', title='Firefly Hedge', genre='Maze chase',
+ tag='Gather every drop of dew in a night-garden hedge maze while spiders hunt your fireflies. After three gardens, the garden fights back.',
+ goal='Fly your fireflies along the garden paths and pick up **every drop of dew**. Clear a garden and the next one starts, a little faster. Clear three and **part two** begins, with new gardens and new tricks. Play for the highest score.',
  how=['Fly with the stick or arrows. Your firefly keeps flying until a hedge stops it, and turns at the next opening in the direction you press, so press early.',
       'Spiders wait in the **web** in the middle and creep out one by one to hunt you. Every so often they rest in their corners for a few seconds.',
       'Eat a **moonflower** (there is one in each corner) and the spiders turn pale and flee for a few seconds. Catch them for 200, 400, 800 and then 1,600 points. A caught spider curls up and rolls back to the web.',
       'The **side tunnels** lead round to the other edge of the garden. Spiders slow down inside them.',
-      'Twice per garden a **berry** appears below the web for a few seconds. Fly over it for a bonus.'],
- controls=[('Fly', 'Stick, arrows or WASD (your zone)'), ('Turn', 'Press the direction before the opening'), ('Turn back', 'The opposite direction, any time')],
- score=[('Dew', '10'), ('Moonflower', '50'), ('Scared spider', '200, 400, 800, 1,600 (one moonflower in a row)'), ('Berry', '100 in garden 1, more in later gardens (up to 5,000)'), ('Garden cleared', '1,000 × the garden number')],
+      'Twice per garden a **berry** appears below the web for a few seconds. Fly over it for a bonus.',
+      '**Part two: the garden fights back.** After garden 3 a short story scene plays and the rules change. Your fireflies are a little faster from here on.',
+      '**A new garden every time** (part two). Four different hedge mazes take turns, each in its own colour. In the cyan garden the paths at the top and bottom edges lead round to the other side.',
+      '**Thorn gates** (part two) block some paths. They take turns: one set opens while the other closes, every 4 seconds. A gate blinks just before it shuts.',
+      '**Unpredictable spiders** (part two). Each time a spider leaves the web it picks a new way to hunt, and they never rest in their corners.',
+      '**Sticky webs** (part two). Spiders spin webs on the paths as they go. A web slows you to half speed. Moonlight melts every web in the garden.',
+      '**The runaway beetle** (part two) replaces the berry: it comes in through a side tunnel, runs away from the nearest firefly and drops a trail of seeds (50 each). Corner it for the bonus before it leaves.',
+      '**A story** continues after every second garden of part two: short scenes about the fireflies and the web across the moon. Press A to skip.'],
+ controls=[('Fly', 'Stick, arrows or WASD (your zone)'), ('Turn', 'Press the direction before the opening'), ('Turn back', 'The opposite direction, any time'), ('Skip a story scene', 'A')],
+ score=[('Dew', '10'), ('Seed (part two)', '50'), ('Moonflower', '50'), ('Scared spider', '200, 400, 800, 1,600 (one moonflower in a row)'), ('Berry or beetle', '100 in garden 1, more in later gardens (up to 5,000)'), ('Garden cleared', '1,000 × the garden number')],
  winlose='The gardens keep coming: play for score. The game ends when the team runs out of lives. ' + LIVES,
  coop=['Dew counts for the team, whoever picks it up. Split up and clear different parts of the garden.',
        'Moonlight scares the spiders for everybody: when one player eats a moonflower, everyone can hunt.',
@@ -53,8 +60,12 @@ dict(id='firefly-hedge', title='Firefly Hedge', genre='Maze chase I',
        'Each garden is a little faster than the one before, and the moonlight gets shorter.'],
  tips=['Save the moonflowers until the spiders are close: then you can catch several in one go.',
        'The four spiders hunt differently: one heads straight for you, one tries to cut you off, one wanders, and one keeps its distance.',
-       'Spiders are slow in the side tunnels: a good escape route.'],
+       'Spiders are slow in the side tunnels: a good escape route.',
+       'Part two: a blinking thorn gate is about to shut, so do not plan your escape through it. Spiders are not slowed by their own webs.',
+       'Part two: corner the beetle from two sides; it runs from the nearest firefly.'],
  faq=[('My firefly will not turn.', 'You can only turn where there is an opening. Hold the direction a little before you reach it.'),
+      ('Where did Firefly Hedge II go?', 'It is part two of this game now: clear three gardens and it begins.'),
+      ('Can I skip the story?', 'Yes, press A once the scene has started.'),
       ('Can the computer players join?', 'Yes. They gather dew, run from hunting spiders and chase scared ones.')]),
 
 dict(id='fuel-river', title='Fuel River', genre='Scrolling river shooter',
@@ -242,28 +253,28 @@ dict(id='jungle-strike', title='Jungle Strike', genre='Run-and-gun commando',
  tips=['Save a couple of grenades for the fort.', 'Free every prisoner you pass: the grenades are worth it.'],
  faq=[('I can\'t get past the rocks.', 'Throw a grenade at them (B).')]),
 
-dict(id='firefly-hedge-2', title='Firefly Hedge II', genre='Maze chase II',
- tag='The garden fights back: a new maze every time, thorn gates, sticky webs, a runaway beetle and a story between gardens.',
- goal='As in [Firefly Hedge](firefly-hedge.md): gather **every drop of dew** in each garden while the spiders hunt you, and play for the highest score. But this garden never stays the same.',
- how=['The basics of [Firefly Hedge](firefly-hedge.md) still apply: dew, moonflowers, scared spiders, side tunnels. Your fireflies are a little faster here.',
-      '**A new garden every time.** Four different hedge mazes take turns, each in its own colour. In the cyan garden the paths at the top and bottom edges lead round to the other side.',
-      '**Thorn gates** block some paths. They take turns: one set opens while the other closes, every 4 seconds. A gate blinks just before it shuts.',
-      '**Unpredictable spiders.** Each time a spider leaves the web it picks a new way to hunt, so the spider that chased you last time may try to cut you off next time. They never rest in their corners.',
-      '**Sticky webs.** Spiders spin webs on the paths as they go. A web slows you to half speed. Moonlight melts every web in the garden.',
-      '**The runaway beetle** comes in through a side tunnel with a berry, runs away from the nearest firefly and drops a trail of seeds (50 each). Corner it for the bonus before it leaves.',
-      '**A story** plays after every second garden: three short scenes about the fireflies and the web across the moon. Press A to skip.'],
- controls=[('Fly', 'Stick, arrows or WASD (your zone)'), ('Turn', 'Press the direction before the opening'), ('Turn back', 'The opposite direction, any time'), ('Skip a story scene', 'A')],
- score=[('Dew', '10'), ('Seed', '50'), ('Moonflower', '50'), ('Scared spider', '200, 400, 800, 1,600 (one moonflower in a row)'), ('Beetle', '100 in garden 1, more in later gardens (up to 5,000)'), ('Garden cleared', '1,000 × the garden number')],
- winlose='The gardens keep coming: play for score. The game ends when the team runs out of lives. ' + LIVES,
- coop=['Corner the beetle: it runs from the nearest firefly, so come at it from two sides.',
-       'Moonlight melts the webs for everybody. Save a moonflower for when the paths are sticky.',
-       'Watch the gates together: one player can wait at a gate that is about to open while another keeps the spiders busy.'],
- diff=['Higher levels make the spiders faster and send more of them out; on Story and Easy the moonlight lasts longer.'],
- tips=['A blinking thorn gate is about to shut. Do not plan your escape through it.',
-       'Spiders do not get slowed by their own webs. Never run along a sticky path with a spider behind you.',
-       'Follow the seed trail to find the beetle.'],
- faq=[('Why did the spider not do what it did last time?', 'In Firefly Hedge II every spider picks a new way to hunt each time it leaves the web.'),
-      ('Can I skip the story?', 'Yes, press A once the scene has started.')]),
+dict(id='brick-rain', title='Brick Rain', genre='Falling blocks',
+ tag='Bricks of four squares rain into the well. Fill whole rows to melt them away. Together, everyone drops their own bricks into one wide well at once.',
+ goal='Turn and slide the falling bricks so they fill **whole rows** across the well. A full row melts away and everything above drops down. Do not let the bricks pile up to the top. Play for the highest score.',
+ how=['Bricks come in the seven shapes of four squares. Each player always has a brick falling and sees their **next** brick at the side.',
+      'Slide a brick left and right, turn it with A or B, and press down to make it fall faster. Up drops it straight down at once.',
+      'A brick settles when it lands on the floor or on other bricks (you have half a second to slide it at the last moment).',
+      'Fill a whole row and it melts away. Two, three or four rows at once score much more.',
+      '**Together, in one well.** With more players the well is wider (6 columns more per player) and everybody drops bricks into it at the same time. Each player\'s bricks appear above their own spot (the small coloured arrow) and are ringed in their colour, with an outline showing where they will land.',
+      'Falling bricks do not pass through each other: a brick that lands on a team-mate\'s falling brick waits on it.',
+      'Every 10 rows the level goes up and the bricks fall faster.'],
+ controls=[('Slide', 'Left / right (hold to keep sliding)'), ('Turn', 'A (one way) or B (the other way)'), ('Fall faster', 'Down'), ('Drop straight down', 'Up')],
+ score=[('1 row', '100 × level'), ('2 rows at once', '300 × level'), ('3 rows at once', '500 × level'), ('4 rows at once', '800 × level'), ('Falling faster (down)', '1 per square'), ('Dropping straight down (up)', '2 per square')],
+ winlose='The game ends when the bricks pile up to the top and a new brick has no room. On **Story** the well is cleared twice before that (once on **Easy**): the team keeps its score and level.',
+ coop=['Talk about who fills which part of the well: you each start above your own spot, but any brick can go anywhere.',
+       'Leave the edges between your spots tidy: a row only melts when everybody\'s part of it is full.',
+       'Watch your team-mates\' landing outlines so you do not drop a brick into the gap they were aiming for.'],
+ diff=['Easier difficulties make the bricks fall more slowly. Each level is faster than the one before.'],
+ tips=['Keep the stack flat and leave one column open for a long straight brick: four rows at once score the most.',
+       'Look at your next brick before you place this one.',
+       'Gaps covered by bricks are hard to open again. Turn a brick before you drop it to avoid them.'],
+ faq=[('Why will my brick not move?', 'A team-mate\'s brick is in the way, or the well wall. Falling bricks block each other.'),
+      ('Can the computer players join?', 'Yes. In co-op each one works its own part of the well and plans around where its team-mates\' bricks will land.')]),
 
 dict(id='apex-gp', title='Apex Grand Prix', genre='Overhead racer',
  tag='Race flat out along a side-scrolling circuit and beat the clock to every checkpoint.',
@@ -392,6 +403,11 @@ VERSUS = {
    'Everyone shoots at the same formation. Each drone counts for the player who hit it.',
    'Each player has **their own lives** (the ♥ number next to your score). Run out and you are out.',
    'Highest score wins. The game ends when the drones land, or when only one player is left and is ahead. A last survivor who is behind keeps playing until they take the lead or lose their last life.']),
+ 'brick-rain': ('A well each, side by side', [
+   'The screen splits into **a well for each player**, side by side. Everybody gets the same kind of start and plays at the same time.',
+   'Each well has its own level: clear 10 rows and your bricks fall faster.',
+   'When your bricks reach the top you are **out** and your well greys over.',
+   'Highest score wins. A last player who is behind keeps playing until they take the lead or top out.']),
  'drift-field': ('Score battle with friendly fire', [
    'Everyone shoots the same rocks. Each rock counts for the player who broke it.',
    'Your shots also hit rival ships: hitting a rival scores **300** and costs them a life.',
@@ -430,7 +446,7 @@ SPLIT = {
 # How each game's computer players play (games missing here have none). Keep in step with each game's bot().
 BOTS = {
  'firefly-hedge': 'It flies to the nearest dew it can reach safely, keeps clear of hunting spiders, heads for a moonflower when a spider gets close, and chases scared spiders while the moonlight lasts.',
- 'firefly-hedge-2': 'It flies to the nearest dew it can reach safely, keeps clear of hunting spiders, heads for a moonflower when a spider gets close, and chases scared spiders while the moonlight lasts.',
+ 'brick-rain': 'It tries every way to turn and place its brick and picks the one that leaves the stack lowest and flattest with the fewest covered gaps. In co-op it works its own part of the well and leaves room for where team-mates\' bricks are headed.',
  'fuel-river': 'It keeps to the middle of the channel, picks a side round islands, shoots ships and helicopters lined up ahead, and flies over fuel depots when the tank runs low (it never shoots them).',
  'descent-wave': 'It dodges falling bombs, leads its shots at the lowest invaders and the saucer, and keeps some room from its team-mates.',
  'skyguard': 'It picks the missile closest to the ground and puts the crosshair where its shot will meet it, skipping missiles a blast already covers.',
@@ -448,7 +464,7 @@ BOTS = {
  'rink-rally': 'The team-mate nearest the puck gets behind it, lined up with the goal, and shoots; the other guards the goal.',
  'hive-breaker': 'It chews the shield round the core\'s row, runs from the mine and the swirl, calls the cannon at 5 energy and fires it when the channel lines up with where the core will be.',
 }
-TURNS = {'fuel-river', 'skyguard', 'fuse-catch', 'floe-builder', 'crossing-rush', 'volt-maze', 'hive-breaker', 'firefly-hedge', 'firefly-hedge-2'}
+TURNS = {'fuel-river', 'skyguard', 'fuse-catch', 'floe-builder', 'crossing-rush', 'volt-maze', 'hive-breaker', 'firefly-hedge', 'brick-rain'}
 
 def modes_of(g):
     m = ['Co-op']
@@ -517,13 +533,13 @@ for n, g in enumerate(G):
         L += [f"- {x}" for x in SPLIT[g['id']]]
         L.append("- The top bar shows how each player is doing, in their own colour. With three players the fourth corner shows the standings. At the end you see who won and the full standings.")
         L.append("")
-    elif g['id'] in TURNS:
+    if g['id'] in TURNS:
         L.append("### Take turns (2–4 players)\n")
         L.append("For a contest the classic way: **each player plays a full one-player game, one after another**. "
                  "Between turns the screen shows whose turn is next and the scores so far: hand over the controls and press A. "
                  "When everyone has played, the highest score wins. Every turn is a normal one-player game with one-player lives, so it's fair, "
                  "and a good turn can set a new best score.\n")
-    else:
+    if g['id'] not in VERSUS and g['id'] not in SPLIT and g['id'] not in TURNS:
         L.append(f"{g['title']} is co-op only: there's no competitive mode.\n")
     L.append("### Computer players\n")
     if g['id'] in BOTS:
@@ -553,7 +569,7 @@ for n, g in enumerate(G):
     open(os.path.join(OUT, g['id'] + '.md'), 'w').write("\n".join(L))
 
 # Index page with a picture grid.
-I = ["# The games\n", "Twenty games for 1 to 4 people. Every game can be played together in **co-op**; fifteen also have a "
+I = ["# The games\n", "Twenty games for 1 to 4 people. Every game can be played together in **co-op**; seventeen also have a "
      "**competitive** mode: **Versus** (everyone at once), **Take turns** (one full game each, best score wins) "
      "or **Split screen** (a view for each player, in the driving games). "
      "Click a game for its full guide, with a step-by-step *How to play*.\n",

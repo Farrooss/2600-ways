@@ -89,13 +89,13 @@ Each difficulty has its own best-score table, so a Story score never competes wi
 
 ## Game modes
 
-Every game can be played **together** (co-op). Fifteen games can also be played **against each other**:
+Every game can be played **together** (co-op). Seventeen games can also be played **against each other**:
 
 | Mode | Players | How it works | Games |
 |---|---|---|---|
 | **Co-op** | 1–4 | One team, one score, one pool of lives. | All 20 |
-| **Versus** | 2–4 | Everyone plays **at the same time**, against each other. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field |
-| **Take turns** | 2–4 | **One full game each**, one after another. Highest score wins. | Firefly Hedge, Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Firefly Hedge II |
+| **Versus** | 2–4 | Everyone plays **at the same time**, against each other. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain |
+| **Take turns** | 2–4 | **One full game each**, one after another. Highest score wins. | Firefly Hedge, Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain |
 | **Split screen** | 2–4 | The screen splits into **a view for each player**; everyone races on their own. | Apex Grand Prix, Night Drive |
 
 When two or more players have joined and you pick a game with a competitive mode, the game asks
@@ -199,7 +199,7 @@ against you, in every mode.
 
 | Has computer players | No computer players |
 |---|---|
-| Firefly Hedge, Fuel River, Descent Wave, Skyguard, Drift Field, Iron Yard, Fuse Catch, Four Walls, Maze Dash, Floe Builder, Jungle Strike, Firefly Hedge II, Apex Grand Prix, Night Drive, Crossing Rush, Volt Maze, Rink Rally, Hive Breaker | Vine Runners, Shaft Rescue |
+| Firefly Hedge, Fuel River, Descent Wave, Skyguard, Drift Field, Iron Yard, Fuse Catch, Four Walls, Maze Dash, Floe Builder, Jungle Strike, Brick Rain, Apex Grand Prix, Night Drive, Crossing Rush, Volt Maze, Rink Rally, Hive Breaker | Vine Runners, Shaft Rescue |
 
 ---
 
@@ -249,7 +249,8 @@ what just happened.
 menu shows the current game's controls (and, in versus, its rules) and lets you **Resume**, **Restart**,
 or go **Back to the games**. Esc again resumes.
 
-**Quitting** (desktop app): press **Esc** in the game list and confirm with **Enter**, or choose **Quit ✕**
+**Quitting** (desktop app): Esc steps back one screen at a time. In the game list it goes to *Who is
+playing?*; there it clears the players, and pressed once more it asks to quit: confirm with **Enter**. Or choose **Quit ✕**
 at the top right of the game list, or **Quit the game** in the pause menu. See
 [Quitting](controls.md#quitting).
 

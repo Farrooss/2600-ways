@@ -15,10 +15,11 @@ Questions about one game are answered on that game's page: see [the games](games
 ## About the game
 
 **What is 2600 Ways to Feel Nostalgic?**
-A collection of 20 arcade-style games, from shooters and racers to maze chases and air hockey. All of
+A collection of 20 arcade-style games, from shooters and racers to maze chases, falling bricks and air hockey. All of
 them are rebuilt from scratch for **1 to 4 players**, with five difficulty levels. Every game can be
-played in **co-op**, and 15 of them also **competitively**: six in **versus** (everyone at once),
-seven by **taking turns** and the two driving games in **split screen** (a view for each player).
+played in **co-op**, and 17 of them also **competitively**: seven in **versus** (everyone at once),
+nine by **taking turns** (one of them, Brick Rain, also has versus) and the two driving games in
+**split screen** (a view for each player).
 
 **Is it free?**
 Yes. It's free software under the GPL-3.0 licence. There are no ads, no purchases and no accounts.
@@ -31,9 +32,9 @@ anywhere and collects no data.
 Not at the moment. All multiplayer is **local**: everyone plays on the same screen.
 
 **Can we play against each other?**
-Yes, in 15 games. With two or more players, picking one of them asks how you want to play: **Co-op**,
-**Versus** (Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field) or **Take turns**
-(Firefly Hedge, Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Firefly Hedge II) or **Split screen**
+Yes, in 17 games. With two or more players, picking one of them asks how you want to play: **Co-op**,
+**Versus** (Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain) or **Take turns**
+(Firefly Hedge, Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain) or **Split screen**
 (Apex Grand Prix, Night Drive). See
 [Game modes](guide.md#game-modes). The game list shows each game's modes.
 
@@ -140,8 +141,9 @@ Any of them. A solo keyboard player can move with WASD, arrows, IJKL or the nump
 for **A**, and X or G for **B**.
 
 **How do I quit?**
-In the desktop app: press **Esc** in the game list and then **Enter** (or pick **Quit ✕** at the top right
-of the game list, or **Quit the game** in the pause menu). In a browser, close the tab. On a phone, use your
+In the desktop app, Esc steps back one screen at a time: from the game list to *Who is playing?*, then it
+clears the players, then it asks *Quit 2600 Ways?*: press **Enter**. (Or pick **Quit ✕** at the top right
+of the game list, or **Quit the game** in the pause menu.) In a browser, close the tab. On a phone, use your
 phone's home or back gesture.
 
 **How do I get back to the game list?**

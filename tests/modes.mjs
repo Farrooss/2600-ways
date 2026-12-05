@@ -14,8 +14,8 @@ const check = (ok, msg) => { if (!ok) fail.push(msg); console.log((ok ? 'ok   ' 
 
 // Which games offer which modes.
 const modes = await page.evaluate(() => window.__w2600.modes);
-const VERSUS = ['iron-yard', 'four-walls', 'maze-dash', 'rink-rally', 'descent-wave', 'drift-field'];
-const TURNS = ['fuel-river', 'skyguard', 'fuse-catch', 'floe-builder', 'crossing-rush', 'volt-maze', 'hive-breaker', 'firefly-hedge', 'firefly-hedge-2'];
+const VERSUS = ['iron-yard', 'four-walls', 'maze-dash', 'rink-rally', 'descent-wave', 'drift-field', 'brick-rain'];
+const TURNS = ['fuel-river', 'skyguard', 'fuse-catch', 'floe-builder', 'crossing-rush', 'volt-maze', 'hive-breaker', 'firefly-hedge', 'brick-rain'];
 for (const id of VERSUS) check(modes[id].includes('versus'), id + ' offers versus');
 for (const id of TURNS) check(modes[id].includes('turns'), id + ' offers take turns');
 // Split screen (a versus rule set, 'versus:split'): the driving games.
