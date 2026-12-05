@@ -193,6 +193,11 @@ Read this first when you pick the project up. Update it at the end of every work
   Steam Controller on a Steam Machine, size-check Tauri build). Make it reachable by d-pad/stick focus.
 - **Gamepad B should act like Esc** (found the same day): game list → back to *Who is playing?* →
   clears the players → "Quit 2600 Ways?". Right now B doesn't step back like Esc does (src/main.js Esc chain).
+- **Graphics pass over every game** (owner's request 2026-12-05): spawn as many agents as needed (e.g. one
+  per game) to make each game look better while keeping the collection's style. Anything may change:
+  player figures, cars, backgrounds, floating platforms, backdrops, roads. Keep the rules in .claude/CLAUDE.md
+  (theme palette only, all four player colours visible in every theme, original art), then re-capture the
+  docs media.
 
 ## Ideas for next steps
 
