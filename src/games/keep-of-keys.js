@@ -25,7 +25,7 @@ export class KeepGame extends Game {
     this.time = 0;
     this.build();
     this.enterRoom(this.startRoom, null);
-    this.players.forEach((p) => this.spawn(p));
+    this.players.forEach((p) => this.spawn(p, true));
   }
 
   // ----- world -----
@@ -138,8 +138,8 @@ export class KeepGame extends Game {
     this.add(5000 + Math.max(0, 600 - Math.floor(this.time)) * 10);
     this.end(true);
   }
-  spawn(p) {
-    const lead = this.players.find((q) => q !== p && !q.dead);
+  spawn(p, fresh = false) {
+    const lead = !fresh && this.players.find((q) => q !== p && !q.dead);
     if (lead) { p.x = lead.x; p.y = lead.y; }
     else { p.x = 320 + (p.i - (this.n - 1) / 2) * 24; p.y = OY + 6.5 * TS; }
     p.face = 1;

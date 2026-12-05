@@ -173,6 +173,21 @@ await check('rink-goals', () => {
   return { us: g.us, them: g.them, level: g.level };
 });
 
+// Multiplayer starts: nobody begins inside a wall or leaves the start room on their own.
+await check('mp-start', () => {
+  const out = {};
+  for (const id of ['keep-of-keys', 'keep-of-keys-2', 'shaft-rescue', 'jungle-strike', 'vine-runners', 'volt-maze']) {
+    window.__w2600.start(id, ['k1', 'k2', 'k3', 'k4']);
+    const g = window.__w2600.game;
+    const room0 = g.room ?? g.screen ?? g.level;
+    run(g, 60, () => g.players.forEach((p) => (p.input = inp())));
+    const room1 = g.room ?? g.screen ?? g.level;
+    const dead = g.players.filter((p) => p.dead).length;
+    out[id] = room0 === room1 && dead === 0 ? 'ok' : `moved ${room0}->${room1}, dead ${dead}`;
+  }
+  return out;
+});
+
 console.log(JSON.stringify(results, null, 1));
 console.log(errors.length ? 'page errors: ' + errors.join(' | ') : 'no page errors');
 await browser.close();

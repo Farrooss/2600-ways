@@ -20,7 +20,7 @@ class JungleStrike extends Game {
     this.gen(-STAGE_LEN);
     this.spawnT = 2;
     this.boss = { x: 320, wy: -STAGE_LEN - 140, hp: 30 + 12 * w, max: 30 + 12 * w, cool: 2, alive: true };
-    for (const p of this.players) { p.nades = 3; if (!p.out) { p.dead = false; this.spawn(p); p.inv = 1.5; } }
+    for (const p of this.players) { p.nades = 3; if (!p.out) { p.dead = false; this.spawn(p, true); p.inv = 1.5; } }
     this.say('STAGE ' + w + ' — REACH THE FORT', 1.8);
   }
   gen(toWy) {
@@ -39,8 +39,8 @@ class JungleStrike extends Game {
     }
   }
   sy(wy) { return wy - this.cam + 22; }
-  spawn(p) {
-    const lead = this.players.find((q) => q !== p && !q.dead);
+  spawn(p, fresh = false) {
+    const lead = !fresh && this.players.find((q) => q !== p && !q.dead);
     p.x = lead ? lead.x : this.spread(p.i, 260, 380);
     p.wy = this.cam + 300;
     p.ax = 0; p.ay = -1; p.cool = 0;

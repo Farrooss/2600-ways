@@ -55,11 +55,11 @@ class ShaftRescue extends Game {
     this.cam = 0;
     this.power = 1;
     this.dyn = [];
-    for (const p of this.players) { p.bombs = 6; if (!p.out) { p.dead = false; this.spawn(p); p.inv = 1; } }
+    for (const p of this.players) { p.bombs = 6; if (!p.out) { p.dead = false; this.spawn(p, true); p.inv = 1; } }
     this.say('SHAFT ' + w + ' — FIND THE MINER', 1.8);
   }
-  spawn(p) {
-    const lead = this.players.find((q) => q !== p && !q.dead);
+  spawn(p, fresh = false) {
+    const lead = !fresh && this.players.find((q) => q !== p && !q.dead);
     if (lead) { p.x = lead.x; p.y = lead.y - 4; }
     else { p.x = 50 + p.i * 20; p.y = 40; }
     p.vx = 0; p.vy = 0; p.face = 1;
