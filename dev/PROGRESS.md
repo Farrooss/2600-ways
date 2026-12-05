@@ -4,7 +4,7 @@ Read this first when you pick the project up. Update it at the end of every work
 
 ## State (2026-12-05)
 
-- v0.3.0 released 2026-12-05 (computer players, Maze Dash race kinds). v0.4.0 prepared (see below):
+- v0.5.0 released 2026-12-05 (Brick Rain, Firefly Hedge with part two, Esc steps back, animation pass). v0.3.0 released 2026-12-05 (computer players, Maze Dash race kinds). v0.4.0 prepared (see below):
   split screen, touch menus, Esc/quit, game preview, menu music, controls help. All 20 games play with 1–4 players in co-op at five
   difficulties; 13 also have a competitive mode (versus or take turns); 16 have computer players.
 - **Packages** (Build workflow): Windows installer + portable exe; macOS universal dmg + zip (ad-hoc signed);
@@ -43,7 +43,7 @@ Read this first when you pick the project up. Update it at the end of every work
   player's keys in their colour. The settings row shrinks its text when it would overflow.
 - tools/capture.mjs `menus` re-makes only the menu pictures (now incl. controls-help.png).
 
-## Brick Rain, one Firefly Hedge, Esc steps back (2026-12-05, after v0.4.2, not released)
+## Brick Rain, one Firefly Hedge, Esc steps back (released in v0.5.0, 2026-12-05)
 
 - **Esc** (src/main.js): game list → *Who is playing?* → Esc clears the players → Esc asks
   "Quit 2600 Ways?" (desktop) or goes to the title (browser). Title Esc still asks to quit. tests/flow.mjs covers it.
@@ -61,7 +61,9 @@ Read this first when you pick the project up. Update it at the end of every work
   holes, bumpiness, rows cleared). Co-op: works its lane ±2 columns, plans around team-mates' planned
   landing spots *and* their fall paths (without that they filled each other's gaps and stacked towers),
   re-plans only while near the top or when a sideways step was blocked. Normal, 6 runs each:
-  solo never topped out in 3 min (~95 rows); 2 bots 47–180 s; 4 bots 36–88 s. Co-op is hard by nature
+  solo never topped out in 3 min (~95 rows); 2 bots 47–180 s; 4 bots 36–88 s.
+- The owner found the computers far too fast to follow, so `brickBot` acts on only one look in four
+  (quarter speed). Normal, 3 min: solo ~25 rows; 2 bots last the full 3 min; 3 bots 115–180 s; 4 bots 78–135 s. Co-op is hard by nature
   (one gap blocks a 28-wide row): **needs a playtest with people**, may want slower co-op gravity.
 - **Later (owner's plan):** in versus, ways for players to hurt each other (e.g. sending rows). The
   wells are separate `Well` objects per player, so an attack can push rows into `w.cells` directly.
