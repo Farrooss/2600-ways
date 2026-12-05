@@ -5,6 +5,7 @@ import { makeMaze, mazeToTiles, bfsStep } from '../util.js';
 import { mix } from '../gfx.js';
 
 const TS = 16, OX = 8, OY = 23;
+let darkLayer = null; // reused canvas for the lights-out darkness
 const DIRS = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] };
 
 class MazeDash extends Game {
@@ -248,21 +249,22 @@ class MazeDash extends Game {
     }
     const flash = this.variant === 'dark' && this.flashT % 5 > 5 - (this.diff.assist ? 1.2 : 0.7);
     if (this.dark && !flash) {
-      const c = g.ctx;
-      c.save();
-      c.beginPath();
-      c.rect(0, 22, 640, 338);
+      // darkness on a reused layer with a soft-edged hole for each player's light (overlapping
+      // lights stay lit, also when everyone stands on the same square)
       const r = this.diff.assist ? 80 : 56;
-      for (const p of this.players) if (!p.dead && !p.done) { const x = OX + p.x * TS + 8, y = OY + p.y * TS + 8; c.moveTo(x + r, y); c.arc(x, y, r, 0, Math.PI * 2, true); }
-      c.fillStyle = P.bg;
-      c.fill('evenodd');
-      // a soft edge round each light
-      c.globalAlpha = 0.45;
-      c.beginPath();
-      c.rect(0, 22, 640, 338);
-      for (const p of this.players) if (!p.dead && !p.done) { const x = OX + p.x * TS + 8, y = OY + p.y * TS + 8; c.moveTo(x + r - 10, y); c.arc(x, y, r - 10, 0, Math.PI * 2, true); }
-      c.fill('evenodd');
-      c.restore();
+      if (!darkLayer) { darkLayer = document.createElement('canvas'); darkLayer.width = 1280; darkLayer.height = 720; }
+      const d = darkLayer.getContext('2d');
+      d.setTransform(2, 0, 0, 2, 0, 0);
+      d.globalCompositeOperation = 'source-over'; d.globalAlpha = 1;
+      d.clearRect(0, 0, 640, 360);
+      d.fillStyle = P.bg; d.fillRect(0, 22, 640, 338);
+      d.globalCompositeOperation = 'destination-out';
+      for (const [rr, al] of [[r, 0.55], [r - 10, 1]]) {
+        d.globalAlpha = al; d.beginPath();
+        for (const p of this.players) if (!p.dead && !p.done) { const x = OX + p.x * TS + 8, y = OY + p.y * TS + 8; d.moveTo(x + rr, y); d.arc(x, y, rr, 0, Math.PI * 2); }
+        d.fill();
+      }
+      g.ctx.drawImage(darkLayer, 0, 0, 640, 360);
       this.drawExit(g);
       // hunters stay marked in the dark: a small spiky mark
       const hc = this.hunterColor();

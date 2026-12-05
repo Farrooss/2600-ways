@@ -2,6 +2,7 @@
 import { Game } from '../game.js';
 import { Bot } from '../bots.js';
 import { clamp } from '../util.js';
+import { mix } from '../gfx.js';
 
 const L = 0, R = 640, T = 22, B = 360;
 const PL = 70; // paddle length
@@ -225,32 +226,124 @@ class FourWalls extends Game {
       b.vx *= -1; b.vy *= -1;
     }
   }
-  draw(g) {
+  // Colours worked out once per palette (no per-frame string building).
+  colors() {
     const P = this.pal;
+    if (this._cP === P) return this._c;
+    // Bricks and the gem use purple/pink shades: never the same as a player's colour in any theme.
+    const rc = [mix(P.pink, P.fg, 0.4), P.purple, P.pink, mix(P.purple, P.fg, 0.4), mix(P.purple, P.pink, 0.5), mix(P.pink, P.bg, 0.25)];
+    const metal = mix(P.fg, P.dim, 0.35);
+    const shade = (c) => ({ c, hi: mix(c, P.fg, 0.45), lo: mix(c, P.bg, 0.45) });
+    this._c = {
+      grid: mix(P.bg, P.line, 0.45), ring: mix(P.bg, P.line, 0.8), stud: mix(P.line, P.fg, 0.25),
+      bricks: rc.map(shade), metal: shade(metal), rivet: P.dim,
+      gem: mix(P.pink, P.fg, 0.35), gemHi: mix(P.pink, P.fg, 0.75),
+      pad: this.players.map((p) => ({ hi: mix(p.color, P.fg, 0.5), lo: mix(p.color, P.bg, 0.35) })),
+    };
+    this._cP = P;
+    return this._c;
+  }
+  draw(g) {
+    const P = this.pal, C = this.colors(), t = this.t;
     const owned = (s) => this.players.some((p) => p.side === s && !p.out);
-    if (!owned(0)) g.rect(L, B - 3, R, 3, P.line);
-    if (!owned(1)) g.rect(L, T, R, 3, P.line);
-    if (!owned(2)) g.rect(L, T, 3, B - T, P.line);
-    if (!owned(3)) g.rect(R - 3, T, 3, B - T, P.line);
-    const rc = [P.purple, P.blue, P.cyan, P.green, P.yellow, P.orange];
-    for (const k of this.bricks) {
-      g.rect(k.x, k.y, k.w, k.h, k.hp > 1 ? P.fg : rc[k.ring % rc.length]);
-      if (k.power) g.rect(k.x + 4, k.y + 4, k.w - 8, k.h - 8, P.bg);
-    }
-    if (!this.core.dead) {
-      g.glow(P.yellow, 14);
-      const s = 7 + Math.sin(this.t * 5) * 1.5;
-      g.poly([this.core.x, this.core.y - s, this.core.x + s, this.core.y, this.core.x, this.core.y + s, this.core.x - s, this.core.y], P.yellow);
-      g.noGlow();
-    }
+    // arena floor: a faint grid and two rings round the fortress
+    for (let x = 40; x < R; x += 40) g.rect(x, T, 1, B - T, C.grid);
+    for (let y = T + 34; y < B; y += 40) g.rect(L, y, R, 1, C.grid);
+    g.ring(320, 191, 118, C.ring, 1);
+    g.ring(320, 191, 150, C.grid, 1);
+    // walls: solid rails with studs where nobody stands, a tinted goal strip where a player does
+    const rail = (x, y, w, h) => {
+      g.rect(x, y, w, h, P.line);
+      if (w > h) for (let i = 10; i < w; i += 20) g.rect(x + i, y + 1, 2, 1, C.stud);
+      else for (let i = 10; i < h; i += 20) g.rect(x + 1, y + i, 1, 2, C.stud);
+    };
+    if (!owned(0)) rail(L, B - 3, R, 3);
+    if (!owned(1)) rail(L, T, R, 3);
+    if (!owned(2)) rail(L, T, 3, B - T);
+    if (!owned(3)) rail(R - 3, T, 3, B - T);
     for (const p of this.players) {
       if (p.out) continue;
-      const r = this.paddleRect(p);
+      g.alpha(0.1);
+      if (p.side === 0) g.rect(L, B - 20, R, 20, p.color);
+      if (p.side === 1) g.rect(L, T, R, 20, p.color);
+      if (p.side === 2) g.rect(L, T, 20, B - T, p.color);
+      if (p.side === 3) g.rect(R - 20, T, 20, B - T, p.color);
+      g.alpha(0.4);
+      if (p.side === 0) g.rect(L, B - 1, R, 1, p.color);
+      if (p.side === 1) g.rect(L, T, R, 1, p.color);
+      if (p.side === 2) g.rect(L, T, 1, B - T, p.color);
+      if (p.side === 3) g.rect(R - 1, T, 1, B - T, p.color);
+      g.alpha(1);
+    }
+    // bricks: bevelled blocks; tough ones are riveted plates; power bricks hold a blinking gem
+    for (const k of this.bricks) {
+      const c = k.hp > 1 ? C.metal : C.bricks[k.ring % C.bricks.length];
+      g.rect(k.x, k.y, k.w, k.h, c.lo);
+      g.rect(k.x, k.y, k.w - 2, k.h - 2, c.hi);
+      g.rect(k.x + 2, k.y + 2, k.w - 4, k.h - 4, c.c);
+      if (k.hp > 1) {
+        g.rect(k.x + 3, k.y + 3, 2, 2, C.rivet); g.rect(k.x + k.w - 5, k.y + 3, 2, 2, C.rivet);
+        g.rect(k.x + 3, k.y + k.h - 5, 2, 2, C.rivet); g.rect(k.x + k.w - 5, k.y + k.h - 5, 2, 2, C.rivet);
+      }
+      if (k.power) {
+        const cx = k.x + k.w / 2, cy = k.y + k.h / 2, q = 3 + (Math.floor(t * 4 + k.x) % 2);
+        g.poly([cx, cy - q, cx + q, cy, cx, cy + q, cx - q, cy], P.bg);
+        g.rect(cx - 1, cy - 1, 2, 2, P.fg);
+      }
+    }
+    // the gem: a faceted diamond with turning sparkles; a ring calls for the final hit
+    if (!this.core.dead) {
+      const { x, y } = this.core, s = 7 + Math.sin(t * 5) * 1.5;
+      if (!this.bricks.length) {
+        const k = (t * 1.5) % 1;
+        g.alpha(1 - k); g.ring(x, y, 10 + k * 24, C.gem, 2); g.alpha(1);
+      }
+      g.glow(C.gem, 14);
+      g.poly([x, y - s, x + s, y, x, y + s, x - s, y], C.gem);
+      g.noGlow();
+      g.poly([x, y - s, x + s * 0.5, y - s * 0.2, x, y + s * 0.15, x - s * 0.5, y - s * 0.2], C.gemHi);
+      g.alpha(0.7);
+      for (let i = 0; i < 2; i++) {
+        const a = t * 2 + i * Math.PI / 2, d = s + 5;
+        g.line(x - Math.cos(a) * d, y - Math.sin(a) * d, x + Math.cos(a) * d, y + Math.sin(a) * d, C.gemHi, 1);
+      }
+      g.alpha(1);
+    }
+    // paddles: glowing bars with a bright face toward the arena and dark end caps
+    for (const p of this.players) {
+      if (p.out) continue;
+      const r = this.paddleRect(p), pc = C.pad[p.i];
       g.glow(p.color, 10);
       g.rect(r.x, r.y, r.w, r.h, p.color);
+      g.noGlow();
+      if (p.side < 2) {
+        g.rect(r.x + 4, p.side === 0 ? r.y : r.y + r.h - 2, r.w - 8, 2, pc.hi);
+        g.rect(r.x, r.y, 4, r.h, pc.lo); g.rect(r.x + r.w - 4, r.y, 4, r.h, pc.lo);
+      } else {
+        g.rect(p.side === 2 ? r.x + r.w - 2 : r.x, r.y + 4, 2, r.h - 8, pc.hi);
+        g.rect(r.x, r.y, r.w, 4, pc.lo); g.rect(r.x, r.y + r.h - 4, r.w, 4, pc.lo);
+      }
     }
-    for (const b of this.balls) { g.glow(b.owner.color, 10); g.circle(b.x, b.y, 4, P.fg); }
-    g.noGlow();
+    // balls: a short trail in the colour of whoever hit it last
+    for (const b of this.balls) {
+      const col = b.owner.color;
+      if (b.held) {
+        const grow = b.wait > 0 ? 1 - b.wait / 1.5 : 1;
+        g.glow(col, 10); g.circle(b.x, b.y, 4 * grow, P.fg); g.noGlow();
+        g.ring(b.x, b.y, 6 + Math.sin(t * 8) * 1.5, col, 1);
+        continue;
+      }
+      const sp = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp;
+      for (let k = 3; k >= 1; k--) {
+        g.alpha(0.4 - k * 0.1);
+        g.circle(b.x - ux * k * 6, b.y - uy * k * 6, 4 - k * 0.7, col);
+      }
+      g.alpha(1);
+      g.glow(col, 10);
+      g.circle(b.x, b.y, 4, P.fg);
+      g.noGlow();
+      g.circle(b.x, b.y, 1.6, col);
+    }
     if (this.balls.some((b) => b.held)) g.text('A: serve', 320, 300, { size: 9, color: P.dim, align: 'center' });
   }
 }

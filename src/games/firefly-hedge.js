@@ -3,6 +3,7 @@
 // GPL-3.0-or-later.
 import { Game } from '../game.js';
 import { Bot } from '../bots.js';
+import { mix } from '../gfx.js';
 
 const TX = 16, TY = 21, OX = 8, OY = 23; // tile size and where the garden starts on screen
 const DIRS = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] };
@@ -101,7 +102,9 @@ export const GARDENS = {
 
 // Hedge colour per garden, from the theme palette.
 const HEDGE = { A: 'green', B: 'orange', C: 'purple', D: 'blue', E: 'cyan' };
-const SPIDERS = ['purple', 'orange', 'cyan', 'pink'];
+// Spider colours. None equals a player colour (blue, red, green, yellow) in any theme, also where
+// a theme repeats colours (Rose Pine's cyan is its green and its orange its yellow).
+const SPIDERS = [(P) => P.purple, (P) => mix(P.orange, P.purple, 0.5), (P) => mix(P.pink, P.fg, 0.45), (P) => mix(P.cyan, P.fg, 0.6)];
 const CHAIN = [200, 400, 800, 1600];
 
 // Part one is the first PART1 gardens (all garden A); then the story's first act plays and part two
@@ -155,7 +158,7 @@ export class HedgeGame extends Game {
     this.spiders = [];
     for (let i = 0; i < ns; i++) {
       const home = this.nest[(i * 2) % this.nest.length];
-      this.spiders.push({ kind: i, color: SPIDERS[i], gx: home.x, gy: home.y, dir: null, state: 'nest', wait: 1.5 + i * (this.variant2 ? 2.2 : 3), corner: corners[i], bob: i });
+      this.spiders.push({ kind: i, gx: home.x, gy: home.y, dir: null, state: 'nest', wait: 1.5 + i * (this.variant2 ? 2.2 : 3), corner: corners[i], bob: i });
     }
     this.scareT = 0; this.chain = 0;
     this.huntClock = 0;
@@ -366,7 +369,7 @@ export class HedgeGame extends Game {
         if (s.state === 'scared') {
           const pts = CHAIN[Math.min(3, this.chain++)];
           this.add(pts, p); this.sfx('coin', 1.2); this.say('+' + pts, 0.7);
-          this.burst(s.x, s.y, this.pal[s.color], 12);
+          this.burst(s.x, s.y, this.spiderColor(s.kind), 12);
           s.state = 'home';
         } else this.kill(p);
       }
@@ -430,7 +433,7 @@ export class HedgeGame extends Game {
     const ease = (a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
     const lerp = (a, b, k) => a + (b - a) * k;
     const fly = (x, y, color, i, dir) => this.drawFirefly(g, { x, y, color, i, dir });
-    const crawl = (x, y, color, dir = 'l') => this.spiderBody(g, x, y, color, false, { dir });
+    const crawl = (x, y, color, dir = 'l') => this.spiderBody(g, x, y, color, false, { dir, kind: color === this.spiderColor(0) ? 0 : 1 });
     g.rect(0, 22, 640, 338, P.bg);
     for (let k = 0; k < 40; k++) g.rect((k * 157) % 640, 30 + ((k * 89) % 150), 1.5, 1.5, P.dim); // stars
     // the moon, the branch, the grass
@@ -461,8 +464,8 @@ export class HedgeGame extends Game {
     const lines = ['The spiders weave a web across the moon, and the garden goes dark.', 'Two fireflies lead the spiders on a chase until they tangle in their own thread.', 'Together the fireflies tear the web away. The moon shines on the garden again.'];
     if (it.act === 0) {
       // two spiders climb up and spin; two fireflies arrive and look up at the dark moon
-      crawl(lerp(380, moonX - 70, ease(0, 3)), lerp(330, moonY + 50, ease(0, 3)), P.purple, 'u');
-      crawl(lerp(580, moonX + 70, ease(0.4, 3.4)), lerp(330, moonY + 50, ease(0.4, 3.4)), P.orange, 'u');
+      crawl(lerp(380, moonX - 70, ease(0, 3)), lerp(330, moonY + 50, ease(0, 3)), this.spiderColor(0), 'u');
+      crawl(lerp(580, moonX + 70, ease(0.4, 3.4)), lerp(330, moonY + 50, ease(0.4, 3.4)), this.spiderColor(1), 'u');
       const k = ease(4, 6.5), bob = Math.sin(this.t * 4) * 3;
       fly(lerp(-20, 160, k), 190 + bob, P.blue, 0, 'r'); fly(lerp(-60, 120, k), 175 - bob, P.red, 1, 'r');
     } else if (it.act === 1) {
@@ -472,13 +475,13 @@ export class HedgeGame extends Game {
       fly(fx, fy, P.blue, 0, loop > 0 && loop < 1 ? 'u' : 'r'); fly(fx - 34, fy + 12, P.red, 1, loop > 0 && loop < 1 ? 'u' : 'r');
       const tangle = ease(4.6, 5.2), fall = ease(5.2, 7);
       if (fall <= 0) {
-        crawl(lerp(-140, 470, Math.min(1, ease(0.6, 4.6))) - (1 - tangle) * 0, 218, P.purple, 'r');
-        crawl(lerp(780, 500, ease(3, 4.6)), 218, P.orange, 'l');
+        crawl(lerp(-140, 470, Math.min(1, ease(0.6, 4.6))) - (1 - tangle) * 0, 218, this.spiderColor(0), 'r');
+        crawl(lerp(780, 500, ease(3, 4.6)), 218, this.spiderColor(1), 'l');
       } else {
         // tangled together in thread, they drop into the grass
         const y = 218 + fall * 90;
         g.alpha(0.8); for (let k = 0; k < 6; k++) g.ring(485, y, 8 + k * 2, P.fg, 1); g.alpha(1);
-        crawl(478, y, P.purple, 'r'); crawl(492, y + 4, P.orange, 'l');
+        crawl(478, y, this.spiderColor(0), 'r'); crawl(492, y + 4, this.spiderColor(1), 'l');
       }
       if (tangle > 0) { g.glow(P.yellow, 20); g.circle(fx, fy, 3 + tangle * 6, P.yellow); g.noGlow(); }
     } else {
@@ -502,15 +505,22 @@ export class HedgeGame extends Game {
     const P = this.pal;
     const flash = this.clearT > 0 && Math.floor(this.clearT * 6) % 2;
     const hedge = flash ? P.fg : P[HEDGE[this.garden]];
-    for (let y = 0; y < this.th; y++) for (let x = 0; x < this.tw; x++) {
-      const t = this.tiles[y][x], sx = OX + x * TX, sy = OY + y * TY;
+    // hedges: a dark leafy fill in the garden's colour, a bright clipped edge along the paths
+    const rim = hedge, fill = mix(hedge, P.bg, 0.55), leafD = mix(hedge, P.bg, 0.75), leafL = mix(hedge, P.fg, 0.25);
+    const T = this.tiles, Wd = this.tw, Ht = this.th;
+    const solid = (x, y) => x < 0 || y < 0 || x >= Wd || y >= Ht || T[y][x] === 1;
+    for (let y = 0; y < Ht; y++) for (let x = 0; x < Wd; x++) {
+      const t = T[y][x], sx = OX + x * TX, sy = OY + y * TY;
       if (t === 1) {
-        g.rect(sx, sy, TX, TY, hedge);
-        // leaves: a few darker specks, the same on every frame
+        const l = solid(x - 1, y) ? 0 : 2, r = solid(x + 1, y) ? 0 : 2, u = solid(x, y - 1) ? 0 : 2, d = solid(x, y + 1) ? 0 : 2;
+        if (l || r || u || d) g.rect(sx, sy, TX, TY, rim);
+        g.rect(sx + l, sy + u, TX - l - r, TY - u - d, fill);
+        // leaves: a few darker and lighter specks, the same on every frame
         const h = (x * 73 + y * 151) % 7;
-        g.rect(sx + 3 + h, sy + 4 + (h % 3) * 4, 2, 2, P.bg2);
-        g.rect(sx + 10 - (h % 4), sy + 13 - (h % 2) * 3, 2, 2, P.bg2);
-      } else if (t === 2) g.rect(sx, sy, TX, TY, P.line);
+        g.rect(sx + 3 + h, sy + 4 + (h % 3) * 4, 2, 2, leafD);
+        g.rect(sx + 10 - (h % 4), sy + 13 - (h % 2) * 3, 2, 2, leafL);
+        if (u && h % 2) g.rect(sx + 4 + h, sy + 2, 2, 2, rim); // a leaf sticking out of the top edge
+      } else if (t === 2) { g.rect(sx, sy, TX, TY, P.line); g.rect(sx + 2, sy + 2, TX - 4, TY - 4, mix(P.line, P.bg, 0.4)); }
       else if (t === 3) { g.alpha(0.6); g.line(sx, sy + TY / 2, sx + TX, sy + TY / 2, P.fg, 1); g.alpha(1); }
       else if (t === 5 || t === 6) this.drawGate(g, sx, sy, this.gateOpen(t - 5), hedge);
     }
@@ -531,11 +541,15 @@ export class HedgeGame extends Game {
     g.ring(wx, wy, 9, P.fg, 1); g.ring(wx, wy, 18, P.fg, 1);
     g.alpha(1);
     // dew and moonflowers
+    const dewC = mix(P.cyan, P.fg, 0.35);
     for (let y = 0; y < this.th; y++) for (let x = 0; x < this.tw; x++) {
       const d = this.dew[y][x];
       if (!d) continue;
       const cx = OX + x * TX + TX / 2, cy = OY + y * TY + TY / 2;
-      if (d === 1) g.rect(cx - 1.5, cy - 1.5, 3, 3, P.cyan);
+      if (d === 1) {
+        g.circle(cx, cy, 1.9, dewC);
+        if ((x * 5 + y * 3 + Math.floor(this.t * 2)) % 23 === 0) g.rect(cx - 0.5, cy - 3.5, 1, 7, P.fg), g.rect(cx - 3.5, cy - 0.5, 7, 1, P.fg); // a glint
+      }
       else {
         const s = 1 + Math.sin(this.t * 5) * 0.15;
         g.glow(P.fg, 8);
@@ -580,7 +594,7 @@ export class HedgeGame extends Game {
   }
   drawSpider(g, s) {
     const P = this.pal;
-    if (s.state === 'nest') { const bob = Math.sin(s.bob * 3) * 2; return this.spiderBody(g, s.x, s.y + bob, P[s.color], false, s); }
+    if (s.state === 'nest') { const bob = Math.sin(s.bob * 3) * 2; return this.spiderBody(g, s.x, s.y + bob, this.spiderColor(s.kind), false, s); }
     if (s.state === 'home') {
       // curled up into a ball, rolling home
       g.circle(s.x, s.y, 4.5, P.dim);
@@ -588,7 +602,7 @@ export class HedgeGame extends Game {
       return;
     }
     const scared = s.state === 'scared';
-    const col = scared ? (this.scareT < 2 && Math.floor(this.t * 8) % 2 ? P.fg : P.dim) : P[s.color];
+    const col = scared ? (this.scareT < 2 && Math.floor(this.t * 8) % 2 ? P.fg : P.dim) : this.spiderColor(s.kind);
     this.spiderBody(g, s.x, s.y, col, scared, s);
   }
   spiderBody(g, x, y, col, scared, s) {
@@ -603,8 +617,20 @@ export class HedgeGame extends Game {
     g.circle(x, y + 1, 6, col);
     g.circle(x, y - 5, 3.5, col);
     g.noGlow();
+    // each spider has its own mark on its back
+    if (!scared) {
+      const mk = mix(col, P.bg, 0.55), k = (s && s.kind) || 0;
+      if (k === 0) { g.rect(x - 1, y - 2, 2, 7, mk); }
+      else if (k === 1) { g.circle(x - 2, y + 2, 1.4, mk); g.circle(x + 2, y + 2, 1.4, mk); }
+      else if (k === 2) { g.poly([x - 2.5, y - 1, x + 2.5, y - 1, x - 2.5, y + 5, x + 2.5, y + 5], mk); }
+      else { g.rect(x - 3, y + 1, 6, 1.6, mk); g.rect(x - 0.8, y - 2, 1.6, 6, mk); }
+    }
     if (scared) { g.rect(x - 3, y - 6, 2, 2, P.bg); g.rect(x + 1, y - 6, 2, 2, P.bg); for (let k = -3; k < 3; k += 2) g.rect(x + k, y + 2 + (k & 2 ? 1 : 0), 2, 1, P.bg); }
     else { g.rect(x - 3, y - 6, 2, 2, P.fg); g.rect(x + 1, y - 6, 2, 2, P.fg); g.rect(x - 1, y - 2, 2, 1, P.bg); }
+  }
+  spiderColor(k) {
+    if (this._spPal !== this.pal) { this._spPal = this.pal; this._spCol = SPIDERS.map((f) => f(this.pal)); }
+    return this._spCol[k % 4];
   }
   drawFirefly(g, p) {
     const P = this.pal;
@@ -615,9 +641,12 @@ export class HedgeGame extends Game {
     const wl = flap ? 8 : 4;
     g.poly([0, -1, -5, -1 - wl, 2, -1 - wl * 0.8], P.fg); g.poly([0, 1, -5, 1 + wl, 2, 1 + wl * 0.8], P.fg);
     g.alpha(1);
-    g.glow(p.color, 12 + Math.sin(this.t * 6 + p.i) * 4);
+    const pulse = Math.sin(this.t * 6 + p.i);
+    g.alpha(0.16 + pulse * 0.05); g.circle(-4, 0, 11, p.color); g.alpha(1); // its light on the path
+    g.glow(p.color, 12 + pulse * 4);
     g.circle(-4, 0, 4.5, p.color); // the glowing tail
     g.noGlow();
+    g.circle(-5, -1.2, 1.6, mix(p.color, P.fg, 0.6)); // the light's bright core
     g.circle(2.5, 0, 3.2, p.color);
     g.rect(4, -2, 1.5, 1.5, P.bg); g.rect(4, 0.5, 1.5, 1.5, P.bg);
     g.line(5, -1, 8, -4, p.color, 1); g.line(5, 1, 8, 4, p.color, 1);

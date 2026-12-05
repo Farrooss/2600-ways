@@ -2,6 +2,7 @@
 // well at the same time. Versus: each player has their own well, side by side. Original game in the
 // falling-blocks genre (the seven four-square shapes are the genre's own). GPL-3.0-or-later.
 import { Game, TOP, W, H } from '../game.js';
+import { mix } from '../gfx.js';
 
 // The seven shapes, in a box that turns around its middle.
 const SHAPES = {
@@ -32,10 +33,12 @@ const KICKS = [[0, 0], [-1, 0], [1, 0], [0, -1], [-2, 0], [2, 0], [-1, -1], [1, 
 const HIDDEN = 2, ROWS = 20 + HIDDEN; // two rows above the top of the well, where bricks appear
 const LINE_PTS = [0, 100, 300, 500, 800];
 const DAS = 0.16, ARR = 0.05, LOCK = 0.5;
+// Versus: clearing 2 / 3 / 4 rows at once sends 1 / 2 / 4 junk rows to an opponent.
+const JUNK = 'G', SEND = [0, 0, 1, 2, 4];
 
 // One well: a grid of cells (null or a shape letter) and the players dropping bricks into it.
 class Well {
-  constructor(cols, owners) { this.cols = cols; this.cells = Array.from({ length: ROWS }, () => Array(cols).fill(null)); this.owners = owners; this.lines = 0; this.flash = []; this.ver = 0; }
+  constructor(cols, owners) { this.cols = cols; this.cells = Array.from({ length: ROWS }, () => Array(cols).fill(null)); this.owners = owners; this.lines = 0; this.flash = []; this.ver = 0; this.rise = 0; }
 }
 
 class BrickRain extends Game {
@@ -58,6 +61,7 @@ class BrickRain extends Game {
     for (const w of this.wells) w.owners.forEach((p, k) => {
       p.well = w; p.lane = k; p.bag = []; p.next = this.draw7(p); p.piece = null; p.spawnT = 0.2 + k * 0.15;
       p.lines = 0; p.level = 1; p.fallT = 0; p.dasT = 0; p.lockT = 0; p.resets = 0;
+      p.incoming = []; p.hitT = 0; // versus: junk rows on their way ({ n, gap }), and a flash when more arrive
     });
     this.layout();
     this.say('LEVEL 1', 1.4);
@@ -105,7 +109,7 @@ class BrickRain extends Game {
     const X = this.wellX(w), Y = this.wellY;
     this.burst(X + (w.cols * this.cs) / 2, Y + 4 * this.cs, p.color, 30, 180);
     if (this.versus) {
-      p.out = true; p.outAt = this.t; p.piece = null;
+      p.out = true; p.outAt = this.t; p.piece = null; p.incoming = [];
       return;
     }
     if (this.lives > 0) {
@@ -130,7 +134,12 @@ class BrickRain extends Game {
     // full rows
     const full = [];
     for (let y = 0; y < ROWS; y++) if (w.cells[y].every((c) => c)) full.push(y);
-    if (!full.length) return;
+    if (full.length) this.clearRows(p, full);
+    if (this.versus && !p.out) this.attack(p, full.length);
+  }
+
+  clearRows(p, full) {
+    const w = p.well;
     for (const y of full) {
       w.cells.splice(y, 1); w.cells.unshift(Array(w.cols).fill(null));
       w.flash.push({ y, t: 0.3 });
@@ -142,12 +151,7 @@ class BrickRain extends Game {
     this.sfx(n >= 4 ? 'win' : 'pick', 1 + n * 0.1);
     if (n >= 4) this.say(this.versus ? 'P' + (p.i + 1) + ': FOUR LINES!' : 'FOUR LINES!', 1.4);
     w.lines += full.length; p.lines += full.length;
-    // the stack moved down: lift any falling brick that now overlaps it
-    for (const q of w.owners) {
-      if (!q.piece) continue;
-      let up = 0;
-      while (!this.fitsStack(w, this.cellsOf(q.piece)) && up < ROWS) { q.piece.y--; up++; }
-    }
+    this.liftPieces(w);
     if (this.versus) {
       const L = 1 + Math.floor(p.lines / 10);
       if (L > p.level) { p.level = L; this.sfx('win'); }
@@ -156,6 +160,64 @@ class BrickRain extends Game {
       const L = 1 + Math.floor(w.lines / 10);
       if (L > this.level) { this.level = L; this.say('LEVEL ' + L, 1.4); this.sfx('win'); }
     }
+  }
+
+  // the stack moved: lift any falling brick that now overlaps it
+  liftPieces(w) {
+    for (const q of w.owners) {
+      if (!q.piece) continue;
+      let up = 0;
+      while (!this.fitsStack(w, this.cellsOf(q.piece)) && up < ROWS) { q.piece.y--; up++; }
+    }
+  }
+
+  // ---- versus: sending junk rows ----
+  // Rows just cleared first cancel that many of your own incoming junk rows; then a 2, 3 or 4 row
+  // clear sends 1, 2 or 4 rows to the leading opponent; then whatever is still coming arrives.
+  attack(p, cleared) {
+    let c = cleared;
+    while (c > 0 && p.incoming.length) {
+      const b = p.incoming[0], k = Math.min(c, b.n);
+      b.n -= k; c -= k;
+      if (!b.n) p.incoming.shift();
+    }
+    const send = SEND[Math.min(4, cleared)];
+    const t = send && this.junkTarget(p);
+    if (t) {
+      t.incoming.push({ n: send, gap: this.r.int(0, t.well.cols - 1) });
+      t.hitT = 0.6;
+      const X = this.wellX(t.well);
+      this.burst(X - 5, this.wellY + 20 * this.cs - 8, p.color, 10, 80);
+      this.sfx('back', 0.8);
+    }
+    if (p.incoming.length) this.raise(p);
+  }
+  // the living opponent with the highest score (ties: the next player after you)
+  junkTarget(p) {
+    let best = null, bk = 0;
+    for (const q of this.players) {
+      if (q === p || q.out) continue;
+      const k = q.score * 10 - ((q.i - p.i + this.n) % this.n);
+      if (!best || k > bk) { best = q; bk = k; }
+    }
+    return best;
+  }
+  // incoming junk rows rise from the bottom of the well, one gap each (the same gap for rows sent together)
+  raise(p) {
+    const w = p.well;
+    let n = 0;
+    for (const b of p.incoming) for (let i = 0; i < b.n; i++) {
+      w.cells.shift();
+      const row = Array(w.cols).fill(JUNK); row[b.gap] = null;
+      w.cells.push(row); n++;
+    }
+    p.incoming = [];
+    w.ver++; w.rise = 0.35;
+    for (const f of w.flash) f.y -= n;
+    this.liftPieces(w);
+    this.sfx('hit', 0.7); this.shake = Math.max(this.shake, 0.12);
+    // pushed over the top: out
+    if (w.cells.slice(0, HIDDEN).some((r) => r.some((c) => c))) this.topOut(p);
   }
 
   // try to move or turn; true when it worked
@@ -183,7 +245,8 @@ class BrickRain extends Game {
   }
 
   update(dt) {
-    for (const w of this.wells) { for (const f of w.flash) f.t -= dt; w.flash = w.flash.filter((f) => f.t > 0); }
+    for (const w of this.wells) { for (const f of w.flash) f.t -= dt; w.flash = w.flash.filter((f) => f.t > 0); if (w.rise > 0) w.rise -= dt; }
+    for (const p of this.players) if (p.hitT > 0) p.hitT -= dt;
     if (this.over) return;
     for (const p of this.players) {
       if (p.out) continue;
@@ -241,60 +304,111 @@ class BrickRain extends Game {
     const i = this.wells.indexOf(w), colW = W / this.n;
     return Math.floor(i * colW + (colW - ww - 36) / 2);
   }
-  block(g, x, y, s, col, P) {
-    g.rect(x, y, s, s, col);
-    g.alpha(0.35); g.rect(x + 1, y + 1, s - 2, Math.max(1, s / 5), P.fg); g.alpha(1);
-    g.alpha(0.3); g.rect(x, y + s - 2, s, 2, P.bg); g.rect(x + s - 2, y, 2, s, P.bg); g.alpha(1);
+  // block shades, worked out once per palette: face, light edge, dark edge
+  shades() {
+    const P = this.pal;
+    if (this._sp === P) return this._sh;
+    const light = P.mode === 'light', hiC = light ? P.bg : P.fg, loC = light ? P.fg : P.bg;
+    const sh = {};
+    const make = (c) => ({ c, hi: mix(c, hiC, 0.45), lo: mix(c, loC, 0.45) });
+    for (const k of KINDS) sh[k] = make(P[COLOR[k]]);
+    sh[JUNK] = make(mix(P.dim, P.bg2, 0.25)); // junk rows: a neutral grey, never a player colour
+    sh.out = make(mix(P.dim, P.bg2, 0.45)); // the bricks of a player who topped out
+    this._sp = P; this._sh = sh;
+    return sh;
   }
-  drawShape(g, k, rot, x, y, s, P, col) {
-    for (const [cx, cy] of TURNS[k][rot]) this.block(g, x + cx * s, y + cy * s, s, col || P[COLOR[k]], P);
+  block(g, x, y, s, sh, junk = false) {
+    g.rect(x, y, s, s, sh.lo);
+    g.rect(x, y, s - 1, s - 1, sh.hi);
+    g.rect(x + 1, y + 1, s - 2, s - 2, sh.c);
+    if (junk) { // rivets: junk looks like stone, not like a brick
+      const r = Math.max(1, Math.floor(s / 6));
+      g.rect(x + 2, y + 2, r, r, sh.lo); g.rect(x + s - 2 - r, y + s - 2 - r, r, r, sh.lo);
+    } else if (s >= 8) {
+      g.rect(x + 2, y + 2, Math.max(2, Math.floor(s / 4)), 2, sh.hi); // a glint
+    }
+  }
+  drawShape(g, k, rot, x, y, s) {
+    const sh = this.shades()[k];
+    for (const [cx, cy] of TURNS[k][rot]) this.block(g, x + cx * s, y + cy * s, s, sh);
+  }
+  // rain falling behind the wells
+  drawRain(g) {
+    const P = this.pal, h = H - TOP;
+    g.alpha(0.5);
+    for (let i = 0; i < 36; i++) {
+      const sp = 40 + (i % 4) * 18, len = 5 + (i % 3) * 3;
+      const y = TOP + ((i * 53 + this.t * sp) % (h + len)) - len;
+      g.rect((i * 97 + 13) % W, Math.max(TOP, y), 1, len, P.line);
+    }
+    g.alpha(1);
   }
   draw(g) {
-    const P = this.pal, s = this.cs;
+    const P = this.pal, s = this.cs, sh = this.shades();
+    this.drawRain(g);
     for (const w of this.wells) {
       const X = this.wellX(w), Y = this.wellY, ww = w.cols * s, wh = 20 * s;
       const solo = this.versus ? w.owners[0] : null;
-      const frameCol = solo ? solo.color : P.line;
+      const frameCol = solo ? (solo.out ? P.dim : solo.color) : P.line;
+      // the well: a dark shaft with a base slab
+      g.rect(X - 6, Y + wh + 2, ww + 12, 4, P.line);
+      g.rect(X - 3, Y + wh + 6, ww + 6, 2, mix(P.line, P.bg, 0.5));
       g.rect(X, Y, ww, wh, P.bg2);
-      // faint column lines help to aim
+      g.alpha(0.35); g.rect(X, Y, ww, 4, P.bg); g.rect(X, Y, 3, wh, P.bg); g.rect(X + ww - 3, Y, 3, wh, P.bg); g.alpha(1);
+      // faint column lines help to aim, and a tick every five rows
       g.alpha(0.25);
       for (let c = 1; c < w.cols; c++) g.rect(X + c * s, Y, 1, wh, P.line);
+      for (let r = 5; r < 20; r += 5) { g.rect(X, Y + r * s, 3, 1, P.dim); g.rect(X + ww - 3, Y + r * s, 3, 1, P.dim); }
       g.alpha(1);
-      // in co-op a faint tint shows where each player's bricks appear
+      // in co-op a marker shows where each player's bricks appear
       if (!this.versus && this.n > 1) for (const q of w.owners) {
         if (q.out) continue;
-        const lx = X + (this.laneX(q, 'T') + 1.5) * s;
-        g.alpha(0.6); g.poly([lx - 5, Y - 7, lx + 5, Y - 7, lx, Y - 1], q.color); g.alpha(1);
+        const lx = X + (this.laneX(q, 'T') + 1.5) * s, bob = Math.sin(this.t * 4 + q.i) * 1.5;
+        g.alpha(0.8); g.poly([lx - 5, Y - 8 + bob, lx + 5, Y - 8 + bob, lx, Y - 2 + bob], q.color); g.alpha(1);
       }
+      const dead = solo && solo.out;
       for (let y = HIDDEN; y < ROWS; y++) for (let x = 0; x < w.cols; x++) {
         const k = w.cells[y][x];
-        if (k) this.block(g, X + x * s, Y + (y - HIDDEN) * s, s, solo && solo.out ? P.dim : P[COLOR[k]], P);
+        if (k) this.block(g, X + x * s, Y + (y - HIDDEN) * s, s, dead ? sh.out : sh[k], k === JUNK);
       }
-      for (const f of w.flash) { g.alpha(f.t / 0.3 * 0.8); g.rect(X, Y + (f.y - HIDDEN) * s, ww, s, P.fg); g.alpha(1); }
+      // rows melting: a bright bar that thins out
+      for (const f of w.flash) {
+        const a = f.t / 0.3, hh = Math.max(1, s * a);
+        g.alpha(0.85 * a); g.rect(X, Y + (f.y - HIDDEN + 0.5) * s - hh / 2, ww, hh, P.fg);
+        g.alpha(a); g.rect(X - 4, Y + (f.y - HIDDEN + 0.5) * s - 1, ww + 8, 2, P.fg); g.alpha(1);
+      }
+      // junk just rose: the stack shudders with a light wash over the new rows
+      if (w.rise > 0) { g.alpha(w.rise); g.rect(X, Y + wh - 4 * s, ww, 4 * s, P.dim); g.alpha(1); }
       // falling bricks: where each will land, then the brick itself ringed in its player's colour
       for (const q of w.owners) {
         if (!q.piece) continue;
         const pc = q.piece, gy = this.ghostY(q);
-        g.alpha(0.45);
-        for (const [cx, cy] of this.cellsOf(pc, pc.x, gy)) if (cy >= HIDDEN) g.frame(X + cx * s + 1, Y + (cy - HIDDEN) * s + 1, s - 2, s - 2, q.color, 1.5);
+        for (const [cx, cy] of this.cellsOf(pc, pc.x, gy)) if (cy >= HIDDEN) {
+          g.alpha(0.12); g.rect(X + cx * s + 1, Y + (cy - HIDDEN) * s + 1, s - 2, s - 2, q.color);
+          g.alpha(0.5); g.frame(X + cx * s + 1, Y + (cy - HIDDEN) * s + 1, s - 2, s - 2, q.color, 1.5);
+        }
         g.alpha(1);
         for (const [cx, cy] of this.cellsOf(pc)) {
           if (cy < HIDDEN) continue;
-          this.block(g, X + cx * s, Y + (cy - HIDDEN) * s, s, P[COLOR[pc.k]], P);
+          this.block(g, X + cx * s, Y + (cy - HIDDEN) * s, s, sh[pc.k]);
         }
         g.glow(q.color, 8);
         for (const [cx, cy] of this.cellsOf(pc)) if (cy >= HIDDEN) g.frame(X + cx * s, Y + (cy - HIDDEN) * s, s, s, q.color, 1.5);
         g.noGlow();
       }
+      if (solo && !solo.out) g.glow(frameCol, 6);
       g.frame(X - 2, Y - 2, ww + 4, wh + 4, frameCol, 2);
+      g.noGlow();
       // next bricks
       if (this.versus) {
         const q = w.owners[0], nx = X + ww + 8, ns = Math.max(6, Math.floor(s * 0.6));
         g.text('NEXT', nx, Y, { size: 8, color: P.dim, bold: true });
-        if (!q.out) this.drawShape(g, q.next, 0, nx, Y + 12, ns, P);
+        g.alpha(0.6); g.frame(nx - 3, Y + 9, 4 * ns + 6, 2 * ns + 8, P.line, 1); g.alpha(1);
+        if (!q.out) this.drawShape(g, q.next, 0, nx, Y + 12, ns);
         g.text('P' + (q.i + 1), X + ww / 2, Y - 16, { size: 10, color: q.color, align: 'center', bold: true });
         g.text('LV ' + q.level, nx, Y + 50, { size: 8, color: P.cyan, bold: true });
         g.text(q.lines + ' L', nx, Y + 62, { size: 8, color: P.dim, bold: true });
+        this.drawIncoming(g, q, X, Y + wh);
         if (q.out) {
           g.alpha(0.75); g.rect(X, Y + wh / 2 - 14, ww, 28, P.bg); g.alpha(1);
           g.text('TOPPED OUT', X + ww / 2, Y + wh / 2 - 6, { size: 11, color: q.color, align: 'center', bold: true });
@@ -303,9 +417,10 @@ class BrickRain extends Game {
         const nx = X + ww + 14;
         g.text('NEXT', nx, Y, { size: 9, color: P.dim, bold: true });
         w.owners.forEach((q, k) => {
-          const y = Y + 16 + k * 52;
+          const y = Y + 16 + k * 52, bx = nx + (this.n > 1 ? 16 : 0);
+          g.alpha(0.6); g.frame(bx - 4, y - 4, 44, 26, P.line, 1); g.alpha(1);
           if (this.n > 1) g.text('P' + (q.i + 1), nx, y, { size: 8, color: q.color, bold: true });
-          if (!q.out) this.drawShape(g, q.next, 0, nx + (this.n > 1 ? 16 : 0), y, 9, P);
+          if (!q.out) this.drawShape(g, q.next, 0, bx, y, 9);
         });
         const lx = X - 14;
         g.text('LINES', lx, Y, { size: 9, color: P.dim, bold: true, align: 'right' });
@@ -314,6 +429,18 @@ class BrickRain extends Game {
         g.text(String(this.level * 10 - w.lines), lx, Y + 52, { size: 12, color: P.cyan, bold: true, align: 'right' });
       }
     }
+  }
+  // versus: a thin meter left of the well, one notch per junk row on its way
+  drawIncoming(g, q, X, bottom) {
+    const P = this.pal, s = this.cs;
+    let n = 0;
+    for (const b of q.incoming) n += b.n;
+    const mx = X - 8;
+    g.alpha(0.5); g.rect(mx, bottom - 20 * s, 3, 20 * s, P.bg2); g.alpha(1);
+    if (!n) return;
+    const h = Math.min(20, n) * s, flash = q.hitT > 0 && Math.floor(q.hitT * 12) % 2 === 0;
+    g.rect(mx, bottom - h, 3, h, flash ? P.fg : P.dim);
+    for (let i = 1; i < n && i < 20; i++) g.rect(mx, bottom - i * s, 3, 1, P.bg);
   }
 }
 
@@ -410,7 +537,7 @@ export default {
   genre: 'Falling blocks',
   blurb: 'Bricks of four squares rain into the well. Turn and slide them so they fill whole rows: a full row melts away. Together, everyone drops their own bricks into one wide well at the same time, so mind your team-mates. Let the bricks reach the top and it is over.',
   controls: 'Left/right: slide.  A / B: turn.  Down: fall faster.  Up: drop straight down.',
-  versus: 'Split screen: each player has their own well. Top out and you are out; the highest score wins.',
+  versus: 'Each player has their own well. Clear 2, 3 or 4 rows at once to send 1, 2 or 4 junk rows to the leading opponent. Top out and you are out; the highest score wins.',
   turns: true,
   icon: ['........', '.cccc...', '........', '....yy..', '....yy..', 'X..rr.gg', 'XXXrrggg', 'XXXXrggg'],
   bot: brickBot,
