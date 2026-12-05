@@ -93,6 +93,29 @@ step('firefly-hedge', 'The side tunnels lead round to the other edge of the gard
   setup: (g) => { g.freeze = 0; g.spiders.forEach((s) => (s.wait = 99)); const p = g.players[0], y = [...g.tunnelRows][0]; p.gx = 4; p.gy = y; p.dir = 'l'; p.want = 'l'; g.sync(p); },
   bot: () => ({ x: -1 }), rec: 110,
 });
+// part two (from garden 4)
+step('firefly-hedge', 'After three gardens, part two begins: a new garden every time. Thorn gates take turns: one set opens while the other shuts, every 4 seconds.', {
+  setup: (g) => { g.newGarden(6); g.freeze = 0; g.spiders.forEach((s) => (s.wait = 99)); g.gateT = 2; },
+  bot: 'hedgeBot(false)', rec: 220,
+});
+step('firefly-hedge', 'In part two spiders spin sticky webs that slow you down. Moonlight melts them all.', {
+  setup: (g) => {
+    g.newGarden(4);
+    g.freeze = 0; g.spiders.forEach((s) => (s.wait = 99));
+    const fy = g.dew.findIndex((r, y) => y > 6 && r[1] === 2), p = g.players[0];
+    p.gx = 9; p.gy = fy; p.dir = 'l'; p.want = 'l'; g.sync(p);
+    g.webs = [4, 6, 7].map((x) => ({ x, y: fy, t: 30 })).concat([{ x: 12, y: 1, t: 30 }, { x: 20, y: 5, t: 30 }]);
+  },
+  bot: () => ({ x: -1 }), rec: 170,
+});
+step('firefly-hedge', 'A beetle runs away from you and drops seeds (50 each). Corner it for its berry before it leaves through a tunnel.', {
+  setup: (g) => { g.newGarden(4); g.freeze = 0; g.spiders.forEach((s) => (s.wait = 99)); g.beetleT = 0; const p = g.players[0], y = [...g.tunnelRows][0]; p.gx = 6; p.gy = y; p.dir = 'l'; p.want = 'l'; g.sync(p); },
+  bot: 'hedgeBot(false, true)', rec: 220,
+});
+step('firefly-hedge', 'A short story leads into part two and goes on after every second garden. Press A to skip it.', {
+  setup: (g) => { g.level = 3; g.interlude = { act: 0, t: 0, part2: true }; },
+  bot: () => ({}), rec: 240,
+});
 
 // ---------------- Fuel River ----------------
 const riverBot = (fire) => (i, g, p) => {
@@ -287,29 +310,23 @@ step('jungle-strike', 'B throws a grenade over trees and rocks. Grenades take ou
   bot: (i, g, p, t) => ({ b: t === 20 || t === 21 || t === 70 || t === 71, y: t === 10 ? -1 : 0 }), rec: 150,
 });
 
-// ---------------- Firefly Hedge II ----------------
-hedgeSteps('firefly-hedge-2');
-step('firefly-hedge-2', 'A new garden every time. Thorn gates take turns: one set opens while the other shuts, every 4 seconds.', {
-  setup: (g) => { g.newGarden(3); g.freeze = 0; g.spiders.forEach((s) => (s.wait = 99)); g.gateT = 2; },
-  bot: 'hedgeBot(false)', rec: 220,
-});
-step('firefly-hedge-2', 'Spiders spin sticky webs that slow you down. Moonlight melts them all.', {
+// ---------------- Brick Rain ----------------
+// The game's own computer player, looking every 6 frames (one press per look).
+const brickAuto = (i, g, p, t) => {
+  const m = (window.H.mem[i] ||= { rnd: () => 0.5, skill: 0.95, k: 0 });
+  if ((m.k = (m.k || 0) + 1) % 6) return {};
+  return g.constructor.bot(g, p, m) || {};
+};
+step('brick-rain', 'Slide the falling brick with left and right and turn it with A or B. Press down to make it fall faster, or up to drop it straight down.', { bot: 'brickAuto', rec: 200 });
+step('brick-rain', 'Fill a whole row and it melts away. Two, three or four rows at once score much more.', {
   setup: (g) => {
-    g.freeze = 0; g.spiders.forEach((s) => (s.wait = 99));
-    const fy = g.dew.findIndex((r, y) => y > 6 && r[1] === 2), p = g.players[0];
-    p.gx = 9; p.gy = fy; p.dir = 'l'; p.want = 'l'; g.sync(p);
-    g.webs = [4, 6, 7].map((x) => ({ x, y: fy, t: 30 })).concat([{ x: 12, y: 1, t: 30 }, { x: 20, y: 5, t: 30 }]);
+    const w = g.wells[0], R = w.cells.length, ks = 'OTSZJLI';
+    for (let y = R - 4; y < R; y++) for (let x = 0; x < w.cols; x++) w.cells[y][x] = x === w.cols - 1 ? null : ks[(x + y) % 7];
+    g.players[0].next = 'I';
   },
-  bot: () => ({ x: -1 }), rec: 170,
+  bot: 'brickAuto', rec: 170,
 });
-step('firefly-hedge-2', 'The beetle runs away from you and drops seeds (50 each). Corner it for its berry before it leaves through a tunnel.', {
-  setup: (g) => { g.freeze = 0; g.spiders.forEach((s) => (s.wait = 99)); g.beetleT = 0; const p = g.players[0], y = [...g.tunnelRows][0]; p.gx = 6; p.gy = y; p.dir = 'l'; p.want = 'l'; g.sync(p); },
-  bot: 'hedgeBot(false, true)', rec: 220,
-});
-step('firefly-hedge-2', 'After every second garden a short story plays. Press A to skip it.', {
-  setup: (g) => { g.interlude = { act: 0, t: 0 }; },
-  bot: () => ({}), rec: 240,
-});
+step('brick-rain', 'Together, everyone drops their own bricks into one wide well at the same time. Your brick is ringed in your colour, with an outline where it will land.', { players: 3, bot: 'brickAuto', warm: 240, rec: 220 });
 
 // ---------------- Apex Grand Prix ----------------
 const raceBot = (i, g, p) => {
@@ -419,6 +436,7 @@ const VERSUS = {
   'maze-dash': { players: 3, bot: 'mazeBot(toExit)', setup: (g) => { g.hunters = g.hunters.slice(0, 1); }, warm: 200 },
   'rink-rally': { players: 4, bot: rinkBot, warm: 60 },
   'descent-wave': { players: 2, bot: waveBot, warm: 60 },
+  'brick-rain': { players: 4, bot: 'brickAuto', warm: 600, rec: 240 },
   'drift-field': { players: 3, bot: (i, g, p, t) => { const r = window.H.near(p, [...g.rocks, ...g.players.filter((q) => q !== p && !q.dead)]); if (!r) return {}; const s = window.H.turn(p, r.x, r.y); return { x: s.x, a: s.err < 0.15 && t % 8 === 0 }; }, warm: 60 },
   // Split screen in the driving games
   'apex-gp-split': { id: 'apex-gp', mode: 'versus:split', players: 3, bot: raceBot, warm: 240,
@@ -443,7 +461,7 @@ const VERSUS = {
 
 // ---------------- runner ----------------
 // Shared bots and helpers, sent to the page as globals (their source must not use closures).
-const LIB = { hedgeBot, firstWall, placeBeside, riverBot, waveBot, skyBot, driftAim, tankAim, catchBot, paddleBot, mazeBot, toExit, floeBot, strikeBot, raceBot, driveBot, crossBot, voltBot, rinkBot };
+const LIB = { brickAuto, hedgeBot, firstWall, placeBeside, riverBot, waveBot, skyBot, driftAim, tankAim, catchBot, paddleBot, mazeBot, toExit, floeBot, strikeBot, raceBot, driveBot, crossBot, voltBot, rinkBot };
 function gif(dir, out, fps, width) {
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', dir + '%04d.png',
     '-vf', `scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=80:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`,

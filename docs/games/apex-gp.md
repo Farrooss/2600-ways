@@ -103,4 +103,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-← [Firefly Hedge II](firefly-hedge-2.md) · [All games](README.md) · [Night Drive](night-drive.md) →
+← [Brick Rain](brick-rain.md) · [All games](README.md) · [Night Drive](night-drive.md) →

@@ -162,7 +162,14 @@ const Join = {
       else if (slots[i].bot || slots[i].device === 'touch') { slots.splice(i, 1); if (!humans().length) slots = []; audio.play('back'); }
     }
     const ja = input.any();
-    if (ja.backP || ja.escP) { audio.play('back'); slots = []; go(Title); return; }
+    // Esc steps back: first it clears the players, then it asks to quit (a web page goes to the title)
+    if (ja.escP) {
+      if (slots.length) { audio.play('back'); slots = []; this.cool = 0.2; }
+      else if (CAN_QUIT()) askQuit();
+      else { audio.play('back'); go(Title); }
+      return;
+    }
+    if (ja.backP) { audio.play('back'); slots = []; go(Title); return; }
     for (const id of Object.keys(input.devices)) {
       const s = input.devices[id];
       if (s && s.bp) {
@@ -200,6 +207,7 @@ const Join = {
     }
     if (!tch) g.text('Keyboard zones:  WASD+F/G   ·   Arrows+Enter/Shift   ·   IJKL+U/O   ·   Numpad 8456+0/.   ·   or up to 4 gamepads', W / 2, 250, { size: 9, color: p.dim, align: 'center' });
     if (!tch) g.text('Playing alone on a keyboard?  Any arrows/WASD work, Space or Z = A, X = B.', W / 2, 266, { size: 9, color: p.dim, align: 'center' });
+    if (!tch) g.text(slots.length ? 'Esc: clear the players' : CAN_QUIT() ? 'Esc: quit' : 'Esc: back to the title', W - 8, H - 14, { size: 8, color: p.dim, align: 'right' });
     if (input.steamInput) g.text('Steam Input is on: Steam handles the controllers (change their buttons in Steam).', W / 2, 280, { size: 9, color: p.cyan, align: 'center' });
     if (slots.length) {
       const pulse = Math.floor(sceneT * 2) % 2 === 0;
@@ -350,8 +358,8 @@ const Hub = {
     const taps = tapsLogical();
     this.stepPreview();
     if (this.picker) { this.updatePicker(a, taps); return; }
-    // Esc: quit (desktop app) or back to the players (web, where a tab can't close itself)
-    if (a.escP) { if (CAN_QUIT()) askQuit(); else { audio.play('back'); go(Join); } return; }
+    // Esc: back to the players (Esc there clears them, then asks to quit)
+    if (a.escP) { audio.play('back'); go(Join); return; }
     if (CAN_QUIT() && taps.some((t) => t.x > W - 60 && t.y < 22)) { askQuit(); return; }
     if (this.row === 1) {
       const c = this.sel % COLS, r = Math.floor(this.sel / COLS);
@@ -398,7 +406,6 @@ const Hub = {
     if (CAN_QUIT()) {
       g.rect(W - 58, 5, 50, 16, p.bg2);
       g.text('Quit \u2715', W - 33, 9, { size: 9, color: p.fg, align: 'center' });
-      if (!input.touchUsed()) g.text('Esc', W - 64, 9, { size: 9, color: p.dim, align: 'right' });
     }
     // settings row
     const items = this.settingsItems();
@@ -462,7 +469,7 @@ const Hub = {
     }
     if (input.touchUsed()) {
       g.text('Tap a game to choose it, then tap it again or tap its picture to play  ·  tap a setting to change it', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
-    } else g.text('Arrows / stick: choose  ·  A: play  ·  Up: settings  ·  B: players  ·  H: controls  ·  Esc: ' + (CAN_QUIT() ? 'quit' : 'players'), W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
+    } else g.text('Arrows / stick: choose  ·  A: play  ·  Up: settings  ·  B: players  ·  H: controls  ·  Esc: players', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
     if (this.picker) this.drawPicker(p);
   },
 };
@@ -762,7 +769,7 @@ function toggleFullscreen() {
   else document.exitFullscreen && document.exitFullscreen();
 }
 
-// Quitting. The desktop app can close itself: Esc on the title, join or game-list screen, the game
+// Quitting. The desktop app can close itself: Esc on the title or on an empty join screen, the game
 // list's Quit button and the pause menu's "Quit the game" ask first. A web page can't close its tab,
 // so there Esc just goes back a screen.
 const CAN_QUIT = () => !!(DESKTOP && DESKTOP.quit);
@@ -872,7 +879,7 @@ const Help = {
     y += 4 * 13 + 6;
     const lines = [
       ['Alone?', 'Any of these keys work, and Z = A, X = B (grey keys).'],
-      ['Esc', 'Pause a game (Esc again resumes). In menus: back' + (CAN_QUIT() ? '; in the game list: quit.' : '.')],
+      ['Esc', 'Pause a game (Esc again resumes). Game list: back to the players; there Esc clears the players, then ' + (CAN_QUIT() ? 'asks to quit.' : 'goes to the title.')],
       ['F11  H', 'F11: fullscreen.  H or F1: this screen (purple keys).'],
       ['Gamepad', 'Stick or D-pad: move. Bottom button: A. Right button: B. Start: pause. Up to four.'],
       ['Touch', 'Menus: tap. In a game: left half = stick, lower right = A, upper right = B.'],

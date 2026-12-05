@@ -104,16 +104,21 @@ const HEDGE = { A: 'green', B: 'orange', C: 'purple', D: 'blue', E: 'cyan' };
 const SPIDERS = ['purple', 'orange', 'cyan', 'pink'];
 const CHAIN = [200, 400, 800, 1600];
 
+// Part one is the first PART1 gardens (all garden A); then the story's first act plays and part two
+// begins: the garden fights back (new gardens, gates, webs, the beetle, moody spiders).
+export const PART1 = 3;
+
 export class HedgeGame extends Game {
-  constructor(s, variant = 1) {
+  constructor(s) {
     super(s);
-    this.variant2 = variant === 2;
     this.levelLabel = 'GARDEN';
     this.newGarden(1);
   }
+  // part two's rules apply from the first garden after part one
+  get variant2() { return this.level > PART1; }
   gardenFor(level) {
-    if (!this.variant2) return 'A';
-    return ['B', 'C', 'D', 'E'][(level - 1) % 4]; // a different garden every time
+    if (level <= PART1) return 'A';
+    return ['B', 'C', 'D', 'E'][(level - PART1 - 1) % 4]; // a different garden every time
   }
   newGarden(level) {
     this.level = level;
@@ -313,8 +318,10 @@ export class HedgeGame extends Game {
     if (this.clearT > 0) {
       this.clearT -= dt;
       if (this.clearT <= 0) {
-        // II: a short story scene every second garden
-        if (this.variant2 && this.level % 2 === 0) this.interlude = { act: (this.level / 2 - 1) % 3, t: 0 };
+        // the story: act 1 leads into part two, then a scene after every second garden of part two
+        const k = this.level - PART1;
+        if (k === 0) this.interlude = { act: 0, t: 0, part2: true };
+        else if (k > 0 && k % 2 === 0) this.interlude = { act: (k / 2) % 3, t: 0 };
         else this.newGarden(this.level + 1);
       }
       return;
@@ -485,6 +492,7 @@ export class HedgeGame extends Game {
         if (rise > 0) { g.glow(P.yellow, 8); g.circle(x, y, 2, n % 3 ? P.yellow : P.green); g.noGlow(); }
       }
     }
+    if (it.part2) g.text('PART TWO · THE GARDEN FIGHTS BACK', 320, 52, { size: 10, color: P.cyan, align: 'center', bold: true });
     g.text(titles[it.act], 320, 34, { size: 14, color: P.yellow, align: 'center', bold: true });
     g.text(lines[it.act], 320, 318, { size: 10, color: P.fg, align: 'center' });
     if (it.t > 1) g.text('A: skip', 632, 344, { size: 8, color: P.dim, align: 'right' });
@@ -662,9 +670,9 @@ export function hedgeBot(g, p, m) {
 export default {
   id: 'firefly-hedge',
   title: 'Firefly Hedge',
-  genre: 'Maze chase I',
-  blurb: 'Night in the hedge garden. Fly your fireflies along the paths and gather every drop of dew while spiders creep out of the web to hunt you. Eat a moonflower and, for a few seconds, the spiders flee: catch them for big points.',
-  controls: 'Stick/arrows: fly (you turn at the next opening, so press early).  Side tunnels lead round to the other edge.',
+  genre: 'Maze chase',
+  blurb: 'Night in the hedge garden. Gather every drop of dew while spiders hunt you; a moonflower makes them flee. Clear three gardens and part two begins: the garden fights back, with new mazes, thorn gates, sticky webs, a seed-dropping beetle and a story between gardens.',
+  controls: 'Stick/arrows: fly (you turn at the next opening, so press early).  Side tunnels lead round.  Webs slow you; moonlight melts them.  A skips a story scene.',
   turns: true, // two or more players can also take turns, one full game each
   icon: ['gggggggg', 'g.c.o.cg', 'g.gg.g.g', 'gc.yy..g', 'g.gg.g.g', 'g.c.d.cg', 'g..ddd.g', 'gggggggg'],
   bot: hedgeBot,

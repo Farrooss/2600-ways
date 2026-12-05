@@ -39,7 +39,8 @@ const fails = [];
 const expect = (got, want, what) => { console.log((got === want ? 'ok   ' : 'FAIL ') + what + ': ' + got); if (got !== want) fails.push(what); };
 // Esc in a browser: never starts anything; it goes back a screen (no quitting a tab).
 await press('Escape', 200); expect(await sc(), 'join', 'browser: Esc in the game list goes back to the players');
-await press('Escape', 200); expect(await sc(), 'title', 'browser: Esc on the join screen goes back to the title');
+await press('Escape', 200); expect(await sc() + ' ' + await page.evaluate(() => window.__w2600.slots.length), 'join 0', 'browser: Esc on the join screen clears the players');
+await press('Escape', 200); expect(await sc(), 'title', 'browser: Esc on an empty join screen goes back to the title');
 
 // Desktop app (bridge mocked): Esc asks to quit; Esc again keeps playing; Enter quits.
 const dp = await browser.newPage({ viewport: { width: 1280, height: 720 } });
@@ -50,9 +51,13 @@ await dp.waitForTimeout(300);
 const dpress = async (k, wait = 150) => { await dp.keyboard.down(k); await dp.waitForTimeout(60); await dp.keyboard.up(k); await dp.waitForTimeout(wait); };
 await dp.evaluate(() => window.__w2600.hub());
 await dpress('Escape');
-expect(await dp.evaluate(() => window.__w2600.quitOpen), true, 'desktop: Esc in the game list asks to quit');
+expect(await dp.evaluate(() => window.__w2600.quitOpen + ' ' + window.__w2600.scene), 'false join', 'desktop: Esc in the game list goes to the players');
 await dpress('Escape');
-expect(await dp.evaluate(() => window.__w2600.quitOpen + ' ' + window.__w2600.scene), 'false hub', 'desktop: Esc again keeps playing');
+expect(await dp.evaluate(() => window.__w2600.quitOpen + ' ' + window.__w2600.slots.length), 'false 0', 'desktop: Esc again clears the players');
+await dpress('Escape');
+expect(await dp.evaluate(() => window.__w2600.quitOpen), true, 'desktop: Esc a third time asks to quit');
+await dpress('Escape');
+expect(await dp.evaluate(() => window.__w2600.quitOpen + ' ' + window.__w2600.scene), 'false join', 'desktop: Esc again keeps playing');
 await dpress('Escape'); await dpress('Enter', 300);
 expect(await dp.evaluate(() => !!window.__quitCalled), true, 'desktop: Esc then Enter quits');
 await dp.evaluate(() => { window.__quitCalled = false; window.__w2600.start('fuse-catch', ['k1']); });

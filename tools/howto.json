@@ -7,7 +7,11 @@
  "firefly-hedge": [
   "Fly along the paths and gather every drop of dew. Press a direction early: your firefly turns at the next opening.",
   "Spiders creep out of the web and hunt you. Eat a moonflower: for a few seconds they turn pale and flee, and you can catch them for 200, 400, 800 and 1,600 points.",
-  "The side tunnels lead round to the other edge of the garden."
+  "The side tunnels lead round to the other edge of the garden.",
+  "After three gardens, part two begins: a new garden every time. Thorn gates take turns: one set opens while the other shuts, every 4 seconds.",
+  "In part two spiders spin sticky webs that slow you down. Moonlight melts them all.",
+  "A beetle runs away from you and drops seeds (50 each). Corner it for its berry before it leaves through a tunnel.",
+  "A short story leads into part two and goes on after every second garden. Press A to skip it."
  ],
  "fuel-river": [
   "Steer left and right up the river and keep off the banks. Up speeds the squad up, down slows it.",
@@ -66,13 +70,10 @@
   "A fires the way you are moving. Shoot the soldiers before they shoot you.",
   "B throws a grenade over trees and rocks. Grenades take out gun turrets and break open prisoner cages."
  ],
- "firefly-hedge-2": [
-  "Fly along the paths and gather every drop of dew. Press a direction early: your firefly turns at the next opening.",
-  "Spiders creep out of the web and hunt you. Eat a moonflower: for a few seconds they turn pale and flee, and you can catch them for 200, 400, 800 and 1,600 points.",
-  "A new garden every time. Thorn gates take turns: one set opens while the other shuts, every 4 seconds.",
-  "Spiders spin sticky webs that slow you down. Moonlight melts them all.",
-  "The beetle runs away from you and drops seeds (50 each). Corner it for its berry before it leaves through a tunnel.",
-  "After every second garden a short story plays. Press A to skip it."
+ "brick-rain": [
+  "Slide the falling brick with left and right and turn it with A or B. Press down to make it fall faster, or up to drop it straight down.",
+  "Fill a whole row and it melts away. Two, three or four rows at once score much more.",
+  "Together, everyone drops their own bricks into one wide well at the same time. Your brick is ringed in your colour, with an outline where it will land."
  ],
  "apex-gp": [
   "Hold A (or right) to speed up, B (or left) to brake. Up and down change lanes.",

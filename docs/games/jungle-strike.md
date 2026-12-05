@@ -94,4 +94,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-← [Floe Builder](floe-builder.md) · [All games](README.md) · [Firefly Hedge II](firefly-hedge-2.md) →
+← [Floe Builder](floe-builder.md) · [All games](README.md) · [Brick Rain](brick-rain.md) →

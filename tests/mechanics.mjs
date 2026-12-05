@@ -78,15 +78,25 @@ await check('hedge', () => {
   return { scared, caught, backHome, bitten, garden: g.level };
 });
 
-// Firefly Hedge II: a new garden every time, thorn gates take turns, webs slow fireflies and
-// moonlight melts them, the beetle runs away dropping seeds, and a story scene follows garden 2.
+// Firefly Hedge part two (from garden 4): a new garden every time, thorn gates take turns, webs slow
+// fireflies and moonlight melts them, the beetle runs away dropping seeds, and a story scene follows
+// every second garden of part two (garden 5 here).
 await check('hedge2', () => {
-  window.__w2600.start('firefly-hedge-2', ['k1']);
+  window.__w2600.start('firefly-hedge', ['k1']);
   const g = window.__w2600.game;
   const p = g.players[0];
   p.inv = 1e9; g.freeze = 0;
-  const gardens = [1, 2, 3, 4].map((l) => g.gardenFor(l)).join('');
-  g.newGarden(2); g.freeze = 0;
+  const gardens = [1, 2, 3, 4, 5, 6, 7, 8].map((l) => g.gardenFor(l)).join('');
+  // clearing garden 3 plays the story's first act, then part two begins
+  g.newGarden(3); g.freeze = 0;
+  for (const row of g.dew) row.fill(0);
+  g.dewLeft = 1; g.dew[g.startRow][g.starts[0]] = 1;
+  p.gx = g.starts[0]; p.gy = g.startRow; p.dir = null; g.sync(p);
+  run(g, 60 * 3, () => { p.input = inp(); });
+  const part2Story = !!(g.interlude && g.interlude.part2);
+  run(g, 60 * 9, () => { p.input = inp(); });
+  const part2 = g.level + ':' + g.variant2;
+  g.newGarden(5); g.freeze = 0;
   const gy = g.tiles.findIndex((r) => r.includes(5)), gx = g.tiles[gy].indexOf(5);
   const a0 = g.open(gx, gy); g.gateT += 4; const a1 = g.open(gx, gy);
   // a web on the firefly's square halves its speed
@@ -101,14 +111,14 @@ await check('hedge2', () => {
   // the beetle keeps away and leaves seeds
   g.beetleT = 0; run(g, 60 * 6, () => { p.input = inp(); });
   const seeds = g.seeds.length;
-  // clear garden 2: the story scene plays, then garden 3
+  // clear garden 5: the story scene plays, then garden 6
   for (const row of g.dew) row.fill(0);
   g.dewLeft = 1; g.dew[g.startRow][g.starts[1]] = 1;
   p.gx = g.starts[1]; p.gy = g.startRow; p.dir = null; g.sync(p);
   run(g, 60 * 3, () => { p.input = inp(); });
   const story = !!g.interlude;
   run(g, 60 * 9, () => { p.input = inp(); });
-  return { gardens, gatesTakeTurns: a0 !== a1, slowedByWeb: slow < fast * 0.7, melted, seeds, story, after: g.level };
+  return { gardens, part2Story, part2, gatesTakeTurns: a0 !== a1, slowedByWeb: slow < fast * 0.7, melted, seeds, story, after: g.level };
 });
 
 // Shaft Rescue: every generated level has a path from start to the miner (wood counts as passable)
@@ -220,7 +230,7 @@ await check('rink-goals', () => {
 // Multiplayer starts: nobody begins inside a wall or leaves the start room on their own.
 await check('mp-start', () => {
   const out = {};
-  for (const id of ['firefly-hedge', 'firefly-hedge-2', 'shaft-rescue', 'jungle-strike', 'vine-runners', 'volt-maze']) {
+  for (const id of ['firefly-hedge', 'brick-rain', 'shaft-rescue', 'jungle-strike', 'vine-runners', 'volt-maze']) {
     window.__w2600.start(id, ['k1', 'k2', 'k3', 'k4']);
     const g = window.__w2600.game;
     const room0 = g.room ?? g.screen ?? g.level;
@@ -230,6 +240,34 @@ await check('mp-start', () => {
     out[id] = room0 === room1 && dead === 0 ? 'ok' : `moved ${room0}->${room1}, dead ${dead}`;
   }
   return out;
+});
+
+// Brick Rain: a full row melts away and scores; co-op wells grow with the players and nobody's brick
+// overlaps another's; in versus a topped-out player is out while the others play on.
+await check('brick-rain', () => {
+  window.__w2600.start('brick-rain', ['k1']);
+  let g = window.__w2600.game;
+  let p = g.players[0];
+  run(g, 30, () => { p.input = inp(); });
+  const w = g.wells[0], R = w.cells.length;
+  // fill the bottom row except where an upright I brick will land, then drop it
+  w.cells[R - 1].fill('O'); w.cells[R - 1][0] = null;
+  p.piece = { k: 'I', rot: 1, x: -2, y: 2, id: 999 };
+  run(g, 2, () => { p.input = inp({ up: true, upP: true, y: -1 }); });
+  const cleared = w.lines, score = g.score, bottom = w.cells[R - 1].filter(Boolean).length;
+  window.__w2600.start('brick-rain', ['k1', 'k2', 'k3', 'k4']);
+  g = window.__w2600.game;
+  let overlap = 0;
+  run(g, 60 * 20, () => {
+    g.players.forEach((q, i) => (q.input = inp({ x: i % 2 ? 1 : -1, y: 1 })));
+    const seen = new Set();
+    for (const q of g.players) if (q.piece) for (const [x, y] of g.cellsOf(q.piece)) { const k = x + ',' + y; if (seen.has(k)) overlap++; seen.add(k); }
+  });
+  const coop = { cols: g.wells[0].cols, overlap, over: g.over };
+  window.__w2600.start('brick-rain', ['k1', 'k2'], 'versus');
+  g = window.__w2600.game;
+  run(g, 60 * 40, () => { g.players[0].input = inp({ y: 1 }); g.players[1].input = inp(); });
+  return { cleared, score, bottom, coop, versus: { wells: g.wells.length, p1out: g.players[0].out, p2out: g.players[1].out } };
 });
 
 console.log(JSON.stringify(results, null, 1));
