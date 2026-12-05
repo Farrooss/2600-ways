@@ -4,7 +4,7 @@ Read this first when you pick the project up. Update it at the end of every work
 
 ## State (2026-12-05)
 
-- v0.1.0 released; `main` has more since. All 20 games play with 1–4 players in co-op at five
+- v0.2.0 released 2026-12-05 (competitive modes, how-to docs, touch back). All 20 games play with 1–4 players in co-op at five
   difficulties; 13 also have a competitive mode (versus or take turns).
 - **Packages** (Build workflow): Windows installer + portable exe; macOS universal dmg + zip (ad-hoc signed);
   Linux deb, rpm, pacman, AppImage, tar.gz (x64, plus arm64 for deb/AppImage/tar.gz); Android APK;
@@ -18,7 +18,7 @@ Read this first when you pick the project up. Update it at the end of every work
   Crossing Rush (water is now darker); the pause screen's controls hint ran off the screen (now wrapped);
   long game descriptions overlapped the CONTROLS heading in the game list (now sized to fit).
 
-## Competitive modes, how-to docs, touch back (added 2026-12-05)
+## Competitive modes, how-to docs, touch back (added 2026-12-05, v0.2.0)
 
 - **Modes:** with 2+ players, games that had competitive play in the arcade era ask *Co-op / Versus /
   Take turns* (choice remembered per game). Versus: Iron Yard (tank duel), Four Walls (last wall

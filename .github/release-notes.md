@@ -58,7 +58,8 @@ versus games don't, since there the score is about beating each other.
   (and optionally overriding `standings()` and `vsLabel()`) or just `turns: true`; see "Game modes" in
   [dev/BUILDING.md](https://github.com/{{REPO}}/blob/main/dev/BUILDING.md).
 - **The browser build is one file.** Save `2600-ways.html`, open it in a text editor, and change
-  speeds, colours or rules. `index.html` in the web zip runs the same code as separate files.
+  speeds, colours or rules. `2600-ways-web.zip` is the same game as a tiny static site
+  (`index.html` + `game.js`, works offline) to put on any web host.
 - **Scriptable.** `window.__w2600` exposes test hooks (start a game with chosen players and mode, drive
   players with bots, step frames by hand). The repo's Playwright tests and the tools that record the
   how-to animations use them.
