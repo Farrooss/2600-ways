@@ -13,6 +13,10 @@ const RUNNER = [
   '.XX.',
   'X..X',
 ];
+// run cycle (legs apart, passing, stride) and a jump pose with the legs tucked up
+const BODY = RUNNER.slice(0, 5);
+const RUN = [RUNNER, [...BODY, '.XX.', '.XX.'], [...BODY, 'XX..', 'X...']];
+const JUMP = [...BODY, 'X..X', '....'];
 
 class VineRunners extends Game {
   constructor(s) {
@@ -39,6 +43,7 @@ class VineRunners extends Game {
   enter(idx, dir) {
     this.screen = idx;
     this.level = idx + 1;
+    this.settle = 1.2; // edges stay shut for a moment after a room change, so rooms can't flicker
     this.entryDir = dir;
     this.entryX = dir > 0 ? 20 : 620;
     const w = this.world[idx];
@@ -74,6 +79,7 @@ class VineRunners extends Game {
     const pit = this.pitRange();
     for (const L of this.logs) if (L.roll) { L.x -= 55 * this.diff.speed * dt; if (L.x < -10) L.x = 650; }
     let flip = 0;
+    if (this.settle > 0) this.settle -= dt;
     for (const p of this.players) {
       if (p.dead) continue;
       const inp = p.input;
@@ -133,6 +139,9 @@ class VineRunners extends Game {
         this.sfx('coin'); this.burst(tr.x, GY - 8, this.pal.yellow, 20);
         if (this.got === this.total) { this.add(Math.floor(this.time) * 50); this.end(true); return; }
       }
+      // both edges stay shut just after a room change
+      const minX = this.settle > 0 ? 8 : -Infinity, maxX = this.settle > 0 ? 632 : Infinity;
+      if (p.x < minX || p.x > maxX) { p.x = clamp(p.x, minX, maxX); p.vx = 0; }
       if (p.x > 636) flip = 1;
       if (p.x < 4) flip = -1;
     }
@@ -194,7 +203,9 @@ class VineRunners extends Game {
     for (const p of this.players) {
       if (this.hidden(p)) continue;
       g.glow(p.color, 6);
-      g.sprite(RUNNER, p.x, p.y - 11, 3, { X: p.color }, { flip: p.face < 0 });
+      const moving = p.ground && Math.abs(p.vx) > 1;
+      const spr = p.vine || !p.ground ? JUMP : moving ? RUN[Math.floor(this.t * 10) % RUN.length] : RUNNER;
+      g.sprite(spr, p.x, p.y - 11, 3, { X: p.color }, { flip: p.face < 0 });
     }
     g.noGlow();
     // mini map of treasure screens
