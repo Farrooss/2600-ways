@@ -1,0 +1,155 @@
+// Iron Yard — tank battles in a walled arena, players together against enemy squads. GPL-3.0-or-later.
+import { Game } from '../game.js';
+import { circleRect, clamp } from '../util.js';
+
+const LAYOUTS = [
+  // each block: x, y, w, h in a 640x338 field below the HUD
+  [[150, 80, 20, 100], [470, 200, 20, 100], [300, 150, 40, 40], [60, 260, 80, 16], [500, 90, 80, 16]],
+  [[100, 60, 16, 120], [524, 200, 16, 120], [220, 230, 200, 16], [220, 110, 200, 16], [310, 150, 20, 60]],
+  [[160, 60, 16, 60], [464, 60, 16, 60], [160, 260, 16, 60], [464, 260, 16, 60], [260, 170, 120, 16], [312, 120, 16, 110]],
+  [[80, 120, 120, 16], [440, 120, 120, 16], [80, 240, 120, 16], [440, 240, 120, 16], [300, 60, 40, 16], [300, 300, 40, 16]],
+];
+
+class IronYard extends Game {
+  constructor(s) {
+    super(s);
+    this.levelLabel = 'SQUAD';
+    this.shells = [];
+    this.enemies = [];
+    this.newSquad(1);
+  }
+  spawn(p) {
+    p.x = 40; p.y = this.spread(p.i, 70, 320); p.a = 0; p.cool = 0;
+    this.unstick(p);
+  }
+  newSquad(w) {
+    this.level = w;
+    const L = LAYOUTS[(w - 1) % LAYOUTS.length];
+    this.walls = L.map(([x, y, ww, h]) => ({ x, y: y + 4, w: ww, h }));
+    this.walls.push({ x: 0, y: 22, w: 640, h: 6 }, { x: 0, y: 354, w: 640, h: 6 }, { x: 0, y: 22, w: 6, h: 338 }, { x: 634, y: 22, w: 6, h: 338 });
+    for (const p of this.players) if (!p.out) { p.dead = false; this.spawn(p); p.inv = 1.5; }
+    this.enemies = [];
+    const count = Math.round((1 + w) * this.diff.density * (0.6 + 0.4 * this.crowd));
+    for (let i = 0; i < Math.max(1, count); i++) this.enemies.push(this.makeEnemy(i, count));
+    this.shells = [];
+    this.say('SQUAD ' + w, 1.5);
+  }
+  makeEnemy(i, n) {
+    const e = { x: 600, y: 60 + (i * 280) / Math.max(1, n - 1 || 1), a: Math.PI, cool: 1 + this.r() * 2, think: 0, turn: 0, fwd: 1, hp: this.level > 4 && this.r() < 0.3 ? 2 : 1 };
+    if (n === 1) e.y = 190;
+    this.unstick(e);
+    return e;
+  }
+  unstick(t) {
+    for (let k = 0; k < 40 && this.walls.some((w) => circleRect({ x: t.x, y: t.y, r: 10 }, w)); k++) t.y = 40 + this.r() * 300;
+  }
+  moveTank(t, fwd, turn, speed, dt) {
+    t.a += turn * 2.8 * dt;
+    const nx = t.x + Math.cos(t.a) * fwd * speed * dt;
+    const ny = t.y + Math.sin(t.a) * fwd * speed * dt;
+    const hits = (x, y) => this.walls.some((w) => circleRect({ x, y, r: 9 }, w));
+    if (!hits(nx, t.y)) t.x = nx;
+    if (!hits(t.x, ny)) t.y = ny;
+    return hits(nx, ny);
+  }
+  fire(t, owner) {
+    this.shells.push({ x: t.x + Math.cos(t.a) * 13, y: t.y + Math.sin(t.a) * 13, vx: Math.cos(t.a) * 260, vy: Math.sin(t.a) * 260, bounces: 1, owner, life: 2.5 });
+    this.sfx(owner ? 'shoot' : 'laser', owner ? 0.7 : 0.5);
+  }
+  lineOfSight(a, b) {
+    const steps = 20;
+    for (let i = 1; i < steps; i++) {
+      const x = a.x + ((b.x - a.x) * i) / steps, y = a.y + ((b.y - a.y) * i) / steps;
+      if (this.walls.some((w) => x > w.x && x < w.x + w.w && y > w.y && y < w.y + w.h)) return false;
+    }
+    return true;
+  }
+  update(dt) {
+    if (this.over) return;
+    for (const p of this.players) {
+      if (p.dead) continue;
+      const fwd = -p.input.y;
+      this.moveTank(p, fwd, p.input.x * (fwd < -0.2 ? -1 : 1), 110, dt);
+      p.cool -= dt;
+      if (p.input.ap && p.cool <= 0 && this.shells.filter((s) => s.owner === p).length < 2) { this.fire(p, p); p.cool = 0.35; }
+    }
+    const targets = this.alive();
+    for (const e of this.enemies) {
+      e.think -= dt;
+      let tgt = null, bd = 1e9;
+      for (const p of targets) { const d = Math.hypot(p.x - e.x, p.y - e.y); if (d < bd) { bd = d; tgt = p; } }
+      if (e.think <= 0) {
+        e.think = 0.3 + this.r() * 0.5;
+        if (tgt) {
+          const want = Math.atan2(tgt.y - e.y, tgt.x - e.x);
+          let diff = want - e.a;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          e.turn = clamp(diff * 2, -1, 1) + this.r.range(-0.3, 0.3) * (1 - this.diff.aim);
+          e.fwd = bd > 90 ? 1 : this.r() < 0.5 ? -0.5 : 0.3;
+          e.aligned = Math.abs(diff) < 0.15 + (1 - this.diff.aim) * 0.25;
+          e.see = this.lineOfSight(e, tgt);
+        } else { e.turn = this.r.range(-1, 1); e.fwd = 0.6; }
+      }
+      const blocked = this.moveTank(e, e.fwd, e.turn, 70 * this.diff.speed, dt);
+      if (blocked) { e.turn = this.r.sign(); e.think = 0.4; }
+      e.cool -= dt;
+      if (e.cool <= 0 && e.aligned && e.see && tgt) {
+        this.fire(e, null);
+        e.cool = (2.2 - Math.min(1.2, this.level * 0.12)) / this.diff.density + this.r();
+      }
+    }
+    for (const s of this.shells) {
+      s.life -= dt;
+      const nx = s.x + s.vx * dt, ny = s.y + s.vy * dt;
+      const hit = (x, y) => this.walls.some((w) => x > w.x && x < w.x + w.w && y > w.y && y < w.y + w.h);
+      if (hit(nx, ny)) {
+        if (s.bounces-- <= 0) { s.life = 0; this.burst(s.x, s.y, this.pal.dim, 4, 50); continue; }
+        if (hit(nx, s.y)) s.vx *= -1; else s.vy *= -1;
+        this.sfx('bounce', 0.6);
+      } else { s.x = nx; s.y = ny; }
+      if (s.owner) {
+        for (const e of this.enemies) {
+          if (!e.dead && s.life > 0 && Math.hypot(e.x - s.x, e.y - s.y) < 11) {
+            s.life = 0;
+            if (--e.hp <= 0) { e.dead = true; this.add(100 * this.level); this.burst(e.x, e.y, this.pal.orange, 20); this.sfx('boom'); }
+            else this.sfx('hit');
+          }
+        }
+      } else {
+        for (const p of this.players) if (!p.dead && s.life > 0 && Math.hypot(p.x - s.x, p.y - s.y) < 10) { s.life = 0; this.kill(p); }
+      }
+    }
+    this.shells = this.shells.filter((s) => s.life > 0);
+    this.enemies = this.enemies.filter((e) => !e.dead);
+    if (!this.enemies.length) { this.add(300 * this.level); this.sfx('win'); this.newSquad(this.level + 1); }
+  }
+  drawTank(g, t, col) {
+    g.save();
+    g.translate(t.x, t.y);
+    g.rotate(t.a);
+    g.rect(-10, -9, 20, 4, col);
+    g.rect(-10, 5, 20, 4, col);
+    g.rect(-7, -5, 14, 10, col);
+    g.rect(0, -2, 13, 4, col);
+    g.restore();
+  }
+  draw(g) {
+    const P = this.pal;
+    for (const w of this.walls) g.rect(w.x, w.y, w.w, w.h, P.line);
+    for (const e of this.enemies) { g.glow(P.red, 6); this.drawTank(g, e, e.hp > 1 ? P.orange : P.red); }
+    for (const p of this.players) { if (this.hidden(p)) continue; g.glow(p.color, 8); this.drawTank(g, p, p.color); }
+    g.noGlow();
+    for (const s of this.shells) g.circle(s.x, s.y, 2.5, s.owner ? s.owner.color : P.red);
+  }
+}
+
+export default {
+  id: 'iron-yard',
+  title: 'Iron Yard',
+  genre: 'Tank arena',
+  blurb: 'Your tank platoon faces enemy squads across a walled yard. Shells bounce once off walls, so trick shots around corners work for both sides.',
+  controls: 'Up/down: drive.  Left/right: turn.  A: fire (two shells at a time).',
+  icon: ['........', 'XXXXX...', '.XXXXXXX', '.XXXX...', 'XXXXX...', '........', '...r....', '........'],
+  Game: IronYard,
+};

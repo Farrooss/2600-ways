@@ -1,0 +1,245 @@
+// Shaft Rescue — fly a rotor-pack down a mine to reach a trapped miner. GPL-3.0-or-later.
+import { Game } from '../game.js';
+import { clamp } from '../util.js';
+
+const T = 20, COLS = 32, BAND = 5, VIEW = 338;
+
+class ShaftRescue extends Game {
+  constructor(s) {
+    super(s);
+    this.levelLabel = 'SHAFT';
+    this.newLevel(1);
+  }
+  newLevel(w) {
+    this.level = w;
+    const bands = Math.min(9, 3 + w);
+    const rows = 1 + bands * BAND;
+    const m = [];
+    for (let y = 0; y < rows; y++) m.push(new Array(COLS).fill(y === 0 ? 1 : 0));
+    for (let y = 0; y < rows; y++) { m[y][0] = 1; m[y][COLS - 1] = 1; }
+    this.critters = [];
+    let entry = 3;
+    for (let b = 0; b < bands; b++) {
+      const top = 1 + b * BAND, slab = top + BAND - 1;
+      const last = b === bands - 1;
+      const right = entry < COLS / 2;
+      const hole = last ? -1 : right ? this.r.int(22, 27) : this.r.int(3, 7);
+      for (let x = 1; x < COLS - 1; x++) m[slab][x] = 1;
+      if (!last) {
+        for (let x = hole; x < hole + 3; x++) m[slab][x] = 0;
+        if (w > 1 && this.r() < 0.35 + w * 0.05) { m[slab][hole - 1] = 3; m[slab][hole + 3] = 3; }
+      }
+      const target = last ? (right ? 28 : 3) : hole + 1;
+      const lo = Math.min(entry, target) + 3, hi = Math.max(entry, target) - 3;
+      const used = new Set();
+      if (hi - lo > 2 && (last || this.r() < 0.55)) {
+        const wx = this.r.int(lo, hi);
+        for (let y = top; y < slab; y++) m[y][wx] = 2;
+        used.add(wx);
+      }
+      if (hi - lo > 4 && this.r() < 0.3 + w * 0.06) {
+        let lx = this.r.int(lo, hi);
+        if (used.has(lx)) lx = lx + 1 <= hi ? lx + 1 : lx - 1;
+        if (!used.has(lx)) { m[top][lx] = 3; m[top + 1][lx] = 3; used.add(lx); }
+      }
+      if (b > 0 && this.r() < (0.5 + w * 0.08) * this.diff.density) {
+        const cx = this.r.int(lo, Math.max(lo, hi)) * T + 10;
+        const kind = this.r() < 0.5 ? 'bat' : 'spider';
+        this.critters.push({ kind, x: cx, y: (top + 1) * T + 10, base: (top + 1) * T, dir: this.r.sign(), ph: this.r() * 6 });
+      }
+      if (last) this.miner = { x: target * T + 10, y: slab * T - 12 };
+      entry = last ? entry : hole + 1;
+    }
+    this.map = m;
+    this.rows = rows;
+    this.cam = 0;
+    this.power = 1;
+    this.dyn = [];
+    for (const p of this.players) { p.bombs = 6; if (!p.out) { p.dead = false; this.spawn(p); p.inv = 1; } }
+    this.say('SHAFT ' + w + ' — FIND THE MINER', 1.8);
+  }
+  spawn(p) {
+    const lead = this.players.find((q) => q !== p && !q.dead);
+    if (lead) { p.x = lead.x; p.y = lead.y - 4; }
+    else { p.x = 50 + p.i * 20; p.y = 40; }
+    p.vx = 0; p.vy = 0; p.face = 1;
+    this.power = Math.max(this.power, 0.35);
+  }
+  tile(tx, ty) {
+    if (tx < 0 || tx >= COLS || ty < 0) return 1;
+    if (ty >= this.rows) return 1;
+    return this.map[ty][tx];
+  }
+  solidAt(x, y) { const t = this.tile(Math.floor(x / T), Math.floor(y / T)); return t; }
+  boxHits(x, y, w, h) {
+    let worst = 0;
+    for (const [px, py] of [[x - w / 2, y - h], [x + w / 2, y - h], [x - w / 2, y - 0.01], [x + w / 2, y - 0.01], [x - w / 2, y - h / 2], [x + w / 2, y - h / 2]]) {
+      const t = this.solidAt(px, py);
+      if (t === 3) return 3;
+      if (t) worst = t;
+    }
+    return worst;
+  }
+  update(dt) {
+    if (this.over) return;
+    this.power -= dt / (95 + 10 * (1 - this.diff.speed) * 10);
+    this.extra = `POWER ${Math.max(0, Math.round(this.power * 100))}%`;
+    if (this.power <= 0) {
+      this.power = 0;
+      for (const p of this.alive()) this.kill(p, { force: true });
+      this.power = 1;
+    }
+    for (const p of this.players) {
+      if (p.dead) continue;
+      const inp = p.input;
+      if (inp.x) p.face = Math.sign(inp.x);
+      p.vx = inp.x * 115;
+      if (inp.y < -0.3) { p.vy -= 950 * dt; p.rotor = true; } else p.rotor = false;
+      p.vy += 520 * dt;
+      p.vy = clamp(p.vy, -150, 220);
+      // horizontal
+      const nx = p.x + p.vx * dt;
+      const hx = this.boxHits(nx, p.y, 12, 18);
+      if (hx === 3) { this.kill(p); continue; }
+      if (!hx) p.x = nx;
+      const ny = p.y + p.vy * dt;
+      const hy = this.boxHits(p.x, ny, 12, 18);
+      if (hy === 3) { this.kill(p); continue; }
+      if (!hy) p.y = ny; else { p.vy = 0; }
+      p.laser = inp.a;
+      if (p.laser) {
+        if (Math.floor(this.t * 30) % 3 === 0) this.sfx('laser', 1.5);
+        const x0 = p.x + p.face * 8, x1 = p.x + p.face * 80, ly = p.y - 12;
+        for (const c of this.critters) {
+          if (!c.dead && Math.abs(c.y - ly) < 10 && (c.x - x0) * p.face > -4 && (c.x - x1) * p.face < 0) {
+            c.dead = true; this.add(50); this.burst(c.x, c.y, this.pal.purple, 10); this.sfx('hit');
+          }
+        }
+        // the laser slowly burns through breakable walls
+        const tx = Math.floor((p.x + p.face * 16) / T), ty = Math.floor(ly / T);
+        if (this.tile(tx, ty) === 2) {
+          p.burn = (p.burn || 0) + dt;
+          if (p.burn > 1.6) { this.blastWallColumn(tx, ty); p.burn = 0; }
+        } else p.burn = 0;
+      }
+      if (inp.bp && p.bombs > 0) {
+        p.bombs--;
+        this.dyn.push({ x: p.x + p.face * 6, y: p.y - 4, t: 1.3 });
+        this.sfx('tick');
+      }
+      for (const c of this.critters) if (!c.dead && Math.abs(c.x - p.x) < 12 && Math.abs(c.y - (p.y - 9)) < 14) this.kill(p);
+      if (this.miner && Math.abs(p.x - this.miner.x) < 16 && Math.abs(p.y - this.miner.y - 12) < 24) {
+        const bonus = Math.round(this.power * 1000 * this.level) + this.players.reduce((s, q) => s + q.bombs * 50, 0) + 1000;
+        this.add(bonus);
+        this.sfx('win');
+        this.newLevel(this.level + 1);
+        return;
+      }
+    }
+    for (const c of this.critters) {
+      if (c.dead) continue;
+      c.ph += dt;
+      if (c.kind === 'bat') {
+        const nx = c.x + c.dir * 60 * this.diff.speed * dt;
+        if (this.solidAt(nx + c.dir * 8, c.y)) c.dir *= -1; else c.x = nx;
+        c.y = c.base + 20 + Math.sin(c.ph * 4) * 10;
+      } else c.y = c.base + 10 + (Math.sin(c.ph * 1.6 * this.diff.speed) * 0.5 + 0.5) * 40;
+    }
+    this.critters = this.critters.filter((c) => !c.dead);
+    for (const d of this.dyn) {
+      d.t -= dt;
+      if (d.t <= 0) {
+        d.done = true;
+        this.sfx('boom');
+        this.shake = 0.3;
+        this.burst(d.x, d.y, this.pal.orange, 30, 160);
+        const tx0 = Math.floor(d.x / T), ty0 = Math.floor(d.y / T);
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -2; dx <= 2; dx++) if (this.tile(tx0 + dx, ty0 + dy) === 2) this.blastWallColumn(tx0 + dx, ty0 + dy);
+        for (const c of this.critters) if (Math.hypot(c.x - d.x, c.y - d.y) < 50) { c.dead = true; this.add(75); }
+        for (const p of this.players) if (!p.dead && Math.hypot(p.x - d.x, p.y - 9 - d.y) < 26) this.kill(p);
+      }
+    }
+    this.dyn = this.dyn.filter((d) => !d.done);
+    // camera follows the deepest player; stragglers are pulled along
+    const alive = this.alive();
+    if (alive.length) {
+      const deep = Math.max(...alive.map((p) => p.y));
+      const target = clamp(deep - 200, 0, this.rows * T - VIEW);
+      this.cam += (target - this.cam) * Math.min(1, dt * 4);
+      const lead = alive.find((p) => p.y === deep);
+      for (const p of alive) if (p.y < this.cam + 10) { p.x = lead.x; p.y = lead.y - 2; p.inv = Math.max(p.inv, 0.6); }
+    }
+  }
+  blastWallColumn(tx, ty) {
+    // breakable walls come down as a whole column within their band
+    let y = ty;
+    while (this.tile(tx, y - 1) === 2) y--;
+    while (this.tile(tx, y) === 2) { this.map[y][tx] = 0; this.burst(tx * T + 10, y * T + 10, this.pal.orange, 4); y++; }
+    this.add(75);
+  }
+  draw(g) {
+    const P = this.pal;
+    const oy = 22 - this.cam;
+    const r0 = Math.max(0, Math.floor(this.cam / T)), r1 = Math.min(this.rows, r0 + 19);
+    for (let y = r0; y < r1; y++) for (let x = 0; x < COLS; x++) {
+      const t = this.map[y][x];
+      if (!t) continue;
+      const sx = x * T, sy = y * T + oy;
+      if (t === 1) { g.rect(sx, sy, T, T, P.line); g.rect(sx, sy, T, 2, P.dim); }
+      else if (t === 2) { g.rect(sx + 3, sy, T - 6, T, P.orange); g.rect(sx + 3, sy + 9, T - 6, 2, P.bg2); }
+      else { g.glow(P.red, 10); g.rect(sx, sy, T, T, Math.floor(this.t * 6 + x) % 2 ? P.red : P.orange); g.noGlow(); }
+    }
+    if (this.miner) {
+      const m = this.miner;
+      g.sprite(['.yy.', '.oo.', 'XXXX', '.XX.', '.XX.', 'X..X'], m.x, m.y + oy, 3, { X: P.cyan, o: P.fg, y: P.yellow });
+      if (Math.floor(this.t * 2) % 2) g.text('HELP!', m.x, m.y + oy - 26, { size: 8, color: P.yellow, align: 'center', bold: true });
+    }
+    for (const c of this.critters) {
+      const y = c.y + oy;
+      if (c.kind === 'bat') {
+        const f = Math.floor(this.t * 10) % 2;
+        g.poly([c.x - 10, y - (f ? 5 : -2), c.x, y, c.x + 10, y - (f ? 5 : -2), c.x, y + 4], P.purple);
+      } else {
+        g.line(c.x, c.base + oy, c.x, y, P.dim, 1);
+        g.circle(c.x, y, 6, P.purple);
+        for (let k = -1; k <= 1; k += 2) { g.line(c.x - 9, y + k * 3, c.x + 9, y - k * 3, P.purple, 1.5); }
+      }
+    }
+    for (const d of this.dyn) {
+      g.rect(d.x - 2, d.y - 8 + oy, 4, 10, P.red);
+      if (Math.floor(d.t * 10) % 2) g.rect(d.x - 1, d.y - 11 + oy, 2, 3, P.yellow);
+    }
+    for (const p of this.players) {
+      if (this.hidden(p)) continue;
+      const y = p.y + oy;
+      g.glow(p.color, 6);
+      g.rect(p.x - 5, y - 16, 10, 16, p.color);
+      g.rect(p.x - 3 + p.face * 2, y - 13, 3, 3, P.bg);
+      const rw = p.rotor ? (Math.floor(this.t * 30) % 2 ? 16 : 6) : 12;
+      g.rect(p.x - rw / 2, y - 20, rw, 2, P.fg);
+      g.rect(p.x - 1, y - 19, 2, 3, P.fg);
+      g.noGlow();
+      if (p.laser) {
+        g.glow(P.yellow, 8);
+        g.line(p.x + p.face * 8, y - 12, p.x + p.face * 80, y - 12, Math.floor(this.t * 40) % 2 ? P.yellow : P.fg, 2);
+        g.noGlow();
+      }
+    }
+    // power bar and dynamite counts
+    g.rect(10, 344, 150, 8, P.bg);
+    g.rect(11, 345, 148 * this.power, 6, this.power < 0.25 ? P.red : P.green);
+    this.players.forEach((p, i) => {
+      for (let k = 0; k < p.bombs; k++) g.rect(180 + i * 70 + k * 8, 344, 4, 9, p.color);
+    });
+  }
+}
+
+export default {
+  id: 'shaft-rescue',
+  title: 'Shaft Rescue',
+  genre: 'Cave flyer',
+  blurb: 'A miner is trapped at the bottom of a collapsing shaft. Fly down on rotor-packs, burn critters with your helmet laser, and blast through wooden walls with dynamite. Never touch the glowing walls.',
+  controls: 'Left/right: move.  Hold up: rotor lift.  A: laser (also slowly burns wood).  B: drop dynamite, then step away!',
+  icon: ['..oooo..', '...o....', '..XXX...', '..XoX...', '..XXX...', '..X.X...', 'dd....dd', 'dd..y.dd'],
+  Game: ShaftRescue,
+};

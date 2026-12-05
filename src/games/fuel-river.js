@@ -1,0 +1,208 @@
+// Fuel River — fly up a winding river, shoot what moves, refuel at depots. GPL-3.0-or-later.
+import { Game } from '../game.js';
+import { clamp } from '../util.js';
+
+const RH = 8; // row height in px
+const SEC = 70; // rows per section
+const PY = 310; // player screen y
+
+class FuelRiver extends Game {
+  constructor(s) {
+    super(s);
+    this.levelLabel = 'BRIDGE';
+    this.rows = [];
+    this.ents = [];
+    this.shots = [];
+    this.scroll = 0;
+    this.fuel = 1;
+    this.sections = 0;
+    this.genSection(true);
+    this.genSection();
+    this.players.forEach((p) => { this.spawn(p); p.cool = 0; });
+  }
+  rowAt(wy) {
+    const i = Math.floor(wy / RH);
+    while (i >= this.rows.length - 2) this.genSection();
+    return this.rows[Math.max(0, i)];
+  }
+  spawn(p) {
+    const wy = this.scroll + (360 - PY);
+    const row = this.rowAt(wy);
+    const lanes = row.il != null ? [(row.l + row.il) / 2, (row.ir + row.r) / 2] : [row.l + 20 + ((row.r - row.l - 40) * (p.i + 0.5)) / this.n];
+    p.x = lanes[p.i % lanes.length]; p.y = PY; p.wy = wy;
+    this.fuel = Math.max(this.fuel, 0.6);
+  }
+  genSection(first = false) {
+    const k = this.sections++;
+    const start = this.rows.length;
+    const r = this.r;
+    let hw = 170, iw = 0;
+    for (let seg = 0; seg < SEC; seg += 10) {
+      const nearBridge = seg >= SEC - 15 || seg < 5;
+      const targetHw = first && seg < 30 ? 170 : nearBridge ? 90 : r.pick([70, 100, 140, 180, 220, 250]);
+      const targetIw = nearBridge || targetHw < 140 ? 0 : r.pick([0, 0, 40, 80, 120]);
+      for (let j = 0; j < 10; j++) {
+        hw += clamp(targetHw - hw, -6, 6);
+        iw += clamp(targetIw - iw, -8, 8);
+        const qhw = Math.round(hw / 8) * 8, qiw = Math.round(iw / 8) * 8;
+        const row = { l: 320 - qhw, r: 320 + qhw };
+        if (qiw > 8) { row.il = 320 - qiw / 2; row.ir = 320 + qiw / 2; }
+        this.rows.push(row);
+      }
+    }
+    // bridge at the end of the section
+    const bi = this.rows.length - 3;
+    const br = this.rows[bi];
+    this.ents.push({ type: 'bridge', wy: bi * RH, x: 320, w: br.r - br.l + 60, section: k + 1 });
+    // enemies and depots
+    const count = Math.round((6 + Math.min(k, 8)) * this.diff.density * (0.7 + 0.3 * this.crowd));
+    for (let i = 0; i < count; i++) {
+      const ri = start + 10 + Math.floor(r() * (SEC - 20));
+      if (first && ri < 40) continue;
+      const row = this.rows[ri];
+      const type = r() < 0.22 ? 'fuel' : r.pick(['boat', 'boat', 'heli', 'heli', k > 1 ? 'jet' : 'heli']);
+      let x = r.range(row.l + 16, row.r - 16);
+      if (row.il != null && x > row.il - 10 && x < row.ir + 10) x = r() < 0.5 ? row.l + 20 : row.r - 20;
+      this.ents.push({ type, wy: ri * RH, x, dir: r.sign(), active: false });
+    }
+  }
+  sy(wy) { return 360 - (wy - this.scroll); }
+  update(dt) {
+    if (this.over) return;
+    const alive = this.alive();
+    let thr = 0;
+    for (const p of alive) thr += -p.input.y;
+    thr = alive.length ? thr / alive.length : 0;
+    const speed = (75 + thr * 40) * this.diff.speed * (1 + Math.min(this.level, 10) * 0.03);
+    this.scroll += speed * dt;
+    this.fuel -= dt * 0.045 * this.diff.speed * (1 + thr * 0.3);
+    this.extra = 'FUEL ' + '█'.repeat(Math.max(0, Math.round(this.fuel * 10))).padEnd(10, '·');
+    if (this.fuel <= 0.25 && Math.floor(this.t * 3) % 2 === 0) this.sfx('warn');
+    if (this.fuel <= 0) {
+      this.fuel = 0;
+      for (const p of alive) this.kill(p, { force: true });
+      this.fuel = 1;
+    }
+    for (const p of this.players) {
+      if (p.dead) continue;
+      p.x = clamp(p.x + p.input.x * 200 * dt, 4, 636);
+      p.wy = this.scroll + (360 - p.y);
+      const row = this.rowAt(p.wy);
+      const hitBank = p.x - 6 < row.l || p.x + 6 > row.r || (row.il != null && p.x + 6 > row.il && p.x - 6 < row.ir);
+      if (hitBank) {
+        if (p.inv > 0) {
+          if (p.x - 6 < row.l) p.x = row.l + 7;
+          if (p.x + 6 > row.r) p.x = row.r - 7;
+          if (row.il != null && p.x + 6 > row.il && p.x - 6 < row.ir) p.x = p.x < 320 ? row.il - 7 : row.ir + 7;
+        } else { this.kill(p); continue; }
+      }
+      p.cool -= dt;
+      if (p.input.a && p.cool <= 0) {
+        this.shots.push({ x: p.x, wy: p.wy + 10, owner: p });
+        p.cool = 0.2;
+        this.sfx('shoot', 1.2);
+      }
+    }
+    // entities
+    for (const e of this.ents) {
+      const y = this.sy(e.wy);
+      if (y < -40 || y > 400) { if (y > 400) e.gone = true; continue; }
+      if (!e.active && y > 60 && e.type !== 'fuel' && e.type !== 'bridge') e.active = this.r() < 0.6 || e.type === 'jet';
+      if (e.active) {
+        const sp = e.type === 'jet' ? 180 : e.type === 'heli' ? 55 : 40;
+        e.x += e.dir * sp * this.diff.speed * dt;
+        if (e.type === 'jet') { if (e.x > 660) e.x = -20; if (e.x < -20) e.x = 660; }
+        else {
+          const row = this.rowAt(e.wy);
+          if (e.x < row.l + 12 || e.x > row.r - 12 || (row.il != null && e.x > row.il - 12 && e.x < row.ir + 12)) { e.dir *= -1; e.x += e.dir * 3; }
+        }
+      }
+      for (const p of this.players) {
+        if (p.dead) continue;
+        const pw = e.type === 'bridge' ? e.w / 2 : e.type === 'fuel' ? 10 : 12;
+        const ph = e.type === 'fuel' ? 14 : e.type === 'bridge' ? 8 : 6;
+        if (Math.abs(p.x - e.x) < pw + 5 && Math.abs(p.y - y) < ph + 6) {
+          if (e.type === 'fuel') { this.fuel = Math.min(1, this.fuel + 0.4 * dt); if (Math.floor(this.t * 8) % 2) this.sfx('blip', 1 + this.fuel); }
+          else if (this.kill(p)) { if (e.type !== 'bridge') e.gone = true; }
+        }
+      }
+    }
+    for (const s of this.shots) {
+      s.wy += 480 * dt;
+      if (this.sy(s.wy) < 22) s.dead = true;
+      const row = this.rowAt(s.wy);
+      if (s.x < row.l || s.x > row.r || (row.il != null && s.x > row.il && s.x < row.ir)) s.dead = true;
+      for (const e of this.ents) {
+        if (s.dead || e.gone) continue;
+        const pw = e.type === 'bridge' ? e.w / 2 : 12;
+        if (Math.abs(s.x - e.x) < pw && Math.abs(s.wy - e.wy) < 10) {
+          s.dead = true; e.gone = true;
+          const pts = { boat: 30, heli: 60, jet: 100, fuel: 80, bridge: 500 }[e.type];
+          this.add(pts);
+          this.burst(s.x, this.sy(e.wy), e.type === 'fuel' ? this.pal.red : this.pal.orange, e.type === 'bridge' ? 30 : 14);
+          this.sfx(e.type === 'bridge' ? 'boom' : 'hit');
+          if (e.type === 'bridge') { this.level = e.section + 1; this.say('BRIDGE ' + e.section + ' DOWN', 1.2); }
+        }
+      }
+    }
+    this.shots = this.shots.filter((s) => !s.dead);
+    this.ents = this.ents.filter((e) => !e.gone);
+    // keep the world generated ahead
+    while (this.rows.length * RH < this.scroll + 800) this.genSection();
+  }
+  draw(g) {
+    const P = this.pal;
+    g.rect(0, 22, 640, 338, P.green);
+    const first = Math.floor(this.scroll / RH);
+    for (let i = first; i < first + 46; i++) {
+      const row = this.rows[i];
+      if (!row) continue;
+      const y = this.sy(i * RH) - RH;
+      g.rect(row.l, y, row.r - row.l, RH + 0.5, P.blue);
+      if (row.il != null) g.rect(row.il, y, row.ir - row.il, RH + 0.5, P.green);
+    }
+    for (const e of this.ents) {
+      const y = this.sy(e.wy);
+      if (y < 10 || y > 370) continue;
+      if (e.type === 'bridge') {
+        g.rect(e.x - e.w / 2, y - 7, e.w, 14, P.dim);
+        g.rect(e.x - e.w / 2, y - 2, e.w, 4, P.yellow);
+      } else if (e.type === 'fuel') {
+        g.rect(e.x - 10, y - 14, 20, 28, P.red);
+        g.text('FUEL', e.x, y - 5, { size: 6, color: P.fg, align: 'center', bold: true });
+      } else if (e.type === 'boat') {
+        g.poly([e.x - 16, y - 3, e.x + 16, y - 3, e.x + 12, y + 5, e.x - 12, y + 5], P.fg);
+        g.rect(e.x - 4, y - 8, 8, 5, P.orange);
+      } else if (e.type === 'heli') {
+        g.rect(e.x - 8, y - 4, 16, 8, P.purple);
+        g.rect(e.x + e.dir * -12, y - 2, 8, 3, P.purple);
+        g.rect(e.x - 12, y - 8, 24, 2, Math.floor(this.t * 20) % 2 ? P.fg : P.purple);
+      } else {
+        g.poly([e.x + e.dir * 14, y, e.x - e.dir * 10, y - 6, e.x - e.dir * 6, y, e.x - e.dir * 10, y + 6], P.cyan);
+      }
+    }
+    for (const s of this.shots) g.rect(s.x - 1, this.sy(s.wy) - 6, 2, 8, s.owner.color);
+    for (const p of this.players) {
+      if (this.hidden(p)) continue;
+      const tilt = p.input.x;
+      g.glow(p.color, 8);
+      g.poly([p.x, p.y - 10, p.x + 3, p.y - 2, p.x + 11 - tilt * 3, p.y + 2, p.x + 3, p.y + 3, p.x + 5, p.y + 8, p.x - 5, p.y + 8, p.x - 3, p.y + 3, p.x - 11 - tilt * 3, p.y + 2, p.x - 3, p.y - 2], p.color);
+    }
+    g.noGlow();
+    // fuel gauge
+    g.rect(220, 344, 200, 10, P.bg);
+    g.rect(222, 346, 196 * this.fuel, 6, this.fuel < 0.25 ? P.red : P.yellow);
+    g.text('E', 210, 344, { size: 9, color: P.fg, bold: true });
+    g.text('F', 426, 344, { size: 9, color: P.fg, bold: true });
+  }
+}
+
+export default {
+  id: 'fuel-river',
+  title: 'Fuel River',
+  genre: 'Scrolling river shooter',
+  blurb: 'Fly a squadron up a narrow, winding river. Shoot boats, choppers and jets, and blow up bridges to move on. The whole team shares one fuel tank, so fly over depots to fill it.',
+  controls: 'Left/right: steer.  Up/down: speed up / slow down (the squad votes).  A: fire.  Don\'t touch the banks.',
+  icon: ['XX.bb.XX', 'XX.bb.XX', 'X..bb..X', 'X.bbbb.X', 'X.bbobbX', 'X.boooXX', 'X..bob.X', 'XX.bb.XX'],
+  Game: FuelRiver,
+};

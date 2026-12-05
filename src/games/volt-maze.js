@@ -1,0 +1,221 @@
+// Volt Maze — fight robots room by room in an electrified maze. Don't linger. GPL-3.0-or-later.
+import { Game } from '../game.js';
+import { clamp } from '../util.js';
+
+const X0 = 20, X1 = 620, Y0 = 40, Y1 = 340, WT = 6;
+const DIR8 = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+
+class VoltMaze extends Game {
+  constructor(s) {
+    super(s);
+    this.levelLabel = 'ROOM';
+    this.from = 'w';
+    this.newRoom(1);
+  }
+  newRoom(w) {
+    this.level = w;
+    const W = [];
+    const add = (x, y, ww, h) => W.push({ x, y, w: ww, h });
+    const door = { n: 'n', s: 's', e: 'e', w: 'w' };
+    void door;
+    // outer walls with door gaps in the middle of each side
+    const gapH = 70, gapV = 60;
+    add(X0, Y0, (X1 - X0 - gapH) / 2, WT); add((X0 + X1 + gapH) / 2, Y0, (X1 - X0 - gapH) / 2, WT);
+    add(X0, Y1, (X1 - X0 - gapH) / 2, WT); add((X0 + X1 + gapH) / 2, Y1, (X1 - X0 - gapH) / 2, WT);
+    add(X0, Y0, WT, (Y1 - Y0 - gapV) / 2); add(X0, (Y0 + Y1 + gapV) / 2, WT, (Y1 - Y0 - gapV) / 2 + WT);
+    add(X1 - WT, Y0, WT, (Y1 - Y0 - gapV) / 2); add(X1 - WT, (Y0 + Y1 + gapV) / 2, WT, (Y1 - Y0 - gapV) / 2 + WT);
+    // the door you came through is sealed
+    const seal = this.from;
+    if (seal === 'n') add((X0 + X1 - gapH) / 2, Y0, gapH, WT);
+    if (seal === 's') add((X0 + X1 - gapH) / 2, Y1, gapH, WT);
+    if (seal === 'w') add(X0, (Y0 + Y1 - gapV) / 2, WT, gapV);
+    if (seal === 'e') add(X1 - WT, (Y0 + Y1 - gapV) / 2, WT, gapV);
+    // interior pillars with one wall each
+    for (let i = 1; i <= 4; i++) for (let j = 1; j <= 2; j++) {
+      const px = X0 + 120 * i, py = Y0 + 100 * j;
+      const d = this.r.int(0, 3);
+      if (d === 0) add(px, py - 100, WT, 100);
+      if (d === 1) add(px, py, WT, 100 + WT);
+      if (d === 2) add(px - 120, py, 120, WT);
+      if (d === 3) add(px, py, 120 + WT, WT);
+    }
+    this.walls = W;
+    // players enter from the sealed side
+    for (const p of this.players) if (!p.out) { p.dead = false; this.spawn(p); p.inv = 1; }
+    this.robots = [];
+    const n = Math.min(14, Math.round((4 + w) * this.diff.density * (0.7 + 0.3 * this.crowd)));
+    for (let k = 0; k < n; k++) {
+      let x, y, tries = 0;
+      do { x = this.r.range(X0 + 30, X1 - 30); y = this.r.range(Y0 + 30, Y1 - 30); tries++; }
+      while (tries < 50 && (this.hitWall(x, y, 10) || this.players.some((p) => Math.hypot(p.x - x, p.y - y) < 140)));
+      this.robots.push({ x, y, cool: 1 + this.r() * 2, think: 0, vx: 0, vy: 0 });
+    }
+    this.startCount = n;
+    this.shots = []; this.rshots = [];
+    this.grinner = null;
+    this.grinT = Math.max(6, 16 - w) / this.diff.speed;
+  }
+  spawn(p) {
+    const s = this.from, k = p.i - (this.n - 1) / 2;
+    if (s === 'w') { p.x = X0 + 22; p.y = 190 + k * 16; }
+    if (s === 'e') { p.x = X1 - 22; p.y = 190 + k * 16; }
+    if (s === 'n') { p.x = 320 + k * 16; p.y = Y0 + 22; }
+    if (s === 's') { p.x = 320 + k * 16; p.y = Y1 - 22; }
+    p.fx = s === 'e' ? -1 : 1; p.fy = 0; p.cool = 0;
+  }
+  hitWall(x, y, r) { return this.walls.some((w) => x + r > w.x && x - r < w.x + w.w && y + r > w.y && y - r < w.y + w.h); }
+  update(dt) {
+    if (this.over) return;
+    const alive = this.alive();
+    let exit = null;
+    for (const p of this.players) {
+      if (p.dead) continue;
+      const i = p.input;
+      if (i.x || i.y) { p.fx = Math.sign(Math.round(i.x)); p.fy = Math.sign(Math.round(i.y)); if (!p.fx && !p.fy) p.fx = 1; }
+      // standing still while holding fire, like the classic: fire stops you
+      const sp = i.a ? 0 : 100;
+      p.x += i.x * sp * dt; p.y += i.y * sp * dt;
+      if (this.hitWall(p.x, p.y, 6)) { this.zap(p); continue; }
+      p.cool -= dt;
+      if (i.a && p.cool <= 0 && this.shots.filter((s) => s.owner === p).length < 2) {
+        const m = Math.hypot(p.fx, p.fy) || 1;
+        this.shots.push({ x: p.x, y: p.y, vx: (p.fx / m) * 360, vy: (p.fy / m) * 360, owner: p });
+        p.cool = 0.25;
+        this.sfx('laser', 1.2);
+      }
+      if (p.x < X0 - 4) exit = 'w';
+      if (p.x > X1 + 4) exit = 'e';
+      if (p.y < Y0 - 4) exit = 'n';
+      if (p.y > Y1 + 4) exit = 's';
+    }
+    if (exit) {
+      if (!this.robots.length) { this.add(10 * this.startCount * this.level); this.say('ROOM CLEARED', 1); }
+      this.from = { w: 'e', e: 'w', n: 's', s: 'n' }[exit];
+      this.newRoom(this.level + 1);
+      return;
+    }
+    for (const r of this.robots) {
+      r.think -= dt;
+      let tgt = null, bd = 1e9;
+      for (const p of alive) { const d = Math.hypot(p.x - r.x, p.y - r.y); if (d < bd) { bd = d; tgt = p; } }
+      if (r.think <= 0) {
+        r.think = 0.6 + this.r();
+        if (tgt && this.r() < 0.7) {
+          const dx = tgt.x - r.x, dy = tgt.y - r.y;
+          if (Math.abs(dx) > Math.abs(dy)) { r.vx = Math.sign(dx); r.vy = 0; } else { r.vx = 0; r.vy = Math.sign(dy); }
+        } else { r.vx = 0; r.vy = 0; }
+      }
+      const sp = (18 + this.level * 2) * this.diff.speed;
+      r.x += r.vx * sp * dt; r.y += r.vy * sp * dt;
+      if (this.hitWall(r.x, r.y, 8)) { r.dead = true; this.add(50); this.burst(r.x, r.y, this.pal.yellow, 10); this.sfx('smallboom'); continue; }
+      r.cool -= dt;
+      const maxR = 1 + Math.floor(this.level / 2) * this.diff.density;
+      if (tgt && r.cool <= 0 && this.rshots.length < maxR) {
+        const dx = tgt.x - r.x, dy = tgt.y - r.y;
+        const ang = Math.atan2(dy, dx);
+        const oct = Math.round(ang / (Math.PI / 4));
+        const aligned = Math.abs(ang - oct * (Math.PI / 4)) < 0.12 + (1 - this.diff.aim) * 0.1 || Math.abs(dx) < 10 || Math.abs(dy) < 10;
+        if (aligned && this.r() < 0.6) {
+          const [ux, uy] = DIR8[((oct % 8) + 8) % 8];
+          const m = Math.hypot(ux, uy);
+          this.rshots.push({ x: r.x, y: r.y, vx: (ux / m) * (150 + this.level * 8), vy: (uy / m) * (150 + this.level * 8) });
+          r.cool = 1.5 + this.r() * 1.5;
+          this.sfx('shoot', 0.6);
+        } else r.cool = 0.3;
+      }
+      for (const p of alive) if (Math.hypot(p.x - r.x, p.y - r.y) < 12) { this.zap(p); r.dead = true; }
+    }
+    // robots bumping into each other blow up
+    for (let a = 0; a < this.robots.length; a++) for (let b = a + 1; b < this.robots.length; b++) {
+      const A = this.robots[a], B = this.robots[b];
+      if (!A.dead && !B.dead && Math.hypot(A.x - B.x, A.y - B.y) < 12) { A.dead = B.dead = true; this.add(100); this.sfx('smallboom'); }
+    }
+    for (const s of this.shots) {
+      s.x += s.vx * dt; s.y += s.vy * dt;
+      if (this.hitWall(s.x, s.y, 1) || s.x < 0 || s.x > 640 || s.y < 22 || s.y > 360) s.dead = true;
+      for (const r of this.robots) if (!s.dead && !r.dead && Math.hypot(s.x - r.x, s.y - r.y) < 10) { s.dead = r.dead = true; this.add(50); this.burst(r.x, r.y, this.pal.yellow, 10); this.sfx('hit'); }
+      for (const rs of this.rshots) if (!s.dead && Math.hypot(s.x - rs.x, s.y - rs.y) < 6) { s.dead = rs.dead = true; }
+      if (!s.dead && this.grinner && Math.hypot(s.x - this.grinner.x, s.y - this.grinner.y) < 12) { s.dead = true; this.grinner.stun = 0.5; this.sfx('bounce'); }
+    }
+    for (const s of this.rshots) {
+      s.x += s.vx * dt; s.y += s.vy * dt;
+      if (this.hitWall(s.x, s.y, 1) || s.x < 0 || s.x > 640 || s.y < 22 || s.y > 360) s.dead = true;
+      for (const p of alive) if (!s.dead && Math.hypot(s.x - p.x, s.y - p.y) < 7) { s.dead = true; this.zap(p); }
+    }
+    this.shots = this.shots.filter((s) => !s.dead);
+    this.rshots = this.rshots.filter((s) => !s.dead);
+    this.robots = this.robots.filter((r) => !r.dead);
+    // the grinner arrives if you take too long
+    this.grinT -= dt;
+    if (this.grinT <= 0 && !this.grinner) {
+      const s = this.from;
+      this.grinner = { x: s === 'w' ? X0 : s === 'e' ? X1 : 320, y: s === 'n' ? Y0 : s === 's' ? Y1 : 190, ph: 0, stun: 0 };
+      this.say('THE GRINNER IS COMING', 1.2);
+      this.sfx('warn');
+    }
+    const gr = this.grinner;
+    if (gr && alive.length) {
+      gr.ph += dt * 8;
+      if (gr.stun > 0) gr.stun -= dt;
+      else {
+        let tgt = alive[0], bd = 1e9;
+        for (const p of alive) { const d = Math.hypot(p.x - gr.x, p.y - gr.y); if (d < bd) { bd = d; tgt = p; } }
+        const sp = (55 + this.level * 3) * this.diff.speed;
+        gr.x += ((tgt.x - gr.x) / (bd || 1)) * sp * dt;
+        gr.y += ((tgt.y - gr.y) / (bd || 1)) * sp * dt;
+        if (bd < 14) this.kill(tgt);
+      }
+    }
+    this.extra = 'ROBOTS ' + this.robots.length;
+  }
+  zap(p) {
+    if (this.kill(p)) { this.sfx('laser', 0.3); }
+    else if (p.inv > 0) { // nudge back out of the wall while protected
+      p.x = clamp(p.x, X0 + 14, X1 - 14); p.y = clamp(p.y, Y0 + 14, Y1 - 14);
+    }
+  }
+  draw(g) {
+    const P = this.pal;
+    const flick = Math.floor(this.t * 20) % 7 === 0;
+    g.glow(P.blue, 8);
+    for (const w of this.walls) g.rect(w.x, w.y, w.w, w.h, flick ? P.cyan : P.blue);
+    g.noGlow();
+    for (const r of this.robots) {
+      const blink = Math.floor(this.t * 6 + r.x) % 2;
+      g.rect(r.x - 6, r.y - 9, 12, 8, P.yellow);
+      g.rect(r.x - 4, r.y - 7, 8, 2, blink ? P.red : P.bg);
+      g.rect(r.x - 4, r.y - 1, 8, 6, P.yellow);
+      g.rect(r.x - 6, r.y + 5, 4, 5, P.yellow); g.rect(r.x + 2, r.y + 5, 4, 5, P.yellow);
+    }
+    for (const s of this.shots) g.line(s.x, s.y, s.x - s.vx * 0.02, s.y - s.vy * 0.02, s.owner.color, 2);
+    for (const s of this.rshots) g.line(s.x, s.y, s.x - s.vx * 0.03, s.y - s.vy * 0.03, P.orange, 2);
+    const gr = this.grinner;
+    if (gr) {
+      const y = gr.y - Math.abs(Math.sin(gr.ph)) * 10;
+      g.glow(P.yellow, 12);
+      g.circle(gr.x, y, 10, P.yellow);
+      g.noGlow();
+      g.rect(gr.x - 5, y - 4, 3, 3, P.bg); g.rect(gr.x + 2, y - 4, 3, 3, P.bg);
+      g.rect(gr.x - 5, y + 3, 10, 2, P.bg);
+    }
+    for (const p of this.players) {
+      if (this.hidden(p)) continue;
+      g.glow(p.color, 8);
+      g.circle(p.x, p.y - 7, 3, p.color);
+      g.rect(p.x - 3, p.y - 4, 6, 8, p.color);
+      g.rect(p.x - 4, p.y + 4, 3, 5, p.color); g.rect(p.x + 1, p.y + 4, 3, 5, p.color);
+      g.rect(p.x + p.fx * 5 - 1, p.y - 3 + p.fy * 3, 3, 3, p.color);
+    }
+    g.noGlow();
+  }
+}
+
+export default {
+  id: 'volt-maze',
+  title: 'Volt Maze',
+  genre: 'Maze shooter',
+  blurb: 'Every wall here is electrified. Shoot your way through rooms of clumsy robots; they also fry on walls and on each other. Take too long and an unstoppable grinning ball bounces in.',
+  controls: 'Move in 8 directions.  Hold A to stop and fire the way you face.  Leave through any open door.',
+  icon: ['bbbbbbbb', 'b......b', 'b.yy...b', 'b.yy..Xb', '.....XX.', 'b.....Xb', 'b..bbbbb', 'bbbb...b'],
+  Game: VoltMaze,
+};

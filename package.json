@@ -1,0 +1,35 @@
+{
+  "name": "2600-ways",
+  "productName": "2600 Ways to Feel Nostalgic",
+  "version": "1.0.0",
+  "description": "20 arcade classics reimagined for 1-4 players in co-op.",
+  "license": "GPL-3.0-or-later",
+  "author": "Farrooss",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "python3 -m http.server 8123",
+    "test": "node tests/smoke.mjs && node tests/mechanics.mjs",
+    "desktop": "npm run build && electron .",
+    "dist:desktop": "npm run build && electron-builder --publish never",
+    "android": "npm run build && npx cap sync android"
+  },
+  "build": {
+    "appId": "io.github.farrooss.w2600",
+    "productName": "2600 Ways",
+    "directories": { "output": "release" },
+    "files": ["dist/**", "electron/**", "icons/icon-512.png", "package.json"],
+    "linux": { "target": ["AppImage"], "category": "Game", "icon": "icons/icon-512.png" },
+    "win": { "target": ["portable"], "icon": "icons/icon-512.png" },
+    "mac": { "target": ["dmg"], "category": "public.app-category.arcade-games", "icon": "icons/icon-1024.png", "identity": null }
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/cli": "^9.1.0",
+    "@capacitor/core": "^9.1.0",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2"
+  }
+}

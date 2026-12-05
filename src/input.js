@@ -1,0 +1,164 @@
+// Input for up to four players: four keyboard zones, gamepads, and touch. GPL-3.0-or-later.
+
+export const KEY_SCHEMES = {
+  k1: { label: 'WASD + F/G', up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'], a: ['KeyF', 'Space'], b: ['KeyG'] },
+  k2: { label: 'Arrows + Enter/Shift', up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'], a: ['Enter', 'Period'], b: ['ShiftRight', 'Slash'] },
+  k3: { label: 'IJKL + U/O', up: ['KeyI'], down: ['KeyK'], left: ['KeyJ'], right: ['KeyL'], a: ['KeyU'], b: ['KeyO'] },
+  k4: { label: 'Numpad 8456 + 0/.', up: ['Numpad8'], down: ['Numpad5', 'Numpad2'], left: ['Numpad4'], right: ['Numpad6'], a: ['Numpad0'], b: ['NumpadDecimal', 'NumpadEnter'] },
+};
+const KB_IDS = Object.keys(KEY_SCHEMES);
+const SOLO_EXTRA = { a: ['KeyZ'], b: ['KeyX'] };
+
+const down = new Set();
+const touch = { active: false, used: false, sx: 0, sy: 0, x: 0, y: 0, a: false, b: false, pause: false, stickId: null };
+
+function blank() {
+  return {
+    x: 0, y: 0, a: false, b: false, start: false,
+    ap: false, bp: false, startP: false,
+    upP: false, downP: false, leftP: false, rightP: false,
+    left: false, right: false, up: false, down: false,
+  };
+}
+
+const prev = {};
+const state = {};
+
+export const input = {
+  devices: state,
+  anyKey: false,
+  touchUsed: () => touch.used,
+  touch,
+  init(canvas) {
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Tab' || e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
+      down.add(e.code);
+      this.anyKey = true;
+    });
+    window.addEventListener('keyup', (e) => down.delete(e.code));
+    window.addEventListener('blur', () => down.clear());
+    const toLocal = (t) => {
+      const r = canvas.getBoundingClientRect();
+      return { x: (t.clientX - r.left) / r.width, y: (t.clientY - r.top) / r.height };
+    };
+    const handle = (e) => {
+      e.preventDefault();
+      touch.used = true;
+      touch.a = false; touch.b = false; touch.pause = false;
+      let stickSeen = false;
+      for (const t of e.touches) {
+        const p = toLocal(t);
+        if (p.x > 0.88 && p.y < 0.12) { touch.pause = true; continue; }
+        if (p.x < 0.5) {
+          stickSeen = true;
+          if (touch.stickId !== t.identifier) { touch.stickId = t.identifier; touch.sx = p.x; touch.sy = p.y; }
+          touch.x = p.x; touch.y = p.y;
+        } else if (p.y > 0.55) touch.a = true;
+        else touch.b = true;
+      }
+      touch.active = stickSeen;
+      if (!stickSeen) touch.stickId = null;
+    };
+    canvas.addEventListener('touchstart', handle, { passive: false });
+    canvas.addEventListener('touchmove', handle, { passive: false });
+    canvas.addEventListener('touchend', handle, { passive: false });
+    canvas.addEventListener('touchcancel', handle, { passive: false });
+  },
+
+  // Call once per update tick. `solo` lets a single keyboard player use every key.
+  poll(soloDevice = null) {
+    const raw = {};
+    for (const id of KB_IDS) {
+      const s = KEY_SCHEMES[id];
+      const solo = soloDevice === id;
+      const has = (list, extra) => list.some((c) => down.has(c)) || (solo && extra && extra.some((c) => down.has(c)));
+      let anyUp = has(s.up), anyDown = has(s.down), anyLeft = has(s.left), anyRight = has(s.right);
+      let a = has(s.a, SOLO_EXTRA.a), b = has(s.b, SOLO_EXTRA.b);
+      if (solo) {
+        for (const o of KB_IDS) {
+          const t = KEY_SCHEMES[o];
+          anyUp ||= t.up.some((c) => down.has(c));
+          anyDown ||= t.down.some((c) => down.has(c));
+          anyLeft ||= t.left.some((c) => down.has(c));
+          anyRight ||= t.right.some((c) => down.has(c));
+          a ||= t.a.some((c) => down.has(c));
+          b ||= t.b.some((c) => down.has(c));
+        }
+      }
+      raw[id] = { x: (anyRight ? 1 : 0) - (anyLeft ? 1 : 0), y: (anyDown ? 1 : 0) - (anyUp ? 1 : 0), a, b, start: down.has('Escape') };
+    }
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (let i = 0; i < 4; i++) {
+      const gp = pads && pads[i];
+      if (!gp || !gp.connected) { raw['gp' + i] = null; continue; }
+      const btn = (n) => !!(gp.buttons[n] && gp.buttons[n].pressed);
+      let x = gp.axes[0] || 0, y = gp.axes[1] || 0;
+      if (Math.abs(x) < 0.3) x = 0;
+      if (Math.abs(y) < 0.3) y = 0;
+      if (btn(14)) x = -1;
+      if (btn(15)) x = 1;
+      if (btn(12)) y = -1;
+      if (btn(13)) y = 1;
+      raw['gp' + i] = { x, y, a: btn(0) || btn(7) || btn(5), b: btn(1) || btn(2) || btn(3) || btn(6) || btn(4), start: btn(9) || btn(8) };
+    }
+    if (touch.used) {
+      let x = 0, y = 0;
+      if (touch.active) {
+        const dx = (touch.x - touch.sx) * 8, dy = (touch.y - touch.sy) * 8;
+        x = Math.max(-1, Math.min(1, dx)); y = Math.max(-1, Math.min(1, dy));
+        if (Math.abs(x) < 0.2) x = 0;
+        if (Math.abs(y) < 0.2) y = 0;
+      }
+      raw.touch = { x, y, a: touch.a, b: touch.b, start: touch.pause };
+    } else raw.touch = null;
+
+    for (const id of Object.keys(raw)) {
+      const r = raw[id];
+      if (!r) { state[id] = null; prev[id] = null; continue; }
+      const p = prev[id] || blank();
+      const s = blank();
+      s.x = r.x; s.y = r.y; s.a = r.a; s.b = r.b; s.start = r.start;
+      s.left = r.x < -0.5; s.right = r.x > 0.5; s.up = r.y < -0.5; s.down = r.y > 0.5;
+      s.ap = s.a && !p.a; s.bp = s.b && !p.b; s.startP = s.start && !p.start;
+      s.leftP = s.left && !p.left; s.rightP = s.right && !p.right;
+      s.upP = s.up && !p.up; s.downP = s.down && !p.down;
+      state[id] = s;
+      prev[id] = s;
+    }
+  },
+
+  get(id) {
+    return state[id] || blank();
+  },
+
+  // Union of all devices, for menus.
+  any() {
+    const u = blank();
+    for (const id of Object.keys(state)) {
+      const s = state[id];
+      if (!s) continue;
+      for (const k of Object.keys(u)) {
+        if (typeof u[k] === 'boolean') u[k] = u[k] || s[k];
+      }
+      if (Math.abs(s.x) > Math.abs(u.x)) u.x = s.x;
+      if (Math.abs(s.y) > Math.abs(u.y)) u.y = s.y;
+    }
+    return u;
+  },
+
+  // Device ids whose A was just pressed (for joining).
+  joinPresses() {
+    return Object.keys(state).filter((id) => state[id] && state[id].ap);
+  },
+
+  pressedKey(code) {
+    return down.has(code);
+  },
+};
+
+export function deviceLabel(id) {
+  if (KEY_SCHEMES[id]) return KEY_SCHEMES[id].label;
+  if (id.startsWith('gp')) return 'Gamepad ' + (Number(id.slice(2)) + 1);
+  if (id === 'touch') return 'Touch';
+  return id;
+}

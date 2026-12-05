@@ -1,0 +1,178 @@
+// Mechanics checks: drive games with scripted inputs and assert outcomes.
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const url = process.argv[2] || 'http://localhost:8123/';
+const browser = await chromium.launch();
+const page = await browser.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+await page.goto(url);
+await page.waitForFunction(() => window.__w2600);
+await page.evaluate(() => {
+  window.inp = (o = {}) => Object.assign({ x: 0, y: 0, a: false, b: false, ap: false, bp: false, upP: false, downP: false, leftP: false, rightP: false, up: false, down: false, left: false, right: false, start: false, startP: false }, o);
+  window.run = (g, frames, f) => { for (let i = 0; i < frames; i++) { if (f) f(i); g.step(1 / 60); } };
+});
+const results = {};
+const check = async (name, fn) => {
+  try { results[name] = await page.evaluate(fn); } catch (e) { results[name] = 'ERROR ' + e.message; }
+};
+
+// Vine Runners: can a player grab the vine and cross a pit?
+await check('vine-cross', () => {
+  let crossed = 0, tries = 0;
+  for (let phase = 0; phase < 40; phase++) {
+    window.__w2600.start('vine-runners', ['k1']);
+    const g = window.__w2600.game;
+    const pitIdx = g.world.findIndex((w) => w.kind === 'pit');
+    if (pitIdx < 0) return 'no pit screen';
+    g.enter(pitIdx, 1);
+    const p = g.players[0];
+    p.x = 215; p.y = 250; p.ground = true; p.inv = 99;
+    g.t = phase * 0.07;
+    tries++;
+    let grabbed = false;
+    run(g, 400, (i) => {
+      if (p.vine) grabbed = true;
+      const tip = g.vine && g.vineTip();
+      let o = { x: 0.6 };
+      if (i === 5) o = { a: true, ap: true, x: 1 };
+      if (p.vine && tip && tip.x > 380 && tip.vx > 0) o = { a: true, ap: true };
+      if (!p.vine && grabbed) o = { x: 1 };
+      p.input = inp(o);
+    });
+    if (grabbed && !p.dead && (p.x > 405 || g.screen !== pitIdx)) crossed++;
+  }
+  return `${crossed}/${tries} phases crossed via vine`;
+});
+
+// Keep of Keys: open the gold gate with the key and win with the grail
+await check('keep-win', () => {
+  window.__w2600.start('keep-of-keys', ['k1']);
+  const g = window.__w2600.game;
+  const p = g.players[0];
+  p.inv = 999;
+  g.dragons.forEach((d) => (d.alive = false));
+  const gold = g.items.find((i) => i.name === 'gold');
+  const grail = g.items.find((i) => i.name === 'grail');
+  gold.holder = p;
+  grail.room = g.room; grail.x = p.x + 60; grail.y = p.y; // put grail nearby, carried by a second trip
+  p.x = 320; p.y = 34 + 5 * 32;
+  run(g, 30, () => { p.input = inp({ y: -1 }); });
+  const opened = g.gates[g.goldRoom];
+  // drop the key, take the grail, walk in
+  gold.holder = null; gold.room = g.room; gold.x = 100; gold.y = 300;
+  grail.holder = p;
+  run(g, 200, () => { p.input = inp({ y: -1 }); });
+  return { opened, room: g.room, over: g.over, won: g.won };
+});
+
+// Shaft Rescue: every generated level has a path from start to the miner (wood counts as passable)
+await check('shaft-paths', () => {
+  let ok = 0, n = 0;
+  for (let s = 0; s < 30; s++) {
+    window.__w2600.start('shaft-rescue', ['k1']);
+    const g = window.__w2600.game;
+    g.newLevel(1 + (s % 6));
+    const m = g.map, H = m.length, W = m[0].length;
+    const start = [2, 1], goal = [Math.floor(g.miner.x / 20), Math.floor((g.miner.y + 6) / 20)];
+    const seen = new Set([start.join()]), q = [start];
+    let found = false;
+    while (q.length) {
+      const [x, y] = q.shift();
+      if (x === goal[0] && y === goal[1]) { found = true; break; }
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+        const t = m[ny][nx];
+        if (t === 1 || t === 3) continue;
+        if (seen.has(nx + ',' + ny)) continue;
+        seen.add(nx + ',' + ny); q.push([nx, ny]);
+      }
+    }
+    n++; if (found) ok++;
+  }
+  return `${ok}/${n} levels reachable`;
+});
+
+// Maze Dash: a scripted BFS walker reaches the exit
+await check('maze-exit', () => {
+  window.__w2600.start('maze-dash', ['k1']);
+  const g = window.__w2600.game;
+  g.hunters = [];
+  const p = g.players[0];
+  const lvl = g.level;
+  const dirOf = { '1,0': { x: 1 }, '-1,0': { x: -1 }, '0,1': { y: 1 }, '0,-1': { y: -1 } };
+  run(g, 60 * 40, () => {
+    if (g.level !== lvl) return;
+    const cx = Math.round(p.x), cy = Math.round(p.y);
+    // simple BFS each frame toward the exit tile
+    const T = g.tiles, H = T.length, W = T[0].length, goal = [W - 1, g.exitRow];
+    const prev = new Map([[goal.join(), null]]), q = [goal];
+    let step = [0, 0];
+    while (q.length) {
+      const [x, y] = q.shift();
+      if (x === cx && y === cy) break;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy, k = nx + ',' + ny;
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H || T[ny][nx] || prev.has(k)) continue;
+        prev.set(k, [x, y]); q.push([nx, ny]);
+      }
+    }
+    const nxt = prev.get(cx + ',' + cy);
+    if (nxt) step = [nxt[0] - cx, nxt[1] - cy];
+    p.input = inp(dirOf[step.join()] || {});
+  });
+  return { levelBefore: lvl, levelAfter: g.level, score: g.score };
+});
+
+// Floe Builder: jumping down onto a floe that is under you keeps you alive and adds a block
+await check('floe-land', () => {
+  window.__w2600.start('floe-builder', ['k1']);
+  const g = window.__w2600.game;
+  const p = g.players[0];
+  let landed = 0, tries = 0;
+  for (let k = 0; k < 20; k++) {
+    p.dead = false; p.row = -1; p.y = 128; p.jump = null; p.inv = 0;
+    const row = g.rows[0];
+    const [a, b] = g.floeSpans(row).find(([a, b]) => a > 40 && b < 600) || [];
+    if (a === undefined) { run(g, 20); continue; }
+    // aim for the middle of the floe where it will be when we land
+    p.x = (a + b) / 2 + row.dir * row.speed * 0.38;
+    tries++;
+    const before = g.blocks;
+    run(g, 1, () => { p.input = inp({ y: 1, downP: true }); });
+    run(g, 30, () => { p.input = inp(); });
+    if (!p.dead && p.row === 0) landed++;
+    run(g, 1, () => { p.input = inp({ y: -1, upP: true }); });
+    run(g, 30, () => { p.input = inp(); });
+    void before;
+  }
+  return `${landed}/${tries} landings, igloo ${g.blocks}`;
+});
+
+// Night Drive: holding gas passes cars
+await check('drive-pass', () => {
+  window.__w2600.start('night-drive', ['k1']);
+  const g = window.__w2600.game;
+  run(g, 60 * 30, (i) => { g.players[0].input = inp({ a: true, x: Math.sin(i / 40) }); });
+  return { passed: g.passed, speed: Math.round(g.speed) };
+});
+
+// Rink Rally: something gets scored in two minutes of simple chasing
+await check('rink-goals', () => {
+  window.__w2600.start('rink-rally', ['k1']);
+  const g = window.__w2600.game;
+  run(g, 60 * 120, () => {
+    const p = g.players[0], pk = g.puck;
+    const a = Math.atan2(190 - pk.y, 620 - pk.x);
+    let tx = pk.x - Math.cos(a) * 18, ty = pk.y - Math.sin(a) * 18;
+    if (p.x > pk.x - 6) { tx = pk.x - 40; ty = pk.y + (p.y < pk.y ? -30 : 30); }
+    p.input = inp({ x: Math.max(-1, Math.min(1, (tx - p.x) / 8)), y: Math.max(-1, Math.min(1, (ty - p.y) / 8)) });
+  });
+  return { us: g.us, them: g.them, level: g.level };
+});
+
+console.log(JSON.stringify(results, null, 1));
+console.log(errors.length ? 'page errors: ' + errors.join(' | ') : 'no page errors');
+await browser.close();

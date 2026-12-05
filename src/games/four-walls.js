@@ -1,0 +1,202 @@
+// Four Walls — paddles on every side, a brick fortress in the middle. GPL-3.0-or-later.
+import { Game } from '../game.js';
+import { clamp } from '../util.js';
+
+const L = 0, R = 640, T = 22, B = 360;
+const PL = 70; // paddle length
+// side: 0 bottom, 1 top, 2 left, 3 right
+const SIDES_BY_COUNT = [[0], [0, 1], [0, 1, 2], [0, 1, 2, 3]];
+
+class FourWalls extends Game {
+  constructor(s) {
+    super(s);
+    this.balls = [];
+    this.players.forEach((p, i) => { p.side = SIDES_BY_COUNT[this.n - 1][i]; p.pos = p.side < 2 ? 320 : 190; });
+    this.newLevel(1);
+  }
+  spawn(p) {
+    p.pos = p.side < 2 ? 320 : 190;
+    this.serve(p);
+  }
+  newLevel(w) {
+    this.level = w;
+    this.bricks = [];
+    const cx = 320, cy = 191;
+    const rings = Math.min(6, 3 + Math.floor(w / 2));
+    const size = 16;
+    for (let ring = rings; ring >= 1; ring--) {
+      const half = ring * size + 6;
+      for (let x = -half; x < half; x += size) for (let y = -half; y < half; y += size) {
+        const onEdge = Math.abs(x) >= half - size || Math.abs(y) >= half - size;
+        if (!onEdge) continue;
+        if (this.bricks.some((b) => b.x === cx + x && b.y === cy + y)) continue;
+        const hp = w > 2 && ring === rings ? 2 : 1;
+        this.bricks.push({ x: cx + x, y: cy + y, w: size - 2, h: size - 2, hp, ring, power: this.r() < 0.06 });
+      }
+    }
+    this.core = { x: cx, y: cy, r: 7 };
+    this.balls = [];
+    for (const p of this.players) if (!p.out) this.serve(p);
+    this.say('FORTRESS ' + w, 1.5);
+  }
+  serve(p) {
+    this.balls = this.balls.filter((b) => b.held !== p);
+    this.balls.push({ x: 0, y: 0, vx: 0, vy: 0, held: p, owner: p });
+  }
+  speed() { return (210 + this.level * 15) * this.diff.speed; }
+  paddleRect(p) {
+    const len = PL * (this.diff.assist ? 1.3 : 1);
+    if (p.side === 0) return { x: p.pos - len / 2, y: B - 14, w: len, h: 6 };
+    if (p.side === 1) return { x: p.pos - len / 2, y: T + 8, w: len, h: 6 };
+    if (p.side === 2) return { x: L + 8, y: p.pos - len / 2, w: 6, h: len };
+    return { x: R - 14, y: p.pos - len / 2, w: 6, h: len };
+  }
+  update(dt) {
+    if (this.over) return;
+    for (const p of this.players) {
+      if (p.out) continue;
+      const len = PL * (this.diff.assist ? 1.3 : 1);
+      if (p.side < 2) p.pos = clamp(p.pos + p.input.x * 380 * dt, L + len / 2, R - len / 2);
+      else p.pos = clamp(p.pos + p.input.y * 380 * dt, T + len / 2, B - len / 2);
+    }
+    const sideOwned = (s) => this.players.some((p) => p.side === s && !p.out);
+    for (const b of this.balls) {
+      if (b.held) {
+        const p = b.held, r = this.paddleRect(p);
+        if (p.side === 0) { b.x = p.pos; b.y = r.y - 6; }
+        if (p.side === 1) { b.x = p.pos; b.y = r.y + r.h + 6; }
+        if (p.side === 2) { b.x = r.x + r.w + 6; b.y = p.pos; }
+        if (p.side === 3) { b.x = r.x - 6; b.y = p.pos; }
+        if (p.input.ap || p.autoT > 3) {
+          const sp = this.speed();
+          const dirs = [[0.4, -1], [0.4, 1], [1, 0.4], [-1, 0.4]][p.side];
+          const m = Math.hypot(dirs[0], dirs[1]);
+          b.vx = (dirs[0] / m) * sp * (this.r() < 0.5 && p.side < 2 ? -1 : 1);
+          b.vy = (dirs[1] / m) * sp * (this.r() < 0.5 && p.side >= 2 ? -1 : 1);
+          b.held = null; p.autoT = 0;
+          this.sfx('bounce');
+        }
+        p.autoT = (p.autoT || 0) + dt;
+        continue;
+      }
+      const steps = 3;
+      for (let k = 0; k < steps; k++) this.moveBall(b, dt / steps, sideOwned);
+    }
+    // lost balls
+    for (const b of this.balls) {
+      if (b.held || b.lost) continue;
+      if (b.y > B + 8 || b.y < T - 8 || b.x < L - 8 || b.x > R + 8) {
+        b.lost = true;
+        const side = b.y > B ? 0 : b.y < T ? 1 : b.x < L ? 2 : 3;
+        const p = this.players.find((q) => q.side === side) || b.owner;
+        this.lives--;
+        this.sfx('die');
+        this.shake = 0.3;
+        if (this.lives < 0) { this.lives = 0; this.end(false); return; }
+        if (!this.balls.some((o) => o.held === p)) this.serve(p);
+      }
+    }
+    this.balls = this.balls.filter((b) => !b.lost);
+    if (!this.balls.length) for (const p of this.players) if (!p.out) this.serve(p);
+    if (!this.bricks.length && this.core.dead) {
+      this.add(1000 * this.level);
+      this.sfx('win');
+      this.newLevel(this.level + 1);
+    }
+  }
+  moveBall(b, dt, owned) {
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    // walls without a player bounce the ball
+    if (b.y > B - 4 && !owned(0)) { b.y = B - 4; b.vy = -Math.abs(b.vy); this.sfx('bounce', 0.8); }
+    if (b.y < T + 4 && !owned(1)) { b.y = T + 4; b.vy = Math.abs(b.vy); this.sfx('bounce', 0.8); }
+    if (b.x < L + 4 && !owned(2)) { b.x = L + 4; b.vx = Math.abs(b.vx); this.sfx('bounce', 0.8); }
+    if (b.x > R - 4 && !owned(3)) { b.x = R - 4; b.vx = -Math.abs(b.vx); this.sfx('bounce', 0.8); }
+    for (const p of this.players) {
+      if (p.out) continue;
+      const r = this.paddleRect(p);
+      if (b.x > r.x - 4 && b.x < r.x + r.w + 4 && b.y > r.y - 4 && b.y < r.y + r.h + 4) {
+        const sp = Math.min(this.speed() * 1.6, Math.hypot(b.vx, b.vy) * 1.02);
+        let off, ang;
+        if (p.side < 2) {
+          off = clamp((b.x - p.pos) / (r.w / 2), -1, 1);
+          ang = off * 1.05;
+          b.vx = Math.sin(ang) * sp;
+          b.vy = Math.cos(ang) * sp * (p.side === 0 ? -1 : 1);
+          b.y = p.side === 0 ? r.y - 5 : r.y + r.h + 5;
+        } else {
+          off = clamp((b.y - p.pos) / (r.h / 2), -1, 1);
+          ang = off * 1.05;
+          b.vy = Math.sin(ang) * sp;
+          b.vx = Math.cos(ang) * sp * (p.side === 2 ? 1 : -1);
+          b.x = p.side === 2 ? r.x + r.w + 5 : r.x - 5;
+        }
+        b.owner = p;
+        this.sfx('bounce', 1.2);
+      }
+    }
+    for (const k of this.bricks) {
+      if (k.dead) continue;
+      if (b.x > k.x - 3 && b.x < k.x + k.w + 3 && b.y > k.y - 3 && b.y < k.y + k.h + 3) {
+        const ox = Math.min(Math.abs(b.x - (k.x - 3)), Math.abs(b.x - (k.x + k.w + 3)));
+        const oy = Math.min(Math.abs(b.y - (k.y - 3)), Math.abs(b.y - (k.y + k.h + 3)));
+        if (ox < oy) b.vx *= -1; else b.vy *= -1;
+        b.x += b.vx * dt * 1.5; b.y += b.vy * dt * 1.5;
+        if (--k.hp <= 0) {
+          k.dead = true;
+          this.add(10 * k.ring * this.level);
+          this.burst(k.x + 7, k.y + 7, b.owner.color, 6, 70);
+          if (k.power) { this.balls.push({ x: b.x, y: b.y, vx: -b.vy, vy: b.vx, owner: b.owner }); this.say('MULTI-BALL', 1); this.sfx('power'); }
+          this.sfx('hit', 1 + k.ring * 0.1);
+        } else this.sfx('bounce', 0.5);
+        break;
+      }
+    }
+    this.bricks = this.bricks.filter((k) => !k.dead);
+    if (!this.core.dead && Math.hypot(b.x - this.core.x, b.y - this.core.y) < this.core.r + 3 && this.bricks.length < 1) {
+      this.core.dead = true;
+      this.add(2000);
+      this.burst(this.core.x, this.core.y, this.pal.yellow, 40, 200);
+      this.sfx('boom');
+    } else if (!this.core.dead && Math.hypot(b.x - this.core.x, b.y - this.core.y) < this.core.r + 3) {
+      b.vx *= -1; b.vy *= -1;
+    }
+  }
+  draw(g) {
+    const P = this.pal;
+    const owned = (s) => this.players.some((p) => p.side === s && !p.out);
+    if (!owned(0)) g.rect(L, B - 3, R, 3, P.line);
+    if (!owned(1)) g.rect(L, T, R, 3, P.line);
+    if (!owned(2)) g.rect(L, T, 3, B - T, P.line);
+    if (!owned(3)) g.rect(R - 3, T, 3, B - T, P.line);
+    const rc = [P.purple, P.blue, P.cyan, P.green, P.yellow, P.orange];
+    for (const k of this.bricks) {
+      g.rect(k.x, k.y, k.w, k.h, k.hp > 1 ? P.fg : rc[k.ring % rc.length]);
+      if (k.power) g.rect(k.x + 4, k.y + 4, k.w - 8, k.h - 8, P.bg);
+    }
+    if (!this.core.dead) {
+      g.glow(P.yellow, 14);
+      const s = 7 + Math.sin(this.t * 5) * 1.5;
+      g.poly([this.core.x, this.core.y - s, this.core.x + s, this.core.y, this.core.x, this.core.y + s, this.core.x - s, this.core.y], P.yellow);
+      g.noGlow();
+    }
+    for (const p of this.players) {
+      if (p.out) continue;
+      const r = this.paddleRect(p);
+      g.glow(p.color, 10);
+      g.rect(r.x, r.y, r.w, r.h, p.color);
+    }
+    for (const b of this.balls) { g.glow(b.owner.color, 10); g.circle(b.x, b.y, 4, P.fg); }
+    g.noGlow();
+    if (this.balls.some((b) => b.held)) g.text('A: serve', 320, 300, { size: 9, color: P.dim, align: 'center' });
+  }
+}
+
+export default {
+  id: 'four-walls',
+  title: 'Four Walls',
+  genre: 'Paddle and bricks',
+  blurb: 'A brick fortress sits in the middle of the arena with a gem at its heart. Each player guards one wall with a paddle. Break every brick, then hit the gem.',
+  controls: 'Left/right (or up/down on side walls): move paddle.  A: serve.  Where you hit the ball on the paddle sets its angle.',
+  icon: ['........', '.XXXXXX.', '.X....X.', '.X.yy.X.', '.X....X.', '.XXXXXX.', '....o...', '..oooo..'],
+  Game: FourWalls,
+};

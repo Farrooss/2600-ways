@@ -1,0 +1,135 @@
+// Crossing Rush — hop through traffic and across a river to fill the five docks. GPL-3.0-or-later.
+import { Game } from '../game.js';
+import { clamp, wrap } from '../util.js';
+
+const TS = 24, Y0 = 36;
+const rowY = (r) => Y0 + r * TS; // top of row r (0 = docks, 12 = start)
+const DOCKS = [64, 192, 320, 448, 576];
+
+class CrossingRush extends Game {
+  constructor(s) {
+    super(s);
+    this.newLevel(1);
+  }
+  newLevel(w) {
+    this.level = w;
+    this.docks = DOCKS.map((x) => ({ x, full: null }));
+    const sp = (1 + (w - 1) * 0.12) * this.diff.speed;
+    const mk = (row, kind, len, gap, speed, n) => {
+      const L = 640 + 200;
+      const items = [];
+      for (let i = 0; i < n; i++) items.push({ x: (i * L) / n + this.r.range(0, gap), len });
+      return { row, kind, speed: speed * sp, items, loop: L };
+    };
+    this.lanes = [
+      mk(1, 'log', 3, 40, 42, 3), mk(2, 'raft', 2, 60, -58, 4), mk(3, 'log', 5, 60, 68, 2),
+      mk(4, 'log', 2, 40, -48, 4), mk(5, 'raft', 3, 60, 52, 3),
+      mk(7, 'truck', 2, 80, -40, 2), mk(8, 'car', 1, 80, 70, 3), mk(9, 'car', 1, 60, -55, 3),
+      mk(10, 'fast', 1, 120, 120, 2), mk(11, 'car', 1, 60, 45, 3),
+    ];
+    // more traffic with more players and higher difficulty
+    for (const l of this.lanes) if (l.row >= 7 && this.diff.density * this.crowd > 1.3) l.items.push({ x: this.r.range(0, l.loop), len: l.items[0].len });
+    for (const p of this.players) if (!p.out) { p.dead = false; this.spawn(p); }
+    this.say('LEVEL ' + w, 1.2);
+  }
+  spawn(p) {
+    p.x = this.spread(p.i, 200, 440); p.row = 12; p.hop = 0; p.clock = this.diff.assist ? 45 : 30; p.best = 12;
+  }
+  laneFor(row) { return this.lanes.find((l) => l.row === row); }
+  spans(l) {
+    return l.items.map((it) => { const x = wrap(it.x, l.loop) - 100; return [x, x + it.len * TS * (l.kind === 'truck' ? 1.5 : 1)]; });
+  }
+  sinking(l, it) { return l.kind === 'raft' && this.level > 1 && Math.sin(this.t * 1.3 + it.x * 0.01) > 0.6; }
+  update(dt) {
+    if (this.over) return;
+    for (const l of this.lanes) for (const it of l.items) it.x += l.speed * dt;
+    for (const p of this.players) {
+      if (p.dead) continue;
+      p.clock -= dt;
+      if (p.clock <= 0) { this.kill(p); continue; }
+      const i = p.input;
+      if (p.hop > 0) p.hop -= dt;
+      else {
+        let moved = false;
+        if (i.upP && p.row > 0) { p.row--; moved = true; if (p.row < p.best) { p.best = p.row; this.add(10); } }
+        else if (i.downP && p.row < 12) { p.row++; moved = true; }
+        else if (i.leftP) { p.x -= TS; moved = true; }
+        else if (i.rightP) { p.x += TS; moved = true; }
+        if (moved) { p.hop = 0.12; this.sfx('hop'); }
+      }
+      const lane = this.laneFor(p.row);
+      if (p.row === 0) {
+        const d = this.docks.find((k) => Math.abs(k.x - p.x) < 16);
+        if (!d || d.full) { this.kill(p); continue; }
+        d.full = p.color;
+        this.add(200 + Math.ceil(p.clock) * 10);
+        this.sfx('coin');
+        if (this.docks.every((k) => k.full)) { this.add(1000 * this.level); this.sfx('win'); this.newLevel(this.level + 1); return; }
+        this.spawn(p);
+        continue;
+      }
+      if (lane && lane.row <= 5) {
+        // river: must stand on something
+        let on = null;
+        lane.items.forEach((it, k) => {
+          const [a, b] = this.spans(lane)[k];
+          if (p.x > a + 4 && p.x < b - 4 && !this.sinking(lane, it)) on = it;
+        });
+        if (!on && p.hop <= 0) { this.sfx('splash'); this.kill(p); continue; }
+        if (on) p.x += lane.speed * dt;
+        if (p.x < 4 || p.x > 636) { this.kill(p); continue; }
+      } else if (lane) {
+        for (const [a, b] of this.spans(lane)) if (p.x > a - 6 && p.x < b + 6) { this.kill(p); break; }
+      }
+      p.x = clamp(p.x, 6, 634);
+    }
+    this.extra = 'TIME ' + this.players.filter((p) => !p.dead).map((p) => Math.ceil(p.clock)).join('/');
+  }
+  draw(g) {
+    const P = this.pal;
+    g.rect(0, rowY(0), 640, TS, P.green);
+    for (const d of this.docks) {
+      g.rect(d.x - 16, rowY(0) + 2, 32, TS - 2, P.bg);
+      if (d.full) { g.glow(d.full, 8); g.rect(d.x - 7, rowY(0) + 7, 14, 12, d.full); g.noGlow(); }
+    }
+    g.rect(0, rowY(1), 640, TS * 5, P.blue);
+    g.rect(0, rowY(6), 640, TS, P.purple);
+    g.rect(0, rowY(7), 640, TS * 5, P.bg2);
+    for (let r = 8; r < 12; r++) for (let x = 0; x < 640; x += 40) g.rect(x, rowY(r) - 1, 20, 2, P.dim);
+    g.rect(0, rowY(12), 640, TS, P.purple);
+    for (const l of this.lanes) {
+      const y = rowY(l.row);
+      this.spans(l).forEach(([a, b], k) => {
+        const it = l.items[k];
+        if (l.kind === 'log') { g.rect(a, y + 3, b - a, TS - 6, P.orange); g.rect(a + 4, y + 9, b - a - 8, 2, P.bg2); }
+        else if (l.kind === 'raft') {
+          const sink = this.sinking(l, it);
+          for (let x = a; x < b - 2; x += TS) g.rect(x + 2, y + 4, TS - 4, TS - 8, sink ? P.blue : P.fg);
+          if (sink) for (let x = a; x < b - 2; x += TS) g.frame(x + 2, y + 4, TS - 4, TS - 8, P.cyan);
+        } else {
+          const col = l.kind === 'truck' ? P.yellow : l.kind === 'fast' ? P.red : P.cyan;
+          g.rect(a, y + 4, b - a, TS - 8, col);
+          const front = l.speed > 0 ? b - 6 : a + 2;
+          g.rect(front, y + 6, 4, TS - 12, P.fg);
+        }
+      });
+    }
+    for (const p of this.players) {
+      if (this.hidden(p)) continue;
+      const y = rowY(p.row) + TS / 2 - (p.hop > 0 ? 4 : 0);
+      g.glow(p.color, 8);
+      g.sprite(['X.XX.X', '.XXXX.', 'XXooXX', '.XXXX.', 'X....X'], p.x, y, 3, { X: p.color, o: P.fg });
+    }
+    g.noGlow();
+  }
+}
+
+export default {
+  id: 'crossing-rush',
+  title: 'Crossing Rush',
+  genre: 'Lane crosser',
+  blurb: 'Hop across five lanes of traffic, then over a river on drifting logs and rafts, and park in one of the five docks. Fill all the docks as a team to move on. Some rafts sink for a moment.',
+  controls: 'Stick/arrows: one hop per press.  Each player has their own countdown clock.',
+  icon: ['oo.oo.oo', '........', 'bbbXXXbb', 'bXXXbbbb', '........', 'rr...cc.', '...yyy..', '...o....'],
+  Game: CrossingRush,
+};
