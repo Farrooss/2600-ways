@@ -2,8 +2,9 @@
 // Usage: node scripts/build.mjs
 import { build } from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url)).replace(/\\/g, '/');
 const dist = root + 'dist/';
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
