@@ -2,6 +2,7 @@
 import { Game } from '../game.js';
 import { Bot } from '../bots.js';
 import { clamp } from '../util.js';
+import { mix } from '../gfx.js';
 
 const X0 = 20, X1 = 620, Y0 = 40, Y1 = 340, WT = 6;
 const DIR8 = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
@@ -11,6 +12,15 @@ class VoltMaze extends Game {
     super(s);
     this.levelLabel = 'ROOM';
     this.from = 'w';
+    // Enemy and wall colours: purple/pink families, which differ from all four player colours in
+    // every theme (yellow, orange, cyan, blue or red would match a player in some theme).
+    const P = this.pal;
+    this.C = {
+      wall: mix(P.purple, P.bg, 0.55), core: P.purple, hot: mix(P.purple, P.fg, 0.55), spark: mix(P.pink, P.fg, 0.5),
+      bot: mix(P.pink, P.fg, 0.3), botDark: mix(P.pink, P.bg, 0.45), eye: P.pink,
+      grin: P.pink, grinRim: mix(P.pink, P.bg, 0.4), floor: mix(P.bg, P.bg2, 0.6), shot: P.pink,
+    };
+    this.booms = [];
     this.newRoom(1);
   }
   newRoom(w) {
@@ -53,6 +63,7 @@ class VoltMaze extends Game {
     }
     this.startCount = n;
     this.shots = []; this.rshots = [];
+    this.booms = [];
     this.grinner = null;
     this.grinT = Math.max(6, 16 - w) / this.diff.speed;
   }
@@ -108,7 +119,7 @@ class VoltMaze extends Game {
       }
       const sp = (18 + this.level * 2) * this.diff.speed;
       r.x += r.vx * sp * dt; r.y += r.vy * sp * dt;
-      if (this.hitWall(r.x, r.y, 8)) { r.dead = true; this.add(50); this.burst(r.x, r.y, this.pal.yellow, 10); this.sfx('smallboom'); continue; }
+      if (this.hitWall(r.x, r.y, 8)) { r.dead = true; this.boom(r.x, r.y); this.add(50); this.burst(r.x, r.y, this.C.bot, 10); this.sfx('smallboom'); continue; }
       r.cool -= dt;
       const maxR = 1 + Math.floor(this.level / 2) * this.diff.density;
       if (tgt && r.cool <= 0 && this.rshots.length < maxR) {
@@ -124,18 +135,18 @@ class VoltMaze extends Game {
           this.sfx('shoot', 0.6);
         } else r.cool = 0.3;
       }
-      for (const p of alive) if (Math.hypot(p.x - r.x, p.y - r.y) < 12) { this.zap(p); r.dead = true; }
+      for (const p of alive) if (Math.hypot(p.x - r.x, p.y - r.y) < 12) { this.zap(p); r.dead = true; this.boom(r.x, r.y); }
     }
     // robots bumping into each other blow up
     for (let a = 0; a < this.robots.length; a++) for (let b = a + 1; b < this.robots.length; b++) {
       const A = this.robots[a], B = this.robots[b];
-      if (!A.dead && !B.dead && Math.hypot(A.x - B.x, A.y - B.y) < 12) { A.dead = B.dead = true; this.add(100); this.sfx('smallboom'); }
+      if (!A.dead && !B.dead && Math.hypot(A.x - B.x, A.y - B.y) < 12) { A.dead = B.dead = true; this.boom((A.x + B.x) / 2, (A.y + B.y) / 2, 1.5); this.add(100); this.sfx('smallboom'); }
     }
     for (const s of this.shots) {
       s.x += s.vx * dt; s.y += s.vy * dt;
       if (this.hitWall(s.x, s.y, 1) || s.x < 0 || s.x > 640 || s.y < 22 || s.y > 360) s.dead = true;
-      for (const r of this.robots) if (!s.dead && !r.dead && Math.hypot(s.x - r.x, s.y - r.y) < 10) { s.dead = r.dead = true; this.add(50); this.burst(r.x, r.y, this.pal.yellow, 10); this.sfx('hit'); }
-      for (const rs of this.rshots) if (!s.dead && Math.hypot(s.x - rs.x, s.y - rs.y) < 6) { s.dead = rs.dead = true; }
+      for (const r of this.robots) if (!s.dead && !r.dead && Math.hypot(s.x - r.x, s.y - r.y) < 10) { s.dead = r.dead = true; this.boom(r.x, r.y); this.add(50); this.burst(r.x, r.y, this.C.bot, 10); this.sfx('hit'); }
+      for (const rs of this.rshots) if (!s.dead && Math.hypot(s.x - rs.x, s.y - rs.y) < 6) { s.dead = rs.dead = true; this.boom(s.x, s.y, 0.5); }
       if (!s.dead && this.grinner && Math.hypot(s.x - this.grinner.x, s.y - this.grinner.y) < 12) { s.dead = true; this.grinner.stun = 0.5; this.sfx('bounce'); }
     }
     for (const s of this.rshots) {
@@ -143,6 +154,8 @@ class VoltMaze extends Game {
       if (this.hitWall(s.x, s.y, 1) || s.x < 0 || s.x > 640 || s.y < 22 || s.y > 360) s.dead = true;
       for (const p of alive) if (!s.dead && Math.hypot(s.x - p.x, s.y - p.y) < 7) { s.dead = true; this.zap(p); }
     }
+    for (const b of this.booms) b.t += dt;
+    if (this.booms.length && this.booms[0].t > 0.35) this.booms = this.booms.filter((b) => b.t < 0.35);
     this.shots = this.shots.filter((s) => !s.dead);
     this.rshots = this.rshots.filter((s) => !s.dead);
     this.robots = this.robots.filter((r) => !r.dead);
@@ -169,6 +182,8 @@ class VoltMaze extends Game {
     }
     this.extra = 'ROBOTS ' + this.robots.length;
   }
+  // a short ring of light where something blew up (looks only; no randomness, so play is unchanged)
+  boom(x, y, size = 1) { this.booms.push({ x, y, size, t: 0 }); }
   zap(p) {
     if (this.kill(p)) { this.sfx('laser', 0.3); }
     else if (p.inv > 0) { // nudge back out of the wall while protected

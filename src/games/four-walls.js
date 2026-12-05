@@ -22,6 +22,11 @@ class FourWalls extends Game {
       this.levelLabel = '';
       this.extraBallT = 25;
     }
+    // Co-op with two or more players: a fortress starts with one ball. Another joins every GAP
+    // seconds, up to one per player; a lost ball takes the count back down by one (a breather).
+    this.ramp = !this.versus && this.n > 1;
+    this.gap = 15 / this.diff.density;
+    this.server = 0;
     this.newLevel(1);
   }
   vsLabel(p) { return 'P' + (p.i + 1) + (p.out ? ' OUT' : ' SHIELDS ' + p.lives); }
@@ -51,12 +56,23 @@ class FourWalls extends Game {
     }
     this.core = { x: cx, y: cy, r: 7 };
     this.balls = [];
-    for (const p of this.players) if (!p.out) this.serve(p);
+    if (this.ramp) { this.ballT = 0; this.serveNext(); }
+    else for (const p of this.players) if (!p.out) this.serve(p);
     this.say('FORTRESS ' + w, 1.5);
   }
   serve(p) {
     this.balls = this.balls.filter((b) => b.held !== p);
     this.balls.push({ x: 0, y: 0, vx: 0, vy: 0, held: p, owner: p });
+  }
+  // co-op ramp: how many balls may be in play now, and serve the next one in turn
+  allowance() { return Math.min(this.n, 1 + Math.floor(this.ballT / this.gap)); }
+  serveNext(p) {
+    if (!p || this.balls.some((o) => o.held === p)) {
+      const free = this.players.filter((q) => !this.balls.some((o) => o.held === q));
+      if (!free.length) return;
+      p = free[this.server++ % free.length];
+    }
+    this.serve(p);
   }
   speed() { return (210 + this.level * 15) * this.diff.speed; }
   paddleRect(p) {
@@ -83,6 +99,10 @@ class FourWalls extends Game {
         this.balls.push({ x: 320, y: 191 - 90, vx: Math.cos(a) * sp, vy: Math.abs(Math.sin(a)) * sp * this.r.sign(), owner: this.r.pick(this.living()) });
         this.say('EXTRA BALL', 1);
       }
+    }
+    if (this.ramp) {
+      this.ballT += dt;
+      if (this.balls.length < this.allowance()) { this.serveNext(); this.say('EXTRA BALL', 1); }
     }
     const sideOwned = (s) => this.players.some((p) => p.side === s && !p.out);
     for (const b of this.balls) {
@@ -114,6 +134,7 @@ class FourWalls extends Game {
         b.lost = true;
         const side = b.y > B ? 0 : b.y < T ? 1 : b.x < L ? 2 : 3;
         const p = this.players.find((q) => q.side === side) || b.owner;
+        this.lastLost = p;
         this.sfx('die');
         this.shake = 0.3;
         if (this.versus) {
@@ -132,11 +153,13 @@ class FourWalls extends Game {
         }
         this.lives--;
         if (this.lives < 0) { this.lives = 0; this.end(false); return; }
+        if (this.ramp) { this.ballT = Math.max(0, this.ballT - this.gap); continue; }
         if (!this.balls.some((o) => o.held === p)) this.serve(p);
       }
     }
     this.balls = this.balls.filter((b) => !b.lost);
-    if (!this.balls.length) for (const p of this.players) if (!p.out) this.serve(p);
+    if (this.ramp) { if (!this.balls.length) this.serveNext(this.lastLost); }
+    else if (!this.balls.length) for (const p of this.players) if (!p.out) this.serve(p);
     if (!this.bricks.length && this.core.dead) {
       this.add(1000 * this.level);
       this.sfx('win');
