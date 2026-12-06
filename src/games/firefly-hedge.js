@@ -104,8 +104,8 @@ export const GARDENS = {
 const HEDGE = { A: 'green', B: 'orange', C: 'purple', D: 'blue', E: 'cyan' };
 // Spider colours: per spider a list of choices; the first one that can't be taken for a player in
 // this theme (FOE_GAP from blue, red, green and yellow) and stays apart from the spiders before it
-// wins. Themes repeat colours (Rose Pine's cyan is its green, Nord's purple is its pink), so one
-// fixed set can't work everywhere.
+// wins (well clear of them if a choice allows). Themes repeat colours (Rose Pine's cyan is its
+// green, Nord's purple is its pink), so one fixed set can't work everywhere.
 const SPIDERS = [
   (P) => [P.purple, P.pink, mix(P.purple, P.bg, 0.4), mix(P.pink, P.bg, 0.4)],
   (P) => [mix(P.orange, P.purple, 0.5), mix(P.orange, P.pink, 0.5), mix(P.red, P.purple, 0.5), mix(P.purple, P.yellow, 0.4), mix(P.cyan, P.red, 0.6)],
@@ -115,8 +115,8 @@ const SPIDERS = [
 function spiderColors(P) {
   const out = [];
   for (const f of SPIDERS) {
-    const c = f(P), ok = (x, d) => playerGap(P, x) >= FOE_GAP && out.every((o) => colorDist(o, x) >= d);
-    out.push(c.find((x) => ok(x, 18)) || c.find((x) => ok(x, 10)) || c.reduce((a, b) => (playerGap(P, b) > playerGap(P, a) ? b : a)));
+    const c = f(P), ok = (x, d, gp = FOE_GAP) => playerGap(P, x) >= gp && out.every((o) => colorDist(o, x) >= d);
+    out.push(c.find((x) => ok(x, 18, 40)) || c.find((x) => ok(x, 18)) || c.find((x) => ok(x, 10)) || c.reduce((a, b) => (playerGap(P, b) > playerGap(P, a) ? b : a)));
   }
   return out;
 }
@@ -370,7 +370,7 @@ export class HedgeGame extends Game {
       }
       if (this.beetle && !this.beetle.gone && this.gap(p, this.beetle) < 0.7) {
         this.add(this.bonus(), p); this.sfx('coin'); this.say('BEETLE +' + this.bonus(), 1);
-        this.burst(this.beetle.x, this.beetle.y, this.pal.orange, 14); this.beetle = null; this.beetleT = 18 + this.r() * 10;
+        this.burst(this.beetle.x, this.beetle.y, this.tint('beetle'), 14); this.beetle = null; this.beetleT = 18 + this.r() * 10;
       }
     }
     if (this.berry) { this.berry.t -= dt; this.sync(this.berry); if (this.berry.t <= 0) this.berry = null; }
@@ -603,7 +603,7 @@ export class HedgeGame extends Game {
     const P = this.pal, step = Math.floor(this.t * 12) % 2;
     g.save(); g.translate(b.x, b.y); g.rotate({ r: 0, d: Math.PI / 2, l: Math.PI, u: -Math.PI / 2 }[b.dir] || 0);
     for (let k = -1; k <= 1; k++) { const o = (k + step) % 2 ? 2 : -1; g.line(k * 4, -5, k * 4 + o, -9, P.dim, 1.5); g.line(k * 4, 5, k * 4 - o, 9, P.dim, 1.5); }
-    g.circle(0, 0, 6.5, P.orange); g.line(-6, 0, 5, 0, P.bg2, 1); g.circle(6, 0, 3, P.dim);
+    g.circle(0, 0, 6.5, this.tint('beetle')); g.line(-6, 0, 5, 0, P.bg2, 1); g.circle(6, 0, 3, P.dim);
     g.restore();
     this.drawBerry(g, b.x, b.y - 10);
   }
@@ -612,12 +612,12 @@ export class HedgeGame extends Game {
     if (s.state === 'nest') { const bob = Math.sin(s.bob * 3) * 2; return this.spiderBody(g, s.x, s.y + bob, this.spiderColor(s.kind), false, s); }
     if (s.state === 'home') {
       // curled up into a ball, rolling home
-      g.circle(s.x, s.y, 4.5, P.dim);
+      g.circle(s.x, s.y, 4.5, this.tint('scared'));
       g.ring(s.x, s.y, 4.5, P.fg, 1);
       return;
     }
     const scared = s.state === 'scared';
-    const col = scared ? (this.scareT < 2 && Math.floor(this.t * 8) % 2 ? P.fg : P.dim) : this.spiderColor(s.kind);
+    const col = scared ? (this.scareT < 2 && Math.floor(this.t * 8) % 2 ? P.fg : this.tint('scared')) : this.spiderColor(s.kind);
     this.spiderBody(g, s.x, s.y, col, scared, s);
   }
   spiderBody(g, x, y, col, scared, s) {
@@ -643,12 +643,20 @@ export class HedgeGame extends Game {
     if (scared) { g.rect(x - 3, y - 6, 2, 2, P.bg); g.rect(x + 1, y - 6, 2, 2, P.bg); for (let k = -3; k < 3; k += 2) g.rect(x + k, y + 2 + (k & 2 ? 1 : 0), 2, 1, P.bg); }
     else { g.rect(x - 3, y - 6, 2, 2, P.fg); g.rect(x + 1, y - 6, 2, 2, P.fg); g.rect(x - 1, y - 2, 2, 1, P.bg); }
   }
-  // cached tints: a light core for a player colour, a dark back mark for a spider colour
+  // Cached colours: a light core for a player colour, a dark back mark for a spider colour, and the
+  // scared spiders and the beetle, kept clear of the player colours (Nord's dim is close to its blue,
+  // Rose Pine's orange is its yellow).
   tint(c, dark) {
-    if (this._tintPal !== this.pal) { this._tintPal = this.pal; this._tints = new Map(); }
+    const P = this.pal;
+    if (this._tintPal !== P) { this._tintPal = P; this._tints = new Map(); }
     const key = dark ? c + 'd' : c;
     let v = this._tints.get(key);
-    if (!v) { v = dark ? mix(c, this.pal.bg, 0.55) : mix(c, this.pal.fg, 0.6); this._tints.set(key, v); }
+    if (!v) {
+      if (c === 'scared') v = mix(P.dim, P.bg, 0.45);
+      else if (c === 'beetle') v = [P.orange, mix(P.orange, P.bg2, 0.35), mix(P.orange, P.bg2, 0.5)].find((x) => playerGap(P, x) >= FOE_GAP) || P.orange;
+      else v = dark ? mix(c, P.bg, 0.55) : mix(c, P.fg, 0.6);
+      this._tints.set(key, v);
+    }
     return v;
   }
   spiderColor(k) {
