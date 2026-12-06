@@ -372,10 +372,11 @@ class BrickRain extends Game {
         if (k) this.block(g, X + x * s, Y + (y - HIDDEN) * s, s, dead ? sh.out : sh[k], k === JUNK);
       }
       // rows melting: a bright bar that thins out
+      const glare = P.mode === 'light' ? P.bg : P.fg; // a bright bar: white on light themes too
       for (const f of w.flash) {
         const a = f.t / 0.3, hh = Math.max(1, s * a);
-        g.alpha(0.85 * a); g.rect(X, Y + (f.y - HIDDEN + 0.5) * s - hh / 2, ww, hh, P.fg);
-        g.alpha(a); g.rect(X - 4, Y + (f.y - HIDDEN + 0.5) * s - 1, ww + 8, 2, P.fg); g.alpha(1);
+        g.alpha(0.85 * a); g.rect(X, Y + (f.y - HIDDEN + 0.5) * s - hh / 2, ww, hh, glare);
+        g.alpha(a); g.rect(X - 4, Y + (f.y - HIDDEN + 0.5) * s - hh / 2 - 1, ww + 8, 1, P.mode === 'light' ? P.dim : glare); g.rect(X - 4, Y + (f.y - HIDDEN + 0.5) * s + hh / 2, ww + 8, 1, P.mode === 'light' ? P.dim : glare); g.alpha(1);
       }
       // junk just rose: the stack shudders with a light wash over the new rows
       if (w.rise > 0) { g.alpha(w.rise); g.rect(X, Y + wh - 4 * s, ww, 4 * s, P.dim); g.alpha(1); }

@@ -2,16 +2,16 @@
 
 ### What's new
 
-**Much smaller downloads.** The desktop app is rebuilt on a lighter engine, so the downloads are about 97% smaller: the Windows installer is now about 2 MB instead of 116 MB, and the macOS download about 4 MB instead of 214 MB.
+**A new look for every game.** All 20 games have new art: new player figures, cars, enemies, backgrounds, platforms and roads, in the same clean style as before.
 
-**Fresh start after upgrading.** Because of the new engine, the desktop app starts with default settings and no best scores the first time you open this version.
+**Players never look like enemies.** In every game and every colour theme, enemies, enemy cars, robots and hazards now use colours and shapes that can't be mistaken for one of the four players. In Rose Pine the blue player is brighter.
 
-**More downloads.** New: a Windows .msi installer, and an arm64 .rpm for Linux on ARM. On Arch, Debian, Fedora and friends the packages now pull in the sound libraries they need.
+**Hive Breaker: a new spinning enemy.** The spinning enemy is now a saw disc, and the mine is a round sea mine.
 
-**Controllers step back with B.** B works like Esc: from the game list it goes back to *Who is playing?*, then clears the players, then asks whether to quit. On the title screen B asks straight away.
+**Maze Dash: an easy first maze.** In co-op, the first maze has no hunters and lots of open space, so everyone can learn the ropes. The exit is now an opening in the right-hand wall with arrows pointing out, so it's easy to spot.
 
-**Quit with a controller.** The **Quit ✕** button at the top of the game list can now be reached with the d-pad: go up from the settings row, or right past the last setting.
+**Floe Builder is more forgiving.** Landing on the very edge of a floe now counts. If you fall in, you can swim left or right for a second to reach a floe before you sink. The team starts with 3 more lives and gets an extra life every 1,000 points.
 
-**Four Walls: a fair start for the whole team.** With 2–4 players each fortress now starts with one ball, and another joins about every 15 seconds until there is one per player. Losing a ball gives the team a breather, and new balls wait a moment on the paddle before they go.
+**Fuel River: no more stacked planes.** With 3 or 4 players, planes no longer start on top of each other when the river splits around an island.
 
-**Brick Rain versus: send junk rows.** Clear 2, 3 or 4 rows at once to send 1, 2 or 4 grey junk rows to the player in the lead. They rise from the bottom of their well with one gap per row, and a meter beside each well shows what is on its way. Clear rows quickly to cancel junk heading for you.
+**Night Drive split screen tidied up.** Each player's day bar now sits under their name, and the sun is no longer cut off at the top of the view.

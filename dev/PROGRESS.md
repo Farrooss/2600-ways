@@ -4,9 +4,9 @@ Read this first when you pick the project up. Update it at the end of every work
 
 ## State (2026-12-06)
 
-- **Next version is 0.6.1** (owner, 2026-12-06): stay on 0.6.x patch numbers; never go to 0.7 without
-  the owner's permission. Unreleased on branch `ccr-c57cfcc7-xn6a7c`: the graphics pass, the colour check,
-  the Maze Dash warm-up maze and open exit, and the forgiving Floe Builder (see the next two sections).
+- **v0.6.1** (2026-12-06, owner's request): the graphics pass, the colour check, the Maze Dash warm-up maze
+  and open exit, and the forgiving Floe Builder (see the next two sections). Versions stay on 0.6.x patch
+  numbers: never go to 0.7 without the owner's permission.
 
 - **v0.6.0** (2026-12-06): first Tauri release, plus gamepad B steps back like Esc, the d-pad reaches
   Quit ✕ (last stop of the settings row, or up from it), Four Walls co-op starts with one ball and adds
@@ -32,7 +32,7 @@ Read this first when you pick the project up. Update it at the end of every work
   Crossing Rush (water is now darker); the pause screen's controls hint ran off the screen (now wrapped);
   long game descriptions overlapped the CONTROLS heading in the game list (now sized to fit).
 
-## Graphics pass and colour check (2026-12-06, unreleased, for 0.6.1)
+## Graphics pass and colour check (2026-12-06, v0.6.1)
 
 - Picked up the unfinished pass from commit `a8dc187`, re-applied it and finished all 20 games (10 agents,
   two games each, then a lead review of 9-theme contact sheets). Every game looks better while keeping the style.
@@ -47,12 +47,12 @@ Read this first when you pick the project up. Update it at the end of every work
 - **Hive Breaker:** the spinning enemy was a pinwheel with four hooked arms that could read as a hateful
   symbol. It is now a saw disc; the mine is a round sea mine. Never draw hooked four-arm crosses.
 - Docs media re-captured with tools/capture.mjs, howto.mjs and banner.mjs.
-- Small leftovers: Fuel River with 3–4 players on an island stretch spawns two planes in the same lane
-  (gameplay, `spawn()`); Night Drive split screen puts the day bar and sun slightly off; Brick Rain's
-  row-clear flash is dark on Latte. tests/bots.mjs sometimes fails Maze Dash (unseeded maze, bot scores 0);
-  it passed 5 of 6 runs.
+- Leftovers fixed the same day: Fuel River spreads players over both channels when the river splits;
+  Night Drive split screen draws each player's day bar in screen space under their label and lowers the
+  sun; Brick Rain's row-clear flash is a white bar with grey edges on Latte. The Maze Dash bot test no
+  longer flakes now that co-op maze 1 is easy (20 of 20 runs scored).
 
-## Maze Dash warm-up and Floe Builder made forgiving (owner's request, 2026-12-06, unreleased)
+## Maze Dash warm-up and Floe Builder made forgiving (owner's request, 2026-12-06, v0.6.1)
 
 - The owner calls Maze Dash by the real cartridge's name; it stays out of code and docs.
 - Maze Dash co-op maze 1: no hunters, braid 1 (no dead ends) and 45% of the inner walls knocked through.

@@ -232,6 +232,8 @@ class NightDrive extends Game {
       const left = Math.max(0, this.quota - R.passed);
       g.text(left ? 'CARS ' + left : 'QUOTA MET', v.x + v.w - 6, v.y + 4, { size: 10, color: left ? P.yellow : P.green, align: 'right', bold: true });
       g.text(Math.round(R.speed) + ' km/h', v.x + 30, v.y + 4, { size: 9, color: P.fg, bold: true });
+      const C = this.cols(P), bw = Math.min(80, v.w / 4);
+      g.rect(v.x + 5, v.y + 17, bw + 2, 5, C.dark); g.rect(v.x + 6, v.y + 18, bw * (this.dayT / DAY), 3, P.yellow);
     }
     this.drawSplitFrame(g, views, (p) => (p.out ? 'OUT: MISSED THE QUOTA' : ''),
       (p) => 'P' + (p.i + 1) + '  ' + p.score + (p.out ? '  OUT' : '  (' + p.passed + '/' + this.quota + ')'));
@@ -298,7 +300,7 @@ class NightDrive extends Game {
     const [s0, s1] = C.sky[ph];
     for (let i = 0; i < 6; i++) g.rect(-320, 22 + i * 16, 1280, i === 5 ? HOR - 22 - 80 : 16, mix(s0, s1, i / 5));
     const sx = 470 - R.curve * 60;
-    if (ph === 'day') { g.glow(C.sun, 14); g.circle(sx, 52 + f * 90, 13, C.sun); g.noGlow(); }
+    if (ph === 'day') { g.glow(C.sun, 14); g.circle(sx, (this.split ? 72 : 52) + f * (this.split ? 70 : 90), 13, C.sun); g.noGlow(); }
     else if (ph === 'dusk') { g.glow(C.duskSun, 16); g.circle(sx - 60, HOR - 6, 20, C.duskSun); g.noGlow(); }
     else if (night) {
       for (let i = 0; i < 34; i++) {
@@ -397,10 +399,8 @@ class NightDrive extends Game {
       // exhaust flicker at speed
       if (R.speed > 120 && Math.floor(this.t * 20 + p.i) % 2) { g.alpha(0.5); g.rect(x + sh - 20, y + 3, 4, 3, P.dim); g.rect(x + sh + 16, y + 3, 4, 3, P.dim); g.alpha(1); }
     }
-    // day progress, sun to moon
-    const by = this.split ? 66 : 30;
-    g.rect(9, by - 1, 122, 8, C.dark);
-    g.rect(10, by, 120 * f, 6, P.yellow);
+    // day progress, sun to moon (split screen draws one per view, in screen space: see draw())
+    if (!this.split) { g.rect(9, 29, 122, 8, C.dark); g.rect(10, 30, 120 * f, 6, P.yellow); }
   }
 }
 

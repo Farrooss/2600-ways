@@ -30,8 +30,12 @@ class FuelRiver extends Game {
   spawn(p) {
     const wy = this.scroll + (360 - PY);
     const row = this.rowAt(wy);
-    const lanes = row.il != null ? [(row.l + row.il) / 2, (row.ir + row.r) / 2] : [row.l + 20 + ((row.r - row.l - 40) * (p.i + 0.5)) / this.n];
-    p.x = lanes[p.i % lanes.length]; p.y = PY; p.wy = wy;
+    // spread the planes over the water; with an island, odd and even players take a channel each and
+    // share it side by side, so no two planes start in the same spot
+    let a = row.l, b = row.r, k = p.i, n = this.n;
+    if (row.il != null) { const left = p.i % 2 === 0; a = left ? row.l : row.ir; b = left ? row.il : row.r; k = p.i >> 1; n = left ? Math.ceil(this.n / 2) : Math.floor(this.n / 2); }
+    const m = Math.min(20, (b - a) / 4);
+    p.x = a + m + ((b - a - 2 * m) * (k + 0.5)) / n; p.y = PY; p.wy = wy;
     this.fuel = Math.max(this.fuel, 0.6);
   }
   genSection(first = false) {
