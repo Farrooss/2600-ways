@@ -2,7 +2,7 @@
 import { Game } from '../game.js';
 import { Bot } from '../bots.js';
 import { clamp } from '../util.js';
-import { mix } from '../gfx.js';
+import { mix, foe, playerGap, colorDist, FOE_GAP } from '../gfx.js';
 
 // Drone sprites, two march frames each (h = lit top, X = body, d = shaded legs, o = eyes).
 const SPR = [
@@ -178,15 +178,28 @@ class DescentWave extends Game {
     }
     return false;
   }
-  // Enemy colours: never a player's colour in any theme (pink, purple and mixes of them).
+  // Enemy colours: pink/purple shades that can't be mistaken for a player in this theme (Tokyo Night
+  // and Kanagawa purple is close to blue, so it's left out there). The three rows get the shades
+  // that differ most from each other; the mothership the one in between.
   droneCols() {
     const P = this.pal;
     if (this._colP !== P) {
       this._colP = P;
-      const t = [P.pink, P.purple, mix(P.purple, P.fg, 0.35), mix(P.purple, P.pink, 0.5)];
+      const all = [P.pink, P.purple, mix(P.pink, P.purple, 0.5), mix(P.pink, P.fg, 0.35), mix(P.purple, P.fg, 0.35), mix(P.pink, P.bg, 0.3), mix(P.purple, P.bg, 0.3)];
+      let pool = all.filter((c) => playerGap(P, c) >= FOE_GAP + 5); // keep well clear of the players where the theme allows
+      if (pool.length < 3) pool = all.filter((c) => playerGap(P, c) >= FOE_GAP);
+      const t = [pool[0] || foe(P, ['pink', 'purple'])];
+      while (t.length < 3) {
+        let best = t[0], bd = -1;
+        for (const c of pool) { const d = Math.min(...t.map((u) => colorDist(u, c))); if (d > bd) { bd = d; best = c; } }
+        t.push(best);
+      }
+      const mid = mix(t[0], t[1], 0.5);
+      t.push(playerGap(P, mid) >= FOE_GAP ? mid : t[2]);
       this._cols = t;
       this._maps = t.slice(0, 3).map((c) => ({ X: c, h: mix(c, P.fg, 0.4), d: mix(c, P.bg, 0.35), o: P.bg }));
-      this._bomb = mix(P.pink, P.fg, 0.4);
+      const bomb = mix(t[0], P.fg, 0.4);
+      this._bomb = playerGap(P, bomb) >= FOE_GAP ? bomb : t[0];
       this._stone = mix(P.line, P.fg, 0.3);
       this._stoneHi = mix(P.line, P.fg, 0.5);
       this._ship = {};
@@ -195,7 +208,7 @@ class DescentWave extends Game {
   }
   shipMap(p) {
     let m = this._ship[p.color];
-    if (!m) m = this._ship[p.color] = { X: p.color, h: mix(p.color, this.pal.fg, 0.45), c: this.pal.fg, d: mix(p.color, this.pal.bg, 0.4) };
+    if (!m) m = this._ship[p.color] = { X: p.color, h: mix(p.color, this.pal.fg, 0.55), c: this.pal.fg, d: mix(p.color, this.pal.bg, 0.4) };
     return m;
   }
   draw(g) {
@@ -222,8 +235,7 @@ class DescentWave extends Game {
       g.glow(c, 10);
       g.poly([x - 16, 40, x - 8, 34, x + 8, 34, x + 16, 40, x + 10, 45, x - 10, 45], c);
       g.noGlow();
-      g.ctx.fillStyle = this._maps[0].h;
-      g.ctx.beginPath(); g.ctx.arc(x, 34, 6, Math.PI, 0); g.ctx.fill();
+      g.poly([x - 6, 34, x - 5, 31, x - 2, 29, x + 2, 29, x + 5, 31, x + 6, 34], this._maps[0].h); // dome
       g.rect(x - 16, 40, 32, 1, this._maps[1].d);
       const k = Math.floor(t * 10) % 3;
       for (let i = 0; i < 3; i++) g.rect(x - 9 + i * 8, 41, 2, 2, i === k ? P.fg : P.bg);
