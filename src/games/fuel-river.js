@@ -1,7 +1,7 @@
 // Fuel River — fly up a winding river, shoot what moves, refuel at depots. GPL-3.0-or-later.
 import { Game } from '../game.js';
 import { Bot } from '../bots.js';
-import { mix } from '../gfx.js';
+import { mix, foe as foeCol } from '../gfx.js';
 import { clamp } from '../util.js';
 
 const RH = 8; // row height in px
@@ -154,14 +154,14 @@ class FuelRiver extends Game {
   }
   draw(g) {
     const P = this.pal, t = this.t, light = P.mode === 'light';
-    // Colours: players keep their own; enemies use pink/purple mixes, which differ from every
-    // player colour in every theme (checked by hex, not just by name).
+    // Colours: players keep their own; enemies use foe() (pink or purple, whichever can't be
+    // mistaken for a player in this theme).
     const land = mix(P.green, P.bg, light ? 0.55 : 0.5);
     const tree = mix(P.green, P.bg, light ? 0.2 : 0.72);
     const shore = mix(P.green, P.fg, light ? 0.15 : 0.3);
-    const water = mix(P.blue, P.bg, light ? 0.84 : 0.72); // dark water so every player colour (blue too) stands out
+    const water = mix(P.blue, P.bg, light ? 0.86 : 0.82); // deep water so every player colour (blue too) stands out
     const ripple = mix(water, P.fg, light ? 0.12 : 0.16);
-    const foe = mix(P.pink, P.purple, 0.5);
+    const foe = foeCol(P, ['pink', 'purple']);
     g.rect(0, 22, 640, 338, land);
     const first = Math.floor(this.scroll / RH);
     // banks first, then water and islands on top, so rows don't leave seams
@@ -229,7 +229,7 @@ class FuelRiver extends Game {
       } else if (e.type === 'heli') {
         const bob = Math.sin(t * 6 + e.wy) * 1;
         const yy = y + bob;
-        g.rect(x - d * 20, yy - 2, 14, 3, foe); // tail boom
+        g.rect(d > 0 ? x - 20 : x + 6, yy - 2, 14, 3, foe); // tail boom
         g.rect(x - d * 20 - 1, yy - 5, 3, 7, Math.floor(t * 24) % 2 ? P.fg : foe); // tail rotor
         g.circle(x, yy, 6, foe);
         g.rect(x - 6, yy - 1, 12, 5, foe);
@@ -238,14 +238,13 @@ class FuelRiver extends Game {
         const rw = 4 + Math.abs(Math.sin(t * 30)) * 10;
         g.rect(x - rw, yy - 8, rw * 2, 2, P.fg); g.rect(x - 1, yy - 8, 2, 3, foe);
       } else {
-        const j = P.pink;
-        if (Math.floor(t * 30) % 2) g.rect(x - d * 14 - (d > 0 ? 4 : 0), y - 1, 4, 2, P.fg); // afterburner
+        const j = foe;
+        if (Math.floor(t * 30) % 2) g.rect(x - d * 10 - (d > 0 ? 4 : 0), y - 1, 4, 2, P.fg); // afterburner
         g.poly([x + d * 14, y, x - d * 2, y - 2, x - d * 10, y - 8, x - d * 8, y - 2, x - d * 10, y, x - d * 8, y + 2, x - d * 10, y + 8, x - d * 2, y + 2], j);
         g.rect(x + d * 4 - 2, y - 1, 4, 2, P.bg);
       }
     }
     for (const s of this.shots) { const y = this.sy(s.wy); g.rect(s.x - 1, y - 6, 2, 8, s.owner.color); g.rect(s.x - 0.5, y - 7, 1, 3, P.fg); }
-    const edge = light ? P.fg : P.bg;
     for (const p of this.players) {
       if (this.hidden(p)) continue;
       const tilt = p.input.x, x = p.x, y = p.y;
@@ -258,7 +257,8 @@ class FuelRiver extends Game {
       g.glow(p.color, 8);
       g.poly(pts, p.color);
       g.noGlow();
-      g.poly(pts, edge, true, 1);
+      // light rim (dark in the light theme), so even a dark player colour reads on the water
+      g.poly(pts, light ? P.fg : mix(P.fg, p.color, 0.45), true, 1);
       g.rect(x - 1, y - 5, 2, 4, mix(p.color, P.fg, 0.6)); // cockpit
     }
     // fuel gauge
