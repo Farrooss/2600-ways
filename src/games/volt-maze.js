@@ -23,7 +23,7 @@ class VoltMaze extends Game {
     const light = P.mode === 'light';
     const bot = mix(P.purple, P.pink, 0.5);
     const ok = (c) => playerGap(P, c) >= 25 && colorDist(c, bot) >= 24;
-    const core = [mix(P.dim, P.orange, 0.3), mix(P.dim, P.orange, 0.5), P.fg, P.dim].find(ok) || P.dim;
+    const core = [mix(P.dim, P.orange, 0.3), mix(P.dim, P.orange, 0.5), mix(P.fg, P.orange, 0.3), P.fg].find(ok) || P.dim;
     const grin = foe(P, ['pink', 'purple']);
     this._c = {
       P,
@@ -229,12 +229,12 @@ class VoltMaze extends Game {
     // electrified walls: dark casing, a live core that hums, and sparks running along it
     const flick = Math.floor(t * 20) % 7 === 0;
     for (const w of this.walls) g.rect(w.x - 1, w.y - 1, w.w + 2, w.h + 2, C.wall);
-    g.glow(C.core, 8);
+    g.glow(C.core, 5);
     for (const w of this.walls) {
       if (w.w > w.h) g.rect(w.x, w.y + w.h / 2 - 1, w.w, 2, flick ? C.hot : C.core);
       else g.rect(w.x + w.w / 2 - 1, w.y, 2, w.h, flick ? C.hot : C.core);
     }
-    g.glow(C.spark, 6);
+    g.glow(C.spark, 4);
     for (let i = 0; i < this.walls.length; i++) {
       const w = this.walls[i], long = Math.max(w.w, w.h), hz = w.w > w.h;
       const s = ((t * 140 + i * 97) % (long + 40)) - 20;
@@ -315,13 +315,17 @@ class VoltMaze extends Game {
         g.rect(x - 4 - o, y - 5 - o, 8 + 2 * o, 9 + 2 * o, col);
         g.rect(x - 4 - o, y + 4, 3 + 2 * o, (walk > 0 ? 3 : 5) + o, col); g.rect(x + 1 - o, y + 4, 3 + 2 * o, (walk < 0 ? 3 : 5) + o, col);
       };
+      const gx = x + p.fx * 6, gy = y - 1 + p.fy * 4;
+      const gun = () => {
+        g.line(x + p.fx * 2, y - 1 + p.fy, gx + p.fx * 2, gy + p.fy * 2, C.rim, 4.5);
+        g.line(x + p.fx * 2, y - 1 + p.fy, gx + p.fx * 2, gy + p.fy * 2, lite, 2.5);
+      };
+      if (p.fy < 0) gun(); // aiming up: the blaster is behind the body
       body(C.rim, 1.5);
       g.glow(c, 8); body(c, 0); g.noGlow();
-      g.rect(x - 1.5 + p.fx * 1.5, y - 10 + Math.max(0, p.fy) * 2, 4, 2.5, C.rim); // visor
+      if (p.fy >= 0) g.rect(x - 1.5 + p.fx * 1.5, y - 10 + p.fy * 2, 4, 2.5, C.rim); // visor (none from behind)
       g.rect(x - 3, y - 2, 6, 1.5, lite); // belt of light
-      const gx = x + p.fx * 6, gy = y - 1 + p.fy * 4;
-      g.line(x + p.fx * 2, y - 1 + p.fy, gx + p.fx * 2, gy + p.fy * 2, C.rim, 4.5);
-      g.line(x + p.fx * 2, y - 1 + p.fy, gx + p.fx * 2, gy + p.fy * 2, lite, 2.5);
+      if (p.fy >= 0) gun();
       if (pi.a && p.cool > 0.17) { g.glow(c, 10); g.circle(gx + p.fx * 4, gy + p.fy * 4, 3, lite); g.noGlow(); }
     }
     g.noGlow();
