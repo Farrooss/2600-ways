@@ -14,7 +14,7 @@ const SOLO_EXTRA = { a: ['KeyZ'], b: ['KeyX'] };
 const down = new Set();
 // pad: the shell turns the on-screen stick and A/B zones on only while a game is being played;
 // in menus a touch is just a tap.
-const touch = { pad: false, active: false, used: false, sx: 0, sy: 0, x: 0, y: 0, a: false, b: false, pause: false, back: false, stickId: null, taps: [] };
+const touch = { pad: false, active: false, used: false, sx: 0, sy: 0, x: 0, y: 0, a: false, b: false, pause: false, back: false, stickId: null, taps: [], points: [] };
 
 function blank() {
   return {
@@ -57,6 +57,8 @@ export const input = {
         if (p.y < 0.12 && p.x > 0.88) touch.pauseTap = true;
         if (p.y < 0.12 && p.x < 0.12) touch.backTap = true;
       }
+      // every finger on the glass (fractions of the canvas), for games you play by dragging
+      touch.points = [...e.touches].map((t) => ({ id: t.identifier, ...toLocal(t) }));
       let stickSeen = false;
       for (const t of e.touches) {
         const p = toLocal(t);

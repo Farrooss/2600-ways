@@ -96,6 +96,15 @@ function tappedItem(taps, y0, lh, n) {
   return -1;
 }
 
+// Drag control: a game that declares `touchDrag` is played by dragging (the player's own buckets,
+// paddle...) when the only person playing uses the touchscreen. The on-screen stick and buttons go away.
+const dragPlay = () => scene === Play && !!game && !!currentDef && !!currentDef.touchDrag
+  && humans().length === 1 && humans()[0].device === 'touch';
+function touchesLogical() {
+  return input.touch.points.filter((t) => !(t.y < 0.12 && (t.x < 0.12 || t.x > 0.88)))
+    .map((t) => ({ id: t.id, x: (t.x * window.innerWidth - ox) / scale, y: (t.y * window.innerHeight - oy) / scale }));
+}
+
 // B on a gamepad, which has no Esc key: on the title and an empty join screen it steps back like Esc.
 const padBackP = () => Object.keys(input.devices).some((id) => id.startsWith('gp') && input.devices[id] && input.devices[id].bp);
 
@@ -577,6 +586,8 @@ const Play = {
     // refresh player input references
     const bot = window.__w2600 && window.__w2600.bot; // test/capture hook
     game.players.forEach((p, i) => { p.input = (bot && bot(i, game, p)) || (brains[p.slot] ? brains[p.slot].think(game, p) : input.get(slots[p.slot].device)); });
+    // the touch player's fingers, in game coordinates, for games played by dragging
+    game.touches = dragPlay() ? touchesLogical() : null;
     game.step(dt);
   },
   draw() {
@@ -897,7 +908,7 @@ const Help = {
       ['Esc', 'Pause a game (Esc again resumes). Game list: back to the players; there Esc clears the players, then ' + (CAN_QUIT() ? 'asks to quit.' : 'goes to the title.')],
       ['F11  H', 'F11: fullscreen.  H or F1: this screen (purple keys).'],
       ['Gamepad', 'Stick or D-pad: move. Bottom button: A. Right button: B. Start: pause. Up to four.'],
-      ['Touch', 'Menus: tap. In a game: left half = stick, lower right = A, upper right = B.'],
+      ['Touch', 'Menus: tap. In a game: left half = stick, lower right = A, upper right = B. Fuse Catch on your own: drag your buckets.'],
     ];
     for (const [k, t] of lines) {
       g.text(k, 24, y, { size: 9, color: p.yellow, bold: true });
@@ -919,6 +930,7 @@ function drawTouch(p) {
   }
   if (scene !== Play) return;
   g.text('II', W - 24, 30, { size: 14, color: p.dim, bold: true });
+  if (dragPlay()) return; // played by dragging: no stick or buttons
   const t = input.touch;
   g.alpha(0.25);
   if (t.active) {
@@ -956,7 +968,7 @@ function tick(dt) {
   // A lone keyboard player may use every key, except on the join screen where keys mean new players.
   const hs = humans();
   const solo = scene !== Join && scene !== Title && hs.length === 1 && /^k\d$/.test(hs[0].device) ? hs[0].device : null;
-  input.touch.pad = scene === Play && !Play.paused && !!game && !game.over;
+  input.touch.pad = scene === Play && !Play.paused && !!game && !game.over && !dragPlay();
   input.poll(solo);
   // music: a lively loop on the title and join screens, a calmer one in the game list, each game's own tune in play
   audio.music(scene === Title || scene === Join ? 'title' : scene === Hub ? 'menu'

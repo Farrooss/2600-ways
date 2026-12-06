@@ -51,6 +51,23 @@ for (const id of bots) {
   check(r.every(Boolean), `${id}: a person plus three computers play at every difficulty`);
 }
 
+// Fuse Catch hands off: next to a person (here one standing still) the computer leaves the bombs
+// that fall near them and steps out from under them, instead of catching everything itself.
+const hand = await page.evaluate(() => {
+  const w = window.__w2600;
+  w.setDiff(2); w.bot = (i) => (i === 0 ? { x: 0, y: 0, a: false, b: false } : null);
+  w.start('fuse-catch', ['k1', 'cpu1'], 'coop');
+  const col = w.game.players[1].color;
+  let cpu = 0, near = 0;
+  for (let f = 0; f < 60 * 60 && w.scene === 'play'; f++) {
+    w.step(1);
+    for (const fx of w.game.fx) if (fx.t === 0 && !fx.blast && fx.color === col) { cpu++; if (Math.abs(fx.x - w.game.players[0].x) < 70) near++; }
+  }
+  w.bot = null;
+  return { cpu, near };
+});
+check(hand.cpu > 5 && hand.near <= 1, `fuse-catch: the computer leaves the bombs near a person to them (caught ${hand.cpu}, ${hand.near} of them near the person)`);
+
 // Versus: two computers play each versus game to a winner.
 const modes = await page.evaluate(() => window.__w2600.modes);
 for (const id of bots.filter((g) => modes[g].includes('versus'))) {

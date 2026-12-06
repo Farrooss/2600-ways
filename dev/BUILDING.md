@@ -111,6 +111,15 @@ and its entry in `tools/gen_game_docs.py`, then generate `docs/games/<id>.md`.
 - **Take turns** (`turns: true`): the shell runs a normal one-player game per player in turn
   (`match.turn`, `match.results`) and shows the Turn scene in between. No game code needed.
 
+## Drag control on touch
+
+A game can be played by dragging instead of the on-screen stick: declare `touchDrag: true` in its
+definition. When the only person playing uses the touchscreen (computers may join), the shell turns the
+stick and A/B zones off and sets `game.touches` each frame to the fingers on the screen, in game
+coordinates (`[{ id, x, y }]`, the corner buttons left out; `null` otherwise). The game does the rest:
+Fuse Catch's `dragTo(p)` grabs the buckets with a finger that lands within `GRAB` px of them and keeps
+the finger's offset, so they slide with it and never jump to it. tests/modes.mjs drags with CDP touch events.
+
 ## Computer players
 
 A game gets computer players by adding `bot(g, p, m)` to its definition (next to `Game:`). It is
@@ -130,6 +139,10 @@ The shell treats a slot `{ device: 'cpuN', bot: true }` as a computer player. Pe
 the hub has a "Computer" setting. Games without `bot` (the four adventure games) are played by the
 people only (`inPlay()` in main.js). Test hook: a device name starting with `cpu` in
 `__w2600.start(id, devices, mode)` makes a computer player.
+
+Each game player has `p.bot` (true for a computer), so a bot can tell people from computers. In co-op
+a bot should leave people something to do: Fuse Catch's bot hands off bombs falling near a person
+(`HANDOFF`) and steps out from under them, with no last-moment rescue while the person stays near.
 
 Check a new bot with `tests/bots.mjs` (it must beat an idle player on Normal); trying it out by hand at
 several difficulties is still the best test.

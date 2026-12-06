@@ -36,6 +36,7 @@ Catch every bomb in each wave. Waves get longer and faster.
 | Action | Control |
 |---|---|
 | Move buckets | Left / right |
+| Move buckets (touch, playing on your own) | Put a finger on your buckets, or just next to them, and drag |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
 | Back to the games (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Back to the games*) |
 
@@ -71,7 +72,7 @@ For a contest the classic way: **each player plays a full one-player game, one a
 
 Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in take turns, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It catches the lowest bomb it can reach in time, and otherwise shadows the bomber.
+- It catches the lowest bomb it can reach in time, and otherwise shadows the bomber. Bombs falling near a person are left to them: it steps out from under them and lets you make the catch.
 
 ## Difficulty
 

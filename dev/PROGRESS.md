@@ -32,6 +32,17 @@ Read this first when you pick the project up. Update it at the end of every work
   Crossing Rush (water is now darker); the pause screen's controls hint ran off the screen (now wrapped);
   long game descriptions overlapped the CONTROLS heading in the game list (now sized to fit).
 
+## Fuse Catch: hand-offs and touch drag (owner's request, 2026-12-06, after v0.6.1, not released)
+
+- The owner found the computer team-mate "too perfect". Its bot now leaves bombs falling near a person
+  (within `HANDOFF` = 60 px of their buckets and reachable in time) to them and steps out from under them.
+  A handed-off bomb stays theirs while they stay near it (no last-moment rescue); the bot takes it back
+  only if they go off after another one. Players now have `p.bot`. Test: tests/bots.mjs (idle person: 0 near bombs taken).
+- Touch with one person (computers allowed): drag the buckets (`touchDrag: true`, `game.touches`, see
+  dev/BUILDING.md "Drag control on touch"). A finger up to 40 px off the buckets grabs them; they keep the
+  offset, never jump to the finger; no stick or A/B is drawn. Docs: controls.md Touch, the game page, help screen.
+- Untested on a real phone; the hand-off distance wants a playtest with people.
+
 ## Graphics pass and colour check (2026-12-06, v0.6.1)
 
 - Picked up the unfinished pass from commit `a8dc187`, re-applied it and finished all 20 games (10 agents,

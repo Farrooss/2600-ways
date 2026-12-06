@@ -157,6 +157,36 @@ await tp.waitForTimeout(150);
 const b3 = await tp.evaluate(() => window.__w2600.scene);
 check(b3 === 'play', 'tap Resume in the pause menu: ' + b3);
 
+// Fuse Catch with one person on touch: drag the buckets. A finger a little off them grabs them, they
+// keep their distance from the finger (no jump to it), a finger far from them does nothing, and the
+// on-screen stick is off. With a computer team-mate it still works; it doesn't for other games.
+{
+  const cdp = await tp.context().newCDPSession(tp);
+  const touchAt = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x * 2, y: y * 2, id: 1 }] });
+  const drag = async (x0, y0, x1, y1) => {
+    await touchAt('touchStart', x0, y0);
+    for (let k = 1; k <= 10; k++) { await touchAt('touchMove', x0 + (x1 - x0) * k / 10, y0 + (y1 - y0) * k / 10); await tp.waitForTimeout(16); }
+    await tp.waitForTimeout(100);
+    const r = await tp.evaluate(() => ({ x: window.__w2600.game.players.find((p) => !p.bot).x, pad: window.__w2600.game.touches !== null }));
+    await touchAt('touchEnd'); await tp.waitForTimeout(50);
+    return r;
+  };
+  const res = [];
+  for (const devs of [['touch'], ['touch', 'cpu1']]) {
+    await tp.evaluate((d) => window.__w2600.start('fuse-catch', d), devs);
+    await tp.waitForTimeout(200);
+    const x0 = await tp.evaluate(() => window.__w2600.game.players[0].x);
+    const a = await drag(x0 + 30, 320, x0 + 130, 330); // a little off the buckets: grabbed, moved 100
+    const b = await (a.x > 320 ? drag(150, 320, 20, 320) : drag(500, 320, 630, 320)); // far away, moving away: nothing
+    res.push({ x0, a, b });
+  }
+  check(res.every((r) => Math.abs(r.a.x - (r.x0 + 100)) < 3 && r.a.pad && Math.abs(r.b.x - r.a.x) < 3),
+    'fuse catch: touch drags the buckets by the finger, from a little off them, without jumping ' + JSON.stringify(res));
+  await tp.evaluate(() => window.__w2600.start('iron-yard', ['touch']));
+  await tp.waitForTimeout(100);
+  check(await tp.evaluate(() => window.__w2600.game.touches === null), 'other games keep the on-screen stick');
+}
+
 // Menus are tap-only (the stick and A/B zones work only in a game): title -> join (touch is P1) ->
 // add a computer -> PLAY -> one tap selects a game, a second tap on it plays.
 const mp = await browser.newPage({ viewport: { width: 1280, height: 720 }, hasTouch: true });

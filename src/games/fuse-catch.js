@@ -5,6 +5,9 @@ import { mix, foe } from '../gfx.js';
 import { clamp } from '../util.js';
 
 const BW = 44, BH = 10, GAP = 15;
+const GRAB = 40; // how far off the buckets a finger may land and still grab them
+const HANDOFF = 60; // a computer team-mate leaves a bomb this close to a person's buckets to them
+const SPEED = 380; // buckets' top speed with keys, pads or the stick
 
 class FuseCatch extends Game {
   constructor(s) {
@@ -29,12 +32,29 @@ class FuseCatch extends Game {
     this.bomber.speed = (110 + w * 30) * this.diff.speed;
     this.say('WAVE ' + w, 1.5);
   }
+  // Touch, one person playing: put a finger on (or near) your buckets and drag them. The buckets
+  // keep their distance from the finger, so they slide with it and never jump to where it is.
+  dragTo(p) {
+    const ts = this.touches;
+    if (!ts || p.bot) { p.grab = null; return null; }
+    let t = p.grab && ts.find((q) => q.id === p.grab.id);
+    if (!t) {
+      p.grab = null;
+      const bottom = p.y + (this.stack(p) - 1) * GAP + BH;
+      t = ts.filter((q) => Math.abs(q.x - p.x) < BW / 2 + GRAB && q.y > p.y - GRAB * 1.5 && q.y < bottom + GRAB)
+        .sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
+      if (!t) return null;
+      p.grab = { id: t.id, off: p.x - t.x };
+    }
+    return t.x + p.grab.off;
+  }
   stack(p) { return clamp(Math.ceil(this.lives / this.n), 1, 3); }
   update(dt) {
     if (this.over) return;
     for (const p of this.players) {
       if (p.out) continue;
-      p.x = clamp(p.x + p.input.x * 380 * dt, BW / 2, 640 - BW / 2);
+      const dx = this.dragTo(p);
+      p.x = clamp(dx ?? p.x + p.input.x * SPEED * dt, BW / 2, 640 - BW / 2);
     }
     const b = this.bomber;
     for (const f of this.fx) f.t += dt;
@@ -228,14 +248,36 @@ export default {
   genre: 'Reflex catcher',
   blurb: 'A grinning bomber on the rooftop drops lit bombs ever faster. Slide your buckets underneath and catch every one. One miss and the whole wave goes up.',
   controls: 'Left/right: move your buckets. More players = more buckets on the field, same shared stock.',
+  touchDrag: true, // one person on a touchscreen drags their buckets (see dragTo)
   turns: true, // two or more players can also take turns, one full game each
   icon: ['..XXX...', '.X...X..', '........', '...oo...', '..oooo..', '...oo...', 'yyyyyyyy', '.yyyyyy.'],
 
-  // Bot: catch the lowest bomb that it is the closest player to; otherwise shadow the bomber.
+  // Bot: catch the lowest bomb that is its to catch; otherwise shadow the bomber.
+  // With people on the team it hands off: a bomb near a person, that they can reach in time, is theirs, and the bot
+  // steps out from under it rather than catching it for them.
   bot(g, p, m) {
-    const mine = g.bombs.filter((bm) => !g.players.some((q) => q !== p && !q.out && Math.abs(q.x - bm.x) < Math.abs(p.x - bm.x) - 10))
+    const live = g.players.filter((q) => q !== p && !q.out);
+    const people = live.filter((q) => !q.bot);
+    const lands = (q, bm) => Math.max(0, (q.y - bm.y) / g.fall); // seconds until it reaches q's buckets
+    const theirs = (bm) => people.some((q) => Math.abs(q.x - bm.x) - BW / 2 < Math.min(HANDOFF, SPEED * 0.6 * lands(q, bm)));
+    // a handed-off bomb stays theirs while they stay near it, even when it's too late for them to
+    // reach it (no last-moment rescue); the bot takes it back only if they go off after another one
+    const given = m.given || (m.given = new WeakSet());
+    for (const bm of g.bombs) if (!given.has(bm) && theirs(bm)) given.add(bm);
+    const handed = g.bombs.filter((bm) => given.has(bm) && people.some((q) => Math.abs(q.x - bm.x) - BW / 2 < HANDOFF + 30));
+    const mine = g.bombs.filter((bm) => !handed.includes(bm)
+      && !live.some((q) => q.bot && Math.abs(q.x - bm.x) < Math.abs(p.x - bm.x) - 10))
       .sort((a, b) => b.y - a.y)[0];
-    const tx = (mine ? mine.x : g.bomber.x) + Bot.miss(m, 26);
+    let tx = (mine ? mine.x : g.bomber.x) + Bot.miss(m, 26);
+    // the lowest handed-off bomb over (or about to be over) its buckets, falling before its own target
+    const near = handed.filter((bm) => (!mine || bm.y > mine.y) && Math.min(Math.abs(bm.x - tx), Math.abs(bm.x - p.x)) < BW + 12)
+      .sort((a, b) => b.y - a.y)[0];
+    if (near) {
+      const owner = people.reduce((a, q) => (Math.abs(q.x - near.x) < Math.abs(a.x - near.x) ? q : a));
+      let side = Math.sign(p.x - near.x) || Math.sign(near.x - owner.x) || 1;
+      if (near.x + side * (BW + 16) < BW / 2 || near.x + side * (BW + 16) > 640 - BW / 2) side = -side;
+      tx = near.x + side * (BW + 16);
+    }
     return { x: Math.abs(tx - p.x) < 5 ? 0 : Math.sign(tx - p.x) * Math.min(1, Math.abs(tx - p.x) / 30) };
   },
   Game: FuseCatch,

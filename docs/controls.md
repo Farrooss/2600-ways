@@ -126,6 +126,11 @@ back a screen. There is no stick in the menus.
 The stick starts wherever your thumb lands, so you don't need to find a fixed spot. You can hold the
 stick and press A or B at the same time.
 
+**Fuse Catch is played by dragging** when you are the only person playing on the touchscreen (computer
+team-mates are fine). Put a finger on your buckets, or just next to them, and slide it left and right:
+the buckets move with your finger. They never jump to where you touch, so keep your finger on them.
+There is no stick or A/B in this game.
+
 Choosing a mode (Co-op, Versus, Take turns, Split screen), the pause menu and the game-over menu are
 tapped too.
 
@@ -195,7 +200,7 @@ Each game's page has the full details. In short:
 | 5 | [Skyguard](games/skyguard.md) | Move crosshair | Fire interceptor | — |
 | 6 | [Drift Field](games/drift-field.md) | Turn, up thrust, down brake | Fire | Hyperspace |
 | 7 | [Iron Yard](games/iron-yard.md) | Up/down drive, left/right turn | Fire | — |
-| 8 | [Fuse Catch](games/fuse-catch.md) | Move buckets | — | — |
+| 8 | [Fuse Catch](games/fuse-catch.md) | Move buckets (touch: drag them) | — | — |
 | 9 | [Four Walls](games/four-walls.md) | Move paddle along your wall | Serve | — |
 | 10 | [Shaft Rescue](games/shaft-rescue.md) | Move, hold up to fly | Laser | Dynamite |
 | 11 | [Maze Dash](games/maze-dash.md) | Run | Drop a wall (Versus: Blockers only) | — |
