@@ -4,6 +4,10 @@ Read this first when you pick the project up. Update it at the end of every work
 
 ## State (2026-12-06)
 
+- **Next version is 0.6.1** (owner, 2026-12-06): stay on 0.6.x patch numbers; never go to 0.7 without
+  the owner's permission. Unreleased on branch `ccr-c57cfcc7-xn6a7c`: the graphics pass, the colour check,
+  the Maze Dash warm-up maze and open exit, and the forgiving Floe Builder (see the next two sections).
+
 - **v0.6.0** (2026-12-06): first Tauri release, plus gamepad B steps back like Esc, the d-pad reaches
   Quit ✕ (last stop of the settings row, or up from it), Four Walls co-op starts with one ball and adds
   one about every 15 s (`ramp`, `gap`), Brick Rain versus junk rows (`attack`, `raise`, `junkTarget`).
@@ -27,6 +31,36 @@ Read this first when you pick the project up. Update it at the end of every work
 - Fixed this session: player 1's blue was invisible on the blue water in Fuel River, Floe Builder and
   Crossing Rush (water is now darker); the pause screen's controls hint ran off the screen (now wrapped);
   long game descriptions overlapped the CONTROLS heading in the game list (now sized to fit).
+
+## Graphics pass and colour check (2026-12-06, unreleased, for 0.6.1)
+
+- Picked up the unfinished pass from commit `a8dc187`, re-applied it and finished all 20 games (10 agents,
+  two games each, then a lead review of 9-theme contact sheets). Every game looks better while keeping the style.
+- **Colour check:** players are blue, red, green, yellow. `src/gfx.js` now has `colorDist()` (Lab distance),
+  `playerGap(P, c)`, `FOE_GAP` (24) and `foe(P, prefer)`, which returns the first preferred palette colour
+  that clears FOE_GAP from every player colour in the current theme. All enemies, enemy cars, robots and
+  hazards use it (or a per-theme pick checked with playerGap), and most also got a shape no player has
+  (hollow enemy tanks, boxy traffic, striped hazard walls, dark machine strikers). Nord is the tightest theme
+  (gaps of 24–25, because its pink == purple sits near its red).
+- **Rose Pine blue** changed from `#31748f` to `#3e8fb0` (Rose Pine Moon's pine): the old one was too dark
+  for the blue player on dark scenes.
+- **Hive Breaker:** the spinning enemy was a pinwheel with four hooked arms that could read as a hateful
+  symbol. It is now a saw disc; the mine is a round sea mine. Never draw hooked four-arm crosses.
+- Docs media re-captured with tools/capture.mjs, howto.mjs and banner.mjs.
+- Small leftovers: Fuel River with 3–4 players on an island stretch spawns two planes in the same lane
+  (gameplay, `spawn()`); Night Drive split screen puts the day bar and sun slightly off; Brick Rain's
+  row-clear flash is dark on Latte. tests/bots.mjs sometimes fails Maze Dash (unseeded maze, bot scores 0);
+  it passed 5 of 6 runs.
+
+## Maze Dash warm-up and Floe Builder made forgiving (owner's request, 2026-12-06, unreleased)
+
+- The owner calls Maze Dash by the real cartridge's name; it stays out of code and docs.
+- Maze Dash co-op maze 1: no hunters, braid 1 (no dead ends) and 45% of the inner walls knocked through.
+  The exit is now a gap in the outer wall in the corridor colour, with bright arrows sliding out (was green).
+- Floe Builder: a landing up to `EDGE` (8 px) past a floe's edge pulls you onto it (`catchFloe`). Falling in
+  or walking off starts a `SWIM` (1 s) swim: left/right to reach a floe, else you sink (`fallIn`, `p.swim`).
+  The team gets 3 more lives at the start and one more every `LIFE_EVERY` (1,000) points. The bot swims to
+  the nearest floe edge.
 
 ## Tauri desktop app (prototype 2026-12-05 on `size-check`, merged to main 2026-12-06, not released)
 
@@ -227,19 +261,8 @@ Read this first when you pick the project up. Update it at the end of every work
   (owner checked on a Steam Machine, 2026-12-06).
 - Social preview image: upload docs/media/social-preview.png in Settings → General → Social preview.
 - Difficulty is tuned only by automated bots. It still needs real playtests, with 1 and with 4 players.
-- **POSTPONED by the owner (2026-12-06): the graphics pass and the colour check below.** A first,
-  unfinished attempt (10 agents, two games each; stopped by a usage limit, then postponed) is saved in
-  commit `a8dc187` ("WIP graphics/colour pass") and was reverted right after; `git show a8dc187:src/games/<game>.js`
-  gives its version of a game. It was not reviewed and some games were half done; use it as a starting point
-  only. Note for the colour check: several themes repeat colours (Rose Pine green == cyan and
-  orange == yellow; Gruvbox, Nord and Everforest pink == purple), so compare real hex values per theme.
-- **Graphics pass over every game** (owner's request 2026-12-05): spawn as many agents as needed (e.g. one
-  per game) to make each game look better while keeping the collection's style. Anything may change:
-  player figures, cars, backgrounds, floating platforms, backdrops, roads. Keep the rules in .claude/CLAUDE.md
-  (theme palette only, all four player colours visible in every theme, original art), then re-capture the
-  docs media.
-- **Player colours vs enemy colours** (owner's request 2026-12-05): in every game and every theme, check
-  that players can't be mistaken for enemies. A slight difference in colour is fine, but it must exist.
+- Graphics pass and colour check: done 2026-12-06 (see "Graphics pass and colour check" above).
+  Only people can say if the new art is better; playtest it.
 
 ## Ideas for next steps
 

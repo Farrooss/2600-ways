@@ -14,6 +14,8 @@ A 20-game arcade collection, vanilla JS + Canvas 2D, no runtime dependencies. Re
   keep `tools/gen_game_docs.py` VERSUS/TURNS/SPLIT and tests/modes.mjs in step. Colours come only from the theme palette
   (`this.pal`), never hard-coded hex. Every player colour (blue, red, green, yellow) must stay
   visible on the game's backgrounds in every theme.
+  Enemies, enemy vehicles and hazards must never look like a player: take their colour from
+  `foe(P, [...])` in `src/gfx.js` (or check it with `playerGap` against `FOE_GAP`) in all 9 themes.
 - Give every game a computer player (`bot(g, p, m)` in its def, see dev/BUILDING.md "Computer players")
   unless its genre can't sensibly have one (the adventure games don't); tests/bots.mjs lists those.
 - Gamepads go through `src/gamepads.js` (Steam Input: use only Steam's virtual pads when present).
