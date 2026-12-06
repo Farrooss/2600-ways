@@ -24,9 +24,14 @@ class MazeDash extends Game {
   vsLabel(p) { return 'P' + (p.i + 1) + ' ' + p.score + (p.score === 1 ? ' pt' : ' pts') + (this.variant === 'blockers' ? ' ' + '■'.repeat(p.blocksLeft || 0) : ''); }
   newMaze(w) {
     this.level = w;
-    const cells = makeMaze(19, 10, this.r, w > 2 ? 0.25 : 0.1);
+    // co-op maze 1 is a warm-up: no hunters, no dead ends and many walls knocked through
+    const easy = !this.versus && w === 1;
+    const cells = makeMaze(19, 10, this.r, easy ? 1 : w > 2 ? 0.25 : 0.1);
     this.tiles = mazeToTiles(cells);
     this.th = this.tiles.length; this.tw = this.tiles[0].length;
+    if (easy) for (let y = 1; y < this.th - 1; y++) for (let x = 1; x < this.tw - 1; x++) {
+      if ((x + y) % 2 === 1 && this.tiles[y][x] && this.r() < 0.45) this.tiles[y][x] = 0;
+    }
     this.exitRow = 1 + 2 * this.r.int(0, 9);
     this.tiles[this.exitRow][this.tw - 1] = 0;
     this.dark = w >= 3;
@@ -46,7 +51,7 @@ class MazeDash extends Game {
     for (const p of this.players) { p.done = false; p.blocksLeft = 3; if (!p.out) { p.dead = false; this.spawn(p); p.inv = 1; } }
     const nh = Math.max(1, Math.round((1 + Math.floor(w / 2)) * this.diff.density * Math.sqrt(this.crowd)));
     this.hunters = [];
-    for (let i = 0; i < (this.variant === 'catch' ? 0 : nh); i++) {
+    for (let i = 0; i < (this.variant === 'catch' || easy ? 0 : nh); i++) {
       const x = 1 + 2 * this.r.int(8, 18), y = 1 + 2 * this.r.int(0, 9);
       this.hunters.push({ x, y, dir: 'l', speed: (3.6 + w * 0.25) * this.diff.speed, think: 0 });
     }
@@ -306,13 +311,19 @@ class MazeDash extends Game {
   drawExit(g) {
     const P = this.pal, x = OX + (this.tw - 1) * TS, y = OY + this.exitRow * TS;
     if (this.locked) { g.rect(x, y, TS, TS, P.bg2); g.frame(x + 1, y + 1, TS - 2, TS - 2, P.dim, 2); g.rect(x + 6, y + 3, 4, TS - 6, P.dim); return; }
-    g.glow(P.green, 10);
-    g.rect(x, y, TS, TS, mix(P.green, P.bg, 0.55));
-    g.noGlow();
-    g.rect(x, y, TS, 2, P.green); g.rect(x, y + TS - 2, TS, 2, P.green);
-    // chevrons sliding out of the maze
-    const o = (this.t * 10) % 8;
-    for (let k = 0; k < 2; k++) { const cx = x + 1 + o + k * 8; if (cx > x + TS - 4) continue; g.poly([cx, y + 4, cx + 4, y + 8, cx, y + 12, cx, y + 10, cx + 2, y + 8, cx, y + 6], P.green); }
+    // the exit is an open gap in the outer wall, in the same colour as the corridors, so the way out
+    // reads as the road carrying on; pale chevrons slide out through it
+    const floor = mix(P.bg, P.bg2, 0.55);
+    g.rect(x, y, TS + (OX + this.tw * TS < 640 ? 6 : 0), TS, floor);
+    const o = (this.t * 12) % 8;
+    // bright arrows in the corridor before the gap point the way out
+    g.glow(P.fg, 6);
+    for (let k = 0; k < 3; k++) {
+      const cx = x - TS + 1 + ((o + k * 8) % 24); if (cx > x + TS - 6) continue;
+      g.alpha(0.35 + 0.65 * ((cx - (x - TS)) / (2 * TS)));
+      g.poly([cx, y + 2, cx + 6, y + 8, cx, y + 14, cx, y + 11, cx + 3, y + 8, cx, y + 5], P.fg);
+    }
+    g.alpha(1); g.noGlow();
   }
   drawSparks(g) {
     const P = this.pal;
@@ -330,7 +341,7 @@ export default {
   id: 'maze-dash',
   title: 'Maze Dash',
   genre: 'Maze race',
-  blurb: 'A new maze every round. Get everybody out through the green exit on the right before time runs out, and stay away from the hunters. From maze 3 the lights go out and you only see what is near you.',
+  blurb: 'A new maze every round. Get everybody out through the gap in the right-hand wall before time runs out, and stay away from the hunters. From maze 3 the lights go out and you only see what is near you.',
   controls: 'Stick/arrows: run (turns happen at junctions).  Grab the gems for points.  Escaped players wait at the exit.',
   versus: 'Race over five mazes: first out scores 3, second 2, third 1. Hunters send you back to the start.',
   versusName: 'Maze race',

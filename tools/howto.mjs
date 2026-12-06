@@ -267,7 +267,7 @@ step('maze-dash', 'Run through the maze with the stick or arrows. You keep runni
 step('maze-dash', 'Grab the yellow gems for points, and stay away from the red hunters.', {
   bot: 'mazeBot((g, p) => { const left = g.gems.filter((m) => !m.got); return left.sort((a, b) => Math.abs(a.x - p.x) + Math.abs(a.y - p.y) - Math.abs(b.x - p.x) - Math.abs(b.y - p.y))[0] || toExit(g); })', warm: 60, rec: 170,
 });
-step('maze-dash', 'Leave through the green exit on the right. When every player is out, the next maze starts.', {
+step('maze-dash', 'Leave through the open gap in the right-hand wall. When every player is out, the next maze starts.', {
   setup: (g) => { const p = g.players[0], D = window.H.bfs(g.tiles, g.tw - 1, g.exitRow); let best = null; for (let y = 0; y < g.th; y++) for (let x = 0; x < g.tw; x++) if (D[y][x] >= 14 && D[y][x] <= 18 && !best) best = { x, y }; if (best) { p.x = best.x; p.y = best.y; } g.hunters.forEach((h) => { h.x = 1; h.y = 1; }); },
   bot: 'mazeBot(toExit)', rec: 230,
 });

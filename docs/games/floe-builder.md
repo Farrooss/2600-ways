@@ -26,7 +26,8 @@ Build the igloo on the shore (16 blocks) by landing on ice rows, then walk insid
 
 ## The rules in detail
 
-- Rows of ice floes drift across the water. Jump up or down from row to row. Falling in the water costs a life.
+- Rows of ice floes drift across the water. Jump up or down from row to row. Landing on the very edge of a floe still counts: you are pulled onto it.
+- If you fall in the water you can **swim** for one second (left / right). Reach a floe in time and you climb out; otherwise you lose a life.
 - Every **white** row you land on adds a block to the igloo and turns blue. When all rows are blue, they turn white again.
 - When the igloo is finished, jump back up to the shore and walk into the door.
 - The temperature (TEMP) keeps falling. At zero you freeze and lose a life.
@@ -55,7 +56,7 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 ## Winning and losing
 
-Levels keep coming: play for score. The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
+Levels keep coming: play for score. The team starts with 3 extra lives and gets **one more life every 1,000 points**. The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
 
 ## Modes: co-op and competitive
 
@@ -90,6 +91,9 @@ Short of players? Add **computer players** when joining (press right) or with th
 - Grab fish when they pass on your row: easy points.
 
 ## FAQ
+
+**I fell in. Is that a life gone?**  
+Not yet: swim left or right to the nearest floe within a second and you climb out.
 
 **The igloo is done, but nothing happens.**  
 Jump up to the shore and walk into the igloo's door.
