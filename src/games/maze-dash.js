@@ -205,8 +205,8 @@ class MazeDash extends Game {
     this.sfx('win');
     this.newMaze(this.level + 1);
   }
-  // Colours for things that are not players. Hunters use a pink-purple blend and sparks the
-  // foreground colour: neither equals a player colour in any theme (P1 blue, P2 red, P3 green, P4 yellow).
+  // Colours for things that are not players. Hunters use a pink-purple blend (clears FOE_GAP from
+  // every player colour in every theme); sparks and gems are pickups in the foreground colour.
   hunterColor() { return mix(this.pal.pink, this.pal.purple, 0.5); }
   draw(g) {
     const P = this.pal;
@@ -232,12 +232,13 @@ class MazeDash extends Game {
       g.rect(bx + 1, by + 7, TS - 2, 2, P.bg); g.rect(bx + 7, by + 1, 2, 6, P.bg); g.rect(bx + 4, by + 9, 2, 6, P.bg); g.rect(bx + 10, by + 9, 2, 6, P.bg);
       g.alpha(1);
     }
-    // gems: a small cut stone that glints now and then
+    // gems: a small pale crystal that glints now and then (not yellow: P4 is yellow)
+    const gemLo = mix(P.fg, P.dim, 0.45);
     for (const gm of this.gems) {
       if (gm.got) continue;
       const x = OX + gm.x * TS + 8, y = OY + gm.y * TS + 8 + Math.sin(this.t * 3 + gm.x) * 1;
-      g.poly([x, y - 5, x + 5, y, x, y + 5, x - 5, y], P.yellow);
-      g.poly([x, y - 5, x + 5, y, x, y], mix(P.yellow, P.fg, 0.5));
+      g.poly([x, y - 5, x + 5, y, x, y + 5, x - 5, y], gemLo);
+      g.poly([x, y - 5, x + 5, y, x, y], P.fg);
       if ((this.t * 0.7 + gm.x * 0.13) % 2 < 0.15) { g.line(x - 7, y - 3, x - 3, y - 3, P.fg, 1); g.line(x - 5, y - 5, x - 5, y - 1, P.fg, 1); }
     }
     for (const h of this.hunters) this.drawHunter(g, h);
@@ -266,9 +267,13 @@ class MazeDash extends Game {
       }
       g.ctx.drawImage(darkLayer, 0, 0, 640, 360);
       this.drawExit(g);
-      // hunters stay marked in the dark: a small spiky mark
+      // hunters stay marked in the dark: a small four-spiked star with an eye
       const hc = this.hunterColor();
-      for (const h of this.hunters) { const x = OX + h.x * TS + 8, y = OY + h.y * TS + 8; g.poly([x, y - 4, x + 4, y, x, y + 4, x - 4, y], hc); g.rect(x - 1, y - 1, 2, 2, P.bg); }
+      for (const h of this.hunters) {
+        const x = OX + h.x * TS + 8, y = OY + h.y * TS + 8;
+        g.poly([x, y - 6, x + 1.6, y - 1.6, x + 6, y, x + 1.6, y + 1.6, x, y + 6, x - 1.6, y + 1.6, x - 6, y, x - 1.6, y - 1.6], hc);
+        g.rect(x - 1, y - 1, 2, 2, P.bg);
+      }
       this.drawSparks(g);
     }
   }
@@ -276,9 +281,11 @@ class MazeDash extends Game {
   drawRunner(g, p, x, y) {
     const P = this.pal, d = DIRS[p.dir || p.want] || [0, 0];
     const moving = !!p.dir, bob = moving ? Math.abs(Math.sin(this.t * 14 + p.i)) * 1.5 : 0;
+    // a light rim keeps dim player colours (Rose Pine and Nord blue) clear of the dark walls
     g.glow(p.color, 10);
-    g.circle(x, y - bob, 6, p.color);
+    g.circle(x, y - bob, 7, mix(p.color, P.fg, 0.55));
     g.noGlow();
+    g.circle(x, y - bob, 6, p.color);
     g.circle(x - 2, y - 2.5 - bob, 2, mix(p.color, P.fg, 0.5)); // shine
     const ex = d[0] * 2, ey = d[1] * 2 - bob;
     g.rect(x - 3 + ex, y - 2 + ey, 2, 2.5, P.bg); g.rect(x + 1 + ex, y - 2 + ey, 2, 2.5, P.bg);
