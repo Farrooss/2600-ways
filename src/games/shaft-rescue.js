@@ -1,7 +1,7 @@
 // Shaft Rescue — fly a rotor-pack down a mine to reach a trapped miner. GPL-3.0-or-later.
 import { Game } from '../game.js';
 import { clamp } from '../util.js';
-import { mix } from '../gfx.js';
+import { mix, foe } from '../gfx.js';
 
 const T = 20, COLS = 32, BAND = 5, VIEW = 338;
 
@@ -113,7 +113,7 @@ class ShaftRescue extends Game {
         const x0 = p.x + p.face * 8, x1 = p.x + p.face * 80, ly = p.y - 12;
         for (const c of this.critters) {
           if (!c.dead && Math.abs(c.y - ly) < 10 && (c.x - x0) * p.face > -4 && (c.x - x1) * p.face < 0) {
-            c.dead = true; this.add(50); this.burst(c.x, c.y, this.pal.purple, 10); this.sfx('hit');
+            c.dead = true; this.add(50); this.burst(c.x, c.y, this.colors(this.pal).critter, 10); this.sfx('hit');
           }
         }
         // the laser slowly burns through breakable walls
@@ -178,17 +178,20 @@ class ShaftRescue extends Game {
     while (this.tile(tx, y) === 2) { this.map[y][tx] = 0; this.burst(tx * T + 10, y * T + 10, this.pal.orange, 4); y++; }
     this.add(75);
   }
-  // Derived colours, once per palette. Hazards keep clear of every player colour in every theme
-  // (Everforest red ~ orange, Rose Pine orange == yellow), so they use darkened reds and fg.
+  // Derived colours, once per palette. Hazards and critters must never read as a player: their hues
+  // come from foe() (orange where it is clear of every player colour, else pink/purple), and the
+  // glowing walls carry hazard stripes, a pattern no player figure has.
   colors(P) {
     if (this._cp === P) return this._c;
     this._cp = P;
+    const H = foe(P, ['orange', 'pink', 'purple']), K = foe(P, ['purple', 'pink']);
+    const wood = mix(mix(P.orange, P.dim, 0.55), P.bg2, 0.2);
     this._c = {
       back: mix(P.bg, P.bg2, 0.45), beam: mix(P.line, P.bg, 0.55), rockDark: mix(P.line, P.bg, 0.45),
-      wood: mix(P.orange, P.bg2, 0.4), woodDark: mix(P.orange, P.bg2, 0.7),
-      hot: mix(P.red, P.bg, 0.4), vein: mix(P.red, P.bg2, 0.3),
-      critter: mix(P.purple, P.pink, 0.3), critterDark: mix(P.purple, P.bg, 0.5),
-      dyn: mix(P.red, P.bg, 0.35), overalls: mix(P.fg, P.bg2, 0.35),
+      wood, woodDark: mix(wood, P.bg, 0.45),
+      haz: H, hot: mix(H, P.bg, 0.55), scorch: mix(H, P.bg, 0.3),
+      critter: K, critterDark: mix(K, P.bg, 0.5),
+      dyn: mix(H, P.bg, 0.2), overalls: mix(P.fg, P.bg2, 0.35),
     };
     return this._c;
   }
@@ -204,7 +207,8 @@ class ShaftRescue extends Game {
       const y = by + k * 90;
       if (y > 18 && y < 360) g.rect(T, y, (COLS - 2) * T, 4, C.beam);
     }
-    const pulse = Math.sin(t * 5) * 0.5 + 0.5;
+    const pulse = Math.sin(t * 5) * 0.5 + 0.5, haz = this._haz || (this._haz = []);
+    haz.length = 0;
     for (let y = r0; y < r1; y++) for (let x = 0; x < COLS; x++) {
       const tl = this.map[y][x];
       if (!tl) continue;
@@ -221,28 +225,32 @@ class ShaftRescue extends Game {
         g.rect(sx + 9, sy, 1, T, C.woodDark);
         g.rect(sx + 3, sy + 9, T - 6, 2, C.woodDark);
         g.rect(sx + 5, sy + 3, 1, 1, P.dim); g.rect(sx + 13, sy + 15, 1, 1, P.dim);
-      } else {
-        // glowing wall: dark red block with pulsing cracks
-        g.glow(C.vein, 6 + pulse * 8);
-        g.rect(sx, sy, T, T, C.hot);
-        g.noGlow();
-        g.alpha(0.2 + pulse * 0.4); g.rect(sx + 3, sy + 3, T - 6, T - 6, C.vein); g.alpha(1);
-        g.frame(sx, sy, T, T, C.vein, 1);
-        const vc = Math.floor(t * 6 + x + y) % 3 === 0 ? P.fg : C.vein;
-        g.ctx.strokeStyle = vc; g.ctx.lineWidth = 1.5;
-        g.ctx.beginPath();
-        g.ctx.moveTo(sx + 2, sy + 3 + h); g.ctx.lineTo(sx + 7, sy + 8); g.ctx.lineTo(sx + 11, sy + 5 + h);
-        g.ctx.lineTo(sx + 14, sy + 13); g.ctx.lineTo(sx + 18, sy + 17 - h);
-        g.ctx.moveTo(sx + 7, sy + 8); g.ctx.lineTo(sx + 5, sy + 16);
-        g.ctx.stroke();
+      } else haz.push(sx, sy);
+    }
+    // glowing walls: a dark block with crawling hazard stripes and a bright rim, all in one path
+    if (haz.length) {
+      const c = g.ctx, o = (t * 12) % 10;
+      for (let i = 0; i < haz.length; i += 2) g.rect(haz[i], haz[i + 1], T, T, C.hot);
+      c.strokeStyle = C.haz; c.lineWidth = 3; c.lineCap = 'butt';
+      c.globalAlpha = 0.55 + pulse * 0.35;
+      c.beginPath();
+      for (let i = 0; i < haz.length; i += 2) {
+        const sx = haz[i], sy = haz[i + 1];
+        for (let a = o + 2; a < 2 * T; a += 10) {
+          if (a <= T) { c.moveTo(sx + a, sy); c.lineTo(sx, sy + a); }
+          else { c.moveTo(sx + T, sy + a - T); c.lineTo(sx + a - T, sy + T); }
+        }
       }
+      c.stroke();
+      c.globalAlpha = 1;
+      for (let i = 0; i < haz.length; i += 2) g.frame(haz[i], haz[i + 1], T, T, C.haz, 1);
     }
     // laser scorch on wood being burnt
     for (const p of this.players) {
       if (p.dead || !p.laser || !(p.burn > 0)) continue;
       const tx = Math.floor((p.x + p.face * 16) / T), ty = Math.floor((p.y - 12) / T);
       g.alpha(Math.min(1, p.burn / 1.6));
-      g.rect(tx * T + 3, ty * T + oy, T - 6, T, C.hot);
+      g.rect(tx * T + 3, ty * T + oy, T - 6, T, C.scorch);
       g.alpha(1);
     }
     if (this.miner) {
