@@ -2,12 +2,20 @@
 import { Game } from '../game.js';
 import { Bot } from '../bots.js';
 import { clamp } from '../util.js';
-import { mix } from '../gfx.js';
+import { mix, playerGap } from '../gfx.js';
 
 const TOPY = 64, BOTY = 336;
 const CP = 3000;
 const SPLIT_LEN = 18000; // length of the one split-screen race
 const ORD = ['1st', '2nd', '3rd', '4th'];
+
+// Road cars' body colour for a palette: the first of purple, pink, fg (then muted versions of them)
+// that is far from every player colour, or the furthest one. Traffic must never look like a player.
+const trafficBody = (P) => {
+  const c = ['purple', 'pink', 'fg'].map((k) => P[k]);
+  c.push(...c.map((v) => mix(v, P.dim, 0.4)));
+  return c.find((v) => playerGap(P, v) >= 30) || c.reduce((a, b) => (playerGap(P, b) > playerGap(P, a) ? b : a));
+};
 
 class ApexGP extends Game {
   constructor(s) {
@@ -175,22 +183,23 @@ class ApexGP extends Game {
     const rows = [...this.players].sort((a, b) => key(b) - key(a));
     return this.resultFrom(rows, key, (p) => (p.done ? ORD[p.place - 1] + '  ' + p.raceT.toFixed(1) + ' s' : 'out of time at ' + this.pct(p) + '%'));
   }
-  // Colours for this palette, worked out once per theme. Traffic and hazards never use a player
-  // colour (blue, red, green, yellow) or one that equals one in some theme (Rose Pine: cyan = green,
-  // orange = yellow), so road cars are purple, pink and silver, and have closed roofs; players drive
-  // open-wheel racers with a glow.
+  // Colours for this palette, worked out once per theme. Road cars share one body colour per theme,
+  // trafficBody() (far from every player colour), so traffic never looks like
+  // a player (Nord and Rose Pine pinks are close to P2's red; Tokyo Night and Kanagawa purple to P1's
+  // blue). Road cars are also boxy with closed roofs and no glow; players drive glowing open-wheel racers.
   cols(P) {
     if (this._colsFor === P) return this._cols;
     const light = P.mode === 'light', dark = light ? P.fg : P.bg;
+    const car = trafficBody(P);
+    const body = [car, mix(car, P.fg, light ? 0.25 : 0.35), car];
     this._colsFor = P;
     return (this._cols = {
       dark, light,
       grass: mix(P.green, P.bg, 0.5), grass2: mix(P.green, P.bg, 0.6), tree: mix(P.green, dark, 0.45), leaf: mix(P.green, P.fg, 0.2),
       tar: mix(P.line, dark, 0.25), dash: mix(P.dim, P.fg, 0.25), kerb: mix(P.red, P.bg, 0.35),
-      water: mix(P.blue, P.bg, 0.45), ripple: mix(P.blue, P.fg, 0.35), pier: mix(P.line, dark, 0.5),
+      water: mix(P.blue, P.bg, light ? 0.7 : 0.45), ripple: mix(P.blue, light ? P.bg : P.fg, 0.35), pier: mix(P.line, dark, 0.5),
       oil: light ? mix(P.fg, P.line, 0.25) : P.bg, sheen: mix(P.purple, light ? P.fg : P.bg, 0.45),
-      traffic: [P.purple, P.pink, mix(P.fg, P.dim, 0.3)],
-      trafficRoof: [mix(P.purple, dark, 0.3), mix(P.pink, dark, 0.3), mix(mix(P.fg, P.dim, 0.3), dark, 0.3)],
+      traffic: body, trafficRoof: body.map((c) => mix(c, dark, 0.3)),
       glass: mix(P.cyan, dark, 0.55),
     });
   }
