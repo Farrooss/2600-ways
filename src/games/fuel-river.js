@@ -153,51 +153,134 @@ class FuelRiver extends Game {
     while (this.rows.length * RH < this.scroll + 800) this.genSection();
   }
   draw(g) {
-    const P = this.pal;
-    g.rect(0, 22, 640, 338, P.green);
-    const water = mix(P.blue, P.bg, 0.6); // dark water so every player colour (blue too) stands out
+    const P = this.pal, t = this.t, light = P.mode === 'light';
+    // Colours: players keep their own; enemies use pink/purple mixes, which differ from every
+    // player colour in every theme (checked by hex, not just by name).
+    const land = mix(P.green, P.bg, light ? 0.55 : 0.5);
+    const tree = mix(P.green, P.bg, light ? 0.2 : 0.72);
+    const shore = mix(P.green, P.fg, light ? 0.15 : 0.3);
+    const water = mix(P.blue, P.bg, light ? 0.84 : 0.72); // dark water so every player colour (blue too) stands out
+    const ripple = mix(water, P.fg, light ? 0.12 : 0.16);
+    const foe = mix(P.pink, P.purple, 0.5);
+    g.rect(0, 22, 640, 338, land);
     const first = Math.floor(this.scroll / RH);
+    // banks first, then water and islands on top, so rows don't leave seams
+    for (let i = first; i < first + 46; i++) {
+      const row = this.rows[i];
+      if (row) g.rect(row.l - 3, this.sy(i * RH) - RH, row.r - row.l + 6, RH + 0.5, shore);
+    }
     for (let i = first; i < first + 46; i++) {
       const row = this.rows[i];
       if (!row) continue;
       const y = this.sy(i * RH) - RH;
       g.rect(row.l, y, row.r - row.l, RH + 0.5, water);
-      if (row.il != null) g.rect(row.il, y, row.ir - row.il, RH + 0.5, P.green);
+    }
+    for (let i = first; i < first + 46; i++) {
+      const row = this.rows[i];
+      if (row && row.il != null) g.rect(row.il, this.sy(i * RH) - RH, row.ir - row.il, RH + 0.5, shore);
+    }
+    for (let i = first; i < first + 46; i++) {
+      const row = this.rows[i];
+      if (!row) continue;
+      const y = this.sy(i * RH) - RH;
+      if (row.il != null) g.rect(row.il + 3, y, row.ir - row.il - 6, RH + 0.5, land);
+      // ripples drift with the current; fixed in the world so they scroll with it
+      const h = hash(i);
+      if (h < 0.45) {
+        const x = row.l + 10 + ((h * 7.3) % 1) * (row.r - row.l - 34) + Math.sin(t * 2 + i) * 3;
+        if (row.il == null || x + 14 < row.il || x > row.ir) g.rect(x, y + 3, 10 + h * 20, 1, ripple);
+      }
+    }
+    // trees on the banks and islands (second pass, so no row draws water over them)
+    for (let i = first; i < first + 46; i++) {
+      const row = this.rows[i];
+      if (!row || i % 2) continue;
+      const y = this.sy(i * RH) - RH / 2, h = hash(i + 999);
+      if (y < 28) continue;
+      if (row.l > 40) this.tree(g, 8 + h * (row.l - 40), y, h, tree, land);
+      if (row.r < 600) this.tree(g, row.r + 18 + ((h * 3.7) % 1) * (622 - row.r - 18), y, h, tree, land);
+      if (row.il != null && row.ir - row.il > 40 && h < 0.6) this.tree(g, row.il + 18 + ((h * 5.1) % 1) * (row.ir - row.il - 36), y, h, tree, land);
     }
     for (const e of this.ents) {
       const y = this.sy(e.wy);
       if (y < 10 || y > 370) continue;
+      const x = e.x, d = e.dir;
       if (e.type === 'bridge') {
-        g.rect(e.x - e.w / 2, y - 7, e.w, 14, P.dim);
-        g.rect(e.x - e.w / 2, y - 2, e.w, 4, P.yellow);
+        const x0 = x - e.w / 2;
+        g.alpha(0.35); g.rect(x0, y + 7, e.w, 4, P.bg); g.alpha(1); // shadow on the water
+        g.rect(x0, y - 7, e.w, 14, mix(P.dim, P.bg2, 0.45));
+        g.rect(x0, y - 7, e.w, 2, P.dim);
+        g.rect(x0, y + 5, e.w, 2, P.dim);
+        for (let k = x0 + 6; k < x0 + e.w - 4; k += 16) { g.rect(k, y - 9, 2, 4, P.dim); g.rect(k, y + 5, 2, 4, P.dim); g.rect(k + 4, y - 1, 7, 2, P.fg); }
       } else if (e.type === 'fuel') {
-        g.rect(e.x - 10, y - 14, 20, 28, P.red);
-        g.text('FUEL', e.x, y - 5, { size: 6, color: P.fg, align: 'center', bold: true });
+        g.rect(x - 10, y - 14, 20, 28, P.fg);
+        g.rect(x - 10, y - 14, 20, 3, foe === P.pink ? P.purple : P.pink);
+        g.rect(x - 10, y + 11, 20, 3, P.pink);
+        g.rect(x - 10, y - 6, 20, 12, P.bg);
+        g.text('FUEL', x, y - 3, { size: 6, color: P.fg, align: 'center', bold: true });
       } else if (e.type === 'boat') {
-        g.poly([e.x - 16, y - 3, e.x + 16, y - 3, e.x + 12, y + 5, e.x - 12, y + 5], P.fg);
-        g.rect(e.x - 4, y - 8, 8, 5, P.orange);
+        if (e.active) { g.alpha(0.5); g.rect(x - d * 22, y + 4, 8, 1, ripple); g.rect(x - d * 30, y + 2, 6, 1, ripple); g.alpha(1); }
+        const hull = mix(P.fg, P.dim, 0.35);
+        g.poly([x - 16, y - 3, x + 16, y - 3, x + 12, y + 5, x - 12, y + 5], hull);
+        g.rect(x - 14, y - 3, 28, 1, P.fg);
+        g.rect(x - 5 - d * 3, y - 9, 10, 6, foe);
+        g.rect(x - 3 - d * 3, y - 8, 2, 2, water); g.rect(x + 1 - d * 3, y - 8, 2, 2, water);
+        g.rect(x + d * 6 - 1, y - 12, 2, 9, hull);
       } else if (e.type === 'heli') {
-        g.rect(e.x - 8, y - 4, 16, 8, P.purple);
-        g.rect(e.x + e.dir * -12, y - 2, 8, 3, P.purple);
-        g.rect(e.x - 12, y - 8, 24, 2, Math.floor(this.t * 20) % 2 ? P.fg : P.purple);
+        const bob = Math.sin(t * 6 + e.wy) * 1;
+        const yy = y + bob;
+        g.rect(x - d * 20, yy - 2, 14, 3, foe); // tail boom
+        g.rect(x - d * 20 - 1, yy - 5, 3, 7, Math.floor(t * 24) % 2 ? P.fg : foe); // tail rotor
+        g.circle(x, yy, 6, foe);
+        g.rect(x - 6, yy - 1, 12, 5, foe);
+        g.rect(x + d * 2 - 2, yy - 3, 4, 3, P.fg); // canopy
+        g.rect(x - 7, yy + 6, 14, 1, P.dim); // skid
+        const rw = 4 + Math.abs(Math.sin(t * 30)) * 10;
+        g.rect(x - rw, yy - 8, rw * 2, 2, P.fg); g.rect(x - 1, yy - 8, 2, 3, foe);
       } else {
-        g.poly([e.x + e.dir * 14, y, e.x - e.dir * 10, y - 6, e.x - e.dir * 6, y, e.x - e.dir * 10, y + 6], P.cyan);
+        const j = P.pink;
+        if (Math.floor(t * 30) % 2) g.rect(x - d * 14 - (d > 0 ? 4 : 0), y - 1, 4, 2, P.fg); // afterburner
+        g.poly([x + d * 14, y, x - d * 2, y - 2, x - d * 10, y - 8, x - d * 8, y - 2, x - d * 10, y, x - d * 8, y + 2, x - d * 10, y + 8, x - d * 2, y + 2], j);
+        g.rect(x + d * 4 - 2, y - 1, 4, 2, P.bg);
       }
     }
-    for (const s of this.shots) g.rect(s.x - 1, this.sy(s.wy) - 6, 2, 8, s.owner.color);
+    for (const s of this.shots) { const y = this.sy(s.wy); g.rect(s.x - 1, y - 6, 2, 8, s.owner.color); g.rect(s.x - 0.5, y - 7, 1, 3, P.fg); }
+    const edge = light ? P.fg : P.bg;
     for (const p of this.players) {
       if (this.hidden(p)) continue;
-      const tilt = p.input.x;
+      const tilt = p.input.x, x = p.x, y = p.y;
+      const pts = [x, y - 10, x + 3, y - 2, x + 11 - tilt * 3, y + 2, x + 3, y + 3, x + 5, y + 8, x - 5, y + 8, x - 3, y + 3, x - 11 - tilt * 3, y + 2, x - 3, y - 2];
+      // shadow on the water below and to the right
+      g.alpha(light ? 0.18 : 0.35); g.save(); g.translate(7, 9); g.poly(pts, light ? P.fg : P.bg); g.restore(); g.alpha(1);
+      // engine flame, longer when speeding up
+      const fl = 3 + Math.max(0, -p.input.y) * 4 + (Math.floor(t * 30) % 2) * 2;
+      g.poly([x - 2, y + 8, x + 2, y + 8, x, y + 8 + fl], mix(p.color, P.fg, 0.5));
       g.glow(p.color, 8);
-      g.poly([p.x, p.y - 10, p.x + 3, p.y - 2, p.x + 11 - tilt * 3, p.y + 2, p.x + 3, p.y + 3, p.x + 5, p.y + 8, p.x - 5, p.y + 8, p.x - 3, p.y + 3, p.x - 11 - tilt * 3, p.y + 2, p.x - 3, p.y - 2], p.color);
+      g.poly(pts, p.color);
+      g.noGlow();
+      g.poly(pts, edge, true, 1);
+      g.rect(x - 1, y - 5, 2, 4, mix(p.color, P.fg, 0.6)); // cockpit
     }
-    g.noGlow();
     // fuel gauge
     g.rect(220, 344, 200, 10, P.bg);
     g.rect(222, 346, 196 * this.fuel, 6, this.fuel < 0.25 ? P.red : P.yellow);
+    for (let k = 1; k < 4; k++) g.rect(222 + 49 * k, 346, 1, 6, P.bg);
     g.text('E', 210, 344, { size: 9, color: P.fg, bold: true });
     g.text('F', 426, 344, { size: 9, color: P.fg, bold: true });
   }
+  tree(g, x, y, h, c, land) {
+    const r = 4 + h * 3;
+    g.circle(x + 2, y + 2, r, land === c ? c : mix(c, land, 0.5));
+    g.circle(x, y, r, c);
+    g.circle(x - r / 3, y - r / 3, r / 3, mix(c, land, 0.45));
+  }
+}
+
+// Stable pseudo-random 0..1 for a row index (so scenery stays put as the river scrolls).
+function hash(i) {
+  let h = Math.imul(i ^ 0x5bd1e995, 0x2c1b3c6d);
+  h ^= h >>> 15; h = Math.imul(h, 0x297a2d39); h ^= h >>> 15;
+  return (h >>> 0) / 4294967296;
 }
 
 export default {

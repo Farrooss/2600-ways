@@ -1,6 +1,7 @@
 // Shaft Rescue — fly a rotor-pack down a mine to reach a trapped miner. GPL-3.0-or-later.
 import { Game } from '../game.js';
 import { clamp } from '../util.js';
+import { mix } from '../gfx.js';
 
 const T = 20, COLS = 32, BAND = 5, VIEW = 338;
 
@@ -177,60 +178,146 @@ class ShaftRescue extends Game {
     while (this.tile(tx, y) === 2) { this.map[y][tx] = 0; this.burst(tx * T + 10, y * T + 10, this.pal.orange, 4); y++; }
     this.add(75);
   }
+  // Derived colours, once per palette. Hazards keep clear of every player colour in every theme
+  // (Everforest red ~ orange, Rose Pine orange == yellow), so they use darkened reds and fg.
+  colors(P) {
+    if (this._cp === P) return this._c;
+    this._cp = P;
+    this._c = {
+      back: mix(P.bg, P.bg2, 0.45), beam: mix(P.line, P.bg, 0.55), rockDark: mix(P.line, P.bg, 0.45),
+      wood: mix(P.orange, P.bg2, 0.4), woodDark: mix(P.orange, P.bg2, 0.7),
+      hot: mix(P.red, P.bg, 0.4), vein: mix(P.red, P.bg2, 0.3),
+      critter: mix(P.purple, P.pink, 0.3), critterDark: mix(P.purple, P.bg, 0.5),
+      dyn: mix(P.red, P.bg, 0.35), overalls: mix(P.fg, P.bg2, 0.35),
+    };
+    return this._c;
+  }
   draw(g) {
-    const P = this.pal;
+    const P = this.pal, C = this.colors(P), t = this.t;
     const oy = 22 - this.cam;
     const r0 = Math.max(0, Math.floor(this.cam / T)), r1 = Math.min(this.rows, r0 + 19);
+    // back wall: mine timbering that scrolls a little slower than the rock (parallax)
+    const by = 22 - this.cam * 0.6;
+    g.rect(T, 22, (COLS - 2) * T, 338, C.back);
+    for (let x = 4 * T; x < (COLS - 2) * T; x += 7 * T) g.rect(x, 22, 6, 338, C.beam);
+    for (let k = Math.floor((this.cam * 0.6) / 90); k < Math.floor((this.cam * 0.6) / 90) + 6; k++) {
+      const y = by + k * 90;
+      if (y > 18 && y < 360) g.rect(T, y, (COLS - 2) * T, 4, C.beam);
+    }
+    const pulse = Math.sin(t * 5) * 0.5 + 0.5;
     for (let y = r0; y < r1; y++) for (let x = 0; x < COLS; x++) {
-      const t = this.map[y][x];
-      if (!t) continue;
-      const sx = x * T, sy = y * T + oy;
-      if (t === 1) { g.rect(sx, sy, T, T, P.line); g.rect(sx, sy, T, 2, P.dim); }
-      else if (t === 2) { g.rect(sx + 3, sy, T - 6, T, P.orange); g.rect(sx + 3, sy + 9, T - 6, 2, P.bg2); }
-      else { g.glow(P.red, 10); g.rect(sx, sy, T, T, Math.floor(this.t * 6 + x) % 2 ? P.red : P.orange); g.noGlow(); }
+      const tl = this.map[y][x];
+      if (!tl) continue;
+      const sx = x * T, sy = y * T + oy, h = (x * 7 + y * 13) % 5;
+      if (tl === 1) {
+        g.rect(sx, sy, T, T, P.line);
+        if (!this.tile(x, y - 1)) g.rect(sx, sy, T, 2, P.dim);
+        if (!this.tile(x, y + 1)) g.rect(sx, sy + T - 2, T, 2, C.rockDark);
+        if (h === 0) g.rect(sx + 4, sy + 8, 5, 2, C.rockDark);
+        else if (h === 2) g.rect(sx + 12, sy + 12, 4, 3, C.rockDark);
+        else if (h === 4) g.rect(sx + 3, sy + 14, 3, 2, P.dim);
+      } else if (tl === 2) {
+        g.rect(sx + 3, sy, T - 6, T, C.wood);
+        g.rect(sx + 9, sy, 1, T, C.woodDark);
+        g.rect(sx + 3, sy + 9, T - 6, 2, C.woodDark);
+        g.rect(sx + 5, sy + 3, 1, 1, P.dim); g.rect(sx + 13, sy + 15, 1, 1, P.dim);
+      } else {
+        // glowing wall: dark red block with pulsing cracks
+        g.glow(C.vein, 6 + pulse * 8);
+        g.rect(sx, sy, T, T, C.hot);
+        g.noGlow();
+        g.alpha(0.2 + pulse * 0.4); g.rect(sx + 3, sy + 3, T - 6, T - 6, C.vein); g.alpha(1);
+        g.frame(sx, sy, T, T, C.vein, 1);
+        const vc = Math.floor(t * 6 + x + y) % 3 === 0 ? P.fg : C.vein;
+        g.ctx.strokeStyle = vc; g.ctx.lineWidth = 1.5;
+        g.ctx.beginPath();
+        g.ctx.moveTo(sx + 2, sy + 3 + h); g.ctx.lineTo(sx + 7, sy + 8); g.ctx.lineTo(sx + 11, sy + 5 + h);
+        g.ctx.lineTo(sx + 14, sy + 13); g.ctx.lineTo(sx + 18, sy + 17 - h);
+        g.ctx.moveTo(sx + 7, sy + 8); g.ctx.lineTo(sx + 5, sy + 16);
+        g.ctx.stroke();
+      }
+    }
+    // laser scorch on wood being burnt
+    for (const p of this.players) {
+      if (p.dead || !p.laser || !(p.burn > 0)) continue;
+      const tx = Math.floor((p.x + p.face * 16) / T), ty = Math.floor((p.y - 12) / T);
+      g.alpha(Math.min(1, p.burn / 1.6));
+      g.rect(tx * T + 3, ty * T + oy, T - 6, T, C.hot);
+      g.alpha(1);
     }
     if (this.miner) {
-      const m = this.miner;
-      const wave = Math.floor(this.t * 4) % 2 ? ['XooX', '.XX.'] : ['.oo.', 'XXXX'];
-      g.sprite(['.yy.', ...wave, '.XX.', '.XX.', 'X..X'], m.x, m.y + oy, 3, { X: P.cyan, o: P.fg, y: P.yellow });
-      if (Math.floor(this.t * 2) % 2) g.text('HELP!', m.x, m.y + oy - 26, { size: 8, color: P.yellow, align: 'center', bold: true });
+      const m = this.miner, my = m.y + oy;
+      const wave = Math.floor(t * 4) % 2 ? ['XooX', '.XX.'] : ['.oo.', 'XXXX'];
+      g.sprite(['.HH.', 'HHHH', ...wave, '.XX.', '.XX.', 'X..X'], m.x, my - 1, 3, { X: C.overalls, o: P.fg, H: P.dim });
+      g.glow(P.yellow, 8);
+      g.rect(m.x - 1, my - 13, 3, 2, P.yellow);
+      g.noGlow();
+      if (Math.floor(t * 2) % 2) g.text('HELP!', m.x, my - 28, { size: 8, color: P.yellow, align: 'center', bold: true });
     }
     for (const c of this.critters) {
       const y = c.y + oy;
       if (c.kind === 'bat') {
-        const f = Math.floor(this.t * 10) % 2;
-        g.poly([c.x - 10, y - (f ? 5 : -2), c.x, y, c.x + 10, y - (f ? 5 : -2), c.x, y + 4], P.purple);
+        const f = Math.floor(t * 10) % 2;
+        g.poly([c.x - 11, y - (f ? 6 : -3), c.x - 6, y - 1, c.x - 3, y + 2, c.x, y - 2, c.x + 3, y + 2, c.x + 6, y - 1, c.x + 11, y - (f ? 6 : -3), c.x + 4, y + 4, c.x, y + 3, c.x - 4, y + 4], C.critter);
+        g.circle(c.x, y + 1, 3.5, C.critterDark);
+        g.rect(c.x - 2, y, 1, 1, P.fg); g.rect(c.x + 1, y, 1, 1, P.fg);
       } else {
-        g.line(c.x, c.base + oy, c.x, y, P.dim, 1);
-        g.circle(c.x, y, 6, P.purple);
-        for (let k = -1; k <= 1; k += 2) { g.line(c.x - 9, y + k * 3, c.x + 9, y - k * 3, P.purple, 1.5); }
+        g.line(c.x, c.base + oy, c.x, y - 5, P.dim, 1);
+        const lw = Math.sin(t * 8 + c.ph) * 1.5;
+        for (let k = 0; k < 4; k++) {
+          const ly = y - 3 + k * 2.5, s = 9 + (k === 1 || k === 2 ? 1 : 0);
+          g.line(c.x - 3, ly, c.x - s, ly + (k - 1.5) * 2 + lw, C.critter, 1.5);
+          g.line(c.x + 3, ly, c.x + s, ly + (k - 1.5) * 2 - lw, C.critter, 1.5);
+        }
+        g.circle(c.x, y, 6, C.critter);
+        g.circle(c.x, y + 1, 3, C.critterDark);
+        g.rect(c.x - 3, y - 4, 2, 2, P.fg); g.rect(c.x + 1, y - 4, 2, 2, P.fg);
       }
     }
     for (const d of this.dyn) {
-      g.rect(d.x - 2, d.y - 8 + oy, 4, 10, P.red);
-      if (Math.floor(d.t * 10) % 2) g.rect(d.x - 1, d.y - 11 + oy, 2, 3, P.yellow);
+      const dy = d.y + oy;
+      g.rect(d.x - 2, dy - 8, 4, 10, C.dyn);
+      g.rect(d.x - 2, dy - 5, 4, 2, P.fg);
+      g.line(d.x, dy - 8, d.x + 1, dy - 11, P.dim, 1);
+      if (Math.floor(d.t * 10) % 2) { g.glow(P.yellow, 6); g.rect(d.x, dy - 13, 2, 2, P.yellow); g.noGlow(); }
     }
     for (const p of this.players) {
       if (this.hidden(p)) continue;
-      const y = p.y + oy;
+      const y = p.y + oy, f = p.face;
+      if (!p.cols || p.cols.c !== p.color || p.cols.P !== P) p.cols = { c: p.color, P, helm: mix(p.color, P.bg, 0.35), pack: mix(p.color, P.fg, 0.45) };
       g.glow(p.color, 6);
-      g.rect(p.x - 5, y - 16, 10, 16, p.color);
-      g.rect(p.x - 3 + p.face * 2, y - 13, 3, 3, P.bg);
-      const rw = p.rotor ? (Math.floor(this.t * 30) % 2 ? 16 : 6) : 12;
-      g.rect(p.x - rw / 2, y - 20, rw, 2, P.fg);
-      g.rect(p.x - 1, y - 19, 2, 3, P.fg);
+      // body (10x16): helmet, visor, suit, rotor pack on the back, legs
+      g.rect(p.x - 5, y - 16, 10, 12, p.color);
+      g.rect(p.x - 5, y - 4, 4, 4, p.color);
+      g.rect(p.x + 1, y - 4, 4, 4, p.color);
       g.noGlow();
+      g.rect(p.x - 5, y - 16, 10, 3, p.cols.helm);
+      g.rect(p.x - 3 + f * 2, y - 13, 4, 3, P.bg);
+      g.rect(p.x - 1 + f * 4, y - 12, 1, 1, P.fg);
+      g.rect(p.x - f * 6 - 2, y - 13, 4, 8, p.cols.pack);
+      g.rect(p.x - 5, y - 6, 10, 1, p.cols.helm);
+      // rotor: mast and blades (blurred while lifting)
+      g.rect(p.x - 1, y - 19, 2, 3, P.fg);
+      if (p.rotor) {
+        const ph = Math.floor(t * 30) % 3;
+        g.alpha(0.45); g.rect(p.x - 9, y - 21, 18, 2, P.fg); g.alpha(1);
+        g.rect(p.x - (ph === 0 ? 9 : ph === 1 ? 4 : 1), y - 21, ph === 0 ? 18 : ph === 1 ? 8 : 2, 2, P.fg);
+      } else g.rect(p.x - 6, y - 21, 12, 2, P.fg);
       if (p.laser) {
-        g.glow(P.yellow, 8);
-        g.line(p.x + p.face * 8, y - 12, p.x + p.face * 80, y - 12, Math.floor(this.t * 40) % 2 ? P.yellow : P.fg, 2);
+        const x0 = p.x + f * 8, x1 = p.x + f * 80;
+        g.glow(p.color, 10);
+        g.line(x0, y - 12, x1, y - 12, p.cols.pack, 3);
         g.noGlow();
+        g.line(x0, y - 12, x1, y - 12, Math.floor(t * 40) % 2 ? P.fg : p.cols.pack, 1);
+        g.circle(x1, y - 12, 2 + (Math.floor(t * 30) % 2), P.fg);
       }
     }
     // power bar and dynamite counts
     g.rect(10, 344, 150, 8, P.bg);
-    g.rect(11, 345, 148 * this.power, 6, this.power < 0.25 ? P.red : P.green);
+    g.frame(9, 343, 152, 10, P.line);
+    g.rect(11, 345, 148 * this.power, 6, this.power < 0.25 ? (Math.floor(t * 4) % 2 ? P.red : P.orange) : P.green);
     this.players.forEach((p, i) => {
-      for (let k = 0; k < p.bombs; k++) g.rect(180 + i * 70 + k * 8, 344, 4, 9, p.color);
+      for (let k = 0; k < p.bombs; k++) { g.rect(180 + i * 70 + k * 8, 344, 4, 9, p.color); g.rect(180 + i * 70 + k * 8, 347, 4, 2, P.bg); }
     });
   }
 }

@@ -114,3 +114,37 @@ export function mix(a, b, t) {
   const bl = Math.round((pa & 255) * (1 - t) + (pb & 255) * t);
   return '#' + ((1 << 24) | (r << 16) | (g << 8) | bl).toString(16).slice(1);
 }
+
+// How different two #rrggbb colours look (CIE76 distance in Lab; about 2 is just noticeable).
+export function colorDist(a, b) {
+  const lab = (h) => {
+    const n = parseInt(h.slice(1), 16);
+    const [r, g, bl] = [n >> 16, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92; });
+    const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+    const x = f((r * 0.4124 + g * 0.3576 + bl * 0.1805) / 0.95047), y = f(r * 0.2126 + g * 0.7152 + bl * 0.0722), z = f((r * 0.0193 + g * 0.1192 + bl * 0.9505) / 1.08883);
+    return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+  };
+  const A = lab(a), B = lab(b);
+  return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]);
+}
+
+// Players are always blue, red, green and yellow. Some themes repeat colours (Rose Pine green == cyan,
+// orange == yellow; Nord blue is close to cyan), so an enemy colour must be checked per theme.
+// FOE_GAP is the smallest distance to every player colour that still reads as "not a player".
+export const FOE_GAP = 24;
+const PLAYER_COLS = ['blue', 'red', 'green', 'yellow'];
+export const playerGap = (P, c) => Math.min(...PLAYER_COLS.map((k) => colorDist(P[k], c)));
+// The first of the preferred palette keys that can't be mistaken for a player in this theme
+// (the most distant one if none clears FOE_GAP). Use it for enemies, enemy cars, robots and the like.
+const foeCache = new WeakMap();
+export function foe(P, prefer = ['purple', 'pink']) {
+  let m = foeCache.get(P);
+  if (!m) foeCache.set(P, (m = new Map()));
+  const id = prefer.join();
+  if (!m.has(id)) {
+    const keys = [...prefer, 'pink', 'purple', 'fg'];
+    const ok = keys.find((k) => playerGap(P, P[k]) >= FOE_GAP);
+    m.set(id, P[ok || keys.reduce((a, b) => (playerGap(P, P[b]) > playerGap(P, P[a]) ? b : a))]);
+  }
+  return m.get(id);
+}

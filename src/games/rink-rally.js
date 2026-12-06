@@ -2,6 +2,7 @@
 import { Game } from '../game.js';
 import { Bot } from '../bots.js';
 import { clamp } from '../util.js';
+import { mix } from '../gfx.js';
 
 const X0 = 20, X1 = 620, Y0 = 40, Y1 = 340, MID = 320;
 const G0 = 150, G1 = 230; // goal mouth
@@ -12,6 +13,14 @@ class RinkRally extends Game {
     super(s);
     this.levelLabel = 'MATCH';
     this.showLives = false;
+    // The machine's strikers are purple-pink: unlike red (P2) or any other player colour in every theme.
+    const P = this.pal;
+    this.C = {
+      cpu: mix(P.purple, P.pink, 0.5), ice: P.bg2, mark: mix(P.dim, P.bg2, 0.45), hole: mix(P.bg2, P.dim, 0.3),
+      board: P.line, post: P.fg,
+    };
+    this.trail = new Float32Array(16); this.trailN = 0; // last 8 puck positions
+    this.hitFx = { x: 0, y: 0, t: 0 }; this.goalFx = { side: 0, t: 0, color: P.fg };
     this.newMatch(1);
   }
   newMatch(w) {
@@ -58,6 +67,7 @@ class RinkRally extends Game {
       const sp = Math.hypot(pk.vx, pk.vy), max = 720;
       if (sp > max) { pk.vx *= max / sp; pk.vy *= max / sp; }
       this.sfx('bounce', 1 + Math.min(1, sp / 600));
+      this.hitFx.x = pk.x - nx * PR; this.hitFx.y = pk.y - ny * PR; this.hitFx.t = 0.25;
     }
   }
   update(dt) {
@@ -65,6 +75,8 @@ class RinkRally extends Game {
     const pk = this.puck;
     this.extra = this.versus ? `LEFT ${this.us} - ${this.them} RIGHT` : `YOU ${this.us} - ${this.them} CPU`;
     if (this.pause > 0) { this.pause -= dt; }
+    if (this.hitFx.t > 0) this.hitFx.t -= dt;
+    if (this.goalFx.t > 0) this.goalFx.t -= dt;
     for (const p of this.players) {
       const ox = p.x, oy = p.y;
       const right = this.versus && p.team === 1;
@@ -114,10 +126,13 @@ class RinkRally extends Game {
       for (const a of this.ai) this.collide(a, pk);
     }
     pk.vx *= 1 - 0.25 * dt; pk.vy *= 1 - 0.25 * dt;
-    if (pk.x < X0 - 6 && this.versus) { this.them++; this.sfx('coin'); this.say('RIGHT SCORES', 1); this.burst(X0, pk.y, this.pal.red, 20); this.after(); this.faceoff(1); }
-    else if (pk.x > X1 + 6 && this.versus) { this.us++; this.sfx('coin'); this.say('LEFT SCORES', 1); this.burst(X1, pk.y, this.pal.blue, 20); this.after(); this.faceoff(-1); }
-    else if (pk.x < X0 - 6) { this.them++; this.sfx('lose'); this.say('CPU SCORES', 1); this.burst(X0, pk.y, this.pal.red, 20); this.after(); this.faceoff(1); }
-    else if (pk.x > X1 + 6) { this.us++; this.add(1000 * this.level); this.sfx('coin'); this.say('GOAL!', 1); this.burst(X1, pk.y, this.pal.green, 30); this.after(); this.faceoff(-1); }
+    this.trail.copyWithin(2, 0, 14); this.trail[0] = pk.x; this.trail[1] = pk.y; this.trailN = Math.min(8, this.trailN + 1);
+    const gx = pk.x < X0 - 6 ? -1 : pk.x > X1 + 6 ? 1 : 0;
+    if (gx) { this.goalFx.side = gx; this.goalFx.t = 0.8; this.trailN = 0; }
+    if (pk.x < X0 - 6 && this.versus) { this.them++; this.sfx('coin'); this.say('RIGHT SCORES', 1); this.goalFx.color = this.players[1].color; this.burst(X0, pk.y, this.players[1].color, 20); this.after(); this.faceoff(1); }
+    else if (pk.x > X1 + 6 && this.versus) { this.us++; this.sfx('coin'); this.say('LEFT SCORES', 1); this.goalFx.color = this.players[0].color; this.burst(X1, pk.y, this.players[0].color, 20); this.after(); this.faceoff(-1); }
+    else if (pk.x < X0 - 6) { this.them++; this.sfx('lose'); this.say('CPU SCORES', 1); this.goalFx.color = this.C.cpu; this.burst(X0, pk.y, this.C.cpu, 20); this.after(); this.faceoff(1); }
+    else if (pk.x > X1 + 6) { this.us++; this.add(1000 * this.level); this.sfx('coin'); this.say('GOAL!', 1); this.goalFx.color = this.pal.fg; this.burst(X1, pk.y, this.pal.fg, 30); this.after(); this.faceoff(-1); }
   }
   after() {
     if (this.versus) {
@@ -128,23 +143,66 @@ class RinkRally extends Game {
     if (this.us >= 7) { this.add(5000 * this.level); this.sfx('win'); this.newMatch(this.level + 1); }
     else if (this.them >= 7) { this.end(this.level > 1); }
   }
-  draw(g) {
-    const P = this.pal;
-    g.rect(X0, Y0, X1 - X0, Y1 - Y0, P.bg2);
-    g.frame(X0 - 3, Y0 - 3, X1 - X0 + 6, Y1 - Y0 + 6, P.line, 3);
-    g.rect(MID - 1, Y0, 2, Y1 - Y0, P.red);
-    g.ring(MID, 190, 40, P.red, 2);
-    g.rect(X0 - 6, G0, 6, G1 - G0, P.green);
-    g.rect(X1, G0, 6, G1 - G0, P.green);
-    g.ring(X0, 190, 50, P.blue, 1);
-    g.ring(X1, 190, 50, P.blue, 1);
-    for (const a of this.ai) { g.glow(P.red, 8); g.circle(a.x, a.y, SR, P.red); g.circle(a.x, a.y, 6, P.bg2); }
-    for (const p of this.players) { g.glow(p.color, 10); g.circle(p.x, p.y, SR, p.color); g.circle(p.x, p.y, 6, P.bg2); }
-    g.glow(P.fg, 12);
-    g.circle(this.puck.x, this.puck.y, PR, P.fg);
+  // A striker: a shadow, a rim, a raised handle; the machine's have a square-topped handle.
+  striker(g, x, y, c, cpu) {
+    const P = this.pal, rim = mix(c, P.bg, 0.35), top = mix(c, P.fg, 0.4);
+    g.alpha(0.35); g.circle(x + 2, y + 3, SR, P.bg); g.alpha(1);
+    g.glow(c, 10);
+    g.circle(x, y, SR, c);
     g.noGlow();
-    g.text(String(this.us), MID - 40, 344, { size: 12, color: this.versus ? this.players[0].color : P.green, align: 'center', bold: true });
-    g.text(String(this.them), MID + 40, 344, { size: 12, color: this.versus ? this.players[1].color : P.red, align: 'center', bold: true });
+    g.ring(x, y, SR - 2.5, rim, 2);
+    g.circle(x, y, 7, rim);
+    if (cpu) { g.rect(x - 5, y - 5, 10, 10, c); g.rect(x - 3, y - 3, 6, 6, top); g.rect(x - 1, y - 1, 2, 2, rim); }
+    else { g.circle(x, y, 5.5, c); g.circle(x - 1.5, y - 1.5, 2.5, top); }
+  }
+  draw(g) {
+    const P = this.pal, C = this.C;
+    // the table: ice, air holes, boards and markings in quiet colours
+    g.rect(X0, Y0, X1 - X0, Y1 - Y0, C.ice);
+    if (this.versus) {
+      g.alpha(0.06);
+      g.rect(X0, Y0, MID - X0, Y1 - Y0, this.players[0].color);
+      g.rect(MID, Y0, X1 - MID, Y1 - Y0, this.players[1].color);
+      g.alpha(1);
+    }
+    for (let y = Y0 + 15; y < Y1; y += 25) for (let x = X0 + 15 + ((y - Y0 - 15) / 25 % 2) * 12; x < X1; x += 25) g.rect(x - 1, y - 1, 2, 2, C.hole);
+    g.frame(X0 - 4, Y0 - 4, X1 - X0 + 8, Y1 - Y0 + 8, C.board, 4);
+    g.frame(X0 - 1, Y0 - 1, X1 - X0 + 2, Y1 - Y0 + 2, C.mark, 1);
+    g.rect(MID - 1, Y0, 2, Y1 - Y0, C.mark);
+    g.ring(MID, 190, 40, C.mark, 2);
+    g.circle(MID, 190, 4, C.mark);
+    g.ring(X0, 190, 50, C.mark, 1.5);
+    g.ring(X1, 190, 50, C.mark, 1.5);
+    for (const x of [X0 + 150, X1 - 150]) for (const y of [100, 280]) { g.ring(x, y, 12, C.mark, 1); g.rect(x - 1, y - 1, 2, 2, C.mark); }
+    // goals: dark mouths with bright posts; the one just scored in flashes
+    for (const [x, side] of [[X0 - 7, -1], [X1, 1]]) {
+      g.rect(x, G0, 7, G1 - G0, P.bg);
+      const f = this.goalFx.side === side && this.goalFx.t > 0 && Math.floor(this.goalFx.t * 12) % 2 === 0;
+      if (f) { g.glow(this.goalFx.color, 14); g.rect(x, G0, 7, G1 - G0, this.goalFx.color); g.noGlow(); }
+      g.rect(x - 1, G0 - 3, 9, 3, C.post); g.rect(x - 1, G1, 9, 3, C.post);
+    }
+    // the puck's trail
+    const pk = this.puck, sp = Math.hypot(pk.vx, pk.vy);
+    if (this.pause <= 0 && sp > 120) {
+      for (let i = this.trailN - 1; i >= 1; i--) {
+        g.alpha(0.25 * (1 - i / 8) * Math.min(1, sp / 400));
+        g.circle(this.trail[i * 2], this.trail[i * 2 + 1], PR * (1 - i / 12), P.fg);
+      }
+      g.alpha(1);
+    }
+    for (const a of this.ai) this.striker(g, a.x, a.y, C.cpu, true);
+    for (const p of this.players) this.striker(g, p.x, p.y, p.color, false);
+    // the puck: flat disc with a ring, and a spark where it was last struck
+    g.alpha(0.35); g.circle(pk.x + 1.5, pk.y + 2, PR, P.bg); g.alpha(1);
+    g.glow(P.fg, 12);
+    g.circle(pk.x, pk.y, PR, P.fg);
+    g.noGlow();
+    g.ring(pk.x, pk.y, PR - 3, mix(P.fg, P.bg2, 0.45), 1.5);
+    if (this.pause > 0) { g.alpha(0.5 + 0.5 * Math.sin(this.t * 12)); g.ring(pk.x, pk.y, PR + 5, P.fg, 1); g.alpha(1); }
+    const h = this.hitFx;
+    if (h.t > 0) { const k = 1 - h.t / 0.25; g.alpha(1 - k); g.ring(h.x, h.y, 3 + 12 * k, P.fg, 2); g.alpha(1); }
+    g.text(String(this.us), MID - 40, 344, { size: 12, color: this.versus ? this.players[0].color : P.fg, align: 'center', bold: true });
+    g.text(String(this.them), MID + 40, 344, { size: 12, color: this.versus ? this.players[1].color : C.cpu, align: 'center', bold: true });
   }
 }
 
