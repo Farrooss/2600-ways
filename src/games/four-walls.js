@@ -2,7 +2,7 @@
 import { Game } from '../game.js';
 import { Bot } from '../bots.js';
 import { clamp } from '../util.js';
-import { mix } from '../gfx.js';
+import { mix, foe, playerGap, FOE_GAP } from '../gfx.js';
 
 const L = 0, R = 640, T = 22, B = 360;
 const PL = 70; // paddle length
@@ -230,14 +230,19 @@ class FourWalls extends Game {
   colors() {
     const P = this.pal;
     if (this._cP === P) return this._c;
-    // Bricks and the gem use purple/pink shades: never the same as a player's colour in any theme.
-    const rc = [mix(P.pink, P.fg, 0.4), P.purple, P.pink, mix(P.purple, P.fg, 0.4), mix(P.purple, P.pink, 0.5), mix(P.pink, P.bg, 0.25)];
-    const metal = mix(P.fg, P.dim, 0.35);
+    // Bricks, plates and the gem are pink/purple shades that can't be mistaken for a paddle or a
+    // ball in this theme (Nord, Tokyo Night and Kanagawa have player-like purples): every shade is
+    // checked against the player colours and falls back to the safe base colour if it is too close.
+    const A = foe(P, ['pink', 'purple']), Bc = foe(P, ['purple', 'pink']);
+    const safe = (...cs) => cs.find((c) => playerGap(P, c) >= FOE_GAP) || A;
+    const rc = [safe(mix(A, P.fg, 0.25)), safe(A), safe(mix(A, Bc, 0.5)), safe(Bc), safe(mix(A, P.bg, 0.35)), safe(mix(Bc, P.bg, 0.25))];
+    const metal = safe(mix(P.fg, P.dim, 0.35), mix(A, P.dim, 0.6), mix(A, P.bg, 0.45));
+    const gem = safe(mix(A, P.fg, 0.35), P.fg);
     const shade = (c) => ({ c, hi: mix(c, P.fg, 0.45), lo: mix(c, P.bg, 0.45) });
     this._c = {
       grid: mix(P.bg, P.line, 0.45), ring: mix(P.bg, P.line, 0.8), stud: mix(P.line, P.fg, 0.25),
       bricks: rc.map(shade), metal: shade(metal), rivet: P.dim,
-      gem: mix(P.pink, P.fg, 0.35), gemHi: mix(P.pink, P.fg, 0.75),
+      gem, gemHi: mix(gem, P.fg, 0.6),
       pad: this.players.map((p) => ({ hi: mix(p.color, P.fg, 0.5), lo: mix(p.color, P.bg, 0.35) })),
     };
     this._cP = P;
