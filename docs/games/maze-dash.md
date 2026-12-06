@@ -8,7 +8,7 @@
 
 ## The goal
 
-Get **every player** out through the green exit on the right before time runs out.
+Get **every player** out through the open gap in the right-hand wall before time runs out.
 
 ## How to play, step by step
 
@@ -20,14 +20,14 @@ Get **every player** out through the green exit on the right before time runs ou
 
 <img src="../media/howto/maze-dash-2.gif" alt="Step 2: Grab the yellow gems for points, and stay away from the red hunters" width="400">
 
-**3. Leave through the green exit on the right. When every player is out, the next maze starts.**
+**3. Leave through the open gap in the right-hand wall. When every player is out, the next maze starts.**
 
-<img src="../media/howto/maze-dash-3.gif" alt="Step 3: Leave through the green exit on the right" width="400">
+<img src="../media/howto/maze-dash-3.gif" alt="Step 3: Leave through the open gap in the right-hand wall" width="400">
 
 ## The rules in detail
 
 - Each round is a freshly generated maze. You start on the left; the exit is on the right.
-- Hunters roam the maze. Touching one costs a life.
+- Maze 1 is a warm-up with no hunters and lots of open space. From maze 2, hunters roam the maze. Touching one costs a life.
 - Players who reach the exit wait there safely until the rest arrive.
 - Gems in the corridors are optional points.
 - From maze 3 the lights go out: you only see the area around each player.
@@ -74,7 +74,7 @@ There are 4 kinds of versus game, each a separate choice when you pick the game:
 
 <img src="../media/versus/maze-dash.gif" alt="Maze Dash in versus mode" width="400">
 
-- Everyone starts on the same square and races for the green exit. There are no gems in a race.
+- Everyone starts on the same square and races for the exit. There are no gems in a race.
 - First out scores **3**, second **2**, third **1**. The race ends when only one player is still in the maze, or when time runs out.
 - A hunter doesn't cost a life: it sends you back to the start.
 - Five races; most points wins.

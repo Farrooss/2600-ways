@@ -8,6 +8,9 @@ const SHORE = 128; // feet y on shore
 const ROWS = [172, 220, 268, 316];
 const LOOP = 760;
 const FW = 26; // one floe block
+const EDGE = 8; // a landing this close past a floe's edge still counts: you're pulled onto it
+const SWIM = 1; // seconds you can swim after falling in, to reach a floe before you sink
+const LIFE_EVERY = 1000; // an extra life every this many points
 // the player: a hooded parka (X), fur trim and face (f), eyes (e), mittens and boots (k)
 const BODY = ['.XXXX.', 'XffffX', 'XfefeX', '.XffX.', 'XXXXXX', 'kXXXXk', '.XXXX.'];
 const LEGS = { stand: ['.k..k.', '.k..k.'], jump: ['kk..kk', '......'], walk: [['.k..k.', 'k...k.'], ['.k..k.', '.k..k.'], ['.k..k.', '.k...k']] };
@@ -17,6 +20,8 @@ for (const [k, v] of Object.entries({ stand: LEGS.stand, jump: LEGS.jump, w0: LE
 class FloeBuilder extends Game {
   constructor(s) {
     super(s);
+    this.lives += 3; // a forgiving game: more lives to start with
+    this.nextLife = LIFE_EVERY;
     this.newLevel(1);
   }
   newLevel(w) {
@@ -36,7 +41,7 @@ class FloeBuilder extends Game {
     this.say('LEVEL ' + w + ' — BUILD THE IGLOO', 1.6);
   }
   spawn(p) {
-    p.x = this.spread(p.i, 120, 360); p.y = SHORE; p.row = -1; p.jump = null; p.face = 1;
+    p.x = this.spread(p.i, 120, 360); p.y = SHORE; p.row = -1; p.jump = null; p.face = 1; p.swim = 0;
     this.temp = Math.max(this.temp, 30);
   }
   floeSpans(row) {
@@ -50,6 +55,37 @@ class FloeBuilder extends Game {
   }
   onFloe(row, x) {
     return this.floeSpans(row).some(([a, b]) => x > a + 2 && x < b - 2);
+  }
+  // Where a player at x ends up on this row: on a floe (pulled in from the very edge), or null in the water.
+  catchFloe(row, x) {
+    const s = this.floeSpans(row).find(([a, b]) => x > a - EDGE && x < b + EDGE);
+    return s ? clamp(x, s[0] + 4, s[1] - 4) : null;
+  }
+  // Points also earn lives: one more every LIFE_EVERY points.
+  add(pts, p) {
+    super.add(pts, p);
+    if (this.versus) return;
+    while (this.score >= this.nextLife) {
+      this.nextLife += LIFE_EVERY;
+      this.lives++;
+      this.say('EXTRA LIFE!', 1.2);
+      this.sfx('coin');
+    }
+  }
+  // Fell in: swim for a moment. Reaching a floe in time saves you.
+  fallIn(p) {
+    if (p.swim || p.inv > 0) return;
+    p.swim = SWIM;
+    p.jump = null;
+    this.sfx('splash');
+  }
+  // Landing on a row's floe (from a jump or a swim): every new white row adds a block.
+  landed(p, row) {
+    if (!row.visited) {
+      row.visited = true;
+      if (this.blocks < this.need) { this.blocks++; this.add(10 * this.level); this.sfx('pick', 1 + this.blocks * 0.03); if (this.blocks === this.need) this.say('IGLOO READY — GO INSIDE!', 2); }
+      if (this.rows.every((r) => r.visited)) this.rows.forEach((r) => (r.visited = false));
+    } else this.sfx('hop');
   }
   rowVel(row) { return row.dir * row.speed; }
   update(dt) {
@@ -92,15 +128,22 @@ class FloeBuilder extends Game {
           p.row = j.to;
           p.y = j.y1;
           if (p.row >= 0) {
-            const row = this.rows[p.row];
-            if (!this.onFloe(row, p.x)) { this.sfx('splash'); this.kill(p); continue; }
-            if (!row.visited) {
-              row.visited = true;
-              if (this.blocks < this.need) { this.blocks++; this.add(10 * this.level); this.sfx('pick', 1 + this.blocks * 0.03); if (this.blocks === this.need) this.say('IGLOO READY — GO INSIDE!', 2); }
-              if (this.rows.every((r) => r.visited)) this.rows.forEach((r) => (r.visited = false));
-            } else this.sfx('hop');
+            const row = this.rows[p.row], fx = this.catchFloe(row, p.x);
+            if (fx == null) { this.fallIn(p); continue; }
+            p.x = fx;
+            this.landed(p, row);
           }
         }
+        continue;
+      }
+      if (p.swim) {
+        // swimming: paddle left or right; climb onto a floe if you reach one, sink when time is up
+        const row = this.rows[p.row];
+        p.x = clamp(p.x + inp.x * 80 * dt, 8, 632);
+        const fx = this.catchFloe(row, p.x);
+        if (fx != null) { p.swim = 0; p.x = fx; p.inv = Math.max(p.inv, 0.3); this.landed(p, row); continue; }
+        p.swim -= dt;
+        if (p.swim <= 0) { p.swim = 0; this.kill(p, { force: true }); }
         continue;
       }
       if (p.row < 0) {
@@ -118,7 +161,7 @@ class FloeBuilder extends Game {
         const row = this.rows[p.row];
         const nx = p.x + this.rowVel(row) * dt + inp.x * 100 * dt;
         p.x = nx;
-        if (p.x < 6 || p.x > 634 || !this.onFloe(row, p.x)) { this.sfx('splash'); this.kill(p); continue; }
+        if (p.x < 6 || p.x > 634 || !this.onFloe(row, p.x)) { p.x = clamp(p.x, 8, 632); this.fallIn(p); if (p.swim) continue; }
         if (inp.upP) {
           const to = p.row - 1;
           p.jump = { y0: p.y, y1: to < 0 ? SHORE : ROWS[to], t: 0, to, carry: 0 };
@@ -286,10 +329,23 @@ class FloeBuilder extends Game {
     }
     for (const p of this.players) {
       if (this.hidden(p)) continue;
+      const ink0 = { X: C.ink, f: C.ink, e: C.ink, k: C.ink };
       const rows = p.jump ? SPR.jump : p.input?.x ? SPR['w' + (Math.floor(this.t * 10) % 3)] : SPR.stand;
       // whole pixels (no seams between the sprite's squares) and a dark outline that keeps the
       // parka visible on snow, ice and water in every theme
       const x = Math.round(p.x), y = Math.round(p.y - 10), fl = { flip: p.face < 0 };
+      if (p.swim) {
+        const wy = Math.round(p.y) + 8, sw = Math.floor(this.t * 8) % 2;
+        g.alpha(0.6); g.ring(x, wy, 9 + sw * 2, P.fg, 1); g.alpha(1);
+        g.save(); g.clip(x - 12, wy - 30, 24, 30);
+        for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1]]) g.sprite(rows, x + ox, wy - 8 + oy, 2, ink0, fl);
+        g.sprite(rows, x, wy - 8, 2, { X: p.color, f: mix(p.color, light ? P.bg : P.fg, 0.65), e: C.ink, k: mix(p.color, C.ink, 0.55) }, fl);
+        g.restore();
+        g.rect(x - 9, wy - 1, 18, 2, mix(P.fg, C.water, 0.4)); // the waterline
+        // a little bar shows how long you can keep swimming
+        g.rect(x - 8, wy - 20, 16, 3, C.ink); g.rect(x - 7, wy - 19, Math.max(0, 14 * p.swim / SWIM), 1, p.swim < 0.35 ? P.red : P.fg);
+        continue;
+      }
       if (!p.jump && p.row >= 0) { g.alpha(0.3); g.rect(x - 7, y + 22, 14, 2, C.ink); g.alpha(1); } // shadow on the floe
       g.alpha(0.22); g.circle(x, y, 14, p.color); g.alpha(1); // a soft halo in the player's colour
       const ink = { X: C.ink, f: C.ink, e: C.ink, k: C.ink };
@@ -312,7 +368,7 @@ export default {
   id: 'floe-builder',
   title: 'Floe Builder',
   genre: 'Arctic hopper',
-  blurb: 'Jump from row to row of drifting ice. Every white row you land on adds a block to the igloo on the shore. Finish it and walk inside before you freeze. Geese shove you, crabs bite, fish are a free snack.',
+  blurb: 'Jump from row to row of drifting ice. Every white row you land on adds a block to the igloo on the shore. Finish it and walk inside before you freeze. Geese shove you, crabs bite, fish are a free snack. Fall in and you have a second to swim to a floe.',
   controls: 'Up/down: jump between rows.  Left/right: walk.  A: reverse the row you stand on (costs a block).',
   turns: true, // two or more players can also take turns, one full game each
   icon: ['........', '...cc...', '..cccc..', '.cc..cc.', '........', 'oo..oo..', '........', '..oo..oo'],
@@ -320,6 +376,12 @@ export default {
   // when it lands. Keeps to the middle of its floe, escapes crabs, and walks into the igloo once built.
   bot(g, p, m) {
     if (p.jump) return {};
+    if (p.swim) {
+      // in the water: paddle to the nearest floe edge
+      let best = null;
+      for (const [a, b] of g.floeSpans(g.rows[p.row])) for (const e of [a, b]) if (!best || Math.abs(e - p.x) < Math.abs(best - p.x)) best = e;
+      return { x: best == null ? 0 : Math.sign(best - p.x) };
+    }
     const lands = (ri, x) => {
       if (ri < 0) return true;
       const row = g.rows[ri];
