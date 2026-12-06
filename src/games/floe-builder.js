@@ -1,13 +1,18 @@
 // Floe Builder — hop across drifting ice to build an igloo before you freeze. GPL-3.0-or-later.
 import { Game } from '../game.js';
 import { Bot } from '../bots.js';
-import { mix } from '../gfx.js';
+import { mix, foe, playerGap, FOE_GAP } from '../gfx.js';
 import { clamp, wrap } from '../util.js';
 
 const SHORE = 128; // feet y on shore
 const ROWS = [172, 220, 268, 316];
 const LOOP = 760;
 const FW = 26; // one floe block
+// the player: a hooded parka (X), fur trim and face (f), eyes (e), mittens and boots (k)
+const BODY = ['.XXXX.', 'XffffX', 'XfefeX', '.XffX.', 'XXXXXX', 'kXXXXk', '.XXXX.'];
+const LEGS = { stand: ['.k..k.', '.k..k.'], jump: ['kk..kk', '......'], walk: [['.k..k.', 'k...k.'], ['.k..k.', '.k..k.'], ['.k..k.', '.k...k']] };
+const SPR = {}; // the rows for each pose, built once
+for (const [k, v] of Object.entries({ stand: LEGS.stand, jump: LEGS.jump, w0: LEGS.walk[0], w1: LEGS.walk[1], w2: LEGS.walk[2] })) SPR[k] = [...BODY, ...v];
 
 class FloeBuilder extends Game {
   constructor(s) {
@@ -141,6 +146,9 @@ class FloeBuilder extends Game {
     if (this._cp === P) return this._c;
     const light = P.mode === 'light';
     const snow = light ? P.bg : P.fg;
+    // the first colour that can't be mistaken for a player in this theme (for the animals)
+    const safe = (...cs) => cs.find((k) => playerGap(P, k) >= FOE_GAP) || cs[cs.length - 1];
+    const f = foe(P, ['purple', 'pink']);
     const c = {
       ink: light ? P.fg : P.bg, // outlines around players and animals
       sky: light ? mix(P.cyan, P.bg, 0.82) : P.bg2,
@@ -150,11 +158,13 @@ class FloeBuilder extends Game {
       water: light ? mix(P.blue, P.bg, 0.7) : mix(P.blue, P.bg, 0.6), // keeps every player colour visible
       waterDeep: light ? mix(P.blue, P.bg, 0.62) : mix(P.blue, P.bg, 0.7),
       ice: snow, iceSide: light ? mix(P.cyan, P.bg, 0.45) : mix(P.fg, P.blue, 0.45),
-      used: light ? mix(P.cyan, P.bg, 0.25) : mix(P.cyan, P.bg, 0.3), // a row already counted
-      usedSide: light ? mix(P.cyan, P.fg, 0.3) : mix(P.cyan, P.bg, 0.6),
+      // a row already counted: greyed ice (a tint of cyan would be green in Gruvbox and Rose Pine)
+      used: light ? mix(P.dim, P.bg, 0.5) : mix(P.fg, P.bg, 0.5),
+      usedSide: light ? mix(P.dim, P.fg, 0.2) : mix(P.fg, P.bg, 0.72),
       igloo: light ? mix(P.cyan, P.bg, 0.55) : mix(P.fg, P.cyan, 0.3), iglooLine: light ? mix(P.cyan, P.fg, 0.35) : mix(P.cyan, P.bg, 0.4),
-      crab: P.purple, crabDark: mix(P.purple, P.bg, 0.4), // never a player colour in any theme
-      fish: mix(P.fg, P.cyan, 0.2), // silvery: not the green player
+      crab: f, crabDark: mix(f, P.bg, 0.4),
+      goose: light ? P.bg2 : safe(P.fg, mix(P.fg, P.dim, 0.2), mix(P.fg, f, 0.3)),
+      fish: light ? mix(P.fg, P.cyan, 0.2) : safe(mix(P.fg, P.cyan, 0.2), mix(P.fg, P.dim, 0.2), mix(P.fg, f, 0.3)), // silvery
       bear: mix(P.dim, light ? P.fg : P.bg, 0.15),
       aurora1: mix(P.green, P.bg2, 0.55), aurora2: mix(P.purple, P.bg2, 0.6),
     };
@@ -240,12 +250,17 @@ class FloeBuilder extends Game {
       const y = this.rows[c.row].y - 8;
       if (c.kind === 'goose') {
         const bob = Math.floor(t * 8 + c.x * 0.1) % 2;
-        g.rect(c.x - 8, y - 5, 16, 9, C.ink); // outline
-        g.rect(c.x - 7, y - 4, 14, 7, light ? P.bg2 : P.fg);
-        g.rect(c.x - 7 * c.d - 2, y - 3, 4, 3, P.dim); // tail
-        g.rect(c.x + c.d * 6, y - 9 - bob, 4, 6, C.ink); // neck
-        g.rect(c.x + c.d * 9, y - 8 - bob, 4, 2, P.orange); // beak
-        g.rect(c.x - 3, y + 3, 2, 3, P.orange); g.rect(c.x + 2, y + 3, 2, 3, P.orange);
+        // goose: an outlined body with a dark wing, a long neck and a head that bobs as it paddles
+        const hx = c.x + c.d * 8, hy = y - 10 - bob;
+        g.rect(c.x - 8, y - 5, 16, 9, C.ink); // body outline
+        g.rect(hx - 3, hy - 1, 6, 11 + bob, C.ink); // neck and head outline
+        g.rect(c.x - 7, y - 4, 14, 7, C.goose);
+        g.rect(hx - 2, hy, 4, 10 + bob, C.goose);
+        g.rect(c.x - 4 * c.d - 3, y - 2, 7, 3, mix(C.goose, P.dim, 0.6)); // wing
+        g.rect(c.x - 9 * c.d - 2, y - 4, 4, 3, C.ink); // tail
+        g.rect(hx + c.d - 1, hy + 1, 2, 2, C.ink); // eye
+        g.rect(c.d > 0 ? hx + 2 : hx - 6, hy + 3, 4, 2, P.orange); // beak
+        g.rect(c.x - 3, y + 4, 2, 2, C.ink); g.rect(c.x + 2, y + 4, 2, 2, C.ink); // feet
       } else {
         // crab: purple shell, eye stalks and snapping claws
         const snap = Math.floor(t * 6) % 2;
@@ -271,15 +286,15 @@ class FloeBuilder extends Game {
     }
     for (const p of this.players) {
       if (this.hidden(p)) continue;
-      const legs = p.jump ? ['XXXX', '....'] : p.input?.x ? [['.XX.', 'X..X'], ['.XX.', '.XX.'], ['.XX.', 'XX..']][Math.floor(this.t * 10) % 3] : ['.XX.', 'X..X'];
-      const rows = ['.XX.', 'XooX', '.XX.', 'XXXX', 'XXXX', ...legs];
-      // a dark outline keeps the parka visible on snow, ice and water in every theme
-      const ink = { X: C.ink, o: C.ink };
-      for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.sprite(rows, p.x + ox, p.y - 10 + oy, 3, ink, { flip: p.face < 0 });
-      g.glow(p.color, 6);
-      g.sprite(rows, p.x, p.y - 10, 3, { X: p.color, o: P.fg === C.ink ? P.bg : P.fg }, { flip: p.face < 0 });
-      g.noGlow();
-      if (!p.jump && p.row >= 0) { g.alpha(0.25); g.rect(p.x - 6, p.y + 13, 12, 2, p.color); g.alpha(1); }
+      const rows = p.jump ? SPR.jump : p.input?.x ? SPR['w' + (Math.floor(this.t * 10) % 3)] : SPR.stand;
+      // whole pixels (no seams between the sprite's squares) and a dark outline that keeps the
+      // parka visible on snow, ice and water in every theme
+      const x = Math.round(p.x), y = Math.round(p.y - 10), fl = { flip: p.face < 0 };
+      if (!p.jump && p.row >= 0) { g.alpha(0.3); g.rect(x - 7, y + 22, 14, 2, C.ink); g.alpha(1); } // shadow on the floe
+      g.alpha(0.22); g.circle(x, y, 14, p.color); g.alpha(1); // a soft halo in the player's colour
+      const ink = { X: C.ink, f: C.ink, e: C.ink, k: C.ink };
+      for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.sprite(rows, x + ox, y + oy, 2, ink, fl);
+      g.sprite(rows, x, y, 2, { X: p.color, f: mix(p.color, light ? P.bg : P.fg, 0.65), e: C.ink, k: mix(p.color, C.ink, 0.55) }, fl);
     }
     g.noGlow();
     // thermometer: a tube with a bulb
