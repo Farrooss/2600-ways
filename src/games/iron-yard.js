@@ -1,5 +1,6 @@
 // Iron Yard — tank battles in a walled arena, players together against enemy squads. GPL-3.0-or-later.
 import { Game } from '../game.js';
+import { mix, foe as foeKey } from '../gfx.js';
 import { Bot } from '../bots.js';
 import { circleRect, clamp } from '../util.js';
 
@@ -17,6 +18,7 @@ class IronYard extends Game {
     this.levelLabel = 'SQUAD';
     this.shells = [];
     this.enemies = [];
+    this.booms = []; // visual only: shock rings where tanks blow up
     if (this.versus) this.newDuel();
     else this.newSquad(1);
   }
@@ -72,6 +74,7 @@ class IronYard extends Game {
     return hits(nx, ny);
   }
   fire(t, owner) {
+    t.firedAt = this.t; // muzzle flash (drawing only)
     this.shells.push({ x: t.x + Math.cos(t.a) * 13, y: t.y + Math.sin(t.a) * 13, vx: Math.cos(t.a) * 260, vy: Math.sin(t.a) * 260, bounces: 1, owner, life: 2.5 });
     this.sfx(owner ? 'shoot' : 'laser', owner ? 0.7 : 0.5);
   }
@@ -137,7 +140,7 @@ class IronYard extends Game {
         for (const e of this.enemies) {
           if (!e.dead && s.life > 0 && Math.hypot(e.x - s.x, e.y - s.y) < 11) {
             s.life = 0;
-            if (--e.hp <= 0) { e.dead = true; this.add(100 * this.level, s.owner); this.burst(e.x, e.y, this.pal.orange, 20); this.sfx('boom'); }
+            if (--e.hp <= 0) { e.dead = true; this.add(100 * this.level, s.owner); this.burst(e.x, e.y, this.pal.orange, 20); this.boom(e.x, e.y); this.sfx('boom'); }
             else this.sfx('hit');
           }
         }
@@ -145,36 +148,129 @@ class IronYard extends Game {
           for (const p of this.players) {
             if (p !== s.owner && !p.dead && p.inv <= 0 && s.life > 0 && Math.hypot(p.x - s.x, p.y - s.y) < 10) {
               s.life = 0;
-              if (this.kill(p)) this.add(1, s.owner);
+              if (this.kill(p)) { this.add(1, s.owner); this.boom(p.x, p.y); }
             }
           }
         }
       } else {
-        for (const p of this.players) if (!p.dead && s.life > 0 && Math.hypot(p.x - s.x, p.y - s.y) < 10) { s.life = 0; this.kill(p); }
+        for (const p of this.players) if (!p.dead && s.life > 0 && Math.hypot(p.x - s.x, p.y - s.y) < 10) { s.life = 0; if (this.kill(p)) this.boom(p.x, p.y); }
       }
     }
     this.shells = this.shells.filter((s) => s.life > 0);
+    for (const b of this.booms) b.t += dt;
+    this.booms = this.booms.filter((b) => b.t < 0.45);
     this.enemies = this.enemies.filter((e) => !e.dead);
     if (!this.enemies.length && !this.versus) { this.add(300 * this.level); this.sfx('win'); this.newSquad(this.level + 1); }
   }
-  drawTank(g, t, col) {
+  boom(x, y) { this.booms.push({ x, y, t: 0 }); }
+  // Colours worked out once per palette. Enemies get a colour that can't be taken for a player in
+  // this theme (foe()), and a dark hull with a bright rim so their look differs from the solid
+  // player tanks even where the colours sit close (Nord red vs pink).
+  cols() {
+    const P = this.pal;
+    if (this._c && this._c.P === P) return this._c;
+    const foe = foeKey(P, ['purple', 'pink']);
+    const light = P.mode === 'light';
+    this._c = {
+      P, foe, foeArmour: mix(foe, P.fg, 0.4),
+      foeHull: mix(foe, P.bg, light ? 0.75 : 0.62), foeEye: P.fg,
+      foeTrack: mix(P.line, foe, light ? 0.25 : 0.3), foeLug: mix(mix(P.line, foe, 0.3), light ? P.fg : P.bg, 0.45),
+      plate: mix(P.bg, P.line, light ? 0.45 : 0.3), rivet: mix(P.bg, P.line, light ? 0.8 : 0.6),
+      // 'shade' darkens and 'shine' lightens in both dark and light themes
+      shade: light ? P.fg : P.bg, shine: light ? P.bg : P.fg, sh: light ? 0.6 : 1,
+      wall: P.line, wallHi: mix(P.line, light ? P.bg : P.fg, 0.25), wallLo: mix(P.line, light ? P.fg : P.bg, light ? 0.3 : 0.5),
+      bolt: mix(P.line, P.fg, light ? 0.3 : 0.45),
+      tint: {},
+    };
+    return this._c;
+  }
+  // mix of a tank colour toward bg/fg, memoised (no per-frame string work)
+  tint(col, to, t) {
+    const c = this.cols(), k = col + to + t;
+    return c.tint[k] || (c.tint[k] = mix(col, to, t));
+  }
+  drawTank(g, t, col, foe) {
+    const P = this.pal, C = this.cols();
+    // enemies roll on plain steel tracks, players on tracks in their own colour
+    const dark = foe ? C.foeTrack : this.tint(col, C.shade, 0.55 * C.sh), lug = foe ? C.foeLug : this.tint(col, C.shade, 0.8 * C.sh), hi = this.tint(col, C.shine, 0.3);
     g.save();
     g.translate(t.x, t.y);
     g.rotate(t.a);
-    g.rect(-10, -9, 20, 4, col);
-    g.rect(-10, 5, 20, 4, col);
-    for (let k = -10 + (t.tread || 0); k < 10; k += 6) { g.rect(k, -9, 2, 4, this.pal.bg); g.rect(k, 5, 2, 4, this.pal.bg); }
-    g.rect(-7, -5, 14, 10, col);
-    g.rect(0, -2, 13, 4, col);
+    // tracks with rolling lugs (no glow: blur on every small rect costs too much)
+    g.noGlow();
+    g.rect(-11, -10, 22, 5, dark);
+    g.rect(-11, 5, 22, 5, dark);
+    for (let k = -11 + (t.tread || 0); k < 10; k += 6) { g.rect(k, -10, 2, 5, lug); g.rect(k, 5, 2, 5, lug); }
+    g.glow(col, foe ? 6 : 8);
+    if (foe) {
+      // enemy: dark angular wedge with a bright rim, twin barrels, a diamond turret with a sight
+      // slit, and armour skirts when it takes two hits
+      const hull = [-9, -6, 6, -6, 11, 0, 6, 6, -9, 6];
+      g.poly(hull, C.foeHull);
+      g.poly(hull, col, true, 1.5);
+      g.noGlow();
+      if (t.hp > 1) { g.rect(-10, -8, 15, 2, C.foeArmour); g.rect(-10, 6, 15, 2, C.foeArmour); }
+      g.rect(3, -3.5, 12, 2, col); g.rect(3, 1.5, 12, 2, col);
+      g.poly([-6, 0, -1, -5, 4, 0, -1, 5], col);
+      g.rect(-2, -1, 4, 2, C.foeEye);
+      g.rect(-9, -2, 2, 4, col);
+    } else {
+      // player: square hull, round turret, single long barrel
+      g.rect(-9, -6, 18, 12, col);
+      g.noGlow();
+      g.rect(-9, 2, 18, 4, this.tint(col, C.shade, 0.25 * C.sh));
+      g.rect(6, -6, 3, 12, hi);
+      g.rect(2, -1.5, 12, 3, col);
+      g.rect(12, -2.5, 3, 5, hi);
+      g.circle(0, 0, 5, hi);
+      g.circle(0, 0, 2.5, col);
+    }
+    if (t.firedAt !== undefined && this.t - t.firedAt < 0.07) {
+      g.circle(17, 0, 4, P.fg);
+      g.circle(17, 0, 2, P.yellow);
+    }
     g.restore();
   }
+  drawWall(g, w, C) {
+    g.rect(w.x, w.y, w.w, w.h, C.wall);
+    g.rect(w.x, w.y, w.w, 2, C.wallHi);
+    g.rect(w.x, w.y + w.h - 2, w.w, 2, C.wallLo);
+    if (w.w < 10 || w.h < 10) return; // the thin outer fence stays plain
+    g.rect(w.x, w.y, 2, w.h, C.wallHi);
+    g.rect(w.x + w.w - 2, w.y, 2, w.h, C.wallLo);
+    // seams every 40 px along the long side, bolts at the corners
+    if (w.w >= w.h) for (let x = w.x + 40; x < w.x + w.w - 8; x += 40) g.rect(x, w.y + 2, 1, w.h - 4, C.wallLo);
+    else for (let y = w.y + 40; y < w.y + w.h - 8; y += 40) g.rect(w.x + 2, y, w.w - 4, 1, C.wallLo);
+    g.rect(w.x + 3, w.y + 3, 2, 2, C.bolt); g.rect(w.x + w.w - 5, w.y + 3, 2, 2, C.bolt);
+    g.rect(w.x + 3, w.y + w.h - 5, 2, 2, C.bolt); g.rect(w.x + w.w - 5, w.y + w.h - 5, 2, 2, C.bolt);
+  }
   draw(g) {
-    const P = this.pal;
-    for (const w of this.walls) g.rect(w.x, w.y, w.w, w.h, P.line);
-    for (const e of this.enemies) { g.glow(P.red, 6); this.drawTank(g, e, e.hp > 1 ? P.orange : P.red); }
-    for (const p of this.players) { if (this.hidden(p)) continue; g.glow(p.color, 8); this.drawTank(g, p, p.color); }
-    g.noGlow();
-    for (const s of this.shells) g.circle(s.x, s.y, 2.5, s.owner ? s.owner.color : P.red);
+    const P = this.pal, C = this.cols();
+    // floor plates with rivets
+    for (let x = 40; x < 640; x += 40) g.rect(x, 28, 1, 326, C.plate);
+    for (let y = 68; y < 354; y += 40) g.rect(6, y, 628, 1, C.plate);
+    for (let x = 40; x < 640; x += 40) for (let y = 68; y < 354; y += 40) g.rect(x - 1, y - 1, 3, 3, C.rivet);
+    for (const w of this.walls) this.drawWall(g, w, C);
+    // shock rings
+    for (const b of this.booms) {
+      const k = b.t / 0.45;
+      g.alpha(1 - k);
+      g.ring(b.x, b.y, 6 + k * 22, P.orange, 2);
+      g.circle(b.x, b.y, 10 * (1 - k), P.yellow);
+      g.alpha(1);
+    }
+    for (const e of this.enemies) this.drawTank(g, e, C.foe, true);
+    for (const p of this.players) if (!this.hidden(p)) this.drawTank(g, p, p.color, false);
+    for (const s of this.shells) {
+      const col = s.owner ? s.owner.color : C.foe;
+      g.alpha(0.45);
+      g.line(s.x - s.vx * 0.035, s.y - s.vy * 0.035, s.x, s.y, col, 2);
+      g.alpha(1);
+      g.glow(col, 6);
+      g.circle(s.x, s.y, 2.5, col);
+      g.noGlow();
+      if (!s.owner) g.circle(s.x, s.y, 1, P.fg);
+    }
   }
 }
 

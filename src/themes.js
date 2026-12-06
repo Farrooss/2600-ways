@@ -29,7 +29,7 @@ export const THEMES = [
     name: 'Rose Pine', mode: 'dark',
     bg: '#191724', bg2: '#26233a', line: '#403d52', fg: '#e0def4', dim: '#6e6a86',
     red: '#eb6f92', orange: '#f6c177', yellow: '#f6c177', green: '#9ccfd8',
-    cyan: '#9ccfd8', blue: '#31748f', purple: '#c4a7e7', pink: '#ebbcba',
+    cyan: '#9ccfd8', blue: '#3e8fb0', purple: '#c4a7e7', pink: '#ebbcba',
   },
   {
     name: 'Everforest', mode: 'dark',

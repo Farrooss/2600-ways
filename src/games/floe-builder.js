@@ -135,61 +135,161 @@ class FloeBuilder extends Game {
     this.critters = this.critters.filter((c) => !c.gone);
     this.fish = this.fish.filter((f) => !f.gone);
   }
-  draw(g) {
+  // colours worked out once per palette (light themes get pale snow and ice, dark themes bright ones)
+  colours() {
     const P = this.pal;
-    // sky + shore
-    g.rect(0, 22, 640, 70, P.bg2);
+    if (this._cp === P) return this._c;
+    const light = P.mode === 'light';
+    const snow = light ? P.bg : P.fg;
+    const c = {
+      ink: light ? P.fg : P.bg, // outlines around players and animals
+      sky: light ? mix(P.cyan, P.bg, 0.82) : P.bg2,
+      skyLow: light ? mix(P.orange, P.bg, 0.8) : mix(P.bg2, P.purple, 0.18),
+      hills: light ? mix(P.cyan, P.bg, 0.6) : mix(P.bg2, P.fg, 0.14),
+      snow, snowEdge: light ? mix(P.line, P.bg, 0.3) : mix(P.fg, P.cyan, 0.35),
+      water: light ? mix(P.blue, P.bg, 0.7) : mix(P.blue, P.bg, 0.6), // keeps every player colour visible
+      waterDeep: light ? mix(P.blue, P.bg, 0.62) : mix(P.blue, P.bg, 0.7),
+      ice: snow, iceSide: light ? mix(P.cyan, P.bg, 0.45) : mix(P.fg, P.blue, 0.45),
+      used: light ? mix(P.cyan, P.bg, 0.25) : mix(P.cyan, P.bg, 0.3), // a row already counted
+      usedSide: light ? mix(P.cyan, P.fg, 0.3) : mix(P.cyan, P.bg, 0.6),
+      igloo: light ? mix(P.cyan, P.bg, 0.55) : mix(P.fg, P.cyan, 0.3), iglooLine: light ? mix(P.cyan, P.fg, 0.35) : mix(P.cyan, P.bg, 0.4),
+      crab: P.purple, crabDark: mix(P.purple, P.bg, 0.4), // never a player colour in any theme
+      fish: mix(P.fg, P.cyan, 0.2), // silvery: not the green player
+      bear: mix(P.dim, light ? P.fg : P.bg, 0.15),
+      aurora1: mix(P.green, P.bg2, 0.55), aurora2: mix(P.purple, P.bg2, 0.6),
+    };
+    this._cp = P; this._c = c;
+    return c;
+  }
+  draw(g) {
+    const P = this.pal, C = this.colours(), t = this.t, light = P.mode === 'light';
+    // sky: bands toward the horizon, a slow aurora, a low sun
+    g.rect(0, 22, 640, 70, C.sky);
+    g.alpha(0.6); g.rect(0, 70, 640, 22, C.skyLow); g.alpha(1);
+    if (!light) {
+      for (let i = 0; i < 18; i++) {
+        g.alpha(0.3 + 0.3 * Math.sin(t * 2 + i * 1.7)); g.rect((i * 139 + 40) % 600 + 10, 26 + (i * 23) % 36, 1, 1, P.fg);
+      }
+      g.alpha(1);
+    }
+    g.alpha(light ? 0.35 : 0.5);
+    for (const [col, y0, ph] of [[C.aurora1, 36, 0], [C.aurora2, 46, 2]]) {
+      const pts = [];
+      for (let x = 150; x <= 500; x += 35) pts.push(x, y0 + Math.sin(x * 0.02 + t * 0.6 + ph) * 6);
+      for (let x = 500; x >= 150; x -= 35) pts.push(x, y0 + 5 + Math.sin(x * 0.02 + t * 0.6 + ph) * 6);
+      g.poly(pts, col);
+    }
+    g.alpha(1);
     g.glow(P.orange, 20);
-    g.circle(80, 58, 14, P.orange);
+    g.circle(80, 64, 14, P.orange);
     g.noGlow();
-    g.rect(0, 92, 640, SHORE - 92 + 6, P.fg);
-    g.rect(0, SHORE + 6, 640, 360 - SHORE - 6, mix(P.blue, P.bg, 0.6)); // dark water keeps every player colour visible
-    for (let i = 0; i < 30; i++) g.rect(((i * 83 + this.t * 10) % 660) - 10, SHORE + 20 + (i * 37) % 200, 10, 1, P.cyan);
-    // igloo
+    g.alpha(0.5); g.circle(80, 64, 19, mix(P.orange, C.sky, 0.6)); g.alpha(1);
+    g.circle(80, 64, 14, P.orange);
+    // far ice hills
+    g.poly([0, 92, 0, 80, 60, 70, 110, 82, 190, 66, 260, 84, 330, 74, 420, 86, 470, 72, 560, 84, 640, 74, 640, 92], C.hills);
+    // the shore: snow with drifts and a bright edge
+    g.rect(0, 92, 640, SHORE - 92 + 6, C.snow);
+    g.alpha(0.5);
+    for (let i = 0; i < 9; i++) g.rect(i * 73 + 12, 100 + (i % 3) * 9, 26 + (i % 4) * 6, 2, C.snowEdge);
+    g.alpha(1);
+    g.rect(0, SHORE + 4, 640, 2, C.snowEdge);
+    // water, darker further out, with drifting glints
+    g.rect(0, SHORE + 6, 640, 360 - SHORE - 6, C.water);
+    g.rect(0, 300, 640, 60, C.waterDeep);
+    g.alpha(0.55);
+    for (let i = 0; i < 30; i++) g.rect(((i * 83 + t * (8 + (i % 3) * 4)) % 660) - 10, SHORE + 20 + (i * 37) % 200, 6 + (i % 3) * 4, 1, P.cyan);
+    g.alpha(1);
+    // igloo: rows of ice blocks narrowing into a dome
     const ix = 540, iy = SHORE + 4;
     for (let k = 0; k < this.blocks; k++) {
       const row = Math.floor(k / 4), col = k % 4;
-      const w = 64 - row * 12;
-      g.rect(ix - w / 2 + (col * w) / 4, iy - 10 - row * 10, w / 4 - 1, 9, P.cyan);
+      const w = 64 - row * 12, bx = ix - w / 2 + (col * w) / 4, by = iy - 10 - row * 10;
+      g.rect(bx, by, w / 4 - 1, 9, C.iglooLine);
+      g.rect(bx, by, w / 4 - 2, 8, C.igloo);
     }
     if (this.blocks >= this.need) {
       g.glow(P.yellow, 12);
-      g.rect(ix - 7, iy - 18, 14, 18, P.bg);
+      g.rect(ix - 7, iy - 18, 14, 18, C.ink);
       g.frame(ix - 7, iy - 18, 14, 18, P.yellow, 2);
       g.noGlow();
+      g.alpha(0.3 + 0.2 * Math.sin(t * 5)); g.rect(ix - 5, iy - 16, 10, 16, P.yellow); g.alpha(1);
     }
-    // floes
+    // floes: a top face, a side face under it, and a faint reflection in the water
     for (const r of this.rows) {
+      const top = r.visited ? C.used : C.ice, side = r.visited ? C.usedSide : C.iceSide;
+      const bob = Math.sin(t * 2 + r.y) * 0.8;
       for (const [a, b] of this.floeSpans(r)) {
         if (b < -10 || a > 650) continue;
-        for (let x = a; x < b - 1; x += FW) g.rect(x + 1, r.y - 1, FW - 3, 10, r.visited ? P.cyan : P.fg);
+        for (let x = a; x < b - 1; x += FW) {
+          const y = r.y - 1 + bob;
+          g.alpha(0.18); g.rect(x + 3, y + 13, FW - 7, 3, top); g.alpha(1);
+          g.rect(x + 1, y + 6, FW - 3, 5, side);
+          g.rect(x + 1, y, FW - 3, 7, top);
+          g.alpha(0.5); g.rect(x + 3, y + 1, FW - 12, 1, light ? P.bg : P.fg); g.alpha(1);
+        }
       }
     }
+    // fish: a silver snack that leaps a little
     for (const f of this.fish) {
-      const y = this.rows[f.row].y + 2;
-      g.poly([f.x - 8 * f.d, y - 4, f.x + 8 * f.d, y, f.x - 8 * f.d, y + 4], P.green);
+      const y = this.rows[f.row].y + 2 - Math.abs(Math.sin(t * 6 + f.x * 0.05)) * 3;
+      g.poly([f.x - 8 * f.d, y - 4, f.x + 8 * f.d, y, f.x - 8 * f.d, y + 4], C.fish);
+      g.poly([f.x - 8 * f.d, y, f.x - 13 * f.d, y - 4, f.x - 13 * f.d, y + 4], C.fish);
+      g.rect(f.x + 4 * f.d - 1, y - 1, 2, 2, C.ink);
     }
     for (const c of this.critters) {
       const y = this.rows[c.row].y - 8;
-      if (c.kind === 'goose') { g.rect(c.x - 7, y - 4, 14, 7, P.fg); g.rect(c.x + c.d * 6, y - 9, 4, 6, P.fg); g.rect(c.x + c.d * 9, y - 8, 4, 2, P.orange); }
-      else { g.rect(c.x - 8, y - 2, 16, 8, P.red); g.rect(c.x - 11, y - 5, 4, 4, P.red); g.rect(c.x + 7, y - 5, 4, 4, P.red); }
+      if (c.kind === 'goose') {
+        const bob = Math.floor(t * 8 + c.x * 0.1) % 2;
+        g.rect(c.x - 8, y - 5, 16, 9, C.ink); // outline
+        g.rect(c.x - 7, y - 4, 14, 7, light ? P.bg2 : P.fg);
+        g.rect(c.x - 7 * c.d - 2, y - 3, 4, 3, P.dim); // tail
+        g.rect(c.x + c.d * 6, y - 9 - bob, 4, 6, C.ink); // neck
+        g.rect(c.x + c.d * 9, y - 8 - bob, 4, 2, P.orange); // beak
+        g.rect(c.x - 3, y + 3, 2, 3, P.orange); g.rect(c.x + 2, y + 3, 2, 3, P.orange);
+      } else {
+        // crab: purple shell, eye stalks and snapping claws
+        const snap = Math.floor(t * 6) % 2;
+        g.rect(c.x - 9, y - 3, 18, 10, C.crabDark);
+        g.rect(c.x - 8, y - 2, 16, 8, C.crab);
+        g.rect(c.x - 12, y - 6 - snap, 5, 5, C.crab); g.rect(c.x + 7, y - 6 - snap, 5, 5, C.crab);
+        g.rect(c.x - 10, y - 4 - snap, 1, 2, C.crabDark); g.rect(c.x + 9, y - 4 - snap, 1, 2, C.crabDark);
+        g.rect(c.x - 4, y - 6, 2, 4, C.crabDark); g.rect(c.x + 2, y - 6, 2, 4, C.crabDark);
+        g.rect(c.x - 4, y - 7, 2, 2, P.fg); g.rect(c.x + 2, y - 7, 2, 2, P.fg);
+        for (let k = -1; k <= 1; k += 2) for (let l = 0; l < 3; l++) g.rect(c.x + k * (5 + l * 3), y + 6, 1, 3, C.crabDark);
+      }
     }
     if (this.bear) {
-      const b = this.bear;
-      g.rect(b.x - 14, SHORE - 18, 28, 14, P.dim);
-      g.rect(b.x + b.dir * 12 - 5, SHORE - 22, 10, 10, P.dim);
-      g.rect(b.x - 12, SHORE - 4, 5, 6, P.dim); g.rect(b.x + 7, SHORE - 4, 5, 6, P.dim);
+      const b = this.bear, step = Math.floor(t * 6) % 2;
+      g.rect(b.x - 15, SHORE - 19, 30, 16, C.ink);
+      g.rect(b.x - 14, SHORE - 18, 28, 14, C.bear);
+      g.rect(b.x + b.dir * 12 - 6, SHORE - 23, 12, 12, C.ink);
+      g.rect(b.x + b.dir * 12 - 5, SHORE - 22, 10, 10, C.bear);
+      g.rect(b.x + b.dir * 12 - 3, SHORE - 24, 3, 3, C.bear); // ear
+      g.rect(b.x + b.dir * 15, SHORE - 19, 2, 2, C.ink); // eye
+      g.rect(b.x + b.dir * 17 - 1, SHORE - 15, 3, 3, C.ink); // nose
+      g.rect(b.x - 12, SHORE - 4, 5, 6 - step, C.bear); g.rect(b.x + 7, SHORE - 4, 5, 6 - (1 - step), C.bear);
     }
     for (const p of this.players) {
       if (this.hidden(p)) continue;
-      g.glow(p.color, 6);
       const legs = p.jump ? ['XXXX', '....'] : p.input?.x ? [['.XX.', 'X..X'], ['.XX.', '.XX.'], ['.XX.', 'XX..']][Math.floor(this.t * 10) % 3] : ['.XX.', 'X..X'];
-      g.sprite(['.XX.', 'XooX', '.XX.', 'XXXX', 'XXXX', ...legs], p.x, p.y - 10, 3, { X: p.color, o: P.fg }, { flip: p.face < 0 });
+      const rows = ['.XX.', 'XooX', '.XX.', 'XXXX', 'XXXX', ...legs];
+      // a dark outline keeps the parka visible on snow, ice and water in every theme
+      const ink = { X: C.ink, o: C.ink };
+      for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.sprite(rows, p.x + ox, p.y - 10 + oy, 3, ink, { flip: p.face < 0 });
+      g.glow(p.color, 6);
+      g.sprite(rows, p.x, p.y - 10, 3, { X: p.color, o: P.fg === C.ink ? P.bg : P.fg }, { flip: p.face < 0 });
+      g.noGlow();
+      if (!p.jump && p.row >= 0) { g.alpha(0.25); g.rect(p.x - 6, p.y + 13, 12, 2, p.color); g.alpha(1); }
     }
     g.noGlow();
-    // thermometer
-    g.rect(612, 30, 12, 56, P.bg);
-    g.rect(614, 32 + 52 * (1 - this.temp / 45), 8, 52 * (this.temp / 45), this.temp < 12 ? P.red : P.orange);
+    // thermometer: a tube with a bulb
+    const cold = this.temp < 12, tc = cold ? P.red : P.orange;
+    g.rect(612, 30, 12, 56, C.ink);
+    g.circle(618, 90, 9, C.ink);
+    g.rect(614, 32 + 52 * (1 - this.temp / 45), 8, 52 * (this.temp / 45) + 4, tc);
+    g.circle(618, 90, 7, tc);
+    for (let k = 1; k < 4; k++) g.rect(626, 30 + k * 13, 3, 1, P.dim);
+    if (cold && Math.floor(t * 4) % 2) { g.alpha(0.5); g.ring(618, 90, 11, P.red, 1.5); g.alpha(1); }
   }
 }
 
