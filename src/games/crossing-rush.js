@@ -1,7 +1,7 @@
 // Crossing Rush — hop through traffic and across a river to fill the five docks. GPL-3.0-or-later.
 import { Game } from '../game.js';
 import { Bot } from '../bots.js';
-import { mix } from '../gfx.js';
+import { mix, playerGap } from '../gfx.js';
 import { clamp, wrap } from '../util.js';
 
 const TS = 24, Y0 = 36;
@@ -91,18 +91,23 @@ class CrossingRush extends Game {
   colors() {
     const P = this.pal;
     if (this._c && this._c.P === P) return this._c;
-    const deep = P.mode === 'light' ? P.fg : P.bg; // logs stay dark wood in a light theme too
+    const light = P.mode === 'light';
+    const deep = light ? P.fg : P.bg; // logs stay dark wood in a light theme too
+    // Traffic is one muted violet (between purple and pink, toned toward grey where that still clears every
+    // player colour), so the bright players stand out from it in every theme.
+    const vio = mix(P.purple, P.pink, 0.5), muted = mix(vio, P.dim, 0.4);
+    const V = playerGap(P, muted) >= 25 ? muted : vio;
     this._c = {
       P,
       hedge: mix(P.green, P.bg, 0.5), bush: mix(P.green, P.bg, 0.35), pocket: P.bg, pocketRim: mix(P.green, P.bg, 0.7),
       water: mix(P.blue, P.bg, 0.7), wave: mix(P.blue, P.fg, 0.35),
       log: mix(P.orange, deep, 0.5), bark: mix(P.orange, deep, 0.72), logEnd: mix(P.orange, P.fg, 0.25),
       raft: mix(P.fg, P.bg, 0.3), raftGap: mix(P.fg, P.bg, 0.6), sunk: mix(P.fg, P.blue, 0.5),
-      walk: mix(P.purple, P.bg, 0.55), tile: mix(P.purple, P.bg, 0.72), curb: mix(P.purple, P.fg, 0.2),
+      walk: mix(P.dim, P.bg, 0.55), tile: mix(P.dim, P.bg, 0.8), curb: mix(P.dim, P.fg, 0.3),
       road: P.bg2, dash: P.dim, edge: mix(P.fg, P.bg2, 0.55),
-      car: mix(P.purple, P.bg2, 0.3), car2: mix(P.pink, P.bg, 0.4), fast: mix(P.pink, P.bg2, 0.3),
-      cab: mix(P.pink, P.fg, 0.2), trailer: mix(P.purple, P.bg, 0.4), glass: mix(P.fg, P.bg2, 0.45),
-      lamp: mix(P.yellow, P.fg, 0.5), wheel: P.bg,
+      car: V, roof: mix(V, P.bg, 0.35), shine: mix(V, P.fg, 0.45), rib: mix(V, P.bg, 0.5),
+      glass: mix(P.fg, P.bg2, 0.6), lamp: P.fg, wheel: light ? P.fg : P.bg,
+      rim: light ? P.fg : P.bg, // player outline: dark in every theme
     };
     return this._c;
   }
@@ -166,47 +171,58 @@ class CrossingRush extends Game {
           g.alpha(1);
           if (sink || warn) for (let x = a; x < b - 2; x += TS) g.ring(x + TS / 2, y + TS / 2, 9 + (this.t * 8 % 3), C.wave, 1);
         } else if (l.kind === 'truck') {
-          const cabX = dir > 0 ? b - 18 : a, trX = dir > 0 ? a : a + 20;
-          for (const wx of [a + 6, a + w / 2 - 4, b - 14]) { g.rect(wx, y + 3, 8, 2, C.wheel); g.rect(wx, y + 19, 8, 2, C.wheel); }
-          g.rect(trX, y + 4, w - 20, TS - 8, C.trailer);
-          for (let x = trX + 8; x < trX + w - 24; x += 8) g.rect(x, y + 5, 1, TS - 10, C.road);
-          g.rect(cabX, y + 5, 18, TS - 10, C.cab);
-          g.rect(cabX + (dir > 0 ? 9 : 4), y + 7, 5, TS - 14, C.glass);
-          g.rect(dir > 0 ? b - 2 : a, y + 6, 2, 3, C.lamp); g.rect(dir > 0 ? b - 2 : a, y + 15, 2, 3, C.lamp);
+          // cab in front, a ribbed box trailer behind
+          const cabX = dir > 0 ? b - 12 : a, trX = dir > 0 ? a : a + 14, trW = w - 14;
+          for (const wx of [a + 4, a + w / 2 - 4, b - 12]) { g.rect(wx, y + 3, 8, 2, C.wheel); g.rect(wx, y + 19, 8, 2, C.wheel); }
+          g.rect(trX, y + 4, trW, TS - 8, C.car);
+          for (let x = trX + 5; x < trX + trW - 3; x += 5) g.rect(x, y + 5, 1, TS - 10, C.rib);
+          g.rect(trX, y + 4, trW, 1, C.shine);
+          g.rect(cabX, y + 5, 12, TS - 10, C.car);
+          g.rect(cabX + (dir > 0 ? 6 : 2), y + 7, 4, TS - 14, C.glass);
+          g.rect(dir > 0 ? b - 1 : a, y + 6, 1, 3, C.lamp); g.rect(dir > 0 ? b - 1 : a, y + 15, 1, 3, C.lamp);
         } else {
           const fast = l.kind === 'fast';
-          const body = fast ? C.fast : k % 2 ? C.car2 : C.car;
-          g.rect(a + 3, y + 3, 6, 2, C.wheel); g.rect(b - 9, y + 3, 6, 2, C.wheel);
-          g.rect(a + 3, y + 19, 6, 2, C.wheel); g.rect(b - 9, y + 19, 6, 2, C.wheel);
-          g.rect(a, y + 5, w, TS - 10, body);
-          g.rect(a + 1, y + 4, w - 2, 1, body); g.rect(a + 1, y + TS - 5, w - 2, 1, body);
-          if (fast) g.rect(a + 2, y + 11, w - 4, 2, P.fg);
-          const wx = dir > 0 ? b - 10 : a + 6;
-          g.rect(wx, y + 7, 4, TS - 14, C.glass);
-          g.rect(dir > 0 ? a + 5 : b - 9, y + 8, 3, TS - 16, C.glass);
-          g.rect(dir > 0 ? b - 2 : a, y + 6, 2, 3, C.lamp); g.rect(dir > 0 ? b - 2 : a, y + 15, 2, 3, C.lamp);
+          const f = dir > 0 ? b : a; // front edge
+          g.rect(a + 3, y + 3, 5, 2, C.wheel); g.rect(b - 8, y + 3, 5, 2, C.wheel);
+          g.rect(a + 3, y + 19, 5, 2, C.wheel); g.rect(b - 8, y + 19, 5, 2, C.wheel);
+          if (fast) {
+            // low racer: narrow nose, wide rear wing, a stripe down the middle
+            g.rect(a + 1, y + 6, w - 2, TS - 12, C.car);
+            g.rect(dir > 0 ? a : b - 3, y + 4, 3, TS - 8, C.roof);
+            g.rect(a + 3, y + 11, w - 6, 2, C.lamp);
+            g.rect(dir > 0 ? b - 11 : a + 7, y + 8, 4, TS - 16, C.glass);
+          } else {
+            g.rect(a, y + 5, w, TS - 10, C.car);
+            g.rect(a + 1, y + 4, w - 2, 1, C.shine); g.rect(a + 1, y + TS - 5, w - 2, 1, C.roof);
+            g.rect(a + 6, y + 7, w - 12, TS - 14, C.roof);
+            g.rect(dir > 0 ? b - 9 : a + 6, y + 7, 3, TS - 14, C.glass);
+          }
+          g.rect(dir > 0 ? f - 1 : f, y + 6, 1, 3, C.lamp); g.rect(dir > 0 ? f - 1 : f, y + 15, 1, 3, C.lamp);
         }
       });
     }
-    // players: an outline in the background colour keeps them clear on any surface
+    // players: a dark outline and a glow make them the clearest thing on any surface
     for (const p of this.players) {
       if (this.hidden(p)) continue;
       const hop = p.hop > 0;
-      const y = rowY(p.row) + TS / 2 - (hop ? 4 : 0);
       const rows = hop ? FROG_HOP : FROG;
-      if (hop) { g.alpha(0.4); g.rect(p.x - 7, rowY(p.row) + TS - 5, 14, 2, P.bg); g.alpha(1); }
-      for (const [ox, oy] of OUTLINE) g.sprite(rows, p.x + ox, y + oy, 3, { X: P.bg, o: P.bg, e: P.bg });
-      g.glow(p.color, 8);
-      g.sprite(rows, p.x, y, 3, { X: p.color, o: P.fg, e: P.bg });
+      // whole-pixel top-left corner, so the outline never shows through seams between sprite pixels
+      const x = Math.round(p.x) - 10, y = rowY(p.row) + Math.round((TS - rows.length * 3) / 2) - (hop ? 3 : 0);
+      if (hop) { g.alpha(0.35); g.rect(x + 3, rowY(p.row) + TS - 4, 15, 2, C.rim); g.alpha(1); }
+      for (const [ox, oy] of OUTLINE) g.sprite(rows, x + ox, y + oy, 3, { X: C.rim, o: C.rim }, TOPLEFT);
+      g.glow(p.color, 10);
+      g.sprite(rows, x, y, 3, { X: p.color, o: P.fg }, TOPLEFT);
       g.noGlow();
     }
   }
 }
 
-const OUTLINE = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-const FROG = ['X.XX.X', '.XXXX.', 'XoeoeX', '.XXXX.', 'X....X'];
-const FROG_HOP = ['X.XX.X', '.XXXX.', 'XoeoeX', '.XXXX.', '.X..X.', 'X....X'];
-const FROG_SIT = ['.oeoe.', 'XXXXXX', '.XXXX.', 'X.XX.X'];
+const OUTLINE = [[-2, 0], [2, 0], [0, -2], [0, 2]];
+const TOPLEFT = { center: false };
+// a top-down hopper, 7x6 pixels: eyes up front, legs tucked (or stretched while hopping)
+const FROG = ['X.....X', 'XoXXXoX', '.XXXXX.', '.XXXXX.', 'XXXXXXX', 'X.....X'];
+const FROG_HOP = ['X.....X', 'XoXXXoX', '.XXXXX.', '.XXXXX.', '.XXXXX.', '.X...X.', 'X.....X'];
+const FROG_SIT = ['.o.o.', 'XXXXX', 'XXXXX', 'X...X'];
 
 export default {
   id: 'crossing-rush',

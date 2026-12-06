@@ -2,7 +2,7 @@
 import { Game } from '../game.js';
 import { Bot } from '../bots.js';
 import { clamp } from '../util.js';
-import { mix } from '../gfx.js';
+import { mix, foe, playerGap, colorDist } from '../gfx.js';
 
 const X0 = 20, X1 = 620, Y0 = 40, Y1 = 340, WT = 6;
 const DIR8 = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
@@ -12,16 +12,32 @@ class VoltMaze extends Game {
     super(s);
     this.levelLabel = 'ROOM';
     this.from = 'w';
-    // Enemy and wall colours: purple/pink families, which differ from all four player colours in
-    // every theme (yellow, orange, cyan, blue or red would match a player in some theme).
-    const P = this.pal;
-    this.C = {
-      wall: mix(P.purple, P.bg, 0.55), core: P.purple, hot: mix(P.purple, P.fg, 0.55), spark: mix(P.pink, P.fg, 0.5),
-      bot: mix(P.pink, P.fg, 0.3), botDark: mix(P.pink, P.bg, 0.45), eye: P.pink,
-      grin: P.pink, grinRim: mix(P.pink, P.bg, 0.4), floor: mix(P.bg, P.bg2, 0.6), shot: P.pink,
-    };
     this.booms = [];
     this.newRoom(1);
+  }
+  // Palette-derived colours, worked out once per palette. Robots are violet (between purple and pink);
+  // walls are a warm grey-amber so they never look like robots, and both clear every player colour.
+  get C() {
+    const P = this.pal;
+    if (this._c && this._c.P === P) return this._c;
+    const light = P.mode === 'light';
+    const bot = mix(P.purple, P.pink, 0.5);
+    const ok = (c) => playerGap(P, c) >= 25 && colorDist(c, bot) >= 24;
+    const core = [mix(P.dim, P.orange, 0.3), mix(P.dim, P.orange, 0.5), P.fg, P.dim].find(ok) || P.dim;
+    const grin = foe(P, ['pink', 'purple']);
+    this._c = {
+      P,
+      wall: mix(core, P.bg, 0.6), core, hot: mix(core, P.fg, 0.5), spark: mix(core, P.fg, 0.5),
+      bot, botDark: mix(bot, P.bg, 0.45), botLite: mix(bot, P.fg, 0.35), eye: P.fg, shot: mix(bot, P.fg, 0.2),
+      grin, grinRim: mix(grin, P.bg, 0.4), floor: mix(P.bg, P.bg2, 0.6),
+      rim: light ? P.fg : P.bg, // player outline: dark in every theme
+    };
+    return this._c;
+  }
+  lite(c) { // a player colour toward the foreground, cached
+    const m = this._lite || (this._lite = new Map()), k = c + this.pal.fg;
+    if (!m.has(k)) m.set(k, mix(c, this.pal.fg, 0.45));
+    return m.get(k);
   }
   newRoom(w) {
     this.level = w;
@@ -233,17 +249,18 @@ class VoltMaze extends Game {
       const ph = Math.floor(t * 6 + r.x) % 2, step = r.vx || r.vy ? (ph ? 1 : -1) : 0;
       const bob = step ? (ph ? 0 : 1) : 0, y = r.y + bob;
       g.line(r.x, y - 9, r.x, y - 13, C.botDark, 1);
-      g.rect(r.x - 1, y - 14, 2, 2, ph ? C.eye : C.bot);
+      g.rect(r.x - 1, y - 14, 2, 2, ph ? C.botLite : C.bot);
       g.rect(r.x - 6, y - 9, 12, 8, C.bot);
+      g.rect(r.x - 6, y - 9, 12, 1, C.botLite);
       g.rect(r.x - 5, y - 7, 10, 3, P.bg);
       const ex = r.vx ? (r.vx > 0 ? 2 : -4) : Math.round(Math.sin(t * 3 + r.y) * 3) - 1;
-      g.glow(C.eye, 5); g.rect(r.x + ex, y - 7, 2, 3, C.eye); g.noGlow();
+      g.rect(r.x + ex, y - 7, 2, 3, C.eye);
       g.rect(r.x - 5, y - 1, 10, 6, C.botDark);
       g.rect(r.x - 3, y, 6, 1, C.bot); g.rect(r.x - 3, y + 2, 6, 1, C.bot);
       g.rect(r.x - 8, y - 1, 2, 4 + bob, C.bot); g.rect(r.x + 6, y - 1, 2, 5 - bob, C.bot);
-      g.rect(r.x - 6, r.y + 5, 4, step > 0 ? 3 : 5, C.bot); g.rect(r.x + 2, r.y + 5, 4, step < 0 ? 3 : 5, C.bot);
+      g.rect(r.x - 6, r.y + 5, 4, step > 0 ? 3 : 5, C.botDark); g.rect(r.x + 2, r.y + 5, 4, step < 0 ? 3 : 5, C.botDark);
     }
-    // shots: players fire bolts in their own colour, robots fire pink pulses
+    // shots: players fire bolts in their own colour, robots fire wavy violet pulses
     for (const s of this.shots) {
       g.glow(s.owner.color, 6);
       g.line(s.x, s.y, s.x - s.vx * 0.025, s.y - s.vy * 0.025, s.owner.color, 2);
@@ -286,20 +303,25 @@ class VoltMaze extends Game {
       ctx.strokeStyle = P.bg; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(gr.x, y - 1, 6, 0.35, Math.PI - 0.35); ctx.stroke();
       for (let k = -1; k <= 1; k++) g.rect(gr.x + k * 3 - 0.5, y + 3.5, 1, 2, P.bg);
     }
-    // players: little helmeted runners holding a blaster the way they face
+    // players: helmeted runners holding a blaster the way they face; a dark outline and a glow make
+    // them the clearest thing in the room
     for (const p of this.players) {
       if (this.hidden(p)) continue;
       const pi = p.input || {}, walk = (pi.x || pi.y) && !pi.a ? (Math.floor(t * 10) % 2 ? 1 : -1) : 0; // legs take turns
-      const c = p.color, lite = mix(c, P.fg, 0.45);
-      g.glow(c, 8);
-      g.circle(p.x, p.y - 7, 3.2, c);
-      g.rect(p.x - 3, p.y - 4, 6, 8, c);
-      g.rect(p.x - 4, p.y + 4, 3, walk > 0 ? 3 : 5, c); g.rect(p.x + 1, p.y + 4, 3, walk < 0 ? 3 : 5, c);
-      g.noGlow();
-      g.rect(p.x - 1 + p.fx * 1.5, p.y - 8 + Math.max(0, p.fy), 3, 2, P.bg); // visor
-      g.rect(p.x - 2, p.y - 3, 4, 1, lite); // belt of light
-      const gx = p.x + p.fx * 5, gy = p.y - 2 + p.fy * 3;
-      g.line(p.x + p.fx * 2, p.y - 2 + p.fy, gx + p.fx * 2, gy + p.fy * 2, lite, 2.5);
+      const c = p.color, lite = this.lite(c);
+      const x = Math.round(p.x), y = Math.round(p.y);
+      const body = (col, o) => {
+        g.circle(x, y - 8, 4 + o, col);
+        g.rect(x - 4 - o, y - 5 - o, 8 + 2 * o, 9 + 2 * o, col);
+        g.rect(x - 4 - o, y + 4, 3 + 2 * o, (walk > 0 ? 3 : 5) + o, col); g.rect(x + 1 - o, y + 4, 3 + 2 * o, (walk < 0 ? 3 : 5) + o, col);
+      };
+      body(C.rim, 1.5);
+      g.glow(c, 8); body(c, 0); g.noGlow();
+      g.rect(x - 1.5 + p.fx * 1.5, y - 10 + Math.max(0, p.fy) * 2, 4, 2.5, C.rim); // visor
+      g.rect(x - 3, y - 2, 6, 1.5, lite); // belt of light
+      const gx = x + p.fx * 6, gy = y - 1 + p.fy * 4;
+      g.line(x + p.fx * 2, y - 1 + p.fy, gx + p.fx * 2, gy + p.fy * 2, C.rim, 4.5);
+      g.line(x + p.fx * 2, y - 1 + p.fy, gx + p.fx * 2, gy + p.fy * 2, lite, 2.5);
       if (pi.a && p.cool > 0.17) { g.glow(c, 10); g.circle(gx + p.fx * 4, gy + p.fy * 4, 3, lite); g.noGlow(); }
     }
     g.noGlow();

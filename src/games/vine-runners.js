@@ -5,14 +5,20 @@ import { mix } from '../gfx.js';
 
 const GY = 250; // ground surface
 const SCREENS = 24;
-// Runner: H hat, F face, e eye, X body (player colour). Rows 0-4 are shared; the last three are legs.
-const HEAD = ['.HHH.', 'HHHHH', '.FFe.', 'XXXXX', '.XXX.'];
-const RUNNER = [...HEAD, '.X.X.', '.X.X.', '.X.X.'];
-// run cycle (legs apart, passing, stride) and a jump pose with the legs tucked up
-const RUN = [[...HEAD, '.X.X.', 'X...X', 'X...X'], [...HEAD, '..XX.', '..X..', '..XX.'], [...HEAD, '.XX..', '.X..X', 'X....']];
-const JUMP = [...HEAD, 'XX.XX', 'X...X', '.....'];
-// hanging from the vine: arms up past the hat
-const HANG = ['X...X', 'XHHHX', 'HHHHH', '.FFe.', '.XXX.', '.XXX.', '.X.X.', '.X.X.'];
+// Runner, 7x10 pixels: H hat, F skin, e eye, X body (player colour), D boots. Rows 0-3 are the head.
+const HEAD = ['..HHH..', 'HHHHHHH', '..FFe..', '..FFF..'];
+const RUNNER = [...HEAD, '.XXXXX.', 'X.XXX.X', 'F.XXX.F', '..X.X..', '..X.X..', '.DD.DD.'];
+// run cycle (stride, passing, other stride) and a jump pose with the arms up and the legs tucked
+const RUN = [
+  [...HEAD, '.XXXXXF', 'FXXXX..', '..XXX..', '.X..X..', 'X....X.', 'D.....D'],
+  [...HEAD, '.XXXXX.', '..XXXF.', '..XXX..', '...XX..', '..X.X..', '..DD...'],
+  [...HEAD, 'FXXXXX.', '..XXXXF', '..XXX..', '..X..X.', '.X...X.', '.D....D'],
+];
+const JUMP = ['..HHH..', 'HHHHHHH', '..FFe..', 'F.FFF.F', 'XXXXXXX', '..XXX..', '..XXX..', '.XX.XX.', '.D...D.', '.......'];
+// hanging from the vine: arms up past the hat, hands at the top row
+const HANG = ['.F...F.', '.XHHHX.', 'HHHHHHH', '.XFFeX.', '.XFFFX.', '.XXXXX.', '..XXX..', '..X.X..', '..X.X..', '..D.D..'];
+// outline offsets (logical px) for the dark rim drawn behind each runner
+const RIM = [-2, 0, 2, 0, 0, -2, 0, 2];
 
 class VineRunners extends Game {
   constructor(s) {
@@ -170,25 +176,31 @@ class VineRunners extends Game {
     this._cp = P;
     this._maps = new Map();
     const wood = mix(P.orange, P.bg2, 0.5);
+    // olive-brown crocs: a plain dimmed green reads as the green player in Rose Pine
+    const croc = mix(mix(P.green, P.orange, 0.4), P.bg, 0.5);
     this._c = {
-      backTrunk: mix(P.line, P.bg, 0.7), trunk: mix(P.line, P.bg, 0.3), backLeaf: mix(P.green, P.bg, 0.8),
+      backTrunk: mix(P.line, P.bg, 0.75), trunk: mix(P.line, P.bg, 0.45), backLeaf: mix(P.green, P.bg, 0.8),
       leaf: mix(P.green, P.bg, 0.6), leafHi: mix(P.green, P.bg, 0.42), liana: mix(P.green, P.bg, 0.62),
-      bark: mix(P.line, P.bg, 0.65), fern: mix(P.green, P.bg2, 0.6), fly: mix(P.yellow, P.green, 0.4),
+      bark: mix(P.line, P.bg, 0.75), fern: mix(P.green, P.bg2, 0.6), fly: mix(P.yellow, P.green, 0.4),
       grass: mix(P.green, P.bg2, 0.45), dirt: mix(P.orange, P.bg2, 0.55), dirtDot: mix(P.orange, P.bg2, 0.75),
-      tar: mix(P.bg, P.purple, 0.1), tarHi: mix(P.bg, P.purple, 0.28),
+      tar: mix(P.purple, P.bg, 0.75), tarHi: mix(P.purple, P.bg, 0.5),
       water: mix(P.blue, P.bg, 0.6), waterHi: mix(P.blue, P.fg, 0.35), reed: mix(P.green, P.bg, 0.5),
-      croc: mix(P.green, P.bg, 0.5), crocDark: mix(P.green, P.bg, 0.7), mouth: mix(P.red, P.bg, 0.55),
+      croc, crocDark: mix(croc, P.bg, 0.45), mouth: mix(P.red, P.bg, 0.55),
       vine: mix(mix(P.green, P.orange, 0.45), P.bg, 0.2), vineLeaf: mix(P.green, P.bg, 0.35),
-      flame: mix(P.red, P.bg2, 0.3), ember: mix(P.red, P.bg2, 0.45),
+      flame: mix(P.red, P.bg2, 0.5), ember: mix(P.orange, P.bg2, 0.45),
       wood, woodDark: mix(P.orange, P.bg2, 0.75),
       snake: mix(P.purple, P.pink, 0.3), snakeDark: mix(P.purple, P.bg, 0.5),
+      // dark rim round each runner so the small figures pop off the trunks and ferns
+      rim: P.mode === 'dark' ? P.bg : mix(P.fg, P.bg, 0.15),
+      core: P.mode === 'dark' ? P.fg : mix(P.orange, P.bg, 0.55),
     };
+    this.rimMap = { X: this._c.rim, F: this._c.rim, H: this._c.rim, D: this._c.rim, e: this._c.rim };
     return this._c;
   }
   // colour map for a player's sprite (cached per colour)
   runnerMap(P, color) {
     let m = this._maps.get(color);
-    if (!m) { m = { X: color, F: color, H: mix(color, P.fg, 0.45), e: P.bg }; this._maps.set(color, m); }
+    if (!m) { m = { X: color, F: mix(color, P.fg, 0.5), H: mix(color, P.fg, 0.3), D: mix(color, P.bg, 0.45), e: P.bg }; this._maps.set(color, m); }
     return m;
   }
   draw(g) {
@@ -244,11 +256,13 @@ class VineRunners extends Game {
         // reeds at the banks
         for (const rx of [pit[0] + 3, pit[0] + 8, pit[1] - 5, pit[1] - 10]) g.line(rx, GY + 4, rx + Math.sin(t * 2 + rx) * 1.5, GY - 9, C.reed, 1.5);
       } else {
-        g.rect(pit[0], GY, pw, 30, C.tar);
-        g.rect(pit[0], GY + 4, pw, 1, C.tarHi);
+        // a sunken hole with bubbling tar at the bottom
+        g.rect(pit[0], GY, pw, 8, P.bg);
+        g.rect(pit[0], GY + 8, pw, 22, C.tar);
+        g.rect(pit[0], GY + 8, pw, 2, C.tarHi);
         for (let i = 0; i < 5; i++) {
           const ph = (t * 0.6 + i * 0.37) % 1;
-          g.ring(pit[0] + 20 + i * ((pw - 40) / 4), GY + 6 - ph * 2, 1 + ph * 3, C.tarHi, 1);
+          g.ring(pit[0] + 20 + i * ((pw - 40) / 4), GY + 12 - ph * 2, 1 + ph * 3, C.tarHi, 1);
         }
       }
       g.rect(pit[0] - 2, GY, 2, 30, P.line);
@@ -296,7 +310,7 @@ class VineRunners extends Game {
           g.poly([fx - 4, GY - 2, fx + Math.sin(t * 9 + i) * 2, GY - 2 - fh, fx + 4, GY - 2], i % 2 ? C.flame : C.ember);
         }
         g.noGlow();
-        g.poly([h.x - 4, GY - 2, h.x + Math.sin(t * 11) * 1.5, GY - 13 - Math.sin(t * 13) * 3, h.x + 4, GY - 2], P.fg);
+        g.poly([h.x - 4, GY - 2, h.x + Math.sin(t * 11) * 1.5, GY - 13 - Math.sin(t * 13) * 3, h.x + 4, GY - 2], C.core);
         for (let i = 0; i < 3; i++) {
           const ph = (t * 0.9 + i / 3) % 1;
           g.alpha(1 - ph);
@@ -350,12 +364,14 @@ class VineRunners extends Game {
     }
     for (const p of this.players) {
       if (this.hidden(p)) continue;
-      g.glow(p.color, 6);
       const moving = p.ground && Math.abs(p.vx) > 1;
       const spr = p.vine ? HANG : !p.ground ? JUMP : moving ? RUN[Math.floor(this.t * 10) % RUN.length] : RUNNER;
-      g.sprite(spr, p.x, p.y - (p.vine ? 6 : 12), 3, this.runnerMap(P, p.color), { flip: p.face < 0 });
+      const y = p.y - (p.vine ? 2 : 15), o = { flip: p.face < 0 };
+      for (let k = 0; k < 4; k++) g.sprite(spr, p.x + RIM[k * 2], y + RIM[k * 2 + 1], 3, this.rimMap, o);
+      g.glow(p.color, 6);
+      g.sprite(spr, p.x, y, 3, this.runnerMap(P, p.color), o);
+      g.noGlow();
     }
-    g.noGlow();
     // mini map of treasure screens
     g.rect(320 - SCREENS * 5 - 3, 341, SCREENS * 10 + 4, 14, P.bg);
     for (let i = 0; i < SCREENS; i++) {
