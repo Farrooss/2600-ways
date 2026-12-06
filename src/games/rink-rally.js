@@ -13,14 +13,8 @@ class RinkRally extends Game {
     super(s);
     this.levelLabel = 'MATCH';
     this.showLives = false;
-    // The machine's strikers are purple-pink: unlike red (P2) or any other player colour in every theme.
-    const P = this.pal;
-    this.C = {
-      cpu: mix(P.purple, P.pink, 0.5), ice: P.bg2, mark: mix(P.dim, P.bg2, 0.45), hole: mix(P.bg2, P.dim, 0.3),
-      board: P.line, post: P.fg,
-    };
     this.trail = new Float32Array(16); this.trailN = 0; // last 8 puck positions
-    this.hitFx = { x: 0, y: 0, t: 0 }; this.goalFx = { side: 0, t: 0, color: P.fg };
+    this.hitFx = { x: 0, y: 0, t: 0 }; this.goalFx = { side: 0, t: 0, color: this.pal.fg };
     this.newMatch(1);
   }
   newMatch(w) {
@@ -143,17 +137,42 @@ class RinkRally extends Game {
     if (this.us >= 7) { this.add(5000 * this.level); this.sfx('win'); this.newMatch(this.level + 1); }
     else if (this.them >= 7) { this.end(this.level > 1); }
   }
-  // A striker: a shadow, a rim, a raised handle; the machine's have a square-topped handle.
+  // Colours, worked out once per palette. The machine's strikers are purple-pink (unlike red or any
+  // other player colour in every theme) on a dark body, so they differ from the players' solid
+  // strikers in brightness and shape as well.
+  get C() {
+    const P = this.pal;
+    if (this._cP !== P) {
+      const cpu = mix(P.purple, P.pink, 0.5);
+      this._c = {
+        cpu, cpuBody: mix(cpu, P.bg2, 0.6), cpuRim: mix(cpu, P.bg2, 0.3), ice: P.bg2, mark: mix(P.dim, P.bg2, 0.45), hole: mix(P.bg2, P.dim, 0.3),
+        board: P.line, post: P.fg,
+      };
+      this._cP = P;
+    }
+    return this._c;
+  }
+  // A striker: a shadow, a rim, a raised handle. Players' strikers are solid and glowing; the
+  // machine's are dark discs with a bright rim and a square handle, so they never read as a player.
   striker(g, x, y, c, cpu) {
-    const P = this.pal, rim = mix(c, P.bg, 0.35), top = mix(c, P.fg, 0.4);
+    const P = this.pal;
     g.alpha(0.35); g.circle(x + 2, y + 3, SR, P.bg); g.alpha(1);
+    if (cpu) {
+      const C = this.C;
+      g.circle(x, y, SR, C.cpuBody);
+      g.ring(x, y, SR - 1, c, 2);
+      g.ring(x, y, SR - 5, C.cpuRim, 1);
+      g.rect(x - 5, y - 5, 10, 10, c); g.rect(x - 3, y - 3, 6, 6, C.cpuRim); g.rect(x - 1, y - 1, 2, 2, C.cpuBody);
+      return;
+    }
+    const rim = mix(c, P.bg, 0.35), top = mix(c, P.fg, 0.4);
     g.glow(c, 10);
     g.circle(x, y, SR, c);
     g.noGlow();
     g.ring(x, y, SR - 2.5, rim, 2);
     g.circle(x, y, 7, rim);
-    if (cpu) { g.rect(x - 5, y - 5, 10, 10, c); g.rect(x - 3, y - 3, 6, 6, top); g.rect(x - 1, y - 1, 2, 2, rim); }
-    else { g.circle(x, y, 5.5, c); g.circle(x - 1.5, y - 1.5, 2.5, top); }
+    g.circle(x, y, 5.5, c); g.circle(x - 1.5, y - 1.5, 2.5, top);
+    g.ring(x, y, SR, top, 1); // a light edge keeps dark player colours visible on the ice
   }
   draw(g) {
     const P = this.pal, C = this.C;

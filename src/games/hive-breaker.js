@@ -2,7 +2,7 @@
 import { Game } from '../game.js';
 import { Bot } from '../bots.js';
 import { clamp, wrap } from '../util.js';
-import { mix } from '../gfx.js';
+import { mix, foe, playerGap, FOE_GAP } from '../gfx.js';
 
 const TOPY = 22, FH = 338;
 const CS = 8, CC = 8, CR = 22;
@@ -152,16 +152,18 @@ class HiveBreaker extends Game {
     this.say(msg, 1.5);
     this.newHive(this.level + 1);
   }
-  // Colours worked out once per palette. The hive, core, swirl, mine and cannon use pink, purple
-  // and fg shades: in every theme they differ from all four player colours.
+  // Colours worked out once per palette. Everything hostile (hive, core, swirl, mine) is built from
+  // foe(P): pink or purple, whichever can't be mistaken for any player colour in this theme.
   colors() {
     const P = this.pal;
     if (this._cP === P) return this._c;
-    const cellA = P.purple, cellB = mix(P.purple, P.pink, 0.5);
+    const F = foe(P, ['pink', 'purple']), cellA = mix(F, P.bg, 0.3), cellB = mix(F, P.bg, 0.5);
+    // the pulse that runs down the shield lightens the cells, or darkens them where light would look like a player
     this._c = {
+      foe: F, foeDim: mix(F, P.bg, 0.4),
       star: P.dim, zone: mix(P.bg, P.purple, 0.3), zoneEdge: mix(P.purple, P.fg, 0.3), zoneBand: [P.purple, P.dim, P.pink, mix(P.purple, P.fg, 0.4)],
-      cells: [cellA, cellB], hot: [mix(cellA, P.fg, 0.45), mix(cellB, P.fg, 0.45)], nuc: [mix(cellA, P.bg, 0.45), mix(cellB, P.bg, 0.45)],
-      core: mix(P.pink, P.fg, 0.35), coreIn: mix(P.pink, P.bg, 0.3),
+      cells: [cellA, cellB], hot: [cellA, cellB].map((c) => { const h = mix(c, P.fg, 0.3); return playerGap(P, h) >= FOE_GAP ? h : mix(c, P.bg, 0.5); }), nuc: [mix(cellA, P.bg, 0.5), mix(cellB, P.bg, 0.5)],
+      core: F, coreIn: mix(F, P.bg, 0.45),
       bolt: mix(P.fg, P.pink, 0.4),
       ship: this.players.map((p) => ({ hi: mix(p.color, P.fg, 0.6), flame: mix(p.color, P.fg, 0.35) })),
     };
@@ -207,30 +209,38 @@ class HiveBreaker extends Game {
       g.circle(core.x + tx * 3, core.y + ty * 3, 4, C.coreIn);
       g.circle(core.x + tx * 4, core.y + ty * 4, 1.5, P.bg);
     }
+    // the swirl: a spinning saw disc with ten raked teeth and a hollow hub
     const drawSwirl = (x, y) => {
-      g.glow(P.pink, 14);
-      for (let k = 0; k < 4; k++) {
-        const a = t * 14 + (k * Math.PI) / 2;
-        g.line(x, y, x + Math.cos(a) * 12, y + Math.sin(a) * 12, P.pink, 3);
-        g.line(x + Math.cos(a) * 12, y + Math.sin(a) * 12, x + Math.cos(a + 0.6) * 14, y + Math.sin(a + 0.6) * 14, P.pink, 2);
+      const pts = this._sp || (this._sp = new Array(40)), a0 = t * 14;
+      for (let k = 0; k < 10; k++) {
+        const a = a0 + (k * Math.PI) / 5;
+        pts[k * 4] = x + Math.cos(a) * 8.5; pts[k * 4 + 1] = y + Math.sin(a) * 8.5;
+        pts[k * 4 + 2] = x + Math.cos(a + 0.2) * 13; pts[k * 4 + 3] = y + Math.sin(a + 0.2) * 13;
       }
+      g.glow(C.foe, 10);
+      g.poly(pts, C.foe);
       g.noGlow();
-      g.circle(x, y, 3, P.fg);
+      g.ring(x, y, 6, C.foeDim, 1.5);
+      g.circle(x, y, 3.5, P.bg);
+      g.circle(x, y, 1.5, C.foe);
     };
     if (s.state === 'spin') { g.ring(core.x, core.y, 16 + Math.sin(t * 20) * 2, C.core, 1); drawSwirl(core.x, core.y); }
     if (s.state === 'fly') {
-      g.alpha(0.25); g.circle(s.x - s.vx * 0.04, s.y - s.vy * 0.04, 8, P.pink); g.alpha(1);
+      // the empty socket the swirl left behind (still a target)
+      g.ring(core.x, core.y, 8, C.foeDim, 2);
+      g.circle(core.x, core.y, 3, C.coreIn);
+      g.alpha(0.25); g.circle(s.x - s.vx * 0.04, s.y - s.vy * 0.04, 9, C.foe); g.alpha(1);
       drawSwirl(s.x, s.y);
     }
-    // the mine: a spinning spiked star, blinking pink and white
+    // the mine: a round sea mine with eight short horns and a blinking white heart
     {
-      const m = this.mine, a = t * 6, col = Math.floor(t * 8) % 2 ? P.pink : P.fg;
-      g.glow(P.pink, 8);
-      const pts = this._mp || (this._mp = new Array(16));
-      for (let k = 0; k < 8; k++) { const rr = k % 2 ? 2.5 : 6.5, q = a + (k * Math.PI) / 4; pts[k * 2] = m.x + Math.cos(q) * rr; pts[k * 2 + 1] = m.y + Math.sin(q) * rr; }
-      g.poly(pts, col);
+      const m = this.mine, a = t * 3;
+      g.glow(C.foe, 10);
+      g.circle(m.x, m.y, 5, C.foe);
       g.noGlow();
-      g.rect(m.x - 1, m.y - 1, 2, 2, P.bg);
+      for (let k = 0; k < 8; k++) { const q = a + (k * Math.PI) / 4, cx = Math.cos(q), cy = Math.sin(q); g.line(m.x + cx * 4, m.y + cy * 4, m.x + cx * 8, m.y + cy * 8, C.foe, 2); }
+      g.circle(m.x, m.y, 2.5, C.foeDim);
+      if (Math.floor(t * 8) % 2) g.rect(m.x - 1, m.y - 1, 2, 2, P.fg);
     }
     // the cannon: a white gun on the left edge with its owner's stripe; its shot is a hot bolt
     const c = this.cannon;
