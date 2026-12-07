@@ -2,18 +2,20 @@
 
 ### What's new
 
-**Iron Yard: smarter enemy tanks.** Enemy tanks no longer know where you are: they patrol the yard, spot you when you're in sight, hear your shots and tell each other where you were. They find their way round walls, keep their distance, move to a new spot between shots and lead moving targets. Tanks are solid now, so they never drive through each other.
+**Four Walls: a fairer, longer game.** The ball is slower, so every wall has time to react. In co-op you lose a life only when the last ball in play gets past: extra balls that get away cost nothing. Every fortress you clear gives the team a life, and so does every 2,500 points. When only a few bricks are left, the gem glows: hit it to bring the rest of the fortress down.
 
-**Iron Yard: extra lives and friendly fire.** Every fifth enemy tank destroyed gives the team one extra life, up to 9 lives. Enemy shells hit enemy tanks too: they try not to shoot each other, but it happens, and those kills count towards your extra lives.
+**Four Walls: new places at the table.** Two players now face each other on the left and right walls. Playing alone, the fortress sits higher up, so the ball takes longer to come back to you. The fortress is wider than it is tall, so the top and bottom walls aren't crowded any more.
 
-**Iron Yard: a better computer player.** It steers round walls, keeps a firing distance, aims properly and drives out of the way of incoming shells.
+**Floe Builder: hold to keep hopping.** Hold down or up and you keep jumping from row to row, all the way. The circle around the player is gone.
 
-**Fuse Catch: a team-mate who shares.** A computer team-mate now leaves bombs falling near you for you to catch, and steps out of your way.
+**Floe Builder: the igloo is counted.** When you walk into the igloo, its blocks disappear one by one, each adding to your score, and then every degree left on the thermometer counts too. Extra lives come the moment your score passes each 1,000.
 
-**Fuse Catch: drag your buckets on a touchscreen.** Playing alone on a touchscreen (computer players allowed), put your finger on the buckets and drag them.
+**Brick Rain: cleaner falling bricks.** The coloured line around each falling brick now shows only when a computer player is in the game.
 
-**Fuse Catch: closer to the classic rules.** Bombs stop getting faster after wave 8, a lost bucket comes back every 1,000 points, and after a miss the wave you drop back to is shorter. It also has its own tune, which speeds up with every wave.
+**Vine Runners: the snake moves.** The snake no longer always waits in the middle of its screen: each snake screen puts it somewhere different.
 
-**Android: full screen, always landscape.** The game now fills the whole screen, with no status or navigation bar (so 16:9 handhelds have no black bars at the sides), and stays in landscape when you turn the device.
+**Handhelds: controllers work from the first press.** On Android handhelds, A now works on the title screen as soon as the game opens, and the title music starts by itself. Music is louder.
 
-**Quitting from the menus.** In the desktop and Android apps, in the game list, B (or Esc) goes back to *Who is playing?*, and pressing it again asks *Quit 2600 Ways?*. Choose *Keep playing* and everyone stays joined. The Android app can now quit this way too, and Android's back gesture steps back the same way instead of closing the game without asking.
+**Game list: up stops at the settings.** Pressing up from the top row of games now stops on the settings row instead of jumping straight to Quit.
+
+**Touchscreen on a handheld.** If you touch the screen while playing with the buttons, the on-screen controls now play for you too, and they go away as soon as you press a button again. In Fuse Catch, a touch drags your buckets.

@@ -4,6 +4,8 @@ Read this first when you pick the project up. Update it at the end of every work
 
 ## State (2026-12-07)
 
+- **v0.6.3** (2026-12-07, owner's request): everything in the next items (playtest fixes, G2 fixes, touch).
+
 - **After v0.6.2, on main (owner's playtest fixes, 2026-12-07, pushed straight to main at their request):**
   Four Walls: ball ~30% slower (`speed()`, paddle top speed 1.3×), fortress wider than tall (`BX`/`BY`)
   and raised when alone, two players on left/right, co-op loses a life only with the last ball in play,
