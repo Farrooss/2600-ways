@@ -4,6 +4,16 @@ Read this first when you pick the project up. Update it at the end of every work
 
 ## State (2026-12-07)
 
+- **After v0.6.2, on main (owner's playtest fixes, 2026-12-07, pushed straight to main at their request):**
+  Four Walls: ball ~30% slower (`speed()`, paddle top speed 1.3×), fortress wider than tall (`BX`/`BY`)
+  and raised when alone, two players on left/right, co-op loses a life only with the last ball in play,
+  a life per fortress and every 2,500 points, gem opens under a third of the bricks (`FEW`, `bare()`) and
+  brings the rest down, bot aims at bricks, ball no longer trapped on the gem. Bot playtests (Normal,
+  8 min, 10 runs per player count): 9–10/10 clear three fortresses (was 0/10; Easy 2p clears two).
+  Floe Builder: holding up/down keeps hopping, no halo, end-of-level tally (blocks, then degrees) with
+  lives at each 1,000. Brick Rain: no ring round falling bricks unless a computer plays. Vine Runners:
+  snake placed per screen. Next version stays 0.6.x.
+
 - **v0.6.2** (2026-12-07, owner's request): the Iron Yard tank AI, Fuse Catch hand-offs/touch drag/rules/tune,
   Android full screen with fixed landscape, quitting from *Who is playing?* (Android can quit; its back
   gesture works like Esc). Merged from `claude/game-aspect-ratio-support-bvtqnt` and
