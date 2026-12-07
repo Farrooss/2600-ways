@@ -212,14 +212,52 @@ await check('floe-land', () => {
     p.x = (a + b) / 2 + row.dir * row.speed * 0.38;
     tries++;
     const before = g.blocks;
-    run(g, 1, () => { p.input = inp({ y: 1, downP: true }); });
+    run(g, 1, () => { p.input = inp({ y: 1, down: true, downP: true }); });
     run(g, 30, () => { p.input = inp(); });
     if (!p.dead && p.row === 0) landed++;
-    run(g, 1, () => { p.input = inp({ y: -1, upP: true }); });
+    run(g, 1, () => { p.input = inp({ y: -1, up: true, upP: true }); });
     run(g, 30, () => { p.input = inp(); });
     void before;
   }
   return `${landed}/${tries} landings, igloo ${g.blocks}`;
+});
+
+// Floe Builder: holding down keeps hopping row after row (no need to press again)
+await check('floe-hold', () => {
+  window.__w2600.start('floe-builder', ['k1']);
+  const g = window.__w2600.game, p = g.players[0];
+  const rows = new Set();
+  run(g, 240, () => { p.inv = 99; p.input = inp({ y: 1, down: true }); rows.add(p.row); });
+  return rows.has(3) ? 'ok' : 'reached rows ' + [...rows].join(',');
+});
+
+// Floe Builder: walking into the finished igloo counts the blocks away, then the degrees, scoring
+// each; lives come the moment the score passes each 1,000
+await check('floe-tally', () => {
+  window.__w2600.start('floe-builder', ['k1']);
+  const g = window.__w2600.game, p = g.players[0];
+  g.blocks = g.need; g.temp = 20; g.score = 0; g.nextLife = 1000;
+  p.x = 540; p.row = -1; p.y = 128;
+  const lives = g.lives;
+  run(g, 2, () => { p.input = inp(); });
+  const mid = [];
+  run(g, 60 * 6, () => { if (g.tally) mid.push(g.blocks); });
+  const counted = mid.includes(8) && g.level === 2;
+  return counted && g.score === 1000 + 16 * 20 + 20 * 15 && g.lives === lives + 1 ? 'ok' : JSON.stringify({ level: g.level, score: g.score, lives: g.lives, was: lives });
+});
+
+// Four Walls co-op: losing an extra ball costs no life; losing the last ball in play does
+await check('walls-lives', () => {
+  window.__w2600.start('four-walls', ['k1']);
+  const g = window.__w2600.game;
+  const out = (b) => { b.held = null; b.x = 320; b.y = 400; b.vx = 0; b.vy = 100; };
+  g.balls = [{ x: 100, y: 100, vx: 50, vy: -50, owner: g.players[0] }, { x: 320, y: 400, vx: 0, vy: 100, owner: g.players[0] }];
+  const l0 = g.lives;
+  run(g, 1);
+  const l1 = g.lives;
+  out(g.balls.find((b) => !b.held));
+  run(g, 1);
+  return l1 === l0 && g.lives === l0 - 1 ? 'ok' : JSON.stringify({ l0, l1, l2: g.lives });
 });
 
 // Night Drive: holding gas passes cars

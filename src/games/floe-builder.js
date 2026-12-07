@@ -11,6 +11,8 @@ const FW = 26; // one floe block
 const EDGE = 8; // a landing this close past a floe's edge still counts: you're pulled onto it
 const SWIM = 1; // seconds you can swim after falling in, to reach a floe before you sink
 const LIFE_EVERY = 1000; // an extra life every this many points
+// the igloo tally at the end of a level: each block, then each degree left, counted into the score
+const TALLY_BLOCK = 0.12, TALLY_DEGREE = 0.06; // seconds per count
 // the player: a hooded parka (X), fur trim and face (f), eyes (e), mittens and boots (k)
 const BODY = ['.XXXX.', 'XffffX', 'XfefeX', '.XffX.', 'XXXXXX', 'kXXXXk', '.XXXX.'];
 const LEGS = { stand: ['.k..k.', '.k..k.'], jump: ['kk..kk', '......'], walk: [['.k..k.', 'k...k.'], ['.k..k.', '.k..k.'], ['.k..k.', '.k...k']] };
@@ -88,8 +90,24 @@ class FloeBuilder extends Game {
     } else this.sfx('hop');
   }
   rowVel(row) { return row.dir * row.speed; }
+  // Inside the igloo: count the blocks away one by one, then the degrees left, scoring each.
+  tallyStep(dt) {
+    const k = this.tally;
+    k.t -= dt;
+    if (k.t > 0) return;
+    if (this.blocks > 0) {
+      this.blocks--; k.t = TALLY_BLOCK;
+      this.add(20 * this.level); this.sfx('pick', 1 + this.blocks * 0.03);
+    } else if (this.temp >= 1) {
+      this.temp = Math.floor(this.temp) - 1; k.t = TALLY_DEGREE;
+      this.add(15 * this.level); this.sfx('hop', 1.2);
+    } else if (!k.done) { k.done = true; k.t = 0.8; }
+    else { this.tally = null; this.newLevel(this.level + 1); }
+    this.extra = `TEMP ${Math.max(0, Math.ceil(this.temp))}°   IGLOO ${this.blocks}/${this.need}`;
+  }
   update(dt) {
     if (this.over) return;
+    if (this.tally) { this.tallyStep(dt); return; }
     this.temp -= dt * (this.diff.assist ? 0.7 : 1);
     this.extra = `TEMP ${Math.max(0, Math.ceil(this.temp))}°   IGLOO ${this.blocks}/${this.need}`;
     if (this.temp <= 0) {
@@ -148,12 +166,14 @@ class FloeBuilder extends Game {
       }
       if (p.row < 0) {
         p.x = clamp(p.x + inp.x * 120 * dt, 8, 632);
-        if (inp.downP) { p.jump = { y0: p.y, y1: ROWS[0], t: 0, to: 0 }; this.sfx('jump'); }
+        if (inp.down) { p.jump = { y0: p.y, y1: ROWS[0], t: 0, to: 0 }; this.sfx('jump'); }
         // enter the igloo
         if (this.blocks >= this.need && Math.abs(p.x - 540) < 14) {
-          this.add(Math.ceil(this.temp) * 15 * this.level + 1000);
+          this.temp = Math.ceil(this.temp);
+          this.add(1000);
           this.sfx('win');
-          this.newLevel(this.level + 1);
+          this.say('IGLOO BUILT!', 1.4);
+          this.tally = { t: 1, inside: p };
           return;
         }
         if (this.bear && Math.abs(this.bear.x - p.x) < 18) this.kill(p);
@@ -162,11 +182,12 @@ class FloeBuilder extends Game {
         const nx = p.x + this.rowVel(row) * dt + inp.x * 100 * dt;
         p.x = nx;
         if (p.x < 6 || p.x > 634 || !this.onFloe(row, p.x)) { p.x = clamp(p.x, 8, 632); this.fallIn(p); if (p.swim) continue; }
-        if (inp.upP) {
+        // holding up or down keeps hopping row after row
+        if (inp.up) {
           const to = p.row - 1;
           p.jump = { y0: p.y, y1: to < 0 ? SHORE : ROWS[to], t: 0, to, carry: 0 };
           this.sfx('jump');
-        } else if (inp.downP && p.row < 3) {
+        } else if (inp.down && p.row < 3) {
           p.jump = { y0: p.y, y1: ROWS[p.row + 1], t: 0, to: p.row + 1, carry: 0 };
           this.sfx('jump');
         }
@@ -328,7 +349,7 @@ class FloeBuilder extends Game {
       g.rect(b.x - 12, SHORE - 4, 5, 6 - step, C.bear); g.rect(b.x + 7, SHORE - 4, 5, 6 - (1 - step), C.bear);
     }
     for (const p of this.players) {
-      if (this.hidden(p)) continue;
+      if (this.hidden(p) || this.tally?.inside === p) continue; // the one who went in is inside the igloo
       const ink0 = { X: C.ink, f: C.ink, e: C.ink, k: C.ink };
       const rows = p.jump ? SPR.jump : p.input?.x ? SPR['w' + (Math.floor(this.t * 10) % 3)] : SPR.stand;
       // whole pixels (no seams between the sprite's squares) and a dark outline that keeps the
@@ -347,7 +368,6 @@ class FloeBuilder extends Game {
         continue;
       }
       if (!p.jump && p.row >= 0) { g.alpha(0.3); g.rect(x - 7, y + 22, 14, 2, C.ink); g.alpha(1); } // shadow on the floe
-      g.alpha(0.22); g.circle(x, y, 14, p.color); g.alpha(1); // a soft halo in the player's colour
       const ink = { X: C.ink, f: C.ink, e: C.ink, k: C.ink };
       for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.sprite(rows, x + ox, y + oy, 2, ink, fl);
       g.sprite(rows, x, y, 2, { X: p.color, f: mix(p.color, light ? P.bg : P.fg, 0.65), e: C.ink, k: mix(p.color, C.ink, 0.55) }, fl);

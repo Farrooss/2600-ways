@@ -8,7 +8,7 @@
 
 ## The goal
 
-Break every brick of the fortress, then hit the **gem** at its heart.
+Break the bricks of the fortress, then hit the **gem** at its heart.
 
 ## How to play, step by step
 
@@ -27,11 +27,11 @@ Break every brick of the fortress, then hit the **gem** at its heart.
 ## The rules in detail
 
 - Each player guards one wall with a paddle. Walls without a player bounce the ball back on their own.
-- Player 1 guards the bottom, player 2 the top, player 3 the left and player 4 the right.
+- Alone you guard the bottom wall, and the fortress sits high up so the ball takes longer to come back. Two players guard the left and right walls; with three or four, player 1 has the bottom, player 2 the top, player 3 the left and player 4 the right.
 - Where the ball hits your paddle sets its angle: the edges send it off sharply.
 - Some bricks hold a power-up that adds a second ball (**MULTI-BALL**).
-- Every ball that gets past a paddle costs the team one life, and that player serves again.
-- **With 2–4 players** each fortress starts with **one ball**. Another ball joins about every 15 seconds (sooner on harder difficulties), until there is one per player. A lost ball takes the count back down by one, so the team gets a breather. New balls wait a moment on the paddle and start a little slower.
+- When only a few bricks are left (under a third), the **gem glows**: hit it and the rest of the fortress comes down with it.
+- A life is lost only when the **last ball in play** gets past a paddle. Extra balls that get away cost nothing.**With 2–4 players** each fortress starts with **one ball**. Another ball joins about every 15 seconds (sooner on harder difficulties), until there is one per player. A lost ball takes the count back down by one, so the team gets a breather. New balls wait a moment on the paddle and start a little slower.
 
 ## Controls
 
@@ -49,12 +49,12 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 | What | Points |
 |---|---|
 | Brick | 10 × ring × fortress number (inner rings are worth more) |
-| Gem | 2,000 |
-| Fortress cleared | 1,000 × fortress number |
+| Gem | 2,000 (plus the bricks it brings down) |
+| Fortress cleared | 1,000 × fortress number and **one extra life** |
 
 ## Winning and losing
 
-Fortresses keep coming: play for score. The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
+Fortresses keep coming: play for score. Every fortress cleared gives the team a life, and so does every 2,500 points. The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
 
 ## Modes: co-op and competitive
 
@@ -66,13 +66,13 @@ Everyone is on one team, with one score and one pool of lives.
 
 - Talk about where the ball is heading: the player it's coming at needs to know.
 - With multi-ball, each player watches their own wall only.
-- Every lost ball costs a shared life, so a weak wall hurts everyone: move the steadiest player there.
+- Losing the last ball costs a shared life, so a weak wall hurts everyone: move the steadiest player there.
 
 ### Versus (2–4 players): Last wall standing
 
 <img src="../media/versus/four-walls.gif" alt="Four Walls in versus mode" width="400">
 
-- P1 guards the bottom wall, P2 the top, P3 the left and P4 the right. Unguarded walls are solid.
+- Two players face each other on the left and right walls. With three or four, P1 guards the bottom wall, P2 the top, P3 the left and P4 the right. Unguarded walls are solid.
 - Each wall has **5 shields** (7 on Story and Easy). A ball that gets past your paddle breaks one, whoever hit it last.
 - At zero shields you are out, and your wall turns solid. An extra ball joins about every 20 seconds.
 - The last player with shields wins. Bricks and the gem still score points, but they don't decide the winner.
@@ -82,7 +82,7 @@ Everyone is on one team, with one score and one pool of lives.
 
 Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in versus, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It works out where the next ball will cross its wall, bounces off the side walls included, and lets a ball go only when it can't reach it in time.
+- It works out where the next ball will cross its wall, bounces off the side walls included, meets it with the part of the paddle that sends it at the nearest brick (or the gem once it glows), and lets a ball go only when it can't reach it in time.
 
 ## Difficulty
 
@@ -93,7 +93,7 @@ Short of players? Add **computer players** when joining (press right) or with th
 ## Tips
 
 - Hit the ball with a paddle edge to steer it into a gap in the bricks.
-- Once the gem is exposed, aim for it: that ends the fortress at once.
+- Once the gem glows, aim for it: that ends the fortress at once.
 
 ## FAQ
 

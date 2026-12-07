@@ -29,7 +29,8 @@ Build the igloo on the shore (16 blocks) by landing on ice rows, then walk insid
 - Rows of ice floes drift across the water. Jump up or down from row to row. Landing on the very edge of a floe still counts: you are pulled onto it.
 - If you fall in the water you can **swim** for one second (left / right). Reach a floe in time and you climb out; otherwise you lose a life.
 - Every **white** row you land on adds a block to the igloo and turns blue. When all rows are blue, they turn white again.
-- When the igloo is finished, jump back up to the shore and walk into the door.
+- Hold up or down to keep hopping from row to row.
+- When the igloo is finished, jump back up to the shore and walk into the door. The igloo is then counted: its blocks disappear one by one, each adding to the score, and then every degree left on the thermometer is counted into the score too.
 - The temperature (TEMP) keeps falling. At zero you freeze and lose a life.
 - Geese ride the floes and shove you; crabs bite. Fish are a free snack for points.
 - From level 5 a bear patrols the shore.
@@ -52,11 +53,13 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 |---|---|
 | Igloo block | 10 × level |
 | Fish | 200 |
-| Entering the igloo | 1,000 + 15 × degrees left × level |
+| Entering the igloo | 1,000 |
+| Each block counted at the end | 20 × level |
+| Each degree left at the end | 15 × level |
 
 ## Winning and losing
 
-Levels keep coming: play for score. The team starts with 3 extra lives and gets **one more life every 1,000 points**. The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
+Levels keep coming: play for score. The team starts with 3 extra lives and gets **one more life every 1,000 points**, the moment the score passes it (also while the igloo is counted). The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
 
 ## Modes: co-op and competitive
 

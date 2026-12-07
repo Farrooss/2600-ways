@@ -6,8 +6,12 @@ import { mix, foe, playerGap, FOE_GAP } from '../gfx.js';
 
 const L = 0, R = 640, T = 22, B = 360;
 const PL = 70; // paddle length
+const BX = 16, BY = 11; // brick grid: the fortress is wider than tall, so the top and bottom walls get as
+// much room to react as the side walls
+const FEW = 0.3; // with this share of the bricks (at least 6) left the gem is open: hitting it brings the rest down
+const LIFE_EVERY = 2500; // co-op: an extra life every this many points (and one for every fortress)
 // side: 0 bottom, 1 top, 2 left, 3 right
-const SIDES_BY_COUNT = [[0], [0, 1], [0, 1, 2], [0, 1, 2, 3]];
+const SIDES_BY_COUNT = [[0], [2, 3], [0, 1, 2], [0, 1, 2, 3]]; // two players face each other left and right
 
 class FourWalls extends Game {
   constructor(s) {
@@ -28,6 +32,7 @@ class FourWalls extends Game {
     this.ramp = !this.versus && this.n > 1;
     this.gap = 15 / this.diff.density;
     this.server = 0;
+    this.nextLife = LIFE_EVERY;
     this.newLevel(1);
   }
   vsLabel(p) { return 'P' + (p.i + 1) + (p.out ? ' OUT' : ' SHIELDS ' + p.lives); }
@@ -42,19 +47,21 @@ class FourWalls extends Game {
   newLevel(w) {
     this.level = w;
     this.bricks = [];
-    const cx = 320, cy = 191;
-    const rings = Math.min(6, 3 + Math.floor(w / 2));
-    const size = 16;
+    // alone you guard only the bottom wall: the fortress sits high up, so a ball takes longer to come back
+    const cx = 320, cy = this.n === 1 ? 128 : 191;
+    // rings per fortress: 3, 3, 4, 4, 5, 5, 6… (one fewer alone, with a single paddle to send the ball back)
+    const rings = Math.min(6, 2 + Math.ceil(w / 2) - (this.n === 1 ? 1 : 0));
     for (let ring = rings; ring >= 1; ring--) {
-      const half = ring * size + 6;
-      for (let x = -half; x < half; x += size) for (let y = -half; y < half; y += size) {
-        const onEdge = Math.abs(x) >= half - size || Math.abs(y) >= half - size;
+      const hx = ring * BX + 6, hy = ring * BY + 5;
+      for (let x = -hx; x < hx; x += BX) for (let y = -hy; y < hy; y += BY) {
+        const onEdge = x < -hx + BX || x >= hx - BX - 2 || y < -hy + BY || y >= hy - BY - 2;
         if (!onEdge) continue;
         if (this.bricks.some((b) => b.x === cx + x && b.y === cy + y)) continue;
         const hp = w > 2 && ring === rings ? 2 : 1;
-        this.bricks.push({ x: cx + x, y: cy + y, w: size - 2, h: size - 2, hp, ring, power: this.r() < 0.06 });
+        this.bricks.push({ x: cx + x, y: cy + y, w: BX - 2, h: BY - 2, hp, ring, power: this.r() < 0.09 });
       }
     }
+    this.startBricks = this.bricks.length;
     this.core = { x: cx, y: cy, r: 7 };
     this.balls = [];
     if (this.ramp) { this.ballT = 0; this.serveNext(); }
@@ -76,7 +83,15 @@ class FourWalls extends Game {
     }
     this.serve(p);
   }
-  speed() { return (210 + this.level * 15) * this.diff.speed; }
+  // Slow enough to follow with four paddles; a little faster each fortress.
+  speed() { return (150 + Math.min(this.level, 8) * 8) * this.diff.speed; }
+  // Co-op points also earn lives: one more every LIFE_EVERY points.
+  add(pts, p) {
+    super.add(pts, p);
+    if (this.versus) return;
+    while (this.score >= this.nextLife) { this.nextLife += LIFE_EVERY; this.gainLife(); }
+  }
+  gainLife() { this.lives++; this.say('EXTRA LIFE!', 1.2); this.sfx('coin'); }
   paddleRect(p) {
     const len = PL * (this.diff.assist ? 1.3 : 1);
     if (p.side === 0) return { x: p.pos - len / 2, y: B - 14, w: len, h: 6 };
@@ -154,9 +169,12 @@ class FourWalls extends Game {
           if (!this.balls.some((o) => o.held === p)) this.serve(p);
           continue;
         }
+        // co-op: a life goes only when the last ball in play is lost (extra balls are a free bonus)
+        if (this.ramp) this.ballT = Math.max(0, this.ballT - this.gap);
+        if (this.balls.some((o) => !o.held && !o.lost)) continue;
         this.lives--;
         if (this.lives < 0) { this.lives = 0; this.end(false); return; }
-        if (this.ramp) { this.ballT = Math.max(0, this.ballT - this.gap); continue; }
+        if (this.ramp) continue;
         if (!this.balls.some((o) => o.held === p)) this.serve(p);
       }
     }
@@ -165,6 +183,7 @@ class FourWalls extends Game {
     else if (!this.balls.length) for (const p of this.players) if (!p.out) this.serve(p);
     if (!this.bricks.length && this.core.dead) {
       this.add(1000 * this.level);
+      if (!this.versus) this.gainLife();
       this.sfx('win');
       this.newLevel(this.level + 1);
     }
@@ -180,7 +199,7 @@ class FourWalls extends Game {
       if (p.out) continue;
       const r = this.paddleRect(p);
       if (b.x > r.x - 4 && b.x < r.x + r.w + 4 && b.y > r.y - 4 && b.y < r.y + r.h + 4) {
-        const sp = Math.min(this.speed() * 1.6, Math.max(this.speed(), Math.hypot(b.vx, b.vy) * 1.02));
+        const sp = Math.min(this.speed() * 1.3, Math.max(this.speed(), Math.hypot(b.vx, b.vy) * 1.02));
         let off, ang;
         if (p.side < 2) {
           off = clamp((b.x - p.pos) / (r.w / 2), -1, 1);
@@ -209,7 +228,7 @@ class FourWalls extends Game {
         if (--k.hp <= 0) {
           k.dead = true;
           this.add(10 * k.ring * this.level, b.owner);
-          this.burst(k.x + 7, k.y + 7, b.owner.color, 6, 70);
+          this.burst(k.x + k.w / 2, k.y + k.h / 2, b.owner.color, 6, 70);
           if (k.power) { this.balls.push({ x: b.x, y: b.y, vx: -b.vy, vy: b.vx, owner: b.owner }); this.say('MULTI-BALL', 1); this.sfx('power'); }
           this.sfx('hit', 1 + k.ring * 0.1);
         } else this.sfx('bounce', 0.5);
@@ -217,15 +236,23 @@ class FourWalls extends Game {
       }
     }
     this.bricks = this.bricks.filter((k) => !k.dead);
-    if (!this.core.dead && Math.hypot(b.x - this.core.x, b.y - this.core.y) < this.core.r + 3 && this.bricks.length < 1) {
+    const near = Math.hypot(b.x - this.core.x, b.y - this.core.y);
+    if (!this.core.dead && this.bare() && near < this.core.r + 8) {
       this.core.dead = true;
       this.add(2000, b.owner);
+      for (const k of this.bricks) { this.add(10 * k.ring * this.level, b.owner); this.burst(k.x + k.w / 2, k.y + k.h / 2, b.owner.color, 6, 70); }
+      this.bricks = [];
       this.burst(this.core.x, this.core.y, this.pal.yellow, 40, 200);
       this.sfx('boom');
-    } else if (!this.core.dead && Math.hypot(b.x - this.core.x, b.y - this.core.y) < this.core.r + 3) {
-      b.vx *= -1; b.vy *= -1;
+    } else if (!this.core.dead && near < this.core.r + 3) {
+      // bounce off the gem: push the ball out and mirror it (flipping it in place could trap it there)
+      const nx = (b.x - this.core.x) / (near || 1), ny = (b.y - this.core.y) / (near || 1), dot = b.vx * nx + b.vy * ny;
+      if (dot < 0) { b.vx -= 2 * dot * nx; b.vy -= 2 * dot * ny; }
+      b.x = this.core.x + nx * (this.core.r + 3.5); b.y = this.core.y + ny * (this.core.r + 3.5);
     }
   }
+  // the gem can be hit once only a few bricks are left (no hunting for the last stragglers)
+  bare() { return this.bricks.length <= Math.max(6, Math.ceil(this.startBricks * FEW)); }
   // Colours worked out once per palette (no per-frame string building).
   colors() {
     const P = this.pal;
@@ -254,8 +281,8 @@ class FourWalls extends Game {
     // arena floor: a faint grid and two rings round the fortress
     for (let x = 40; x < R; x += 40) g.rect(x, T, 1, B - T, C.grid);
     for (let y = T + 34; y < B; y += 40) g.rect(L, y, R, 1, C.grid);
-    g.ring(320, 191, 118, C.ring, 1);
-    g.ring(320, 191, 150, C.grid, 1);
+    g.ring(this.core.x, this.core.y, 118, C.ring, 1);
+    g.ring(this.core.x, this.core.y, 150, C.grid, 1);
     // walls: solid rails with studs where nobody stands, a tinted goal strip where a player does
     const rail = (x, y, w, h) => {
       g.rect(x, y, w, h, P.line);
@@ -299,7 +326,7 @@ class FourWalls extends Game {
     // the gem: a faceted diamond with turning sparkles; a ring calls for the final hit
     if (!this.core.dead) {
       const { x, y } = this.core, s = 7 + Math.sin(t * 5) * 1.5;
-      if (!this.bricks.length) {
+      if (this.bare()) {
         const k = (t * 1.5) % 1;
         g.alpha(1 - k); g.ring(x, y, 10 + k * 24, C.gem, 2); g.alpha(1);
       }
@@ -357,7 +384,7 @@ export default {
   id: 'four-walls',
   title: 'Four Walls',
   genre: 'Paddle and bricks',
-  blurb: 'A brick fortress sits in the middle of the arena with a gem at its heart. Each player guards one wall with a paddle. Break every brick, then hit the gem.',
+  blurb: 'A brick fortress sits in the middle of the arena with a gem at its heart. Each player guards one wall with a paddle. Break the bricks; once only a few are left the gem glows: hit it to bring the fortress down. In co-op a life is lost only when the last ball in play gets past, and every fortress gives a life back.',
   controls: 'Left/right (or up/down on side walls): move paddle.  A: serve.  Where you hit the ball on the paddle sets its angle.',
   versus: 'Last wall standing: each wall has 5 shields. Every ball past your paddle breaks one.',
   icon: ['........', '.XXXXXX.', '.X....X.', '.X.yy.X.', '.X....X.', '.XXXXXX.', '....o...', '..oooo..'],
@@ -378,8 +405,25 @@ export default {
     }
     coming.sort((a, b) => a.t - b.t);
     const reach = (c) => Math.max(0, Math.abs(c.at - p.pos) - 30) / 380 < c.t + 0.05;
-    const best = (coming.find(reach) || coming[0] || {}).at ?? null;
-    const want = best == null ? (horiz ? 320 : 191) : best + Bot.miss(m, 40);
+    const next = coming.find(reach) || coming[0];
+    let want = horiz ? 320 : 191;
+    if (next) {
+      // aim: hit the ball off the part of the paddle that sends it at a brick (the one nearest to where
+      // the ball meets us, so the outside of the fortress goes first), or at the gem once it is bare;
+      // only when there is time to get there
+      const half = (PL * (g.diff.assist ? 1.3 : 1)) / 2;
+      const tg = !g.bare()
+        ? g.bricks.reduce((a, k) => { const d = Math.hypot((horiz ? next.at : line) - k.x - k.w / 2, (horiz ? line : next.at) - k.y - k.h / 2); return !a || d < a.d ? { d, x: k.x + k.w / 2, y: k.y + k.h / 2 } : a; }, null)
+        : g.core;
+      let off = 0;
+      if (tg) {
+        const across = horiz ? tg.x - next.at : tg.y - next.at, out = Math.abs((horiz ? tg.y : tg.x) - line);
+        off = clamp(Math.atan2(across, out) / 1.05, -0.8, 0.8);
+        if (Math.max(0, Math.abs(next.at - off * half - p.pos) - 4) / 380 > next.t) off = 0;
+      }
+      if (m.aim == null || m.aimAt !== Math.round(next.at / 20)) { m.aimAt = Math.round(next.at / 20); m.aim = Bot.miss(m, 0.5); }
+      want = next.at - (off + m.aim) * half + Bot.miss(m, 6);
+    }
     const d = want - p.pos;
     const v = Math.abs(d) < 6 ? 0 : Math.sign(d) * Math.min(1, Math.abs(d) / 24);
     return horiz ? { x: v } : { y: v };
