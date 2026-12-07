@@ -22,7 +22,7 @@ export class Game {
     this.r = rng(shell.seed || Date.now());
     this.W = W; this.H = H; this.TOP = TOP;
     this.players = shell.players.map((p, i) => ({
-      i, slot: p.slot ?? i, color: p.color, input: p.input,
+      i, slot: p.slot ?? i, color: p.color, input: p.input, bot: !!p.bot,
       x: 0, y: 0, dead: false, out: false, respawnT: 0, inv: 0, score: 0, lives: this.diff.lives,
     }));
     this.versus = /^versus/.test(shell.mode || '') && shell.players.length > 1;
