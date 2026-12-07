@@ -380,7 +380,8 @@ class BrickRain extends Game {
       }
       // junk just rose: the stack shudders with a light wash over the new rows
       if (w.rise > 0) { g.alpha(w.rise); g.rect(X, Y + wh - 4 * s, ww, 4 * s, P.dim); g.alpha(1); }
-      // falling bricks: where each will land, then the brick itself ringed in its player's colour
+      // falling bricks: where each will land, then the brick itself (ringed in its player's colour
+      // when computer players are in the game)
       for (const q of w.owners) {
         if (!q.piece) continue;
         const pc = q.piece, gy = this.ghostY(q);
@@ -430,9 +431,9 @@ class BrickRain extends Game {
       }
     }
   }
-  // who a falling brick belongs to: a line in the player's colour round the outside of the shape,
-  // kept apart from the bricks by a dark gap (a brick can be the same colour as its player), and in
-  // co-op the player's number above it
+  // who a falling brick belongs to: when any computer player is in the game, a line in the player's
+  // colour round the outside of the shape, kept apart from the bricks by a dark gap (a brick can be
+  // the same colour as its player); and in co-op the player's number above it
   drawOwner(g, q, cells, X, Y, s) {
     const P = this.pal, col = q.color, gap = P.mode === 'light' ? P.fg : P.bg;
     const has = (x, y) => cells.some(([a, b]) => a === x && b === y);
@@ -440,7 +441,9 @@ class BrickRain extends Game {
     for (const [cx, cy] of cells) if (cy >= HIDDEN) { if (cy < top) top = cy; }
     if (top === ROWS) return;
     // pass 0: the dark gap on the cell's edge; pass 1: the coloured line just outside it
-    for (let pass = 0; pass < 2; pass++) {
+    // (people only: no line round the brick)
+    const ring = this.players.some((p) => p.bot);
+    for (let pass = 0; ring && pass < 2; pass++) {
       if (pass) g.glow(col, 5);
       const c = pass ? col : gap, t = pass ? 2 : 1, o = pass ? -2 : 0;
       for (const [cx, cy] of cells) {

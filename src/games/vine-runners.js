@@ -58,7 +58,11 @@ class VineRunners extends Game {
     this.vine = w.kind === 'pit' ? { px: 320, py: 40, L: 165, A: 0.85, w: 2.2 } : null;
     this.crocs = w.kind === 'croc' ? [262, 320, 378].map((x, i) => ({ x, phase: i * 0.7 })) : [];
     this.scenery(w);
-    this.hazard = w.kind === 'fire' ? { x: 320, w: 18, kind: 'fire' } : w.kind === 'snake' ? { x: 340, w: 22, kind: 'snake' } : null;
+    // the snake lies somewhere on open ground, picked from the screen's own seed so it stays put when
+    // the screen is visited again: clear of where runners come in at either edge (they need a run-up
+    // to jump it) and well clear of the treasure (at 470), so the treasure can be picked up safely
+    const snakeX = w.kind === 'snake' ? sr.int(140, w.treasure ? 400 : 500) : 0;
+    this.hazard = w.kind === 'fire' ? { x: 320, w: 18, kind: 'fire' } : w.kind === 'snake' ? { x: snakeX, w: 22, kind: 'snake' } : null;
   }
   // Background decoration for a screen (drawn only; separate random stream so rules don't change).
   scenery(w) {
