@@ -34,7 +34,7 @@ Read this first when you pick the project up. Update it at the end of every work
 
 ## Graphics pass and colour check (2026-12-06, v0.6.1)
 
-- Picked up the unfinished pass from commit `a8dc187`, re-applied it and finished all 20 games (10 agents,
+- Picked up the unfinished pass from commit `b9b8caf`, re-applied it and finished all 20 games (10 agents,
   two games each, then a lead review of 9-theme contact sheets). Every game looks better while keeping the style.
 - **Colour check:** players are blue, red, green, yellow. `src/gfx.js` now has `colorDist()` (Lab distance),
   `playerGap(P, c)`, `FOE_GAP` (24) and `foe(P, prefer)`, which returns the first preferred palette colour
@@ -66,14 +66,14 @@ Read this first when you pick the project up. Update it at the end of every work
 
 - Replaces Electron with Tauri 2 (details in dev/TAURI.md). CI builds it and a `sizes` job
   compares every package with the latest release. Tauri sizes: AppImage 88.1 MB (was 77.5 MB before
-  0c2810b), deb/rpm 2.6 MB, tar.gz 1.6 MB, dmg 4.2 MB, Windows setup 2.2 MB. v0.5.0 Electron: AppImage
+  8c0956d), deb/rpm 2.6 MB, tar.gz 1.6 MB, dmg 4.2 MB, Windows setup 2.2 MB. v0.5.0 Electron: AppImage
   121 MB, dmg 214 MB, Windows setup 116 MB.
-- **Sound fix (0c2810b):** `bundleMediaFramework` must be `true`. Without it the AppImage's bundled
+- **Sound fix (8c0956d):** `bundleMediaFramework` must be `true`. Without it the AppImage's bundled
   WebKitGTK/GStreamer 1.20 (Ubuntu 22.04) looks for plugins in Ubuntu's folder, finds no audio sink on
   Arch/SteamOS and the games are silent. System GStreamer plugins don't load into the bundled 1.20.
 - Tested: starts on Omarchy (AppImage and tar.gz); on a Steam Machine with a Steam Controller in Desktop
   Mode and through Steam (gamepad works well). **Sound confirmed working** by the owner on the Steam Machine
-  with the GStreamer AppImage (0c2810b, 2026-12-06). Still to check: Game Mode, Windows/macOS web views.
+  with the GStreamer AppImage (8c0956d, 2026-12-06). Still to check: Game Mode, Windows/macOS web views.
 - **Idea: slim SteamOS-only AppImage (3–4 MB)** using libraries SteamOS already has. First check on SteamOS:
   `pacman -Q qt6-base qt6-webengine qt6-webchannel webkit2gtk-4.1`. If webkit2gtk-4.1 is there, a slim
   Tauri AppImage is simplest; if only qt6-webengine, a small C++ Qt shell (Chromium engine, same
