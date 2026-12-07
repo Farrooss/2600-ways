@@ -2,5 +2,8 @@
   "appId": "io.github.farrooss.w2600",
   "appName": "2600 Ways",
   "webDir": "dist",
-  "android": { "backgroundColor": "#1a1b26" }
+  "android": { "backgroundColor": "#1a1b26" },
+  "plugins": {
+    "SystemBars": { "hidden": true, "insetsHandling": "disable" }
+  }
 }

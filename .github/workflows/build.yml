@@ -223,7 +223,11 @@ jobs:
       - name: Create the Android project
         run: |
           npx cap add android
-          sed -i 's/<activity /<activity android:screenOrientation="sensorLandscape" /' android/app/src/main/AndroidManifest.xml
+          # Always landscape, one way round: turning the device does not flip the screen.
+          sed -i 's/android:name="\.MainActivity"/& android:screenOrientation="landscape"/' android/app/src/main/AndroidManifest.xml
+          grep -q 'screenOrientation="landscape"' android/app/src/main/AndroidManifest.xml
+          # Full screen with no system bars (android-src/MainActivity.java).
+          cp android-src/MainActivity.java android/app/src/main/java/io/github/farrooss/w2600/MainActivity.java
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"${{ needs.version.outputs.version }}\"/" android/app/build.gradle
           grep -E 'versionCode|versionName' android/app/build.gradle
           npx --yes @capacitor/assets generate --android --iconBackgroundColor '#1a1b26'

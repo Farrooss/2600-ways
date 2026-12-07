@@ -15,6 +15,13 @@ npm run android         # Android project (npx cap add android first; needs JDK 
 
 Node 24 is required by Capacitor 9.
 
+The Android app is fixed landscape (`screenOrientation="landscape"`, no rotating by sensor) and full
+screen: the Build workflow copies `android-src/MainActivity.java` over Capacitor's generated activity
+(hides the status and navigation bars, swipe from an edge shows them briefly, draws beside a notch),
+and `capacitor.config.json` sets `SystemBars` to `hidden` with `insetsHandling: "disable"` (otherwise
+Capacitor pads the web view away from the bars, which shows as black bars). For a local Android
+project, do the same two steps the workflow's "Create the Android project" step does.
+
 ## Tests
 
 Serve the build on port 8123 and run the Playwright tests:

@@ -32,6 +32,20 @@ Read this first when you pick the project up. Update it at the end of every work
   Crossing Rush (water is now darker); the pause screen's controls hint ran off the screen (now wrapped);
   long game descriptions overlapped the CONTROLS heading in the game list (now sized to fit).
 
+## Android full screen (owner's request, 2026-12-07, not released)
+
+- On a Retroid Pocket G2 (1920×1080, 16:9) the status bar showed and the game had black bars at the
+  sides (the bar made the view shorter than 16:9). The APK now hides the status and navigation bars
+  (`android-src/MainActivity.java`, copied in by the Build workflow; swipe from an edge shows them
+  briefly) and `capacitor.config.json` stops Capacitor padding for them (`SystemBars`).
+- Landscape is now fixed (`screenOrientation="landscape"`, no sensor rotation). The old `sed` that was
+  meant to set `sensorLandscape` never matched the generated manifest, so earlier APKs weren't locked
+  at all; a `grep` now fails the build if the patch doesn't apply.
+- Not built locally (no Android SDK in the cloud session): check the CI APK on the G2.
+- Still open from the aspect-ratio plan: no pixel-density cap (sharper on 1080p handhelds), and
+  screens that aren't 16:9 (phones, Steam Deck, 4:3 handhelds).
+- Lessons from the whole project are collected in dev/lessons-learned.md (not for release notes).
+
 ## Iron Yard tank AI (owner's request, 2026-12-07, not released)
 
 - Owner: the tank computers "continuously hug the wall and rarely fire at players". Measured headlessly
