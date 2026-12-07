@@ -14,7 +14,8 @@ const SOLO_EXTRA = { a: ['KeyZ'], b: ['KeyX'] };
 const down = new Set();
 // pad: the shell turns the on-screen stick and A/B zones on only while a game is being played;
 // in menus a touch is just a tap.
-const touch = { pad: false, active: false, used: false, sx: 0, sy: 0, x: 0, y: 0, a: false, b: false, pause: false, back: false, stickId: null, taps: [], points: [] };
+// show: the player's choice to show the on-screen stick and buttons (the button under the pause button)
+const touch = { pad: false, show: true, active: false, used: false, sx: 0, sy: 0, x: 0, y: 0, a: false, b: false, pause: false, back: false, stickId: null, taps: [], points: [] };
 
 function blank() {
   return {
@@ -29,6 +30,10 @@ const prev = {};
 const state = {};
 // A system "back" (Android's back gesture) counts as one Esc press on the next poll.
 let escTap = false;
+// A key or a controller was used: the on-screen controls go away until the screen is touched again.
+let otherUsed = false;
+// the show/hide button for the on-screen controls, under the pause button (fractions of the canvas)
+const isToggle = (p) => p.x > 0.88 && p.y >= 0.12 && p.y < 0.24;
 
 export const input = {
   devices: state,
@@ -41,6 +46,7 @@ export const input = {
       if (e.code === 'Tab' || e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
       down.add(e.code);
       this.anyKey = true;
+      otherUsed = true;
     });
     window.addEventListener('keyup', (e) => down.delete(e.code));
     window.addEventListener('blur', () => down.clear());
@@ -58,6 +64,7 @@ export const input = {
         // corner buttons are latched until the next poll, so a quick tap is never missed
         if (p.y < 0.12 && p.x > 0.88) touch.pauseTap = true;
         if (p.y < 0.12 && p.x < 0.12) touch.backTap = true;
+        if (touch.pad && isToggle(p)) touch.toggleTap = true; // read and cleared by the shell
       }
       // every finger on the glass (fractions of the canvas), for games you play by dragging
       touch.points = [...e.touches].map((t) => ({ id: t.identifier, ...toLocal(t) }));
@@ -66,7 +73,7 @@ export const input = {
         const p = toLocal(t);
         if (p.x > 0.88 && p.y < 0.12) { touch.pause = true; continue; }
         if (p.x < 0.12 && p.y < 0.12) { touch.back = true; continue; }
-        if (!touch.pad) continue;
+        if (!touch.pad || !touch.show || isToggle(p)) continue;
         if (p.x < 0.5) {
           stickSeen = true;
           if (touch.stickId !== t.identifier) { touch.stickId = t.identifier; touch.sx = p.x; touch.sy = p.y; }
@@ -126,6 +133,11 @@ export const input = {
       if (btn(12)) y = -1;
       if (btn(13)) y = 1;
       raw[id] = { x, y, a: btn(0) || btn(7) || btn(5), b: btn(1) || btn(2) || btn(3) || btn(6) || btn(4), start: btn(9) || btn(8) };
+      if (x || y || gp.buttons.some((b) => b && b.pressed)) otherUsed = true;
+    }
+    if (otherUsed) {
+      otherUsed = false;
+      touch.used = false; touch.active = false; touch.stickId = null; touch.a = false; touch.b = false;
     }
     if (touch.used) {
       let x = 0, y = 0;

@@ -121,6 +121,26 @@ await back(); expect(await as(), 'join 1 false', 'android back: again keeps play
 await ap.evaluate(() => window.__w2600.start('fuse-catch', ['gp0'])); await ap.waitForTimeout(200);
 await back(); expect(await ap.evaluate(() => window.__w2600.scene), 'paused', 'android back: in a game it pauses');
 expect(await ap.evaluate(() => window.__quitCalled), null, 'android back: never closes the app by itself');
+// Touch on a controller or keyboard player's game: the on-screen stick drives that player, the
+// HIDE button (under pause) turns the stick off, and a key press puts the touch controls away.
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, hasTouch: true });
+  const tp = await ctx.newPage();
+  tp.on('pageerror', (e) => errors.push(e.message));
+  await tp.goto(url); await tp.waitForTimeout(300);
+  const cdp = await ctx.newCDPSession(tp);
+  const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i })) });
+  const step = () => tp.evaluate(() => window.__w2600.step(2));
+  const drag = async () => { await touch('touchStart', [[200, 500]]); await step(); await touch('touchMove', [[300, 500]]); await step(); const x = await tp.evaluate(() => window.__w2600.game.players[0].input.x); await touch('touchEnd', []); await step(); return x; };
+  await tp.evaluate(() => { const w = window.__w2600; w.manual = true; w.start('crossing-rush', ['k1']); w.step(30); });
+  expect(await drag() > 0, true, 'touch: the stick moves a keyboard player');
+  await touch('touchStart', [[1230, 120]]); await step(); await touch('touchEnd', []); await step();
+  expect(await drag(), 0, 'touch: HIDE turns the stick off');
+  await tp.keyboard.down('KeyD'); await step(); await tp.keyboard.up('KeyD'); await step();
+  expect(await tp.evaluate(() => window.__w2600.touchUsed), false, 'touch: a key press puts the touch controls away');
+  await touch('touchStart', [[1230, 120]]); await step(); await touch('touchEnd', []); await step(); // show again
+  await ctx.close();
+}
 expect(errors.length, 0, 'no page errors');
 await browser.close();
 if (fails.length) process.exit(1);

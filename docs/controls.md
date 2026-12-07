@@ -122,6 +122,7 @@ back a screen. There is no stick in the menus.
 | **Upper right** | **B** |
 | **Top-left corner** (◀) | Back: opens the pause menu with **Back to the games** selected; tap again to leave |
 | **Top-right corner** (II) | Pause |
+| **Under the pause button** (HIDE / PAD) | Hides the stick and buttons, or shows them again |
 
 The stick starts wherever your thumb lands, so you don't need to find a fixed spot. You can hold the
 stick and press A or B at the same time.
@@ -139,6 +140,10 @@ tapped too.
 ![The back button opens the pause menu](media/touch-back.png)
 
 The touchscreen is one player. More people can join with gamepads.
+
+**Touching the screen on a handheld with buttons** (for example while you play with its controller):
+the on-screen stick and buttons play for you too, so you can use either. As soon as you press a
+button or a key again, they go away until the next touch.
 
 ---
 

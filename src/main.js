@@ -28,6 +28,7 @@ const pal = () => THEMES[settings.theme % THEMES.length];
 audio.enabled = settings.sound;
 audio.musicOn = settings.music;
 audio.setVolume(settings.volume);
+input.touch.show = settings.touchPad !== false;
 
 // ---------- players ----------
 let slots = []; // {device, bot?}: people first, then computer players
@@ -590,7 +591,15 @@ const Play = {
     if (any.backP) { this.paused = true; this.pauseSel = 2; audio.play('back'); return; }
     // refresh player input references
     const bot = window.__w2600 && window.__w2600.bot; // test/capture hook
-    game.players.forEach((p, i) => { p.input = (bot && bot(i, game, p)) || (brains[p.slot] ? brains[p.slot].think(game, p) : input.get(slots[p.slot].device)); });
+    // the on-screen controls: shown or hidden with the button under the pause button
+    if (input.touch.toggleTap) { input.touch.toggleTap = false; settings.touchPad = !input.touch.show; input.touch.show = settings.touchPad; persist(); audio.play('blip'); }
+    // The on-screen stick and buttons play for the person who joined by touch, or else for the first
+    // person (who may have joined with a controller and then touched the screen).
+    const tSlot = input.touchUsed() ? (slots.findIndex((s) => s.device === 'touch') + 1 || slots.findIndex((s) => !s.bot) + 1) - 1 : -1;
+    game.players.forEach((p, i) => {
+      p.input = (bot && bot(i, game, p)) || (brains[p.slot] ? brains[p.slot].think(game, p) : input.get(slots[p.slot].device));
+      if (p.slot === tSlot && slots[p.slot].device !== 'touch') p.input = mergeInput(p.input, input.get('touch'));
+    });
     // the touch player's fingers, in game coordinates, for games played by dragging
     game.touches = dragPlay() ? touchesLogical() : null;
     game.step(dt);
@@ -923,7 +932,7 @@ const Help = {
       ['Esc', 'Pause a game (Esc again resumes). Game list: back to the players; there Esc ' + (CAN_QUIT() ? 'asks to quit.' : 'clears the players, then goes to the title.')],
       ['F11  H', 'F11: fullscreen.  H or F1: this screen (purple keys).'],
       ['Gamepad', 'Stick or D-pad: move. Bottom button: A. Right button: B. Start: pause. Up to four.'],
-      ['Touch', 'Menus: tap. In a game: left half = stick, lower right = A, upper right = B. Fuse Catch on your own: drag your buckets.'],
+      ['Touch', 'Menus: tap. In a game: left half = stick, lower right = A, upper right = B; HIDE under the pause button hides them. Fuse Catch on your own: drag your buckets.'],
     ];
     for (const [k, t] of lines) {
       g.text(k, 24, y, { size: 9, color: p.yellow, bold: true });
@@ -932,6 +941,14 @@ const Help = {
     if (Math.floor(this.t * 2) % 2 === 0) g.text('Press any button or tap to close', W / 2, H - 14, { size: 9, color: p.yellow, align: 'center', bold: true });
   },
 };
+
+// Two controller states as one: either may move, a button is down if it is down on either.
+function mergeInput(a, b) {
+  const o = { ...a };
+  for (const k of Object.keys(b)) if (typeof b[k] === 'boolean') o[k] = !!(a[k] || b[k]);
+  o.x = a.x || b.x; o.y = a.y || b.y;
+  return o;
+}
 
 function drawTouch(p) {
   if (!input.touchUsed() || scene === Title) return;
@@ -947,6 +964,10 @@ function drawTouch(p) {
   g.text('II', W - 24, 30, { size: 14, color: p.dim, bold: true });
   if (dragPlay()) return; // played by dragging: no stick or buttons
   const t = input.touch;
+  // show/hide button for the stick and buttons, under the pause button
+  g.alpha(0.35); g.frame(W - 42, 46, 36, 18, p.fg, 1); g.alpha(1);
+  g.text(t.show ? 'HIDE' : 'PAD', W - 24, 55, { size: 8, color: p.dim, align: 'center', base: 'middle', bold: true });
+  if (!t.show) return;
   g.alpha(0.25);
   if (t.active) {
     g.ring(t.sx * W, t.sy * H, 30, p.fg, 2);
@@ -1056,6 +1077,7 @@ window.__w2600 = {
   hubSel(i) { Hub.sel = i; Hub.row = 1; },
   get hubFocus() { return Hub.row === 1 ? 'game' : Hub.setSel === Hub.settingsItems().length ? 'quit' : 'setting'; },
   get quitOpen() { return Quit.open; },
+  get touchUsed() { return input.touchUsed(); },
   get helpOpen() { return Help.open; },
   get music() { return audio.playing; },
   setTheme(i) { settings.theme = i; },
