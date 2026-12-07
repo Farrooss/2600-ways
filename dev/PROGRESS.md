@@ -13,6 +13,11 @@ Read this first when you pick the project up. Update it at the end of every work
   Floe Builder: holding up/down keeps hopping, no halo, end-of-level tally (blocks, then degrees) with
   lives at each 1,000. Brick Rain: no ring round falling bricks unless a computer plays. Vine Runners:
   snake placed per screen. Next version stays 0.6.x.
+- **G2 fixes (same day, on main):** A did nothing on a fresh start (the web view lacked keyboard focus
+  until a d-pad press; MainActivity now `requestFocus()`es it), the title music waited for a touch
+  (`setMediaPlaybackRequiresUserGesture(false)` + `audio.unlock()` at load), music 1.8× louder
+  (`MUSIC_BOOST`, compressor on the output), and up from the top games ran on to Quit in one press
+  (now stops on the settings row). Android parts need checking on the G2 with the CI APK.
 
 - **v0.6.2** (2026-12-07, owner's request): the Iron Yard tank AI, Fuse Catch hand-offs/touch drag/rules/tune,
   Android full screen with fixed landscape, quitting from *Who is playing?* (Android can quit; its back
