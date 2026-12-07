@@ -49,6 +49,9 @@ Read this first when you pick the project up. Update it at the end of every work
   touch back button and the last person's B ask to quit and keep the players if you keep playing; B
   from one of several people still makes that player leave. Browsers keep the old steps (no quitting a
   tab). tests/flow.mjs covers desktop, gamepad and a mocked Android app.
+- Android's back gesture now goes to the page as the `w2600back` event (`OnBackPressedCallback` in
+  MainActivity) and counts as one Esc press (`input.pressEsc()`): back a screen, pause a game, and from
+  the menus "Quit 2600 Ways?". It used to close the app straight away.
 - Still open from the aspect-ratio plan: no pixel-density cap (sharper on 1080p handhelds), and
   screens that aren't 16:9 (phones, Steam Deck, 4:3 handhelds).
 - Lessons from the whole project are collected in dev/lessons-learned.md (not for release notes).

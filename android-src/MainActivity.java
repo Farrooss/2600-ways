@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.Window;
 import android.view.WindowManager;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -17,7 +18,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 // The Android app's activity, copied over Capacitor's generated one by the Build workflow.
 // Full screen: no status bar or navigation bar (a swipe from the edge shows them for a moment,
 // then they hide again), and the game also draws beside a camera notch. The W2600 plugin lets the
-// page close the app after "Quit 2600 Ways?" (src/main.js). GPL-3.0-or-later.
+// page close the app after "Quit 2600 Ways?" (src/main.js), and the system back gesture goes to the
+// page as the 'w2600back' event (it acts like Esc) instead of closing the app. GPL-3.0-or-later.
 public class MainActivity extends BridgeActivity {
 
     @Override
@@ -34,6 +36,12 @@ public class MainActivity extends BridgeActivity {
             w.setAttributes(lp);
         }
         hideBars();
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (bridge != null) bridge.triggerWindowJSEvent("w2600back");
+            }
+        });
     }
 
     @Override

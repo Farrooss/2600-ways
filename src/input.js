@@ -27,6 +27,8 @@ function blank() {
 
 const prev = {};
 const state = {};
+// A system "back" (Android's back gesture) counts as one Esc press on the next poll.
+let escTap = false;
 
 export const input = {
   devices: state,
@@ -80,8 +82,11 @@ export const input = {
   },
 
   // Call once per update tick. `solo` lets a single keyboard player use every key.
+  pressEsc() { escTap = true; },
   poll(soloDevice = null) {
     const raw = {};
+    const escPulse = escTap;
+    escTap = false;
     for (const id of KB_IDS) {
       const s = KEY_SCHEMES[id];
       const solo = soloDevice === id;
@@ -99,7 +104,7 @@ export const input = {
           b ||= t.b.some((c) => down.has(c));
         }
       }
-      raw[id] = { x: (anyRight ? 1 : 0) - (anyLeft ? 1 : 0), y: (anyDown ? 1 : 0) - (anyUp ? 1 : 0), a, b, start: false, esc: down.has('Escape') };
+      raw[id] = { x: (anyRight ? 1 : 0) - (anyLeft ? 1 : 0), y: (anyDown ? 1 : 0) - (anyUp ? 1 : 0), a, b, start: false, esc: down.has('Escape') || escPulse };
     }
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     const usable = usablePads(pads);

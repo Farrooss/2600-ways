@@ -795,6 +795,9 @@ function toggleFullscreen() {
 const ANDROID = typeof window !== 'undefined' && !!window.Capacitor && typeof window.Capacitor.getPlatform === 'function'
   && window.Capacitor.getPlatform() === 'android' && typeof window.Capacitor.nativePromise === 'function';
 const CAN_QUIT = () => !!(DESKTOP && DESKTOP.quit) || ANDROID;
+// Android's back gesture (MainActivity sends 'w2600back') is Esc: it steps back a screen, pauses a
+// game, and from the title or Who is playing? asks "Quit 2600 Ways?".
+if (ANDROID) window.addEventListener('w2600back', () => input.pressEsc());
 function quitApp() {
   if (DESKTOP && DESKTOP.quit) DESKTOP.quit();
   else if (ANDROID) Promise.resolve(window.Capacitor.nativePromise('W2600', 'quit', {})).catch(() => {});

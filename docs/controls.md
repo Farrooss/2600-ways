@@ -164,7 +164,8 @@ While playing, **any** player can pause. The pause menu offers **Resume**, **Res
 
 In the **desktop app** and the **Android app**, **Esc** steps back one screen at a time: game list →
 *Who is playing?* → *Quit 2600 Ways?*. Confirm with **A** or **Enter**; choose *Keep playing* (or press
-Esc or B) and everyone stays joined. On a controller, **B** takes the same steps. On the title screen Esc (or B) asks straight away. You can also pick **Quit ✕** at the top right of the game list (with a controller: up from the settings row), or
+Esc or B) and everyone stays joined. In the Android app, the phone's **back gesture** works like Esc,
+so it never closes the game without asking. On a controller, **B** takes the same steps. On the title screen Esc (or B) asks straight away. You can also pick **Quit ✕** at the top right of the game list (with a controller: up from the settings row), or
 **Quit the game** in the pause menu. Esc during a game pauses it; Esc again resumes. In a **browser**, close
 the tab; there Esc on *Who is playing?* clears the players, and once more goes to the title screen.
 

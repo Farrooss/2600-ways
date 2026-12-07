@@ -111,6 +111,15 @@ await abtn(0, 500); await abtn(0); expect(await as(), 'hub 1 false', 'android: A
 await abtn(1); expect(await as(), 'join 1 false', 'android: B in the game list goes to the players');
 await abtn(1); expect(await as(), 'join 1 true', 'android: B again asks to quit');
 await abtn(0, 300); expect(await ap.evaluate(() => window.__quitCalled), 'W2600.quit', 'android: A on Quit closes the app');
+// Android's back gesture (MainActivity sends 'w2600back') acts like Esc.
+const back = async () => { await ap.evaluate(() => window.dispatchEvent(new Event('w2600back'))); await ap.waitForTimeout(150); };
+await ap.evaluate(() => { window.__quitCalled = null; window.__w2600.hub(); }); await ap.waitForTimeout(150);
+await back(); expect(await as(), 'join 1 false', 'android back: game list goes to the players');
+await back(); expect(await as(), 'join 1 true', 'android back: again asks to quit');
+await back(); expect(await as(), 'join 1 false', 'android back: again keeps playing');
+await ap.evaluate(() => window.__w2600.start('fuse-catch', ['gp0'])); await ap.waitForTimeout(200);
+await back(); expect(await ap.evaluate(() => window.__w2600.scene), 'paused', 'android back: in a game it pauses');
+expect(await ap.evaluate(() => window.__quitCalled), null, 'android back: never closes the app by itself');
 expect(errors.length, 0, 'no page errors');
 await browser.close();
 if (fails.length) process.exit(1);
