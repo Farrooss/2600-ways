@@ -321,6 +321,19 @@ Read this first when you pick the project up. Update it at the end of every work
 - **Brick Rain outline** (owner's request 2026-12-07): "remove line around falling blocks in games
   without computer players co-op". The falling brick is ringed in its player's colour
   (`src/games/brick-rain.js`, "falling bricks: … ringed in its player's colour"); drop that line in those games.
+- **Screen sizes, 4K and a Steam Deck mode** (owner asked 2026-12-07; suggested, not started). How it works
+  now: everything draws on a 640×360 picture (`W`/`H` in `src/util.js`), scaled to fit with bars
+  (`resize()` in `src/main.js`), sharpness capped at devicePixelRatio 2. Steps:
+  - Desktop window: no size in `src-tauri/tauri.conf.json`, so Tauri's 4:3 default opens with bars. Set a
+    1280×720 start size and a 640×360 minimum (below that the size-8 text gets unreadable).
+  - Maze Dash lights-out layer is a fixed 1280×720 canvas (`src/games/maze-dash.js`), soft at 4K; size it to
+    the real canvas.
+  - Glow (`shadowBlur` in `src/gfx.js`) is costly at 4K; check frame rate there on a weak GPU.
+  - **Steam Deck mode**, switched on automatically with the same detection as `wants_fullscreen()` in
+    `src-tauri/src/steam.rs` (pass a flag to the page): smallest text at least size 10, glow off by default,
+    optional 40 fps drawing (game logic stays 60), Deck-style button hints and no keyboard hints.
+  - Bigger job, plan separately: a 640×400 picture on 16:10 screens (Deck 1280×800 = exact 2×) so the
+    top/bottom bars disappear; every game must handle the extra height.
 
 ## Ideas for next steps
 
