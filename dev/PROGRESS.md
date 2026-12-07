@@ -4,7 +4,9 @@ Read this first when you pick the project up. Update it at the end of every work
 
 ## State (2026-12-07)
 
-- **Four Walls specials (2026-12-07, after v0.6.3, owner's request, branch ccr-a29bd85a-l150ag):** the fortress
+- **v0.6.4** (2026-12-07, owner's request): the Four Walls specials below.
+
+- **Four Walls specials (2026-12-07, owner's request):** the fortress
   is a hollow keep (`HOLLOW` empty rings round the gem, walls 3–5 bricks thick). Brick kinds (`k.kind`):
   crystal (blows up its 3×3 block, chains), multi (splits the ball, into three on fortresses 1–2), drop
   (a power-up falls toward the breaker's wall: balls, gun, laser, wide, fire, life; `ITEMS`, `TIMES`,
