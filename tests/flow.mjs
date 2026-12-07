@@ -85,7 +85,8 @@ const btn = async (n, wait = 150) => { await gp.evaluate((n) => window.__pad.add
 const gs = () => gp.evaluate(() => window.__w2600.scene + ' ' + window.__w2600.slots.length + ' ' + window.__w2600.quitOpen);
 await btn(0, 500); expect(await gs(), 'join 1 false', 'gamepad: A on the title joins');
 await btn(0); expect(await gs(), 'hub 1 false', 'gamepad: A again goes to the game list');
-await btn(12); await btn(12);
+await btn(12); expect(await gp.evaluate(() => window.__w2600.hubFocus), 'setting', 'gamepad: up from the top games stops on the settings row');
+await btn(12);
 expect(await gp.evaluate(() => window.__w2600.hubFocus), 'quit', 'gamepad: up from the settings row reaches Quit');
 await btn(0); expect(await gs(), 'hub 1 true', 'gamepad: A on Quit asks to quit');
 await btn(1); expect(await gs(), 'hub 1 false', 'gamepad: B keeps playing');

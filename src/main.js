@@ -378,6 +378,7 @@ const Hub = {
     const taps = tapsLogical();
     this.stepPreview();
     if (this.picker) { this.updatePicker(a, taps); return; }
+    const onGames = this.row === 1; // one press moves one step: up from the games stops on the settings row
     // Esc: back to the players (Esc there clears them, then asks to quit)
     if (a.escP) { audio.play('back'); go(Join); return; }
     if (CAN_QUIT() && taps.some((t) => t.x > W - 60 && t.y < 22)) { askQuit(); return; }
@@ -407,7 +408,7 @@ const Hub = {
       const hit = this.settingsBoxes().findIndex((r) => t.x > r.x && t.x < r.x + r.w && t.y > 24 && t.y < 48);
       if (hit >= 0) { const it = this.settingsItems()[hit]; this.row = 1; it.act(1); audio.play('select'); persist(); return; }
     }
-    if (this.row !== 1) {
+    if (this.row !== 1 && !onGames) {
       // The header's Quit button (desktop app) is the last stop of the settings row, so a gamepad
       // can reach it: right from the last setting, or up from the row.
       const items = this.settingsItems(), n = items.length + (CAN_QUIT() ? 1 : 0);
@@ -975,6 +976,10 @@ window.addEventListener('resize', resize);
 resize();
 input.init(canvas);
 ['keydown', 'pointerdown', 'touchstart'].forEach((e) => window.addEventListener(e, () => audio.unlock(), { passive: true }));
+// Start the sound at once where that is allowed (the Android and desktop apps), so the title music
+// plays without a press first; a browser keeps it waiting until the first key or touch. A gamepad
+// button also tries again (it isn't a key press to the browser).
+audio.unlock();
 
 const STEP = 1 / 60;
 let acc = 0, last = performance.now();
@@ -984,6 +989,7 @@ function tick(dt) {
   const solo = scene !== Join && scene !== Title && hs.length === 1 && /^k\d$/.test(hs[0].device) ? hs[0].device : null;
   input.touch.pad = scene === Play && !Play.paused && !!game && !game.over && !dragPlay();
   input.poll(solo);
+  if (!audio.running && Object.keys(input.devices).some((id) => id.startsWith('gp') && input.devices[id] && (input.devices[id].ap || input.devices[id].startP))) audio.unlock();
   // music: a lively loop on the title and join screens, a calmer one in the game list, each game's own tune in play
   audio.music(scene === Title || scene === Join ? 'title' : scene === Hub ? 'menu'
     : (scene === Play || scene === Turn) && currentDef && !(game && game.over) ? 'game:' + currentDef.id : null,

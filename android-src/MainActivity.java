@@ -3,6 +3,7 @@ package io.github.farrooss.w2600;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Window;
+import android.webkit.WebView;
 import android.view.WindowManager;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -19,7 +20,9 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 // Full screen: no status bar or navigation bar (a swipe from the edge shows them for a moment,
 // then they hide again), and the game also draws beside a camera notch. The W2600 plugin lets the
 // page close the app after "Quit 2600 Ways?" (src/main.js), and the system back gesture goes to the
-// page as the 'w2600back' event (it acts like Esc) instead of closing the app. GPL-3.0-or-later.
+// page as the 'w2600back' event (it acts like Esc) instead of closing the app. The web view gets the
+// keyboard focus at once (so a controller works from the first press) and may play sound before
+// the first touch (the title music starts by itself). GPL-3.0-or-later.
 public class MainActivity extends BridgeActivity {
 
     @Override
@@ -36,6 +39,14 @@ public class MainActivity extends BridgeActivity {
             w.setAttributes(lp);
         }
         hideBars();
+        WebView web = bridge != null ? bridge.getWebView() : null;
+        if (web != null) {
+            // music may start when the app opens, without a touch first
+            web.getSettings().setMediaPlaybackRequiresUserGesture(false);
+            web.setFocusable(true);
+            web.setFocusableInTouchMode(true);
+        }
+        focusGame();
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -48,12 +59,20 @@ public class MainActivity extends BridgeActivity {
     public void onResume() {
         super.onResume();
         hideBars();
+        focusGame();
     }
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) hideBars();
+        if (hasFocus) { hideBars(); focusGame(); }
+    }
+
+    // A controller's buttons only reach the page while the web view has the keyboard focus. Without
+    // this, A did nothing on a fresh start until a d-pad press happened to move the focus into it.
+    private void focusGame() {
+        WebView web = bridge != null ? bridge.getWebView() : null;
+        if (web != null) web.post(() -> web.requestFocus());
     }
 
     private void hideBars() {

@@ -7,6 +7,9 @@ let master = null;
 let noiseBuf = null;
 const lastPlayed = {};
 let musicBus = null;
+// Music sits this much louder than each track's own level (players found it too quiet next to the
+// sound effects); a compressor on the output keeps the sum from clipping.
+const MUSIC_BOOST = 1.8;
 
 export const audio = {
   enabled: true,
@@ -18,7 +21,10 @@ export const audio = {
       ac = new AC();
       master = ac.createGain();
       master.gain.value = this.volume;
-      master.connect(ac.destination);
+      const comp = ac.createDynamicsCompressor();
+      comp.threshold.value = -10; comp.knee.value = 8; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.2;
+      master.connect(comp);
+      comp.connect(ac.destination);
       musicBus = ac.createGain();
       musicBus.gain.value = 0;
       musicBus.connect(master);
@@ -36,6 +42,7 @@ export const audio = {
   // Tracks are original loops, written below as note strings and played on the synth.
   musicOn: true,
   get playing() { return mus.name; },
+  get running() { return !!ac && ac.state === 'running'; },
   // rate: tempo factor (a game can quicken its tune as it gets harder, see Game.musicRate)
   music(name, rate = 1) {
     if (!ac || ac.state !== 'running') return;
@@ -52,7 +59,7 @@ export const audio = {
     if (!mus.name) return;
     if (mus.fadeIn) {
       musicBus.gain.setValueAtTime(0, mus.fadeIn);
-      musicBus.gain.linearRampToValueAtTime(mus.track.gain ?? 0.32, mus.fadeIn + 0.6);
+      musicBus.gain.linearRampToValueAtTime((mus.track.gain ?? 0.32) * MUSIC_BOOST, mus.fadeIn + 0.6);
       mus.fadeIn = 0;
     }
     if (mus.next < now - 0.5) mus.next = now + 0.05; // came back from a hidden tab: don't catch up
