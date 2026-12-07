@@ -2,16 +2,18 @@
 
 ### What's new
 
-**A new look for every game.** All 20 games have new art: new player figures, cars, enemies, backgrounds, platforms and roads, in the same clean style as before.
+**Iron Yard: smarter enemy tanks.** Enemy tanks no longer know where you are: they patrol the yard, spot you when you're in sight, hear your shots and tell each other where you were. They find their way round walls, keep their distance, move to a new spot between shots and lead moving targets. Tanks are solid now, so they never drive through each other.
 
-**Players never look like enemies.** In every game and every colour theme, enemies, enemy cars, robots and hazards now use colours and shapes that can't be mistaken for one of the four players. In Rose Pine the blue player is brighter.
+**Iron Yard: extra lives and friendly fire.** Every fifth enemy tank destroyed gives the team one extra life, up to 9 lives. Enemy shells hit enemy tanks too: they try not to shoot each other, but it happens, and those kills count towards your extra lives.
 
-**Hive Breaker: a new spinning enemy.** The spinning enemy is now a saw disc, and the mine is a round sea mine.
+**Iron Yard: a better computer player.** It steers round walls, keeps a firing distance, aims properly and drives out of the way of incoming shells.
 
-**Maze Dash: an easy first maze.** In co-op, the first maze has no hunters and lots of open space, so everyone can learn the ropes. The exit is now an opening in the right-hand wall with arrows pointing out, so it's easy to spot.
+**Fuse Catch: a team-mate who shares.** A computer team-mate now leaves bombs falling near you for you to catch, and steps out of your way.
 
-**Floe Builder is more forgiving.** Landing on the very edge of a floe now counts. If you fall in, you can swim left or right for a second to reach a floe before you sink. The team starts with 3 more lives and gets an extra life every 1,000 points.
+**Fuse Catch: drag your buckets on a touchscreen.** Playing alone on a touchscreen (computer players allowed), put your finger on the buckets and drag them.
 
-**Fuel River: no more stacked planes.** With 3 or 4 players, planes no longer start on top of each other when the river splits around an island.
+**Fuse Catch: closer to the classic rules.** Bombs stop getting faster after wave 8, a lost bucket comes back every 1,000 points, and after a miss the wave you drop back to is shorter. It also has its own tune, which speeds up with every wave.
 
-**Night Drive split screen tidied up.** Each player's day bar now sits under their name, and the sun is no longer cut off at the top of the view.
+**Android: full screen, always landscape.** The game now fills the whole screen, with no status or navigation bar (so 16:9 handhelds have no black bars at the sides), and stays in landscape when you turn the device.
+
+**Quitting from the menus.** In the desktop and Android apps, in the game list, B (or Esc) goes back to *Who is playing?*, and pressing it again asks *Quit 2600 Ways?*. Choose *Keep playing* and everyone stays joined. The Android app can now quit this way too, and Android's back gesture steps back the same way instead of closing the game without asking.

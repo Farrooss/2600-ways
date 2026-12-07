@@ -2,7 +2,12 @@
 
 Read this first when you pick the project up. Update it at the end of every work session.
 
-## State (2026-12-06)
+## State (2026-12-07)
+
+- **v0.6.2** (2026-12-07, owner's request): the Iron Yard tank AI, Fuse Catch hand-offs/touch drag/rules/tune,
+  Android full screen with fixed landscape, quitting from *Who is playing?* (Android can quit; its back
+  gesture works like Esc). Merged from `claude/game-aspect-ratio-support-bvtqnt` and
+  `claude/2600-bomb-handoff-touch-yj7y74`.
 
 - **v0.6.1** (2026-12-06, owner's request): the graphics pass, the colour check, the Maze Dash warm-up maze
   and open exit, and the forgiving Floe Builder (see the next two sections). Versions stay on 0.6.x patch
@@ -32,7 +37,7 @@ Read this first when you pick the project up. Update it at the end of every work
   Crossing Rush (water is now darker); the pause screen's controls hint ran off the screen (now wrapped);
   long game descriptions overlapped the CONTROLS heading in the game list (now sized to fit).
 
-## Android full screen (owner's request, 2026-12-07, not released)
+## Android full screen (owner's request, 2026-12-07, v0.6.2)
 
 - On a Retroid Pocket G2 (1920×1080, 16:9) the status bar showed and the game had black bars at the
   sides (the bar made the view shorter than 16:9). The APK now hides the status and navigation bars
@@ -56,7 +61,7 @@ Read this first when you pick the project up. Update it at the end of every work
   screens that aren't 16:9 (phones, Steam Deck, 4:3 handhelds).
 - Lessons from the whole project are collected in dev/lessons-learned.md (not for release notes).
 
-## Iron Yard tank AI (owner's request, 2026-12-07, not released)
+## Iron Yard tank AI (owner's request, 2026-12-07, v0.6.2)
 
 - Owner: the tank computers "continuously hug the wall and rarely fire at players". Measured headlessly
   (12 seeds, 90 s, one computer player): enemy tanks spent ~50% of their time against walls and fired
@@ -107,7 +112,7 @@ Read this first when you pick the project up. Update it at the end of every work
 - tests/bots.mjs etc. were not run (no local server allowed in that session); a headless sweep over every
   difficulty, mode and 1–4 players found no errors.
 
-## Fuse Catch: hand-offs and touch drag (owner's request, 2026-12-06, after v0.6.1, not released)
+## Fuse Catch: hand-offs and touch drag (owner's request, 2026-12-06, v0.6.2)
 
 - The owner found the computer team-mate "too perfect". Its bot now leaves bombs falling near a person
   (within `HANDOFF` = 60 px of their buckets and reachable in time) to them and steps out from under them.
