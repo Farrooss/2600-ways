@@ -28,7 +28,8 @@ Catch every bomb in each wave. Waves get longer and faster.
 
 - The bomber runs along the rooftop dropping bombs. Slide your buckets under them.
 - Each player has their own set of buckets on the field, so more players cover more ground.
-- If one bomb reaches the ground, all the bombs still falling explode, the team loses a bucket and play drops back one wave.
+- If one bomb reaches the ground, all the bombs still falling explode, the team loses a bucket and play drops back one wave. That wave is only half as long, so you climb back quickly.
+- Every **1,000 points** a lost bucket comes back (never more than you started with).
 - The HUD shows **BUCKETS**: the team's shared stock.
 
 ## Controls
@@ -48,6 +49,7 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 |---|---|
 | Bomb caught | The wave number (1 in wave 1, 2 in wave 2...) |
 | Wave cleared | 100 × wave number |
+| Every 1,000 points | A lost bucket back |
 
 ## Winning and losing
 
@@ -77,6 +79,7 @@ Short of players? Add **computer players** when joining (press right) or with th
 ## Difficulty
 
 - Bucket stock: Story 6, Easy 5, Normal and Hard 4, Arcade 3, plus 1 for every extra player.
+- Each wave the bombs fall faster and the bomber drops them more often, up to wave 8. After that the speed stays the same but the waves keep getting longer.
 - Higher levels: bombs fall faster and the bomber drops them more often.
 - More players also means more enemies (about a third more per extra player) and one extra team life per player.
 

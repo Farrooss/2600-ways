@@ -7,6 +7,8 @@ import { clamp } from '../util.js';
 const BW = 44, BH = 10, GAP = 15;
 const GRAB = 40; // how far off the buckets a finger may land and still grab them
 const HANDOFF = 60; // a computer team-mate leaves a bomb this close to a person's buckets to them
+const TOP_WAVE = 8; // bombs stop speeding up after this wave (the count still grows)
+const BONUS = 1000; // a lost bucket comes back every this many points
 const SPEED = 380; // buckets' top speed with keys, pads or the stick
 
 class FuseCatch extends Game {
@@ -14,7 +16,9 @@ class FuseCatch extends Game {
     super(s);
     this.livesLabel = 'BUCKETS';
     this.levelLabel = 'WAVE';
-    this.lives = 3 + Math.floor(this.diff.lives / 3) + (this.n - 1);
+    this.lives = this.maxLives = 3 + Math.floor(this.diff.lives / 3) + (this.n - 1);
+    this.nextBonus = BONUS;
+    this.musicRate = 1;
     this.bomber = { x: 320, tx: 320, speed: 120 };
     this.bombs = [];
     this.fx = []; // catch rings and blast flashes (drawing only)
@@ -23,14 +27,29 @@ class FuseCatch extends Game {
     this.startWave(1);
   }
   spawn(p) { p.x = this.spread(p.i, 120, 520); p.y = 290; }
-  startWave(w) {
+  // short: after a miss the wave you drop back to is half as long
+  startWave(w, short = false) {
     this.level = w;
     this.toDrop = Math.round((10 + w * 5) * (0.7 + 0.3 * this.crowd));
+    if (short) this.toDrop = Math.ceil(this.toDrop / 2);
     this.dropT = 1.2;
-    this.fall = (90 + w * 22) * this.diff.speed;
-    this.rate = Math.max(0.16, (0.85 - w * 0.07) / (this.diff.density * (0.8 + 0.2 * this.crowd)));
-    this.bomber.speed = (110 + w * 30) * this.diff.speed;
+    const v = Math.min(w, TOP_WAVE); // speed and drop rate top out at wave 8
+    this.fall = (90 + v * 22) * this.diff.speed;
+    this.rate = Math.max(0.16, (0.85 - v * 0.07) / (this.diff.density * (0.8 + 0.2 * this.crowd)));
+    this.bomber.speed = (110 + v * 30) * this.diff.speed;
+    this.musicRate = 1 + 0.04 * (v - 1); // the tune quickens with the bombs, up to 1.28x
     this.say('WAVE ' + w, 1.5);
+  }
+  // every 1,000 points a lost bucket comes back (never more than the team started with)
+  bonus() {
+    while (this.score >= this.nextBonus) {
+      this.nextBonus += BONUS;
+      if (this.lives >= this.maxLives) continue;
+      this.lives++;
+      this.sfx('extra');
+      this.say('+1 BUCKET', 1.2);
+      for (const p of this.players) if (!p.out) this.fx.push({ x: p.x, y: p.y, t: 0, life: 0.6, r: 40, color: p.color });
+    }
   }
   // Touch, one person playing: put a finger on (or near) your buckets and drag them. The buckets
   // keep their distance from the finger, so they slide with it and never jump to where it is.
@@ -76,6 +95,7 @@ class FuseCatch extends Game {
       this.add(this.level * 100);
       this.sfx('win');
       this.startWave(this.level + 1);
+      this.bonus();
     }
     for (const bm of this.bombs) {
       bm.y += this.fall * dt;
@@ -96,6 +116,7 @@ class FuseCatch extends Game {
       }
     }
     this.bombs = this.bombs.filter((bm) => !bm.caught);
+    this.bonus();
     if (this.bombs.some((bm) => bm.y > 350)) this.miss();
   }
   miss() {
@@ -109,7 +130,7 @@ class FuseCatch extends Game {
     this.lives--;
     if (this.lives <= 0) { this.lives = 0; this.end(false); return; }
     this.pauseT = 1.4;
-    this.startWave(Math.max(1, this.level - 1));
+    this.startWave(Math.max(1, this.level - 1), true);
   }
   // Palette-derived colours, worked out once per palette.
   colors() {

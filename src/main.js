@@ -972,7 +972,8 @@ function tick(dt) {
   input.poll(solo);
   // music: a lively loop on the title and join screens, a calmer one in the game list, each game's own tune in play
   audio.music(scene === Title || scene === Join ? 'title' : scene === Hub ? 'menu'
-    : (scene === Play || scene === Turn) && currentDef && !(game && game.over) ? 'game:' + currentDef.id : null);
+    : (scene === Play || scene === Turn) && currentDef && !(game && game.over) ? 'game:' + currentDef.id : null,
+    scene === Play && game ? game.musicRate || 1 : 1);
   if (Quit.open) { Quit.update(); input.anyKey = false; return; }
   const hk = input.pressedKey('KeyH') || input.pressedKey('F1'), hEdge = hk && !helpKey;
   helpKey = hk;

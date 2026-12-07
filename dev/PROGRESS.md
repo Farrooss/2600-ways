@@ -42,6 +42,14 @@ Read this first when you pick the project up. Update it at the end of every work
   dev/BUILDING.md "Drag control on touch"). A finger up to 40 px off the buckets grabs them; they keep the
   offset, never jump to the finger; no stick or A/B is drawn. Docs: controls.md Touch, the game page, help screen.
 - Untested on a real phone; the hand-off distance wants a playtest with people.
+- Then (owner's request, after comparing with the classic genre's rules): bomb speed and drop rate stop
+  rising after wave 8 (`TOP_WAVE`; waves still get longer), a lost bucket comes back every 1,000 points up
+  to the starting stock (`bonus()`, sound `extra`, "+1 BUCKET"), and after a miss the wave you drop back
+  to is half as long (`startWave(w, true)`). Test: tests/mechanics.mjs `fuse-rules`.
+- Its own hand-written tune (`'game:fuse-catch'` in src/audio.js: a cheeky E-minor villain caper with a
+  ticking fuse), which speeds up each wave via `game.musicRate` (up to 1.28x; `audio.music(name, rate)`
+  works for any game). The owner asked for "appropriate tunes"; it is original, like every other tune.
+- Docs media (GIFs) were not re-captured: the look is unchanged except the new banner.
 
 ## Graphics pass and colour check (2026-12-06, v0.6.1)
 

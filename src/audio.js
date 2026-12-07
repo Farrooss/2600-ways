@@ -36,7 +36,8 @@ export const audio = {
   // Tracks are original loops, written below as note strings and played on the synth.
   musicOn: true,
   get playing() { return mus.name; },
-  music(name) {
+  // rate: tempo factor (a game can quicken its tune as it gets harder, see Game.musicRate)
+  music(name, rate = 1) {
     if (!ac || ac.state !== 'running') return;
     const want = this.enabled && this.musicOn ? name : null;
     const now = ac.currentTime;
@@ -55,7 +56,7 @@ export const audio = {
       mus.fadeIn = 0;
     }
     if (mus.next < now - 0.5) mus.next = now + 0.05; // came back from a hidden tab: don't catch up
-    const T = mus.track, dt = 60 / T.bpm / 4;
+    const T = mus.track, dt = 60 / (T.bpm * (rate || 1)) / 4;
     while (mus.next < now + 0.2) {
       playStep(T, mus.step, mus.next, dt);
       mus.step = (mus.step + 1) % T.len;
@@ -121,6 +122,8 @@ const PRESETS = {
   engine: (t, p) => tone(t, 60 * p, 70 * p, 0.08, 'sawtooth', 0.03),
   tick: (t) => tone(t, 1800, 1800, 0.02, 'square', 0.04),
   splash: (t) => noise(t, 0.35, 0.2, 2400),
+  // a lost life/bucket comes back: a quick climb and a bright double ping
+  extra: (t) => { [587, 740, 880].forEach((f, i) => tone(t + i * 0.06, f, f, 0.07, 'square', 0.09)); tone(t + 0.2, 1175, 1175, 0.08, 'square', 0.1); tone(t + 0.3, 1760, 1760, 0.2, 'triangle', 0.1); },
   warn: (t) => { tone(t, 880, 880, 0.08, 'square', 0.08); tone(t + 0.12, 880, 880, 0.08, 'square', 0.08); },
 };
 
@@ -175,6 +178,31 @@ const TRACKS = {
       'C3 . C4 . C3 . C4 . G2 . G3 . G2 . G3 .',
       'E2 . E3 . E2 . E3 . E2 . E3 . E2 . E2 .'),
     drums: 'k . h . s . h . k . h k s . h h',
+  }),
+  // Fuse Catch: a cheeky villain's caper, E minor, oom-pah bass under a sneaking staccato line, the
+  // second half climbing like a fuse burning down. Em Em Am B7 | Em C Am-B7 Em. Played faster each wave.
+  'game:fuse-catch': track(150, {
+    lead: bar(
+      'E5 . B4 . E5 . F#5 G5 . . F#5 . E5 . D#5 .',
+      'E5 . . . B4 . . . G4 . A4 . B4 . . .',
+      'C5 . A4 . C5 . D5 E5 . . D5 . C5 . B4 .',
+      'A4 . . . F#4 . A4 . B4 . . . D#5 . . .',
+      'E5 . G5 . B5 . A5 G5 . F#5 . G5 E5 . . .',
+      'C6 . B5 . G5 . E5 . G5 . B5 . C6 . . .',
+      'A5 . G5 . F#5 . E5 . D#5 . E5 . F#5 . B4 .',
+      'E5 . . . B4 . . . E4 . . . . . . .'),
+    bass: bar(
+      'E2 . B2 . E2 . B2 . E2 . B2 . E2 . G2 .',
+      'E2 . B2 . E2 . B2 . E2 . B2 . E2 . F#2 .',
+      'A2 . E3 . A2 . E3 . A2 . E3 . A2 . G2 .',
+      'B2 . F#3 . B2 . F#3 . B2 . A2 . F#2 . D#2 .',
+      'E2 . B2 . E2 . B2 . E2 . B2 . E2 . B2 .',
+      'C3 . G3 . C3 . G3 . C3 . G3 . C3 . E3 .',
+      'A2 . E3 . A2 . E3 . B2 . F#3 . B2 . F#3 .',
+      'E2 . B2 . E2 . B2 . E2 . . . B1 . . .'),
+    // a ticking fuse on the off-beats
+    arp: bar('. . . B5 . . . B5 . . . B5 . . . B5'),
+    drums: 'k . h . s . h h k . h . s . h . k . h . s . h h k k h . s . s s',
   }),
   // Game list: calmer, C major, Cmaj7 Am7 Dm7 G7, with rolling arpeggios.
   menu: track(104, {

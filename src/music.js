@@ -38,6 +38,7 @@ const STYLES = {
   'skyguard': { bpm: 128, key: 'F', scale: 'phrygian', prog: [0, 1, 0, 6], bass: 'pulse', arp: 'up', drums: 'rock', lead: 0.3, wave: 'sawtooth' },
   'drift-field': { bpm: 88, key: 'G', scale: 'lydian', prog: [0, 1, 0, 4], bass: 'drone', arp: 'updown', drums: 'sparse', lead: 0.2, wave: 'triangle' },
   'iron-yard': { bpm: 108, key: 'D', scale: 'minor', prog: [0, 6, 5, 4], bass: 'march', arp: 'none', drums: 'march', lead: 0.4, wave: 'square' },
+  // (Fuse Catch's tune is written out by hand in audio.js; this style is only a fallback)
   'fuse-catch': { bpm: 164, key: 'G', scale: 'major', prog: [0, 3, 4, 0], bass: 'octave', arp: 'none', drums: 'drive', lead: 0.6, wave: 'square' },
   'four-walls': { bpm: 120, key: 'A', scale: 'mixolydian', prog: [0, 6, 3, 0], bass: 'walk', arp: 'none', drums: 'disco', lead: 0.45, wave: 'square' },
   'shaft-rescue': { bpm: 100, key: 'B', scale: 'minor', prog: [0, 5, 3, 4], bass: 'pulse', arp: 'slow', drums: 'half', lead: 0.3, wave: 'triangle' },

@@ -18,6 +18,23 @@ const check = async (name, fn) => {
   try { results[name] = await page.evaluate(fn); } catch (e) { results[name] = 'ERROR ' + e.message; }
 };
 
+// Fuse Catch: speed tops out at wave 8, a miss drops back to a half-length wave, and 1,000 points
+// bring a lost bucket back (never above the starting stock).
+await check('fuse-rules', () => {
+  const w = window.__w2600;
+  w.start('fuse-catch', ['k1']);
+  const g = w.game;
+  g.startWave(8); const f8 = g.fall, r8 = g.rate;
+  g.startWave(12); const f12 = g.fall, r12 = g.rate, full = g.toDrop;
+  g.level = 13; g.miss(); const half = g.toDrop, back = g.level;
+  const start = g.maxLives, lost = g.lives;
+  g.score = 999; g.bonus(); const before = g.lives;
+  g.score = 1000; g.bonus(); const after = g.lives;
+  g.lives = start; g.score = 2000; g.bonus(); const capped = g.lives;
+  const ok = f12 === f8 && r12 === r8 && back === 12 && half === Math.ceil(full / 2) && lost === start - 1 && before === lost && after === lost + 1 && capped === start;
+  return ok ? 'ok' : JSON.stringify({ f8, f12, r8, r12, full, half, back, start, lost, before, after, capped });
+});
+
 // Vine Runners: can a player grab the vine and cross a pit?
 await check('vine-cross', () => {
   let crossed = 0, tries = 0;
