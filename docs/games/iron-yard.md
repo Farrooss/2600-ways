@@ -30,6 +30,8 @@ Destroy every enemy tank in each squad. Each new squad is bigger.
 - Shells **bounce once** off walls, so you can hit a tank around a corner. So can the enemy.
 - You can have two shells in the air at a time.
 - From squad 5 some enemy tanks are armoured and take two hits.
+- Every **fifth** enemy tank destroyed gives the team **one extra life**, up to 9 lives.
+- Enemy shells hit enemy tanks too. They try not to shoot each other, but it happens: you get no points for those, but they still count towards the squad and your extra lives.
 
 ## Controls
 
@@ -78,7 +80,7 @@ Everyone is on one team, with one score and one pool of lives.
 
 Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in versus, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It finds its way round walls to the nearest enemy, turns and fires once it has a clear line, and backs out when it gets stuck.
+- It finds its way round walls to the nearest enemy, turns and fires once it has a clear line, drives out of the way of incoming shells, and backs out when it gets stuck.
 
 ## Difficulty
 

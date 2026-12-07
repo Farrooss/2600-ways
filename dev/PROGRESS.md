@@ -32,6 +32,57 @@ Read this first when you pick the project up. Update it at the end of every work
   Crossing Rush (water is now darker); the pause screen's controls hint ran off the screen (now wrapped);
   long game descriptions overlapped the CONTROLS heading in the game list (now sized to fit).
 
+## Iron Yard tank AI (owner's request, 2026-12-07, not released)
+
+- Owner: the tank computers "continuously hug the wall and rarely fire at players". Measured headlessly
+  (12 seeds, 90 s, one computer player): enemy tanks spent ~50% of their time against walls and fired
+  ~8 shells a minute; they drove straight at the nearest player and turned at random when blocked.
+- Both sides now path on a shared 20 px grid (`navGrid`/`navStep`, squares kept 14 px clear of walls,
+  steering two squares ahead). Enemy tanks hold a firing distance in sight, back off when close, react
+  0.5–1.3 s after first spotting a player, aim with an error that grows on easy difficulties and lead
+  moving targets; reload is `(4.6 − 0.12·squad, min 3.2) / √density + up to 1.2 s`.
+- The computer player turns proportionally (no more swinging past its aim, which is why it rarely fired),
+  keeps a firing distance and dodges shells that will pass within 15 px in the next 0.7 s (chance =
+  skill), by driving forward or back out of the line.
+- Result (same harness): enemies ~8% of the time near walls, 18–47 shells/min. One computer on Normal:
+  lasts ~76 s (was 84), 33 kills (was 21), score 21k (was 11k); Arcade ~46 s (was 70), Story stays 90 s.
+  Duels: ~23 shells/min per computer (was 11–18). Needs a playtest with people, mainly Normal and Arcade.
+- Owner's request the same day: **every enemy tank destroyed gives the team one extra life** (co-op;
+  duels already have endless lives). With it, one computer player on any difficulty never runs out in a
+  10-minute run: it kills ~4 tanks per death, so lives pile up. The owner then chose **a life every 3
+  kills, capped at 9 lives** (`KILLS_PER_LIFE`, `MAX_LIVES`; Story starts at 9, so there it only refills).
+  With 3 kills the computer player still never ran out in 10 minutes, so the owner moved it to **a life
+  every 5 kills** (cap stays 9). Harness, one computer, 10 minutes: Normal ends after ~6 min, Arcade
+  after ~3.3 min, Story usually lasts the full 10.
+- Owner: enemy tanks in sight "just turn to aim and don't move around". Now an enemy that can see a
+  player sometimes (45% right after a shot, 5% per look otherwise) drives to an open spot 110–200 px off
+  to the player's side (`maneuver`, 0.8–2 s, along the path grid), then turns to aim again. In-sight
+  time spent moving went from ~40% to ~55%.
+- Owner: "no overlapping tanks". Tanks are now solid to each other (`TANK_GAP` 20 px centre to centre):
+  a move may not bring two tanks closer (moving apart is allowed), `separate()` pushes any overlap apart,
+  `unstick()` spawns clear of other tanks (stepping sideways when a column is full) and big squads fill
+  columns of 9. Harness: tanks were overlapping ~6% of the time, now never (closest 20.0 px). Side
+  effect: enemies block each other, so one computer player now lasts much longer (10-minute runs:
+  Normal ~590 s, was ~372; Arcade ~576 s, was ~198). Retune if playtests feel too easy.
+- Owner chose **real friendly fire** for enemies: enemy shells hit enemy tanks (their own only after a
+  bounce). An enemy holds fire while an ally is near its line of fire (`allyInLine`, checked 60–100% of
+  the time by difficulty) and half the time repositions; accidents still happen. Friendly kills give no
+  points but count for the squad and the 5-kills life.
+- Owner: enemy pathfinding "horrible, even spinning in place"; "let them explore around to find human
+  players". Enemies no longer know where players are: they see players within 260–320 px (by difficulty)
+  with a clear line, hear player shots within 220 px, and share the last sighting (`intel`). Some tanks
+  (`listens`, 35–80% by difficulty) head for fresh sightings; the rest explore squares the squad hasn't
+  passed lately (`visit`, `waypoint`). Steering drives and turns at once (turns on the spot only past
+  ~70°), `navStep` aims for the farthest point along the path it can drive to straight (`clearRun`), aim
+  error is re-picked only after a shot, and a tank making no progress for 1.2 s backs out and re-routes.
+  Harness (2 s windows): "turned 180°+ while moving under 30 px" went from 18–26% to 2–3%; a squad finds
+  an idle player in ~3 s (Arcade) to ~7 s (Story). Enemy reload base 4.6 → 3.6 s.
+- Balance after all of this: one computer player now gains lives faster than it loses them (it kills 7–8
+  tanks per death) and lasts 10 minutes on every difficulty; reload speed barely changes that. The bot
+  dodges better than most people, so playtest before retuning (options: more kills per life, faster reload).
+- tests/bots.mjs etc. were not run (no local server allowed in that session); a headless sweep over every
+  difficulty, mode and 1–4 players found no errors.
+
 ## Graphics pass and colour check (2026-12-06, v0.6.1)
 
 - Picked up the unfinished pass from commit `b9b8caf`, re-applied it and finished all 20 games (10 agents,
@@ -263,6 +314,9 @@ Read this first when you pick the project up. Update it at the end of every work
 - Difficulty is tuned only by automated bots. It still needs real playtests, with 1 and with 4 players.
 - Graphics pass and colour check: done 2026-12-06 (see "Graphics pass and colour check" above).
   Only people can say if the new art is better; playtest it.
+- **Brick Rain outline** (owner's request 2026-12-07): "remove line around falling blocks in games
+  without computer players co-op". The falling brick is ringed in its player's colour
+  (`src/games/brick-rain.js`, "falling bricks: … ringed in its player's colour"); drop that line in those games.
 
 ## Ideas for next steps
 
