@@ -314,6 +314,10 @@ Read this first when you pick the project up. Update it at the end of every work
 - Difficulty is tuned only by automated bots. It still needs real playtests, with 1 and with 4 players.
 - Graphics pass and colour check: done 2026-12-06 (see "Graphics pass and colour check" above).
   Only people can say if the new art is better; playtest it.
+- **Four Walls bot test fails in CI** (owner's request 2026-12-07: fix it): tests/bots.mjs reported
+  "FAIL four-walls: computer 240 pts in 75s, idle 300 pts in 21s" (Build run 47801630415, commit eede0ca,
+  before the Iron Yard work). The idle player out-scores the computer, so either the bot plays badly or
+  idle play earns points; find out which and fix it.
 - **Brick Rain outline** (owner's request 2026-12-07): "remove line around falling blocks in games
   without computer players co-op". The falling brick is ringed in its player's colour
   (`src/games/brick-rain.js`, "falling bricks: … ringed in its player's colour"); drop that line in those games.
