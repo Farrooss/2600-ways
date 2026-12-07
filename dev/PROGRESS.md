@@ -4,6 +4,14 @@ Read this first when you pick the project up. Update it at the end of every work
 
 ## State (2026-12-07)
 
+- **Four Walls specials (2026-12-07, after v0.6.3, owner's request, branch ccr-a29bd85a-l150ag):** the fortress
+  is a hollow keep (`HOLLOW` empty rings round the gem, walls 3–5 bricks thick). Brick kinds (`k.kind`):
+  crystal (blows up its 3×3 block, chains), multi (splits the ball, into three on fortresses 1–2), drop
+  (a power-up falls toward the breaker's wall: balls, gun, laser, wide, fire, life; `ITEMS`, `TIMES`,
+  `powerUps()`, `catchItem()`). Fortresses 1–2 have many specials, later ones fewer (`odds` in `newLevel`).
+  Dotted aim guide for every ball, with the bounce off the paddle it will reach (`drawGuide`). Bots fetch
+  power-ups. Bot runs (Normal, 5 min): fortresses 1–2 in ~10–40 s, later ones 30–100 s, no game over.
+
 - **v0.6.3** (2026-12-07, owner's request): everything in the next items (playtest fixes, G2 fixes, touch).
 
 - **After v0.6.2, on main (owner's playtest fixes, 2026-12-07, pushed straight to main at their request):**

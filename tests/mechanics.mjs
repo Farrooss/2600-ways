@@ -260,6 +260,30 @@ await check('walls-lives', () => {
   return l1 === l0 && g.lives === l0 - 1 ? 'ok' : JSON.stringify({ l0, l1, l2: g.lives });
 });
 
+// Four Walls: the fortress is hollow with walls 3 bricks thick, a crystal blows up the bricks round it,
+// a caught power-up works (guns shoot bricks)
+await check('walls-specials', () => {
+  window.__w2600.start('four-walls', ['k1']);
+  const g = window.__w2600.game;
+  const hollow = !g.bricks.some((k) => Math.abs(k.gx + 0.5) < 2.5 && Math.abs(k.gy + 0.5) < 2.5);
+  const thick = Math.max(...g.bricks.map((k) => k.ring)) >= 3;
+  const c = g.bricks.find((k) => k.ring === 2);
+  for (const k of g.bricks) k.kind = null;
+  c.kind = 'crystal';
+  const n0 = g.bricks.length;
+  g.killBrick(c, g.players[0]);
+  g.bricks = g.bricks.filter((k) => !k.dead);
+  const blown = n0 - g.bricks.length;
+  const p = g.players[0];
+  g.items = [{ x: p.pos, y: 340, kind: 'gun', side: 0, t: 0 }];
+  run(g, 2, () => { p.input = inp(); });
+  const gun = p.gunT > 0 && !g.items.length;
+  const n1 = g.bricks.length;
+  run(g, 60 * 3, () => { p.input = inp(); });
+  const shot = g.bricks.length < n1;
+  return hollow && thick && blown === 9 && gun && shot ? 'ok' : JSON.stringify({ hollow, thick, blown, gun, shot });
+});
+
 // Night Drive: holding gas passes cars
 await check('drive-pass', () => {
   window.__w2600.start('night-drive', ['k1']);

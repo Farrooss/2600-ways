@@ -47,7 +47,9 @@
  "four-walls": [
   "Your paddle guards your wall. Press A to serve the ball.",
   "Keep the ball from passing your paddle. Where it hits the paddle sets its angle, so aim at the bricks.",
-  "Once every brick is gone, hit the gem in the middle to clear the fortress."
+  "Faint dots show where the ball is going and, in your colour, how it will bounce off your paddle. Move to swing the line onto a crystal: it blows up the bricks round it.",
+  "Catch the power-ups that fall from capsule bricks: extra balls, guns, laser, a wide paddle or a fireball.",
+  "When only a few bricks are left the gem glows: hit it to bring the whole fortress down."
  ],
  "shaft-rescue": [
   "Hold up to spin your rotor and fly; let go to sink. Steer with left and right.",

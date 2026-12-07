@@ -10,6 +10,15 @@ const BX = 16, BY = 11; // brick grid: the fortress is wider than tall, so the t
 // much room to react as the side walls
 const FEW = 0.3; // with this share of the bricks (at least 6) left the gem is open: hitting it brings the rest down
 const LIFE_EVERY = 2500; // co-op: an extra life every this many points (and one for every fortress)
+const HOLLOW = 2; // rings left empty round the gem: the fortress is a hollow keep, its walls at least 3 bricks thick
+const MAX_BALLS = 16;
+const IN = [[0, -1], [0, 1], [1, 0], [-1, 0]]; // from each wall toward the middle
+// Power-ups that fall from drop bricks toward the wall of whoever broke the brick; the paddle catches them.
+// Gun and laser shoot on their own toward the fortress while they last.
+const ITEMS = { balls: { w: 3, label: 'EXTRA BALLS', mark: 'B' }, gun: { w: 2, label: 'GUNS', mark: 'G' },
+  laser: { w: 2, label: 'LASER', mark: 'L' }, wide: { w: 2, label: 'WIDE PADDLE', mark: 'W' },
+  fire: { w: 1.5, label: 'FIREBALL', mark: 'F' }, life: { w: 0.6, label: 'EXTRA LIFE!', mark: '+' } };
+const TIMES = { gun: 10, laser: 9, wide: 15, fire: 8 };
 // side: 0 bottom, 1 top, 2 left, 3 right
 const SIDES_BY_COUNT = [[0], [2, 3], [0, 1, 2], [0, 1, 2, 3]]; // two players face each other left and right
 
@@ -17,6 +26,7 @@ class FourWalls extends Game {
   constructor(s) {
     super(s);
     this.balls = [];
+    this.items = []; this.shots = []; this.blasts = []; this.fireT = 0;
     this.players.forEach((p, i) => { p.side = SIDES_BY_COUNT[this.n - 1][i]; p.pos = p.side < 2 ? 320 : 190; });
     if (this.versus) {
       // Versus: each wall has its own shields. A ball past your paddle breaks one; at zero you're out
@@ -49,21 +59,26 @@ class FourWalls extends Game {
     this.bricks = [];
     // alone you guard only the bottom wall: the fortress sits high up, so a ball takes longer to come back
     const cx = 320, cy = this.n === 1 ? 128 : 191;
-    // rings per fortress: 3, 3, 4, 4, 5, 5, 6… (one fewer alone, with a single paddle to send the ball back)
-    const rings = Math.min(6, 2 + Math.ceil(w / 2) - (this.n === 1 ? 1 : 0));
-    for (let ring = rings; ring >= 1; ring--) {
+    // a hollow keep: the middle round the gem is empty, its walls 3 bricks thick, 4 or 5 on later fortresses
+    const rings = clamp(2 + Math.ceil(w / 2) - (this.n === 1 ? 1 : 0), 3, 5), outer = HOLLOW + rings;
+    // special bricks: crystals blow up the bricks round them, multi-ball bricks split the ball, drop bricks
+    // let a power-up fall; the first two fortresses have plenty of all of them
+    const early = w <= 2, odds = early ? [0.14, 0.26, 0.42] : [0.05, 0.09, 0.13];
+    for (let ring = outer; ring > HOLLOW; ring--) {
       const hx = ring * BX + 6, hy = ring * BY + 5;
       for (let x = -hx; x < hx; x += BX) for (let y = -hy; y < hy; y += BY) {
         const onEdge = x < -hx + BX || x >= hx - BX - 2 || y < -hy + BY || y >= hy - BY - 2;
         if (!onEdge) continue;
         if (this.bricks.some((b) => b.x === cx + x && b.y === cy + y)) continue;
-        const hp = w > 2 && ring === rings ? 2 : 1;
-        this.bricks.push({ x: cx + x, y: cy + y, w: BX - 2, h: BY - 2, hp, ring, power: this.r() < 0.09 });
+        const hp = w > 2 && ring === outer ? 2 : 1, roll = this.r();
+        const kind = roll < odds[0] ? 'crystal' : roll < odds[1] ? 'multi' : roll < odds[2] ? 'drop' : null;
+        this.bricks.push({ x: cx + x, y: cy + y, w: BX - 2, h: BY - 2, hp, ring: ring - HOLLOW, kind,
+          gx: Math.round((x + 6) / BX), gy: Math.round((y + 5) / BY) });
       }
     }
     this.startBricks = this.bricks.length;
     this.core = { x: cx, y: cy, r: 7 };
-    this.balls = [];
+    this.balls = []; this.items = []; this.shots = [];
     if (this.ramp) { this.ballT = 0; this.serveNext(); }
     else for (const p of this.players) if (!p.out) this.serve(p);
     this.say('FORTRESS ' + w, 1.5);
@@ -92,8 +107,9 @@ class FourWalls extends Game {
     while (this.score >= this.nextLife) { this.nextLife += LIFE_EVERY; this.gainLife(); }
   }
   gainLife() { this.lives++; this.say('EXTRA LIFE!', 1.2); this.sfx('coin'); }
+  padLen(p) { return PL * (this.diff.assist ? 1.3 : 1) * (p.wideT > 0 ? 1.5 : 1); }
   paddleRect(p) {
-    const len = PL * (this.diff.assist ? 1.3 : 1);
+    const len = this.padLen(p);
     if (p.side === 0) return { x: p.pos - len / 2, y: B - 14, w: len, h: 6 };
     if (p.side === 1) return { x: p.pos - len / 2, y: T + 8, w: len, h: 6 };
     if (p.side === 2) return { x: L + 8, y: p.pos - len / 2, w: 6, h: len };
@@ -103,10 +119,11 @@ class FourWalls extends Game {
     if (this.over) return;
     for (const p of this.players) {
       if (p.out) continue;
-      const len = PL * (this.diff.assist ? 1.3 : 1);
+      const len = this.padLen(p);
       if (p.side < 2) p.pos = clamp(p.pos + p.input.x * 380 * dt, L + len / 2, R - len / 2);
       else p.pos = clamp(p.pos + p.input.y * 380 * dt, T + len / 2, B - len / 2);
     }
+    this.powerUps(dt);
     if (this.versus) {
       // more balls as the match goes on
       this.extraBallT -= dt;
@@ -221,34 +238,184 @@ class FourWalls extends Game {
     for (const k of this.bricks) {
       if (k.dead) continue;
       if (b.x > k.x - 3 && b.x < k.x + k.w + 3 && b.y > k.y - 3 && b.y < k.y + k.h + 3) {
+        // a fireball goes straight through bricks, breaking them all
+        if (this.fireT > 0) { this.killBrick(k, b.owner, b); continue; }
         const ox = Math.min(Math.abs(b.x - (k.x - 3)), Math.abs(b.x - (k.x + k.w + 3)));
         const oy = Math.min(Math.abs(b.y - (k.y - 3)), Math.abs(b.y - (k.y + k.h + 3)));
         if (ox < oy) b.vx *= -1; else b.vy *= -1;
         b.x += b.vx * dt * 1.5; b.y += b.vy * dt * 1.5;
-        if (--k.hp <= 0) {
-          k.dead = true;
-          this.add(10 * k.ring * this.level, b.owner);
-          this.burst(k.x + k.w / 2, k.y + k.h / 2, b.owner.color, 6, 70);
-          if (k.power) { this.balls.push({ x: b.x, y: b.y, vx: -b.vy, vy: b.vx, owner: b.owner }); this.say('MULTI-BALL', 1); this.sfx('power'); }
-          this.sfx('hit', 1 + k.ring * 0.1);
-        } else this.sfx('bounce', 0.5);
+        if (--k.hp <= 0) this.killBrick(k, b.owner, b);
+        else this.sfx('bounce', 0.5);
         break;
       }
     }
     this.bricks = this.bricks.filter((k) => !k.dead);
     const near = Math.hypot(b.x - this.core.x, b.y - this.core.y);
-    if (!this.core.dead && this.bare() && near < this.core.r + 8) {
-      this.core.dead = true;
-      this.add(2000, b.owner);
-      for (const k of this.bricks) { this.add(10 * k.ring * this.level, b.owner); this.burst(k.x + k.w / 2, k.y + k.h / 2, b.owner.color, 6, 70); }
-      this.bricks = [];
-      this.burst(this.core.x, this.core.y, this.pal.yellow, 40, 200);
-      this.sfx('boom');
-    } else if (!this.core.dead && near < this.core.r + 3) {
+    if (!this.core.dead && this.bare() && near < this.core.r + 8) this.breakCore(b.owner);
+    else if (!this.core.dead && near < this.core.r + 3) {
       // bounce off the gem: push the ball out and mirror it (flipping it in place could trap it there)
       const nx = (b.x - this.core.x) / (near || 1), ny = (b.y - this.core.y) / (near || 1), dot = b.vx * nx + b.vy * ny;
       if (dot < 0) { b.vx -= 2 * dot * nx; b.vy -= 2 * dot * ny; }
       b.x = this.core.x + nx * (this.core.r + 3.5); b.y = this.core.y + ny * (this.core.r + 3.5);
+    }
+  }
+  breakCore(owner) {
+    this.core.dead = true;
+    this.add(2000, owner);
+    for (const k of this.bricks) { this.add(10 * k.ring * this.level, owner); this.burst(k.x + k.w / 2, k.y + k.h / 2, owner.color, 6, 70); }
+    this.bricks = [];
+    this.burst(this.core.x, this.core.y, this.pal.yellow, 40, 200);
+    this.sfx('boom');
+  }
+  // A brick breaks. Crystals blow up every brick round them (and set off other crystals), multi-ball
+  // bricks split the ball (twice on the first two fortresses), drop bricks let a power-up fall.
+  killBrick(k, owner, ball) {
+    if (k.dead) return;
+    k.dead = true;
+    const x = k.x + k.w / 2, y = k.y + k.h / 2;
+    this.add(10 * k.ring * this.level, owner);
+    this.burst(x, y, owner.color, 6, 70);
+    this.sfx('hit', 1 + k.ring * 0.1);
+    if (k.kind === 'crystal') {
+      this.blasts.push({ x, y, t: 0 });
+      this.burst(x, y, this.colors().gemHi, 16, 140);
+      this.sfx('boom'); this.shake = Math.max(this.shake || 0, 0.15);
+      for (const o of this.bricks) if (!o.dead && Math.abs(o.gx - k.gx) <= 1 && Math.abs(o.gy - k.gy) <= 1) this.killBrick(o, owner);
+    } else if (k.kind === 'multi') {
+      const sp = ball ? Math.hypot(ball.vx, ball.vy) : this.speed();
+      const a0 = ball ? Math.atan2(ball.vy, ball.vx) : this.r() * Math.PI * 2;
+      const splits = this.level <= 2 ? [Math.PI / 2, -Math.PI / 2] : [Math.PI / 2];
+      for (const da of splits) if (this.balls.length < MAX_BALLS) this.balls.push({ x, y, vx: Math.cos(a0 + da) * sp, vy: Math.sin(a0 + da) * sp, owner });
+      this.say('MULTI-BALL', 1); this.sfx('power');
+    } else if (k.kind === 'drop') {
+      const kinds = Object.keys(ITEMS).filter((n) => n !== 'life' || !this.versus);
+      let w = this.r() * kinds.reduce((a, n) => a + ITEMS[n].w, 0), kind = kinds[0];
+      for (const n of kinds) { w -= ITEMS[n].w; if (w <= 0) { kind = n; break; } }
+      this.items.push({ x, y, kind, side: owner.side, t: 0 });
+    }
+  }
+  catchItem(it, p) {
+    this.say(ITEMS[it.kind].label, 1.2); this.sfx('power');
+    if (it.kind === 'life') { this.lives++; this.sfx('coin'); return; }
+    if (it.kind === 'fire') { this.fireT = TIMES.fire; return; }
+    if (it.kind !== 'balls') { p[it.kind + 'T'] = TIMES[it.kind]; return; }
+    // two new balls fly off the paddle toward the fortress, fanned out
+    const r = this.paddleRect(p), [dx, dy] = IN[p.side], sp = this.speed();
+    const x = p.side < 2 ? p.pos : p.side === 2 ? r.x + r.w + 6 : r.x - 6, y = p.side >= 2 ? p.pos : p.side === 0 ? r.y - 6 : r.y + r.h + 6;
+    for (const a of [-0.45, 0.45]) {
+      if (this.balls.length >= MAX_BALLS) break;
+      const c = Math.cos(a), s = Math.sin(a);
+      this.balls.push({ x, y, vx: (dx * c - dy * s) * sp, vy: (dx * s + dy * c) * sp, owner: p });
+    }
+  }
+  // Power-up timers, shooting, falling items and the crystal blast rings.
+  powerUps(dt) {
+    this.fireT = Math.max(0, this.fireT - dt);
+    for (const b of this.blasts) b.t += dt;
+    this.blasts = this.blasts.filter((b) => b.t < 0.4);
+    for (const p of this.players) {
+      if (p.out) { p.gunT = p.laserT = p.wideT = 0; continue; }
+      p.wideT = Math.max(0, (p.wideT || 0) - dt);
+      const r = this.paddleRect(p), [dx, dy] = IN[p.side];
+      const at = (f) => (p.side < 2 ? [r.x + r.w * f, p.side === 0 ? r.y : r.y + r.h] : [p.side === 2 ? r.x + r.w : r.x, r.y + r.h * f]);
+      if (p.gunT > 0) {
+        p.gunT -= dt; p.gunCd = (p.gunCd || 0) - dt;
+        if (p.gunCd <= 0) {
+          p.gunCd = 0.22;
+          for (const f of [0.12, 0.88]) { const [x, y] = at(f); this.shots.push({ x, y, vx: dx * 360, vy: dy * 360, owner: p, pierce: 1, laser: false }); }
+          this.sfx('shoot', 1.4);
+        }
+      }
+      if (p.laserT > 0) {
+        p.laserT -= dt; p.laserCd = (p.laserCd || 0) - dt;
+        if (p.laserCd <= 0) {
+          p.laserCd = 0.5;
+          const [x, y] = at(0.5);
+          this.shots.push({ x, y, vx: dx * 560, vy: dy * 560, owner: p, pierce: 4, laser: true });
+          this.sfx('shoot', 0.7);
+        }
+      }
+    }
+    for (const s of this.shots) {
+      for (let k = 0; k < 3 && s.pierce > 0; k++) {
+        s.x += (s.vx * dt) / 3; s.y += (s.vy * dt) / 3;
+        for (const b of this.bricks) {
+          if (b.dead || s.x < b.x - 1 || s.x > b.x + b.w + 1 || s.y < b.y - 1 || s.y > b.y + b.h + 1) continue;
+          if (s.laser || --b.hp <= 0) this.killBrick(b, s.owner);
+          else this.sfx('bounce', 0.5);
+          s.pierce--;
+          break;
+        }
+        if (!this.core.dead && Math.hypot(s.x - this.core.x, s.y - this.core.y) < this.core.r + 2) {
+          if (this.bare()) this.breakCore(s.owner);
+          s.pierce = 0;
+        }
+      }
+    }
+    this.bricks = this.bricks.filter((k) => !k.dead);
+    this.shots = this.shots.filter((s) => s.pierce > 0 && s.x > L && s.x < R && s.y > T && s.y < B);
+    for (const it of this.items) {
+      it.t += dt;
+      const [dx, dy] = IN[it.side];
+      it.x -= dx * 75 * dt; it.y -= dy * 75 * dt;
+      const p = this.players.find((q) => q.side === it.side && !q.out);
+      if (p) {
+        const r = this.paddleRect(p);
+        if (it.x > r.x - 9 && it.x < r.x + r.w + 9 && it.y > r.y - 5 && it.y < r.y + r.h + 5) { it.gone = true; this.catchItem(it, p); }
+      }
+      if (it.x < L - 10 || it.x > R + 10 || it.y < T - 10 || it.y > B + 10) it.gone = true;
+    }
+    this.items = this.items.filter((it) => !it.gone);
+  }
+  // Aim guide: small faint dots along the path of every ball in play to the paddle line it will reach,
+  // then, if the paddle is there to meet it, along the way it will bounce off (it follows the paddle).
+  drawGuide(g) {
+    const P = this.pal, cx = this.core.x, cy = this.core.y;
+    const cells = new Set(this.bricks.map((k) => k.gx + ',' + k.gy));
+    const solid = (x, y) => cells.has(Math.floor((x - cx + 6) / BX) + ',' + Math.floor((y - cy + 5) / BY)) ||
+      (!this.core.dead && Math.hypot(x - cx, y - cy) < this.core.r + 3);
+    const guard = [];
+    for (const p of this.players) if (!p.out) guard[p.side] = p;
+    const lines = [B - 18, T + 18, L + 18, R - 18];
+    // follow a path from (x, y) along (vx, vy), bouncing off unguarded walls, up to len pixels; returns the
+    // dots, the point where it stops and the player whose paddle line it reaches (if any)
+    const trace = (x, y, vx, vy, len) => {
+      const dots = [];
+      for (let d = 0; d < len; d += 3) {
+        x += vx * 3; y += vy * 3;
+        const cross = [y > lines[0], y < lines[1], x < lines[2], x > lines[3]];
+        const s = cross.findIndex((c, i) => c && guard[i]);
+        if (s >= 0) return { dots, x, y, p: guard[s] };
+        if (y > B - 4) { y = B - 4; vy = -Math.abs(vy); }
+        if (y < T + 4) { y = T + 4; vy = Math.abs(vy); }
+        if (x < L + 4) { x = L + 4; vx = Math.abs(vx); }
+        if (x > R - 4) { x = R - 4; vx = -Math.abs(vx); }
+        if (solid(x, y)) break;
+        if (d % 9 === 6) dots.push(x, y);
+      }
+      return { dots, x, y, p: null };
+    };
+    const dotsAt = (dots, c, a) => {
+      g.alpha(a);
+      for (let i = 0; i < dots.length; i += 2) g.rect(dots[i] - 0.75, dots[i + 1] - 0.75, 1.5, 1.5, c);
+      g.alpha(1);
+    };
+    for (const b of this.balls) {
+      if (b.held) continue;
+      const sp = Math.hypot(b.vx, b.vy) || 1;
+      const inc = trace(b.x, b.y, b.vx / sp, b.vy / sp, 700);
+      dotsAt(inc.dots, P.fg, 0.3);
+      const p = inc.p;
+      if (!p) continue;
+      // the bounce, worked out as moveBall does from where the ball meets the paddle
+      const r = this.paddleRect(p), horiz = p.side < 2, along = horiz ? inc.x : inc.y;
+      const lo = horiz ? r.x : r.y, hi = horiz ? r.x + r.w : r.y + r.h;
+      if (along < lo - 4 || along > hi + 4) continue;
+      const ang = clamp((along - p.pos) / ((hi - lo) / 2), -1, 1) * 1.05;
+      const vx = horiz ? Math.sin(ang) : Math.cos(ang) * (p.side === 2 ? 1 : -1);
+      const vy = horiz ? Math.cos(ang) * (p.side === 0 ? -1 : 1) : Math.sin(ang);
+      const x0 = horiz ? along : lines[p.side], y0 = horiz ? lines[p.side] : along;
+      dotsAt(trace(x0 + vx * 4, y0 + vy * 4, vx, vy, 260).dots, p.color, 0.45);
     }
   }
   // the gem can be hit once only a few bricks are left (no hunting for the last stragglers)
@@ -307,7 +474,7 @@ class FourWalls extends Game {
       if (p.side === 3) g.rect(R - 1, T, 1, B - T, p.color);
       g.alpha(1);
     }
-    // bricks: bevelled blocks; tough ones are riveted plates; power bricks hold a blinking gem
+    // bricks: bevelled blocks; tough ones are riveted plates; special bricks show what they hold
     for (const k of this.bricks) {
       const c = k.hp > 1 ? C.metal : C.bricks[k.ring % C.bricks.length];
       g.rect(k.x, k.y, k.w, k.h, c.lo);
@@ -317,11 +484,44 @@ class FourWalls extends Game {
         g.rect(k.x + 3, k.y + 3, 2, 2, C.rivet); g.rect(k.x + k.w - 5, k.y + 3, 2, 2, C.rivet);
         g.rect(k.x + 3, k.y + k.h - 5, 2, 2, C.rivet); g.rect(k.x + k.w - 5, k.y + k.h - 5, 2, 2, C.rivet);
       }
-      if (k.power) {
-        const cx = k.x + k.w / 2, cy = k.y + k.h / 2, q = 3 + (Math.floor(t * 4 + k.x) % 2);
-        g.poly([cx, cy - q, cx + q, cy, cx, cy + q, cx - q, cy], P.bg);
-        g.rect(cx - 1, cy - 1, 2, 2, P.fg);
+      const cx = k.x + k.w / 2, cy = k.y + k.h / 2;
+      if (k.kind === 'crystal') {
+        // a glowing crystal set in the brick: breaking it blows up the bricks round it
+        const q = 2.6 + (Math.floor(t * 4 + k.x) % 2) * 0.6;
+        g.poly([cx, cy - 5, cx + 6, cy, cx, cy + 5, cx - 6, cy], P.bg);
+        g.glow(P.fg, 6);
+        g.poly([cx, cy - q, cx + q * 1.2, cy, cx, cy + q, cx - q * 1.2, cy], P.fg);
+        g.noGlow();
+      } else if (k.kind === 'multi') {
+        // two small balls: the ball splits
+        g.circle(cx - 3, cy, 1.8, P.fg); g.circle(cx + 3, cy, 1.8, P.fg);
+      } else if (k.kind === 'drop') {
+        // a little capsule that blinks: a power-up falls out
+        g.alpha(0.6 + 0.4 * Math.sin(t * 6 + k.x));
+        g.rect(cx - 4, cy - 2, 8, 4, P.bg); g.rect(cx - 3, cy - 1, 6, 2, P.fg);
+        g.alpha(1);
       }
+    }
+    // crystal blasts: a quick ring over the bricks it took
+    for (const b of this.blasts) {
+      g.alpha(1 - b.t / 0.4); g.ring(b.x, b.y, 6 + b.t * 70, C.gemHi, 2); g.alpha(1);
+    }
+    this.drawGuide(g);
+    // shots: gun bullets and laser beams in the shooter's colour
+    for (const s of this.shots) {
+      const sp = Math.hypot(s.vx, s.vy), ux = s.vx / sp, uy = s.vy / sp, len = s.laser ? 14 : 5;
+      if (s.laser) g.glow(s.owner.color, 8);
+      g.line(s.x - ux * len, s.y - uy * len, s.x, s.y, s.laser ? P.fg : s.owner.color, s.laser ? 2 : 2);
+      if (s.laser) { g.noGlow(); g.line(s.x - ux * len, s.y - uy * len, s.x, s.y, s.owner.color, 1); }
+    }
+    // falling power-ups: capsules with a letter
+    for (const it of this.items) {
+      const pulse = 1 + Math.sin(it.t * 8) * 0.08;
+      g.glow(C.gem, 6);
+      g.rect(it.x - 9 * pulse, it.y - 5, 18 * pulse, 10, C.gem);
+      g.noGlow();
+      g.rect(it.x - 8 * pulse, it.y - 4, 16 * pulse, 3, C.gemHi);
+      g.text(ITEMS[it.kind].mark, it.x, it.y - 4, { size: 8, color: P.bg, align: 'center', bold: true });
     }
     // the gem: a faceted diamond with turning sparkles; a ring calls for the final hit
     if (!this.core.dead) {
@@ -371,10 +571,21 @@ class FourWalls extends Game {
         g.circle(b.x - ux * k * 6, b.y - uy * k * 6, 4 - k * 0.7, col);
       }
       g.alpha(1);
+      if (this.fireT > 0) { g.glow(C.gemHi, 14); g.ring(b.x, b.y, 6 + Math.sin(t * 20) * 1.2, C.gemHi, 2); g.noGlow(); }
       g.glow(col, 10);
       g.circle(b.x, b.y, 4, P.fg);
       g.noGlow();
       g.circle(b.x, b.y, 1.6, col);
+    }
+    // power-ups in use, next to the paddle that has them
+    for (const p of this.players) {
+      if (p.out) continue;
+      const on = ['gun', 'laser', 'wide'].filter((n) => p[n + 'T'] > 0).map((n) => ITEMS[n].mark + Math.ceil(p[n + 'T']));
+      if (this.fireT > 0 && p.i === 0) on.push('F' + Math.ceil(this.fireT));
+      if (!on.length) continue;
+      const r = this.paddleRect(p), str = on.join(' ');
+      const [x, y] = [[p.pos, r.y - 13], [p.pos, r.y + r.h + 4], [r.x + r.w + 6, p.pos - 4], [r.x - 6, p.pos - 4]][p.side];
+      g.text(str, x, y, { size: 7, color: P.dim, align: p.side === 2 ? 'left' : p.side === 3 ? 'right' : 'center' });
     }
     if (this.balls.some((b) => b.held)) g.text('A: serve', 320, 300, { size: 9, color: P.dim, align: 'center' });
   }
@@ -384,7 +595,7 @@ export default {
   id: 'four-walls',
   title: 'Four Walls',
   genre: 'Paddle and bricks',
-  blurb: 'A brick fortress sits in the middle of the arena with a gem at its heart. Each player guards one wall with a paddle. Break the bricks; once only a few are left the gem glows: hit it to bring the fortress down. In co-op a life is lost only when the last ball in play gets past, and every fortress gives a life back.',
+  blurb: 'A hollow brick fortress sits in the middle of the arena with a gem at its heart. Each player guards one wall with a paddle. Crystals blow up the bricks round them, special bricks split the ball or drop power-ups (extra balls, guns, laser, wide paddle, fireball), and faint dots show where each ball will go. Once only a few bricks are left the gem glows: hit it to bring the fortress down.',
   controls: 'Left/right (or up/down on side walls): move paddle.  A: serve.  Where you hit the ball on the paddle sets its angle.',
   versus: 'Last wall standing: each wall has 5 shields. Every ball past your paddle breaks one.',
   icon: ['........', '.XXXXXX.', '.X....X.', '.X.yy.X.', '.X....X.', '.XXXXXX.', '....o...', '..oooo..'],
@@ -411,7 +622,7 @@ export default {
       // aim: hit the ball off the part of the paddle that sends it at a brick (the one nearest to where
       // the ball meets us, so the outside of the fortress goes first), or at the gem once it is bare;
       // only when there is time to get there
-      const half = (PL * (g.diff.assist ? 1.3 : 1)) / 2;
+      const half = g.padLen(p) / 2;
       const tg = !g.bare()
         ? g.bricks.reduce((a, k) => { const d = Math.hypot((horiz ? next.at : line) - k.x - k.w / 2, (horiz ? line : next.at) - k.y - k.h / 2); return !a || d < a.d ? { d, x: k.x + k.w / 2, y: k.y + k.h / 2 } : a; }, null)
         : g.core;
@@ -423,6 +634,12 @@ export default {
       }
       if (m.aim == null || m.aimAt !== Math.round(next.at / 20)) { m.aimAt = Math.round(next.at / 20); m.aim = Bot.miss(m, 0.5); }
       want = next.at - (off + m.aim) * half + Bot.miss(m, 6);
+    }
+    // a power-up coming to our wall: fetch it when no ball needs us first
+    const it = g.items.filter((o) => o.side === p.side).sort((a, b) => Math.abs((horiz ? a.y : a.x) - line) - Math.abs((horiz ? b.y : b.x) - line))[0];
+    if (it) {
+      const at = horiz ? it.x : it.y, tIt = Math.abs((horiz ? it.y : it.x) - line) / 75;
+      if (!next || next.t > tIt + Math.abs(at - p.pos) / 380 + 0.3) want = at;
     }
     const d = want - p.pos;
     const v = Math.abs(d) < 6 ? 0 : Math.sign(d) * Math.min(1, Math.abs(d) / 24);

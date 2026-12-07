@@ -228,7 +228,12 @@ const paddleBot = (i, g, p) => {
 };
 step('four-walls', 'Your paddle guards your wall. Press A to serve the ball.', { bot: (i, g, p, t) => ({ a: t === 40 || t === 41, ...(t > 41 ? paddleBot(i, g, p) : {}) }), rec: 150 });
 step('four-walls', 'Keep the ball from passing your paddle. Where it hits the paddle sets its angle, so aim at the bricks.', { bot: paddleBot, warm: 200, rec: 170 });
-step('four-walls', 'Once every brick is gone, hit the gem in the middle to clear the fortress.', {
+step('four-walls', 'Faint dots show where the ball is going and, in your colour, how it will bounce off your paddle. Move to swing the line onto a crystal: it blows up the bricks round it.', { bot: paddleBot, warm: 90, rec: 170 });
+step('four-walls', 'Catch the power-ups that fall from capsule bricks: extra balls, guns, laser, a wide paddle or a fireball.', {
+  setup: (g) => { const p = g.players[0]; g.items = [{ x: p.pos + 40, y: 230, kind: 'gun', side: 0, t: 0 }]; },
+  bot: (i, g, p) => (g.items.length ? { x: Math.sign(g.items[0].x - p.pos) * (Math.abs(g.items[0].x - p.pos) > 4) } : paddleBot(i, g, p)), rec: 200,
+});
+step('four-walls', 'When only a few bricks are left the gem glows: hit it to bring the whole fortress down.', {
   setup: (g) => { const p = g.players[0]; g.bricks = []; g.balls = [{ x: 300, y: 300, vx: 30, vy: -240, owner: p }]; },
   bot: paddleBot, rec: 150,
 });
