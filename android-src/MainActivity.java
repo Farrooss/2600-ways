@@ -9,14 +9,20 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
 
 // The Android app's activity, copied over Capacitor's generated one by the Build workflow.
 // Full screen: no status bar or navigation bar (a swipe from the edge shows them for a moment,
-// then they hide again), and the game also draws beside a camera notch. GPL-3.0-or-later.
+// then they hide again), and the game also draws beside a camera notch. The W2600 plugin lets the
+// page close the app after "Quit 2600 Ways?" (src/main.js). GPL-3.0-or-later.
 public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(QuitPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         Window w = getWindow();
@@ -47,5 +53,15 @@ public class MainActivity extends BridgeActivity {
         WindowInsetsControllerCompat c = WindowCompat.getInsetsController(w, w.getDecorView());
         c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
         c.hide(WindowInsetsCompat.Type.systemBars());
+    }
+
+    // window.Capacitor.nativePromise('W2600', 'quit') closes the app.
+    @CapacitorPlugin(name = "W2600")
+    public static class QuitPlugin extends Plugin {
+        @PluginMethod
+        public void quit(PluginCall call) {
+            call.resolve();
+            getActivity().runOnUiThread(() -> getActivity().finishAndRemoveTask());
+        }
     }
 }

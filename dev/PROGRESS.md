@@ -42,6 +42,13 @@ Read this first when you pick the project up. Update it at the end of every work
   meant to set `sensorLandscape` never matched the generated manifest, so earlier APKs weren't locked
   at all; a `grep` now fails the build if the patch doesn't apply.
 - Not built locally (no Android SDK in the cloud session): check the CI APK on the G2.
+- **Quitting** (owner's request, same day): B in the game list → *Who is playing?* → B again asks
+  "Quit 2600 Ways?" (it used to clear the players first, and Android couldn't quit at all). The
+  Android app now quits like the desktop app, through a small native plugin `W2600.quit` in
+  `android-src/MainActivity.java` (`ANDROID`/`quitApp()` in src/main.js). On the join screen, Esc, the
+  touch back button and the last person's B ask to quit and keep the players if you keep playing; B
+  from one of several people still makes that player leave. Browsers keep the old steps (no quitting a
+  tab). tests/flow.mjs covers desktop, gamepad and a mocked Android app.
 - Still open from the aspect-ratio plan: no pixel-density cap (sharper on 1080p handhelds), and
   screens that aren't 16:9 (phones, Steam Deck, 4:3 handhelds).
 - Lessons from the whole project are collected in dev/lessons-learned.md (not for release notes).

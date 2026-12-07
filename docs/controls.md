@@ -147,25 +147,26 @@ keys), plus the gamepad and touch basics.
 
 | Screen | Controls |
 |---|---|
-| **Title** | A, Space, Enter or Start: begin (whoever presses becomes player 1) · Esc, or B on a controller: quit (desktop app) |
-| **Who is playing?** | A: join · B: leave (B with nobody joined does what Esc does: quit in the desktop app, back to the title in a browser) · Player 1 presses A again, or Start: continue · Esc: clear the players; with nobody joined, quit (desktop app) or back to the title (browser) |
-| **Game list** | Direction: choose a game · A or Start: play · B: back to *Who is playing?* · Up from the top row: settings (up once more, or right from the last setting, reaches **Quit ✕** in the desktop app) · Esc: back to *Who is playing?* |
+| **Title** | A, Space, Enter or Start: begin (whoever presses becomes player 1) · Esc, or B on a controller: quit (desktop and Android apps) |
+| **Who is playing?** | A: join · B: leave; when you're the only person (or nobody has joined) B does what Esc does · Player 1 presses A again, or Start: continue · Esc: *Quit 2600 Ways?* in the desktop and Android apps; in a browser it clears the players, then goes back to the title |
+| **Game list** | Direction: choose a game · A or Start: play · B: back to *Who is playing?* · Up from the top row: settings (up once more, or right from the last setting, reaches **Quit ✕** in the desktop and Android apps) · Esc: back to *Who is playing?* |
 | **Settings row** | Left / right: choose a setting · A: change it · Down or B: back to the games |
 | **How do you want to play?** (2+ players, games with a competitive mode) | Up / down: *Co-op*, *Versus*, *Take turns* or *Split screen* · A: play · B or Esc: back to the games |
 | **Whose turn?** (take turns) | The next player hands over and presses A (or Start, or taps) |
 | **Pause** (Esc / Start / top-right corner, or the touch back button) | Up / down: choose · A: confirm · Esc or B: resume |
 | **Game over** | Up / down: *Play again* or *Back to the games* · A: confirm · B or Esc: back to the games |
-| **Quit 2600 Ways?** (desktop app) | Up / down: *Quit* or *Keep playing* · A or Enter: confirm · Esc or B: keep playing |
+| **Quit 2600 Ways?** (desktop and Android apps) | Up / down: *Quit* or *Keep playing* · A or Enter: confirm · Esc or B: keep playing |
 
 While playing, **any** player can pause. The pause menu offers **Resume**, **Restart** and
-**Back to the games** (and, in the desktop app, **Quit the game**), and shows the current game's controls.
+**Back to the games** (and, in the desktop and Android apps, **Quit the game**), and shows the current game's controls.
 
 ### Quitting
 
-In the **desktop app**, **Esc** steps back one screen at a time: game list → *Who is playing?* → the players
-are cleared → *Quit 2600 Ways?*. Confirm with **A** or **Enter**. On a controller, **B** takes the same steps. On the title screen Esc (or B) asks straight away. You can also pick **Quit ✕** at the top right of the game list (with a controller: up from the settings row), or
+In the **desktop app** and the **Android app**, **Esc** steps back one screen at a time: game list →
+*Who is playing?* → *Quit 2600 Ways?*. Confirm with **A** or **Enter**; choose *Keep playing* (or press
+Esc or B) and everyone stays joined. On a controller, **B** takes the same steps. On the title screen Esc (or B) asks straight away. You can also pick **Quit ✕** at the top right of the game list (with a controller: up from the settings row), or
 **Quit the game** in the pause menu. Esc during a game pauses it; Esc again resumes. In a **browser**, close
-the tab; there, the same Esc steps end on the title screen.
+the tab; there Esc on *Who is playing?* clears the players, and once more goes to the title screen.
 
 ![The pause menu](media/pause.png)
 

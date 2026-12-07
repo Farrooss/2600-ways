@@ -165,24 +165,28 @@ const Join = {
       else if (slots[i].bot || slots[i].device === 'touch') { slots.splice(i, 1); if (!humans().length) slots = []; audio.play('back'); }
     }
     const ja = input.any();
-    // Esc steps back: first it clears the players, then it asks to quit (a web page goes to the title)
+    // Esc steps back: where the app can close itself (desktop, Android) it asks to quit, keeping the
+    // players if you keep playing; a web page first clears the players, then goes to the title.
     if (ja.escP) {
-      if (slots.length) { audio.play('back'); slots = []; this.cool = 0.2; }
-      else if (CAN_QUIT()) askQuit();
+      if (CAN_QUIT()) askQuit();
+      else if (slots.length) { audio.play('back'); slots = []; this.cool = 0.2; }
       else { audio.play('back'); go(Title); }
       return;
     }
-    if (ja.backP) { audio.play('back'); slots = []; go(Title); return; }
+    if (ja.backP) {
+      if (CAN_QUIT()) { askQuit(); return; }
+      audio.play('back'); slots = []; go(Title); return;
+    }
     for (const id of Object.keys(input.devices)) {
       const s = input.devices[id];
       if (s && s.bp) {
         const i = slots.findIndex((x) => x.device === id);
+        const alone = i >= 0 && humans().length === 1;
+        // B steps back like Esc: the last person's B (or a gamepad's B with nobody joined) asks to quit
+        // where the app can close; otherwise B leaves, and with nobody joined goes to the title.
+        if (CAN_QUIT() && (alone || (i < 0 && !slots.length && id.startsWith('gp')))) { askQuit(); return; }
         if (i >= 0) { slots.splice(i, 1); if (!humans().length) slots = []; audio.play('back'); }
-        else if (!slots.length) {
-          // a gamepad's B steps back like Esc: with nobody joined it asks to quit (desktop app)
-          if (id.startsWith('gp') && CAN_QUIT()) { askQuit(); return; }
-          audio.play('back'); go(Title); return;
-        }
+        else if (!slots.length) { audio.play('back'); go(Title); return; }
       }
     }
     const a = input.any();
@@ -214,7 +218,7 @@ const Join = {
     }
     if (!tch) g.text('Keyboard zones:  WASD+F/G   ·   Arrows+Enter/Shift   ·   IJKL+U/O   ·   Numpad 8456+0/.   ·   or up to 4 gamepads', W / 2, 250, { size: 9, color: p.dim, align: 'center' });
     if (!tch) g.text('Playing alone on a keyboard?  Any arrows/WASD work, Space or Z = A, X = B.', W / 2, 266, { size: 9, color: p.dim, align: 'center' });
-    if (!tch) g.text(slots.length ? 'Esc: clear the players' : CAN_QUIT() ? 'Esc / B: quit' : 'Esc / B: back to the title', W - 8, H - 14, { size: 8, color: p.dim, align: 'right' });
+    if (!tch) g.text(CAN_QUIT() ? 'Esc / B: quit' : slots.length ? 'Esc: clear the players' : 'Esc / B: back to the title', W - 8, H - 14, { size: 8, color: p.dim, align: 'right' });
     if (input.steamInput) g.text('Steam Input is on: Steam handles the controllers (change their buttons in Steam).', W / 2, 280, { size: 9, color: p.cyan, align: 'center' });
     if (slots.length) {
       const pulse = Math.floor(sceneT * 2) % 2 === 0;
@@ -784,10 +788,17 @@ function toggleFullscreen() {
   else document.exitFullscreen && document.exitFullscreen();
 }
 
-// Quitting. The desktop app can close itself: Esc on the title or on an empty join screen, the game
-// list's Quit button and the pause menu's "Quit the game" ask first. A web page can't close its tab,
-// so there Esc just goes back a screen.
-const CAN_QUIT = () => !!(DESKTOP && DESKTOP.quit);
+// Quitting. The desktop app and the Android app can close themselves: Esc or B on the title or on the
+// join screen, the game list's Quit button and the pause menu's "Quit the game" ask first. A web page
+// can't close its tab, so there Esc just goes back a screen.
+// The Android app (Capacitor) closes through its own small native plugin (android-src/MainActivity.java).
+const ANDROID = typeof window !== 'undefined' && !!window.Capacitor && typeof window.Capacitor.getPlatform === 'function'
+  && window.Capacitor.getPlatform() === 'android' && typeof window.Capacitor.nativePromise === 'function';
+const CAN_QUIT = () => !!(DESKTOP && DESKTOP.quit) || ANDROID;
+function quitApp() {
+  if (DESKTOP && DESKTOP.quit) DESKTOP.quit();
+  else if (ANDROID) Promise.resolve(window.Capacitor.nativePromise('W2600', 'quit', {})).catch(() => {});
+}
 function pauseItems() { return ['Resume', 'Restart', 'Back to the games', ...(CAN_QUIT() ? ['Quit the game'] : [])]; }
 function askQuit() {
   if (!CAN_QUIT()) return;
@@ -803,7 +814,7 @@ const Quit = {
     const t = tappedItem(taps, 176, 26, 2);
     if (t >= 0) this.sel = t;
     if (this.t > 0.15 && (a.ap || a.startP || t >= 0)) {
-      if (this.sel === 0) { audio.play('select'); persist(); this.open = false; DESKTOP.quit(); }
+      if (this.sel === 0) { audio.play('select'); persist(); this.open = false; quitApp(); }
       else { audio.play('back'); this.open = false; }
       return;
     }
@@ -894,7 +905,7 @@ const Help = {
     y += 4 * 13 + 6;
     const lines = [
       ['Alone?', 'Any of these keys work, and Z = A, X = B (grey keys).'],
-      ['Esc', 'Pause a game (Esc again resumes). Game list: back to the players; there Esc clears the players, then ' + (CAN_QUIT() ? 'asks to quit.' : 'goes to the title.')],
+      ['Esc', 'Pause a game (Esc again resumes). Game list: back to the players; there Esc ' + (CAN_QUIT() ? 'asks to quit.' : 'clears the players, then goes to the title.')],
       ['F11  H', 'F11: fullscreen.  H or F1: this screen (purple keys).'],
       ['Gamepad', 'Stick or D-pad: move. Bottom button: A. Right button: B. Start: pause. Up to four.'],
       ['Touch', 'Menus: tap. In a game: left half = stick, lower right = A, upper right = B.'],
