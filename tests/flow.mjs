@@ -121,8 +121,8 @@ await back(); expect(await as(), 'join 1 false', 'android back: again keeps play
 await ap.evaluate(() => window.__w2600.start('fuse-catch', ['gp0'])); await ap.waitForTimeout(200);
 await back(); expect(await ap.evaluate(() => window.__w2600.scene), 'paused', 'android back: in a game it pauses');
 expect(await ap.evaluate(() => window.__quitCalled), null, 'android back: never closes the app by itself');
-// Touch on a controller or keyboard player's game: the on-screen stick drives that player, the
-// HIDE button (under pause) turns the stick off, and a key press puts the touch controls away.
+// Touch on a controller or keyboard player's game: the on-screen stick drives that player, and a key
+// press puts the touch controls away.
 {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, hasTouch: true });
   const tp = await ctx.newPage();
@@ -134,11 +134,18 @@ expect(await ap.evaluate(() => window.__quitCalled), null, 'android back: never 
   const drag = async () => { await touch('touchStart', [[200, 500]]); await step(); await touch('touchMove', [[300, 500]]); await step(); const x = await tp.evaluate(() => window.__w2600.game.players[0].input.x); await touch('touchEnd', []); await step(); return x; };
   await tp.evaluate(() => { const w = window.__w2600; w.manual = true; w.start('crossing-rush', ['k1']); w.step(30); });
   expect(await drag() > 0, true, 'touch: the stick moves a keyboard player');
-  await touch('touchStart', [[1230, 120]]); await step(); await touch('touchEnd', []); await step();
-  expect(await drag(), 0, 'touch: HIDE turns the stick off');
   await tp.keyboard.down('KeyD'); await step(); await tp.keyboard.up('KeyD'); await step();
   expect(await tp.evaluate(() => window.__w2600.touchUsed), false, 'touch: a key press puts the touch controls away');
-  await touch('touchStart', [[1230, 120]]); await step(); await touch('touchEnd', []); await step(); // show again
+  // Fuse Catch: a controller player who touches the screen drags the buckets (no stick)
+  await tp.evaluate(() => { const w = window.__w2600; w.start('fuse-catch', ['k1']); w.step(30); });
+  const bx = await tp.evaluate(() => window.__w2600.game.players[0].x);
+  const sx = (x) => x * 2, sy = (y) => y * 2; // logical 640x360 on a 1280x720 page
+  const py = await tp.evaluate(() => window.__w2600.game.players[0].y);
+  await touch('touchStart', [[sx(bx), sy(py + 4)]]); await step();
+  await touch('touchMove', [[sx(bx + 80), sy(py + 4)]]); await step(); await step();
+  const ax = await tp.evaluate(() => window.__w2600.game.players[0].x);
+  await touch('touchEnd', []); await step();
+  expect(Math.round(ax - bx), 80, 'touch: in Fuse Catch a keyboard player drags the buckets');
   await ctx.close();
 }
 expect(errors.length, 0, 'no page errors');

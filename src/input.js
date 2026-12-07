@@ -14,8 +14,7 @@ const SOLO_EXTRA = { a: ['KeyZ'], b: ['KeyX'] };
 const down = new Set();
 // pad: the shell turns the on-screen stick and A/B zones on only while a game is being played;
 // in menus a touch is just a tap.
-// show: the player's choice to show the on-screen stick and buttons (the button under the pause button)
-const touch = { pad: false, show: true, active: false, used: false, sx: 0, sy: 0, x: 0, y: 0, a: false, b: false, pause: false, back: false, stickId: null, taps: [], points: [] };
+const touch = { pad: false, active: false, used: false, sx: 0, sy: 0, x: 0, y: 0, a: false, b: false, pause: false, back: false, stickId: null, taps: [], points: [] };
 
 function blank() {
   return {
@@ -32,8 +31,6 @@ const state = {};
 let escTap = false;
 // A key or a controller was used: the on-screen controls go away until the screen is touched again.
 let otherUsed = false;
-// the show/hide button for the on-screen controls, under the pause button (fractions of the canvas)
-const isToggle = (p) => p.x > 0.88 && p.y >= 0.12 && p.y < 0.24;
 
 export const input = {
   devices: state,
@@ -64,7 +61,6 @@ export const input = {
         // corner buttons are latched until the next poll, so a quick tap is never missed
         if (p.y < 0.12 && p.x > 0.88) touch.pauseTap = true;
         if (p.y < 0.12 && p.x < 0.12) touch.backTap = true;
-        if (touch.pad && isToggle(p)) touch.toggleTap = true; // read and cleared by the shell
       }
       // every finger on the glass (fractions of the canvas), for games you play by dragging
       touch.points = [...e.touches].map((t) => ({ id: t.identifier, ...toLocal(t) }));
@@ -73,7 +69,7 @@ export const input = {
         const p = toLocal(t);
         if (p.x > 0.88 && p.y < 0.12) { touch.pause = true; continue; }
         if (p.x < 0.12 && p.y < 0.12) { touch.back = true; continue; }
-        if (!touch.pad || !touch.show || isToggle(p)) continue;
+        if (!touch.pad) continue;
         if (p.x < 0.5) {
           stickSeen = true;
           if (touch.stickId !== t.identifier) { touch.stickId = t.identifier; touch.sx = p.x; touch.sy = p.y; }

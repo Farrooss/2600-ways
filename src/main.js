@@ -28,7 +28,6 @@ const pal = () => THEMES[settings.theme % THEMES.length];
 audio.enabled = settings.sound;
 audio.musicOn = settings.music;
 audio.setVolume(settings.volume);
-input.touch.show = settings.touchPad !== false;
 
 // ---------- players ----------
 let slots = []; // {device, bot?}: people first, then computer players
@@ -100,7 +99,7 @@ function tappedItem(taps, y0, lh, n) {
 // Drag control: a game that declares `touchDrag` is played by dragging (the player's own buckets,
 // paddle...) when the only person playing uses the touchscreen. The on-screen stick and buttons go away.
 const dragPlay = () => scene === Play && !!game && !!currentDef && !!currentDef.touchDrag
-  && humans().length === 1 && humans()[0].device === 'touch';
+  && humans().length === 1 && (humans()[0].device === 'touch' || input.touchUsed()); // also a controller player who touches the screen
 function touchesLogical() {
   return input.touch.points.filter((t) => !(t.y < 0.12 && (t.x < 0.12 || t.x > 0.88)))
     .map((t) => ({ id: t.id, x: (t.x * window.innerWidth - ox) / scale, y: (t.y * window.innerHeight - oy) / scale }));
@@ -591,8 +590,6 @@ const Play = {
     if (any.backP) { this.paused = true; this.pauseSel = 2; audio.play('back'); return; }
     // refresh player input references
     const bot = window.__w2600 && window.__w2600.bot; // test/capture hook
-    // the on-screen controls: shown or hidden with the button under the pause button
-    if (input.touch.toggleTap) { input.touch.toggleTap = false; settings.touchPad = !input.touch.show; input.touch.show = settings.touchPad; persist(); audio.play('blip'); }
     // The on-screen stick and buttons play for the person who joined by touch, or else for the first
     // person (who may have joined with a controller and then touched the screen).
     const tSlot = input.touchUsed() ? (slots.findIndex((s) => s.device === 'touch') + 1 || slots.findIndex((s) => !s.bot) + 1) - 1 : -1;
@@ -932,7 +929,7 @@ const Help = {
       ['Esc', 'Pause a game (Esc again resumes). Game list: back to the players; there Esc ' + (CAN_QUIT() ? 'asks to quit.' : 'clears the players, then goes to the title.')],
       ['F11  H', 'F11: fullscreen.  H or F1: this screen (purple keys).'],
       ['Gamepad', 'Stick or D-pad: move. Bottom button: A. Right button: B. Start: pause. Up to four.'],
-      ['Touch', 'Menus: tap. In a game: left half = stick, lower right = A, upper right = B; HIDE under the pause button hides them. Fuse Catch on your own: drag your buckets.'],
+      ['Touch', 'Menus: tap. In a game: left half = stick, lower right = A, upper right = B; a button or key press hides them. Fuse Catch on your own: drag your buckets.'],
     ];
     for (const [k, t] of lines) {
       g.text(k, 24, y, { size: 9, color: p.yellow, bold: true });
@@ -964,10 +961,6 @@ function drawTouch(p) {
   g.text('II', W - 24, 30, { size: 14, color: p.dim, bold: true });
   if (dragPlay()) return; // played by dragging: no stick or buttons
   const t = input.touch;
-  // show/hide button for the stick and buttons, under the pause button
-  g.alpha(0.35); g.frame(W - 42, 46, 36, 18, p.fg, 1); g.alpha(1);
-  g.text(t.show ? 'HIDE' : 'PAD', W - 24, 55, { size: 8, color: p.dim, align: 'center', base: 'middle', bold: true });
-  if (!t.show) return;
   g.alpha(0.25);
   if (t.active) {
     g.ring(t.sx * W, t.sy * H, 30, p.fg, 2);

@@ -20,8 +20,8 @@ Read this first when you pick the project up. Update it at the end of every work
   (now stops on the settings row). Android parts need checking on the G2 with the CI APK.
 - **Touch controls (same day, on main):** the on-screen stick/buttons also drive the first person when
   nobody joined by touch (`mergeInput` in Play), any key or controller press hides them until the next
-  touch (`otherUsed` in input.js), and a HIDE/PAD button under pause toggles them (`settings.touchPad`).
-  docs/media/touch-play.png doesn't show the new button yet.
+  touch (`otherUsed` in input.js). A HIDE/PAD button was tried and removed at the owner's request
+  (pressing a real button already hides them).
 
 - **v0.6.2** (2026-12-07, owner's request): the Iron Yard tank AI, Fuse Catch hand-offs/touch drag/rules/tune,
   Android full screen with fixed landscape, quitting from *Who is playing?* (Android can quit; its back
