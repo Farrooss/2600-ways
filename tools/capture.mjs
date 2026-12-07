@@ -196,8 +196,14 @@ if (!only || only === 'menus') {
   if (!only) {
   const hdir = tmp + 'reel/';
   rmSync(hdir, { recursive: true, force: true }); mkdirSync(hdir);
+  // Night Drive is shown in split screen: four computer players, a view from each car.
+  const sdir = tmp + 'night-drive-split/';
+  rmSync(sdir, { recursive: true, force: true }); mkdirSync(sdir);
+  await anim.evaluate(() => { const w = window.__w2600; w.bot = null; w.setDiff(2); w.start('night-drive', ['cpu1', 'cpu2', 'cpu3', 'cpu4'], 'versus:split'); });
+  await step(anim, 600);
+  for (let k = 0; k < 36; k++) { await step(anim, 5); await anim.screenshot({ path: `${sdir}${String(k).padStart(4, '0')}.png` }); }
   let h = 0;
-  for (const id of ['fuel-river', 'four-walls', 'jungle-strike', 'night-drive', 'skyguard', 'brick-rain', 'drift-field', 'apex-gp', 'rink-rally', 'shaft-rescue', 'crossing-rush', 'volt-maze']) {
+  for (const id of ['fuel-river', 'four-walls', 'jungle-strike', 'night-drive-split', 'skyguard', 'brick-rain', 'drift-field', 'apex-gp', 'rink-rally', 'shaft-rescue', 'crossing-rush', 'volt-maze']) {
     for (let k = 16; k < 36; k++) execFileSync('cp', [`${tmp}${id}/${String(k).padStart(4, '0')}.png`, `${hdir}${String(h++).padStart(4, '0')}.png`]);
   }
   gif(hdir, media + 'highlights.gif', 12, 640);
