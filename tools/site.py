@@ -322,7 +322,7 @@ def home(games):
     </div>
     <div class="hero-s">
       <div class="crt"><video class="hero-v" autoplay muted loop playsinline poster="{BASE}media/games/maze-dash.png" src="{BASE}clips/highlights.mp4" aria-label="A quick look at twelve of the games, played by four players"></video></div>
-      <button class="btn btn-ghost sm trailer-btn" data-trailer>▶ Watch the trailer <span class="muted">(with sound, {TRAILER_LEN})</span></button>
+      <button class="btn btn-ghost trailer-btn" data-trailer><span class="tl">▶ Watch the trailer</span><span class="ts">with sound · {TRAILER_LEN}</span></button>
     </div>
   </div>
 </section>

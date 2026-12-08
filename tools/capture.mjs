@@ -29,11 +29,22 @@ window.__bots = {
 const B = window.__bots;
 window.__botFor = {
   'vine-runners': (i, g, p) => ({ x: 1, y: 0, a: B.rnd(i, 3, 25) < 0.45 && B.pulse(10) }),
+  // Each plane flies its own route: blue weaves and fires in bursts, red zigzags fast and fires
+  // steadily, green cruises then flies into the bank (once), yellow glides slowly without firing.
   'fuel-river': (i, g, p) => {
-    const row = g.rowAt(p.wy + 50);
-    const lanes = row.il != null ? [(row.l + row.il) / 2, (row.ir + row.r) / 2] : [row.l + 20 + ((row.r - row.l - 40) * (i + 0.5)) / g.n];
-    const tx = lanes[i % lanes.length];
-    return { x: Math.abs(tx - p.x) < 4 ? 0 : Math.sign(tx - p.x), y: 0, a: B.pulse(6) };
+    const t = B.t, chan = (dy) => { const r = g.rowAt(p.wy + dy); if (r.il == null) return [r.l, r.r]; return i % 2 === 0 ? [r.l, r.il] : [r.ir, r.r]; };
+    let lo = -1e9, hi = 1e9;
+    for (let dy = 0; dy <= 60; dy += 10) { const [a, b] = chan(dy); lo = Math.max(lo, a + 14); hi = Math.min(hi, b - 14); }
+    if (lo > hi) { const c = (lo + hi) / 2; lo = hi = c; }
+    const w = hi - lo, mem = ((B.fr ||= {})[i] ||= {});
+    if (i === 2 && p.dead) mem.crashed = true;
+    if (i === 2 && !mem.crashed && t > 215) return { x: p.x < 320 ? -1 : 1, y: 0, a: false }; // into the bank
+    // its own lane each (blue left … yellow right), each moving its own way, so no two planes overlap
+    const tx = lo + w * [0.14 + 0.12 * Math.sin(t / 40), 0.4 + 0.09 * Math.sin(t / 14 + 1.7),
+      0.64 + 0.04 * Math.sin(t / 60), 0.87 + 0.08 * Math.sin(t / 95 + 3)][i];
+    const d = tx - p.x;
+    const a = i === 0 ? t % 40 < 18 && B.pulse(6) : i === 1 ? B.pulse(8) : false;
+    return { x: Math.abs(d) < 2 ? 0 : Math.sign(d) * Math.min(1, Math.abs(d) / 30), y: 0, a };
   },
   'descent-wave': (i, g, p) => { const al = (g.aliens || []).filter((a) => !a.dead); const t = al[(i * 7 + Math.floor(B.t / 90)) % Math.max(1, al.length)]; return { ...(t ? B.toward(p, t.x, null, 4) : { x: 0 }), y: 0, a: B.pulse(10) }; },
   'skyguard': (i, g, p) => { const ms = (g.missiles || []).slice().sort((a, b) => b.y - a.y); const m = ms[i % Math.max(1, ms.length)]; if (!m) return { ...B.wander(i), a: false }; const tx = m.x + m.vx * 40, ty = m.y + m.vy * 40; const d = Math.hypot(tx - p.x, ty - p.y); return { ...B.toward(p, tx, ty, 8), a: d < 30 && B.pulse(20) }; },
