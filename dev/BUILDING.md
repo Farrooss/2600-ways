@@ -45,6 +45,7 @@ npm run build && (cd dist && python3 -m http.server 8123 &)
 node tools/capture.mjs            # all games + menus, themes grid, menu.gif, highlights.gif
 node tools/capture.mjs fuel-river # one game only
 node tools/banner.mjs             # banner.png and social-preview.png from the game stills
+node tools/trailer.mjs            # trailer.mp4 + trailer-poster.jpg: 1080p, computer players, the game's own sound (SHOTS = the cut)
 node tools/howto.mjs              # how-to-play step GIFs (docs/media/howto), versus clips, mode screens
 node tools/howto.mjs fuel-river   # one game's steps;  `versus` = versus clips;  `screens` = mode/touch stills
 node tools/howto.mjs coop         # co-op clips + stills (docs/media/coop, games listed in COOP; Maze Dash so far)

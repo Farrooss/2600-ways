@@ -8,13 +8,16 @@
     uv run tools/site.py --local      # uses dist/2600-ways.html and package.json instead (run npm run build first)
 
 Output: site/out/2600-ways/ (served by Cloudflare Workers static assets, see site/wrangler.jsonc and dev/WEBSITE.md).
-Pages: home, play, games + one page per game, guide, controls, install, faq, join (playtesters and contributors).
+Pages: home, play, games + one page per game, download, guide, controls, install, faq, press, join (playtesters and contributors).
+Needs ffmpeg: the game clips are served as small looping videos made from docs/media/games/*.gif.
 """
 import html
 import json
 import os
 import re
 import shutil
+import subprocess
+import zipfile
 import sys
 import urllib.parse
 import urllib.request
@@ -72,6 +75,17 @@ PLAYTESTS = [  # what needs people right now (from dev/PROGRESS.md); keep it cur
     ('bot', 'Computer players', 'Play with and against them at every difficulty. Are the Story ones still too good?'),
     ('star', 'Story and Arcade', 'Every game, easiest and hardest. Should Story be gentler? Is Arcade truly brutal?'),
     ('handheld', 'Phones and handhelds', 'Touch controls, Android handhelds, the Steam Deck and controllers we never tried.'),
+]
+
+
+# "Start here" picks on the home page: (game id, why). General words only, no numbers or mechanics.
+PICKS = [
+    ('maze-dash', 'Best first race with friends'),
+    ('fuse-catch', 'Easiest to pick up'),
+    ('four-walls', 'Four-way couch chaos'),
+    ('apex-gp', 'Split-screen racing'),
+    ('brick-rain', 'Puzzle duels'),
+    ('iron-yard', 'Tank battles'),
 ]
 
 
@@ -157,7 +171,7 @@ def esc(s):
     return html.escape(s, quote=True)
 
 
-NAV = [('games/', 'Games'), ('guide/', 'How to play'), ('controls/', 'Controls'), ('install/', 'Install'),
+NAV = [('games/', 'Games'), ('guide/', 'How to play'), ('controls/', 'Controls'), ('download/', 'Download'),
        ('faq/', 'FAQ'), ('join/', 'Join the crew')]
 
 
@@ -205,7 +219,8 @@ def page(title, body, current='', desc='', cls=''):
       <p class="muted">All games, art and music are original. Latest version: <b>{VERSION}</b> ({VDATE}).</p>
     </div>
     <div class="foot-links">
-      <a href="{BASE}play/">Play in your browser</a><a href="{BASE}#download">Download</a><a href="{BASE}games/">All 20 games</a>
+      <a href="{BASE}play/">Play in your browser</a><a href="{BASE}download/">Download</a><a href="{BASE}games/">All 20 games</a>
+      <a href="{BASE}install/">Install guide</a><a href="{BASE}press/">Press kit</a>
       <a href="{BASE}join/">Become a playtester</a><a href="{REPO}">Source on GitHub</a><a href="{REPO}/issues/new/choose">Report a problem</a>
     </div>
   </div>
@@ -220,10 +235,15 @@ def badges(g):
     return ''.join(f'<span class="badge b-{f}">{ico(f)} {b[f]}</span>' for f in g['flags'])
 
 
-def game_card(g, i):
+def clip(gid):
+    """A muted looping video of the game, started by site.js (on hover, or when scrolled into view on touch)."""
+    return f'<video class="clip" muted loop playsinline preload="none" aria-hidden="true" data-src="{BASE}clips/{gid}.mp4"></video>'
+
+
+def game_card(g, i, why=''):
     flags = ' '.join(g['flags'] + (['bots'] if g['id'] not in NO_BOTS else []))
     return f'''<a class="card game" href="{BASE}games/{g["id"]}/" data-flags="{flags}">
-  <span class="shot"><img loading="lazy" decoding="async" src="{BASE}media/games/{g["id"]}.png" data-gif="{BASE}media/games/{g["id"]}.gif" alt="{esc(g["title"])}" width="640" height="360"><span class="num">{i:02d}</span></span>
+  <span class="shot"><img loading="lazy" decoding="async" src="{BASE}media/games/{g["id"]}.png" alt="{esc(g["title"])}" width="640" height="360">{clip(g["id"])}<span class="num">{i:02d}</span>{f'<span class="pick">{esc(why)}</span>' if why else ''}</span>
   <span class="card-b"><b class="gt">{esc(g["title"])}</b><span class="genre">{esc(g["genre"])}</span>
   <span class="tag">{esc(g["tag"])}</span><span class="badges">{badges(g)}</span></span>
 </a>'''
@@ -247,9 +267,25 @@ def dl_cards():
     return '\n'.join(out)
 
 
+def dl_data():
+    """Which file the hero's download button fetches on each system (site.js picks one)."""
+    return esc(json.dumps({k: [DL + f, label] for k, _, _, f, label, _, _ in DOWNLOADS}))
+
+
+def download_page():
+    return page('Download', f'''
+<section class="wrap sec">
+  <div class="sec-h"><h1>Download</h1><p>Free, about 5 MB for most systems. Version <b>{VERSION}</b>, released {VDATE}. Each file is the complete game: nothing else to install. Your system is shown first.</p></div>
+  <div class="grid dls">{dl_cards()}</div>
+  <p class="note">New to installing games from the internet? The <a href="{BASE}install/">install guide</a> walks through every system step by step. Checksums: <a href="{DL}SHA256SUMS.txt">SHA256SUMS.txt</a> · <a href="{REPO}/releases">all releases</a></p>
+  <div class="card steam"><span class="mi">{ico("gamepad")}</span><div><h3>Play through Steam</h3><p>Choose <b>Add to Steam</b> in the game's settings and it appears in your Steam library with full artwork. Steam Input then handles all four controllers, the Steam Deck included. <a href="{BASE}install/#add-to-steam">How it works</a></p></div></div>
+  <div class="card steam"><span class="mi">{ico("globe")}</span><div><h3>Rather not install anything?</h3><p><a href="{BASE}play/">Play in your browser</a> right now. Same games, same controls.</p></div></div>
+</section>''', current='download/', desc='Download 2600 Ways to Feel Nostalgic free for Windows, macOS, Linux, Steam Deck, Android or as one HTML file.')
+
+
 def home(games):
-    cards = '\n'.join(game_card(g, i + 1) for i, g in enumerate(games))
-    tests = ''.join(f'<li><span class="pt-i">{ico(i)}</span><b>{t}</b><span>{d}</span></li>' for i, t, d in PLAYTESTS[:3])
+    byid = {g['id']: (i, g) for i, g in enumerate(games)}
+    picks = '\n'.join(game_card(byid[gid][1], byid[gid][0] + 1, why) for gid, why in PICKS)
     return page('', f'''
 <section class="hero">
   <div class="wrap hero-in">
@@ -259,13 +295,17 @@ def home(games):
       <p class="lead">Twenty arcade classics, rebuilt from scratch for <b class="c-blue">1</b>–<b class="c-yellow">4</b> players on one screen. As a team, or against each other.</p>
       <div class="cta">
         <a class="btn btn-play" href="{BASE}play/">▶ Play in your browser</a>
-        <a class="btn btn-dl big-dl" href="#download" id="dl-main">⬇ Download free</a>
+        <a class="btn btn-dl big-dl" href="{BASE}download/" id="dl-main" data-dl="{dl_data()}">⬇ Download free</a>
       </div>
-      <p class="small muted">{VERSION} · Windows · macOS · Linux · Steam Deck · Android · Browser · no ads, no accounts, no internet needed</p>
+      <p class="note">{VERSION} · Windows · macOS · Linux · Steam Deck · Android · Browser · <a href="{BASE}download/" id="dl-other">all downloads</a></p>
     </div>
-    <div class="hero-s"><div class="crt"><img src="{BASE}media/highlights.gif" alt="A quick look at twelve of the games, played by four players" width="640" height="360"></div></div>
+    <div class="hero-s">
+      <div class="crt"><video class="hero-v" autoplay muted loop playsinline poster="{BASE}media/games/maze-dash.png" src="{BASE}clips/highlights.mp4" aria-label="A quick look at twelve of the games, played by four players"></video></div>
+      <button class="btn btn-ghost sm trailer-btn" data-trailer>▶ Watch the trailer <span class="muted">(with sound, {TRAILER_LEN})</span></button>
+    </div>
   </div>
 </section>
+{trailer_dialog()}
 
 <section class="stats wrap" aria-label="At a glance">
   <div><b>20</b><span>original games</span></div>
@@ -276,76 +316,30 @@ def home(games):
   <div><b>0</b><span>ads, accounts, trackers</span></div>
 </section>
 
-
-<div class="divider wrap" aria-hidden="true"></div>
 <section class="wrap sec" id="modes">
-  <div class="modes-wrap"><div class="sec-h"><h2>Couch co-op, couch chaos</h2><p>With two or more players, every game asks how you want to play. Grab the sofa, grab a controller each, and pick a side: the same team, or every player for themselves.</p></div>
-  <img loading="lazy" src="{BASE}art/couch.svg" alt="Four friends on a couch, each with a gamepad, playing on a big TV"></div>
+  <div class="sec-h"><h2>Couch co-op, couch chaos</h2><p>With two or more players, every game asks how you want to play.</p></div>
   <div class="grid modes">
-    <div class="card mode m-coop"><span class="mi">{ico("coop")}</span><h3>Co-op</h3><p>Everyone on the same team: one score, one pool of lives. More players means a busier screen, not an easier one.</p><span class="muted small">All 20 games</span></div>
-    <div class="card mode m-vs"><span class="mi">{ico("versus")}</span><h3>Versus</h3><p>Everyone at once, against each other: tank duels, maze races in the dark, 2-on-2 air hockey, brick wells side by side.</p><span class="muted small">7 games</span></div>
-    <div class="card mode m-turns"><span class="mi">{ico("turns")}</span><h3>Take turns</h3><p>One full game each, passing the controller in between. Highest score wins. Bragging rights included.</p><span class="muted small">9 games</span></div>
-    <div class="card mode m-split"><span class="mi">{ico("split")}</span><h3>Split screen</h3><p>A view for each driver, up to four, all in the same race and seeing the same cars from their own seat.</p><span class="muted small">The 2 driving games</span></div>
+    <div class="card mode m-coop"><span class="mi">{ico("coop")}</span><h3>Co-op</h3><p>Everyone on the same team: one score, one pool of lives.</p><span class="muted small">All 20 games</span></div>
+    <div class="card mode m-vs"><span class="mi">{ico("versus")}</span><h3>Versus</h3><p>Everyone at once, against each other: tank duels, maze races, air hockey.</p><span class="muted small">7 games</span></div>
+    <div class="card mode m-turns"><span class="mi">{ico("turns")}</span><h3>Take turns</h3><p>One full game each, passing the controller. Highest score wins.</p><span class="muted small">9 games</span></div>
+    <div class="card mode m-split"><span class="mi">{ico("split")}</span><h3>Split screen</h3><p>A view for each driver, up to four, all in the same race.</p><span class="muted small">The 2 driving games</span></div>
   </div>
-  <div class="solo card"><span class="mi">{ico("bot")}</span><div><h3>Nobody on the couch?</h3><p>Add computer players as team-mates or rivals in 18 of the 20 games. They get sharper as you raise the difficulty. <a href="{BASE}guide/#computer-players">More about computer players</a></p></div></div>
-</section>
-
-<section class="wrap sec" id="start">
-  <div class="sec-h"><h2>Play in 30 seconds</h2></div>
-  <div class="steps-row">
-    <ol class="steps">
-      <li><b>Get it.</b> <a href="{BASE}play/">Play in your browser</a> right now, or <a href="#download">download</a> the app for your system.</li>
-      <li><b>Join.</b> Everyone presses <kbd>A</kbd> on their own keys or gamepad. Up to four players. Press <kbd>→</kbd> to add a computer player.</li>
-      <li><b>Pick a game</b> and press <kbd>A</kbd>. With friends, choose Co-op, Versus, Take turns or Split screen.</li>
-      <li><b>Pause</b> any time with <kbd>Esc</kbd> or <kbd>Start</kbd>.</li>
-    </ol>
-    <div class="crt sm"><img loading="lazy" src="{BASE}media/menu.gif" alt="Joining with four players, choosing a game and playing" width="640" height="360"></div>
-  </div>
-  <h3 class="ctl-h">One keyboard, four players</h3>
-  <figure class="ctl kb"><img loading="lazy" src="{BASE}media/keyboard.svg" alt="A full keyboard with four coloured player zones: player 1 W A S D with F or Space and G, player 2 the arrows with Enter and Right Shift, player 3 I J K L with U and O, player 4 the numpad 8 4 5 6 with 0 and dot. Esc pauses."></figure>
-  <h3 class="ctl-h">Or a gamepad each</h3>
-  <figure class="ctl pad"><img loading="lazy" src="{BASE}media/gamepad.svg" alt="A gamepad: stick or d-pad moves, the bottom face button is A, the other face buttons are B, the centre buttons pause."></figure>
-  <p class="muted small">Xbox, PlayStation, Switch Pro and Steam Deck controllers and touchscreens work too. <a href="{BASE}controls/">The full controls guide</a></p>
-</section>
-
-<div class="divider wrap" aria-hidden="true"></div>
-<section class="wrap sec" id="download">
-  <div class="sec-h"><h2>Download</h2><p>Free, about 5 MB for most systems. Version <b>{VERSION}</b>, released {VDATE}. Each file is a complete game: nothing else to install.</p></div>
-  <div class="grid dls">{dl_cards()}</div>
-  <p class="muted small">New to installing games from the internet? The <a href="{BASE}install/">install guide</a> walks through every system step by step. Checksums: <a href="{DL}SHA256SUMS.txt">SHA256SUMS.txt</a> · <a href="{REPO}/releases">all releases</a></p>
-  <div class="card steam"><span class="mi">{ico("gamepad")}</span><div><h3>Play through Steam</h3><p>Choose <b>Add to Steam</b> in the game's settings and it appears in your Steam library with full artwork. Steam Input then handles all four controllers, the Steam Deck included. <a href="{BASE}install/#add-to-steam">How it works</a></p></div></div>
+  <p class="note solo-line">{ico("bot")} Nobody on the couch? Add <a href="{BASE}guide/#computer-players">computer players</a> as team-mates or rivals in 18 games. Keyboard, gamepads and touch all work: <a href="{BASE}controls/">see the controls</a>.</p>
 </section>
 
 <div class="divider wrap" aria-hidden="true"></div>
 <section class="wrap sec" id="games">
-  <div class="sec-h"><h2>Pick a cartridge</h2><p>Point at a game to watch it play. Click for the full guide: step-by-step clips, rules, controls, scoring and tips.</p></div>
-  {filters()}
-  <div class="grid games-grid">{cards}</div>
+  <div class="sec-h"><h2>Start here</h2><p>Six good first picks. <span class="hover-only">Point at a game to watch it play.</span><span class="touch-only">Scroll to watch them play.</span></p></div>
+  <div class="grid games-grid">{picks}</div>
+  <div class="cta center"><a class="btn btn-play" href="{BASE}games/">See all 20 games →</a></div>
 </section>
 
-<section class="wrap sec" id="challenge">
-  <div class="sec-h"><h2>Pick your challenge</h2><p>Every game keeps a separate best score for each difficulty.</p></div>
-  <div class="diff">
-    <div class="d d1"><b>Story</b><span>🐢 65% speed</span><span>9 lives</span><span>helpful assists</span></div>
-    <div class="d d2"><b>Easy</b><span>82% speed</span><span>6 lives</span><span>helpful assists</span></div>
-    <div class="d d3"><b>Normal</b><span>100% speed</span><span>4 lives</span><span>&nbsp;</span></div>
-    <div class="d d4"><b>Hard</b><span>118% speed</span><span>3 lives</span><span>&nbsp;</span></div>
-    <div class="d d5"><b>Arcade</b><span>🔥 135% speed</span><span>2 lives</span><span>no mercy</span></div>
-  </div>
-  <div class="themes-row">
-    <div><h3>Make it yours</h3><p>Nine colour themes, from the default <b>Tokyo Night</b> to <b class="c-green">Matrix</b> green and the light <b>Latte</b>, recolour every menu, game and player.</p></div>
-    <img loading="lazy" src="{BASE}media/themes.png" alt="The game list in all nine colour themes" class="shot-img">
-  </div>
-</section>
-
-<div class="divider wrap" aria-hidden="true"></div>
 <section class="wrap sec" id="crew">
   <div class="crew card">
     <div class="crew-t">
       <p class="insert blink">INSERT COIN</p>
       <h2>Join the crew</h2>
-      <p>2600 Ways is made in the open and balanced by computer players so far. We need <b>real people</b> to tell us what's fun, what's unfair and what's broken. No experience needed: if you can hold a controller, you can playtest.</p>
-      <ul class="pt-list">{tests}</ul>
+      <p>2600 Ways is made in the open and so far balanced by computer players. We need <b>real people</b> to tell us what's fun, what's unfair and what's broken. If you can hold a controller, you can playtest.</p>
       <div class="cta">
         <a class="btn btn-play" href="{BASE}join/#playtest">{ico("joystick")} Become a playtester</a>
         <a class="btn btn-ghost" href="{BASE}join/#contribute">{ico("wrench")} Contribute</a>
@@ -355,6 +349,72 @@ def home(games):
   </div>
 </section>
 ''', cls='home')
+
+
+def trailer_dialog():
+    return f'''<dialog class="trailer" id="trailer" aria-label="Trailer">
+  <form method="dialog"><button class="x" aria-label="Close">✕</button></form>
+  <video controls playsinline preload="none" poster="{BASE}media/trailer-poster.jpg" data-src="{BASE}media/trailer.mp4"></video>
+</dialog>'''
+
+
+def press_page(games):
+    shots = ''.join(f'<a class="pk-shot" href="{BASE}media/games/{g["id"]}.png" download><img loading="lazy" src="{BASE}media/games/{g["id"]}.png" alt="{esc(g["title"])}" width="640" height="360"><span>{esc(g["title"])}</span></a>' for g in games)
+    vs = sum(1 for g in games if 'versus' in g['flags'])
+    tt = sum(1 for g in games if 'turns' in g['flags'])
+    logos = [('art/press/logo.png', 'Logo, transparent'), ('art/press/capsule.png', 'Capsule art'), ('art/press/hero.png', 'Wide hero art'),
+             ('media/banner.png', 'Banner'), ('icon-1024.png', 'App icon, 1024 px'), ('icon.svg', 'App icon, SVG')]
+    logo_html = ''.join(f'<a class="pk-logo" href="{BASE}{f}" download><img loading="lazy" src="{BASE}{f}" alt=""><span>{n}</span></a>' for f, n in logos)
+    return page('Press kit', f'''
+<section class="wrap sec press">
+  <div class="sec-h"><h1>Press kit</h1><p>Everything you need to write about 2600 Ways to Feel Nostalgic. All of it may be used freely in articles, videos and streams.</p></div>
+  <div class="cta"><a class="btn btn-dl" href="{BASE}2600-ways-press-kit.zip" download>⬇ Download the whole kit (.zip)</a><a class="btn btn-ghost" href="{BASE}media/trailer.mp4" download>⬇ Trailer, 1080p MP4</a></div>
+
+  <div class="press-grid">
+    <div>
+      <h2 id="trailer">Trailer</h2>
+      <div class="screen vid"><video controls playsinline preload="metadata" poster="{BASE}media/trailer-poster.jpg" src="{BASE}media/trailer.mp4"></video></div>
+      <h2 id="about">About the game</h2>
+      <p class="lead">Twenty arcade classics, rebuilt from scratch for one to four players on one screen.</p>
+      <p>2600 Ways to Feel Nostalgic is a free collection of twenty original arcade-style games, each a new take on a classic genre: river shooters, maze chases, tank battles, falling-block puzzles, overhead racers, air hockey and more. Every game plays alone or with up to four people on one screen, as a team or against each other, with computer players to fill empty seats.</p>
+      <p>It runs on Windows, macOS, Linux, the Steam Deck, Android and in any web browser. There are no ads, no accounts and no tracking, and the game never connects to the internet. It is free software under the GPL-3.0, made in the open on GitHub.</p>
+      <h2 id="features">Features</h2>
+      <ul class="feat">
+        <li>20 original games, each with its own art, sound and music</li>
+        <li>1 to 4 players on one screen: keyboard, gamepads and touch, in any mix</li>
+        <li>Co-op in every game, versus in {vs}, take turns in {tt}, split-screen racing in 2</li>
+        <li>Computer players as team-mates or rivals, sharper on harder difficulties</li>
+        <li>5 difficulty levels and 9 colour themes</li>
+        <li>Add to Steam from the settings, with full Steam Input and Steam Deck support</li>
+        <li>A step-by-step illustrated guide for every game</li>
+      </ul>
+    </div>
+    <aside class="card facts">
+      <h2>Fact sheet</h2>
+      <dl>
+        <dt>Title</dt><dd>2600 Ways to Feel Nostalgic</dd>
+        <dt>Developer</dt><dd><a href="https://github.com/Farrooss">Farrooss</a> and contributors</dd>
+        <dt>Latest version</dt><dd>{VERSION}, {VDATE}</dd>
+        <dt>Platforms</dt><dd>Windows, macOS, Linux, Steam Deck, Android, web browser</dd>
+        <dt>Price</dt><dd>Free</dd>
+        <dt>Players</dt><dd>1–4, same screen</dd>
+        <dt>Licence</dt><dd>GPL-3.0, open source</dd>
+        <dt>Language</dt><dd>English</dd>
+        <dt>Website</dt><dd><a href="{ORIGIN}{BASE}">tomotiki.app/2600-ways</a></dd>
+        <dt>Source</dt><dd><a href="{REPO}">github.com/Farrooss/2600-ways</a></dd>
+        <dt>Contact</dt><dd><a href="{REPO}/issues/new/choose">Open an issue on GitHub</a></dd>
+      </dl>
+    </aside>
+  </div>
+
+  <h2 id="screenshots">Screenshots</h2>
+  <p class="note">1280×720 PNG, one per game. Click to download.</p>
+  <div class="pk-shots">{shots}</div>
+  <h2 id="logos">Logos and art</h2>
+  <div class="pk-logos">{logo_html}</div>
+  <h2 id="more">More footage</h2>
+  <p>Every <a href="{BASE}games/">game page</a> has gameplay clips you may use. The <a href="{BASE}media/highlights.gif">highlights reel</a> shows twelve games in a few seconds.</p>
+</section>''', current='press/', desc='Press kit for 2600 Ways to Feel Nostalgic: trailer, fact sheet, description, screenshots and logos.')
 
 
 def play_page():
@@ -374,7 +434,7 @@ def play_page():
   <figure class="ctl pad"><img loading="lazy" src="{BASE}media/gamepad.svg" alt="Which gamepad buttons do what: move, A, B and pause"></figure>
   </details>
   <div class="grid three">
-    <div class="card"><h3>Keep it</h3><p>The browser version saves best scores in this browser. For the full app, with fullscreen, Steam and no browser bars, <a href="{BASE}#download">download it</a>. It's free.</p></div>
+    <div class="card"><h3>Keep it</h3><p>The browser version saves best scores in this browser. For the full app, with fullscreen, Steam and no browser bars, <a href="{BASE}download/">download it</a>. It's free.</p></div>
     <div class="card"><h3>Play offline</h3><p>Download <a href="{DL}2600-ways.html">2600-ways.html</a>: one file, double-click to play, no internet needed.</p></div>
     <div class="card"><h3>Something off?</h3><p>Tell us in a <a href="{BASE}join/#playtest">playtest report</a>. Which game, how many players, what felt wrong.</p></div>
   </div>
@@ -408,7 +468,7 @@ def game_page(g, i, games):
   <div class="game-hero">
     <div><p class="genre">{esc(g["genre"])}</p><h1>{esc(g["title"])}</h1><p class="lead">{esc(g["tag"])}</p>
     <p class="meta">{esc(re.sub(r'[*]', '', g["meta"]))}</p><p class="badges">{badges(g)}</p>
-    <div class="cta"><a class="btn btn-play" href="{BASE}play/">▶ Play it now</a><a class="btn btn-ghost" href="{BASE}#download">⬇ Download</a></div></div>
+    <div class="cta"><a class="btn btn-play" href="{BASE}play/">▶ Play it now</a><a class="btn btn-ghost" href="{BASE}download/">⬇ Download</a></div></div>
     <div class="crt"><img src="{BASE}media/games/{g["id"]}.gif" alt="{esc(g["title"])} being played by four players" width="640" height="360"></div>
   </div>
   <article class="prose">{body}</article>
@@ -450,7 +510,7 @@ def join_page():
   <ul class="grid pt-grid">{tests}</ul>
   <h3>How it works</h3>
   <ol class="steps big-steps">
-    <li><b>Get the game.</b> <a href="{BASE}play/">Play in the browser</a> or <a href="{BASE}#download">download it</a>. The newest version is always on this site.</li>
+    <li><b>Get the game.</b> <a href="{BASE}play/">Play in the browser</a> or <a href="{BASE}download/">download it</a>. The newest version is always on this site.</li>
     <li><b>Play a session.</b> Alone, with computer players, or ideally with friends on the couch. Ten minutes is plenty.</li>
     <li><b>Jot down</b> which game, which difficulty, how many players, and the moment it felt <i>great</i>, <i>unfair</i>, <i>confusing</i> or <i>boring</i>.</li>
     <li><b>Send a report</b> with the playtest form. Short is fine. Screenshots or clips are a bonus.</li>
@@ -489,13 +549,55 @@ def not_found():
 </section>''')
 
 
+def make_clips():
+    """docs/media/games/*.gif and highlights.gif → clips/*.mp4: a fraction of the GIF's size, and a phone can pause them."""
+    (OUT / 'clips').mkdir()
+    srcs = sorted((DOCS / 'media' / 'games').glob('*.gif')) + [DOCS / 'media' / 'highlights.gif']
+    for src in srcs:
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(src), '-an',
+                        '-vf', 'scale=iw*2:ih*2:flags=neighbor,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow',
+                        '-crf', '27', '-tune', 'animation', '-movflags', '+faststart', str(OUT / 'clips' / (src.stem + '.mp4'))], check=True)
+
+
+def press_zip(games):
+    """Everything on the press page in one zip."""
+    facts = f"""2600 Ways to Feel Nostalgic: fact sheet
+
+Twenty arcade classics, rebuilt from scratch for one to four players on one screen.
+
+Developer: Farrooss and contributors (https://github.com/Farrooss)
+Latest version: {VERSION}, {VDATE}
+Platforms: Windows, macOS, Linux, Steam Deck, Android, web browser
+Price: free. Licence: GPL-3.0, open source. No ads, no accounts, no tracking.
+Players: 1 to 4 on one screen. Co-op in every game, versus, take turns and split-screen racing.
+Website: {ORIGIN}{BASE}
+Press page: {ORIGIN}{BASE}press/
+Source: {REPO}
+
+Games: {', '.join(g['title'] for g in games)}.
+"""
+    with zipfile.ZipFile(OUT / '2600-ways-press-kit.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('2600-ways/fact-sheet.txt', facts)
+        z.write(DOCS / 'media' / 'trailer.mp4', '2600-ways/trailer-1080p.mp4')
+        for g in games:
+            z.write(DOCS / 'media' / 'games' / f"{g['id']}.png", f"2600-ways/screenshots/{g['id']}.png")
+        for f in ('logo', 'capsule', 'hero'):
+            z.write(ROOT / 'assets' / 'steam' / f'{f}.png', f'2600-ways/art/{f}.png')
+        z.write(DOCS / 'media' / 'banner.png', '2600-ways/art/banner.png')
+        z.write(ROOT / 'icons' / 'icon-1024.png', '2600-ways/art/icon-1024.png')
+        z.write(ROOT / 'icons' / 'icon.svg', '2600-ways/art/icon.svg')
+
+
 def main():
-    global VERSION, VDATE, ASSET_V, NO_BOTS
+    global VERSION, VDATE, ASSET_V, NO_BOTS, TRAILER_LEN
     VERSION, VDATE, play_html = get_release()
     VDATE = datetime.strptime(VDATE, '%Y-%m-%d').strftime('%-d %B %Y')
     import hashlib
     ASSET_V = hashlib.sha1((SITE / 'style.css').read_bytes() + (SITE / 'site.js').read_bytes()).hexdigest()[:8]
     NO_BOTS = {'vine-runners', 'shaft-rescue'}
+    secs = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0',
+                                 str(DOCS / 'media' / 'trailer.mp4')], capture_output=True, text=True, check=True).stdout)
+    TRAILER_LEN = f'{round(secs)} s'
 
     if OUT.parent.exists():
         shutil.rmtree(OUT.parent)
@@ -507,6 +609,11 @@ def main():
         shutil.copy(SITE / f, OUT / f)
     shutil.copy(ROOT / 'icons' / 'icon.svg', OUT / 'icon.svg')
     shutil.copy(ROOT / 'icons' / 'icon-192.png', OUT / 'icon-192.png')
+    shutil.copy(ROOT / 'icons' / 'icon-1024.png', OUT / 'icon-1024.png')
+    (OUT / 'art' / 'press').mkdir(parents=True, exist_ok=True)
+    for f in ('logo', 'capsule', 'hero'):
+        shutil.copy(ROOT / 'assets' / 'steam' / f'{f}.png', OUT / 'art' / 'press' / f'{f}.png')
+    make_clips()
 
     games = [parse_game(g) for g in ORDER]
 
@@ -524,8 +631,11 @@ def main():
     for fname, (slug, _) in DOC_PAGES.items():
         write(f'{slug}/index.html', doc_page(fname))
     write('join/index.html', join_page())
+    write('download/index.html', download_page())
+    write('press/index.html', press_page(games))
+    press_zip(games)
     write('404.html', not_found())
-    urls = ['', 'play/', 'games/', 'join/'] + [f'games/{g["id"]}/' for g in games] + [s + '/' for s, _ in DOC_PAGES.values()]
+    urls = ['', 'play/', 'games/', 'download/', 'press/', 'join/'] + [f'games/{g["id"]}/' for g in games] + [s + '/' for s, _ in DOC_PAGES.values()]
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + ''.join(f'<url><loc>{ORIGIN}{BASE}{u}</loc></url>\n' for u in urls) + '</urlset>\n')
     # The workers.dev preview has nothing at its root: send it to the site.

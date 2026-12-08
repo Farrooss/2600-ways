@@ -13,6 +13,15 @@ Read this first when you pick the project up. Update it at the end of every work
   secrets). Keep PLAYTESTS in tools/site.py in step with the open playtest items below. A draft of next
   release's notes about the website was shown to the owner; they said not yet.
 
+- **Website review fixes (2026-12-08, owner's request; branch ccr-4b210b7e-dmklj8, waiting for approval to merge):**
+  short home page (9.4 → 3.9 screens on desktop, 25.7 → 6.7 on a phone) with six "Start here" picks; new
+  Download page (cards moved off the home page; the hero button fetches the file for your system); game
+  clips are MP4s that play in view on phones (2.7 MB instead of 10.4 MB of GIFs); a 50 s trailer with the
+  game's own sound (tools/trailer.mjs → docs/media/trailer.mp4); a Press page with fact sheet, screenshots,
+  logos and a zip. Branch previews on Cloudflare (dev/WEBSITE.md). Still open from the owner's review
+  (claude-memories reviews/2600-ways-website-review-2026-12-08.md): proof people play it, a way to follow
+  updates, play page keyboard focus, a press contact address, a domain of its own.
+
 - **v0.6.5** (2026-12-08, owner's request): the Maze Dash playtest fixes and guide, and the screensaver.
 
 - **Screensaver (2026-12-08, owner's request):**

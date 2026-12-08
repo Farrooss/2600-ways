@@ -19,6 +19,8 @@
   <img src="docs/media/highlights.gif" alt="A quick look at twelve of the games, played by four players" width="720">
 </p>
 
+<p align="center">🎬 <a href="docs/media/trailer.mp4"><b>Watch the trailer</b></a> (50 seconds, with sound) · 📰 <a href="https://tomotiki.app/2600-ways/press/">Press kit</a></p>
+
 ## Download
 
 | Your system | Get this file | |

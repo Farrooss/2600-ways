@@ -1,4 +1,4 @@
-// 2600 Ways website: menu, download for your system, game filters, GIF on hover, fullscreen play.
+// 2600 Ways website: menu, download for your system, game filters, game clips, trailer, fullscreen play.
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -19,14 +19,13 @@
   else if (/Ubuntu|Debian|Mint/i.test(ua)) os = 'deb';
   else if (/linux/.test(plat) || /Linux/i.test(ua)) os = 'linux';
   const card = os && $(`.dl[data-os="${os}"]`);
-  if (card) {
-    card.classList.add('mine');
-    const main = $('#dl-main'), a = $('.btn-dl', card);
-    if (main && a) {
-      const names = { windows: 'Windows', mac: 'macOS', deck: 'Steam Deck', deb: 'Ubuntu', rpm: 'Fedora', linux: 'Linux', android: 'Android' };
-      main.href = a.href;
-      main.textContent = os === 'web' ? '⬇ Download for offline play' : `⬇ Download for ${names[os]}`;
-    }
+  if (card) card.classList.add('mine');
+  // home page: the big button fetches the file for this system straight away
+  const main = $('#dl-main');
+  if (main && os) {
+    const files = JSON.parse(main.dataset.dl || '{}'), f = files[os];
+    const names = { windows: 'Windows', mac: 'macOS', deck: 'Steam Deck', deb: 'Ubuntu', rpm: 'Fedora', linux: 'Linux', android: 'Android', web: 'offline play' };
+    if (f) { main.href = f[0]; main.textContent = `⬇ Download for ${names[os]}`; }
   }
 
   // game filters
@@ -37,15 +36,37 @@
     $$('.game', grid).forEach(g => g.classList.toggle('hide', k !== 'all' && !g.dataset.flags.split(' ').includes(k)));
   }));
 
-  // play the GIF while hovered or focused (PNG otherwise, to save data); skipped when motion is reduced
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(hover: hover)').matches) {
-    $$('.game').forEach(g => {
-      const img = $('img[data-gif]', g); if (!img) return;
-      const still = img.src, on = () => { img.src = img.dataset.gif; }, off = () => { img.src = still; };
-      g.addEventListener('mouseenter', on); g.addEventListener('mouseleave', off);
-      g.addEventListener('focus', on); g.addEventListener('blur', off);
-    });
+  // game clips: play on hover with a mouse; on touch screens, play the cards that are in view (two at most)
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData;
+  const vids = $$('video.clip');
+  const play = (v) => { if (!v.src) v.src = v.dataset.src; v.play().then(() => v.classList.add('on')).catch(() => {}); };
+  const stop = (v) => { v.pause(); v.classList.toggle('on', false); };
+  if (!still && vids.length) {
+    if (matchMedia('(hover: hover)').matches) {
+      vids.forEach(v => {
+        const g = v.closest('.game');
+        g.addEventListener('mouseenter', () => play(v)); g.addEventListener('mouseleave', () => stop(v));
+        g.addEventListener('focus', () => play(v)); g.addEventListener('blur', () => stop(v));
+      });
+    } else {
+      const seen = new Map();
+      const io = new IntersectionObserver(es => {
+        es.forEach(e => seen.set(e.target, e.intersectionRatio));
+        const best = [...seen].filter(([, r]) => r >= 0.6).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([v]) => v);
+        vids.forEach(v => (best.includes(v) ? play(v) : stop(v)));
+      }, { threshold: [0, 0.6, 0.9, 1] });
+      vids.forEach(v => io.observe(v));
+    }
   }
+
+  // trailer: loaded only when asked for
+  const dlg = $('#trailer');
+  $$('[data-trailer]').forEach(b => b.addEventListener('click', () => {
+    const v = $('video', dlg); if (!v.src) v.src = v.dataset.src;
+    dlg.showModal(); v.play().catch(() => {});
+  }));
+  dlg?.addEventListener('close', () => $('video', dlg).pause());
+  dlg?.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
   // play page
   const frame = $('#game');
