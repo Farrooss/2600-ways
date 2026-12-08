@@ -13,6 +13,10 @@ Read this first when you pick the project up. Update it at the end of every work
   secrets). Keep PLAYTESTS in tools/site.py in step with the open playtest items below. A draft of next
   release's notes about the website was shown to the owner; they said not yet.
 
+- **Maze Dash co-op without hunters or darkness (2026-12-08, owner's request, unreleased):** co-op is a
+  friendly run in every maze: no hunters, no lights out. Hunters live only in the versus `hunters` rule
+  set and darkness only in `dark` (Lights out). Docs, co-op media and `maze-hunters` test updated.
+
 - **v0.6.5** (2026-12-08, owner's request): the Maze Dash playtest fixes and guide, and the screensaver.
 
 - **Screensaver (2026-12-08, owner's request):**
@@ -30,7 +34,7 @@ Read this first when you pick the project up. Update it at the end of every work
   keeps out of the start column and off the exit (`hunterOpen`). A hunter's touch costs no life and
   doesn't send you back: it stuns the player in place (`p.stun`, circling stars) for 1.5 s, then the
   player speeds back up to full over 3.5 s (`STUN_STILL`, `STUN_SLOW`); the hunter carries on.
-  Co-op hunters start at maze 3 (mazes 1–2 have none). Versus: the plain Maze race is a friendly race
+  Co-op hunters started at maze 3 (since removed, see above). Versus: the plain Maze race is a friendly race
   without hunters; only the new `hunters` rule set (shown second) has them.
   Player turns: a held diagonal takes either way at each centre, turning off the current line first;
   pushing into a one-way bend takes the bend (`wants`, `playerTurn`); leftover distance carries round

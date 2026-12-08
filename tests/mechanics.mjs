@@ -197,13 +197,14 @@ await check('maze-exit', () => {
   return { levelBefore: lvl, levelAfter: g.level, score: g.score };
 });
 
-// Maze Dash: no hunters in co-op mazes 1-2 or in the plain race; hunters walk a fixed hand rule
+// Maze Dash: no hunters or darkness in co-op (any maze) or in the plain race; hunters walk a fixed hand rule
 // (not the players), keep out of the start column, and a catch dazes them for about 5 s.
 await check('maze-hunters', () => {
   const w = window.__w2600, out = {};
   w.start('maze-dash', ['k1']);
   let g = w.game;
-  out.m1 = g.hunters.length; g.newMaze(2); out.m2 = g.hunters.length; g.newMaze(3); out.m3 = g.hunters.length;
+  out.m1 = g.hunters.length; g.newMaze(2); out.m2 = g.hunters.length; g.newMaze(6); out.coop6 = g.hunters.length + (g.dark ? 9 : 0);
+  w.start('maze-dash', ['k1', 'k2'], 'versus:hunters'); g = w.game; g.newMaze(3); out.m3 = g.hunters.length;
   out.hands = g.hunters.map((h) => h.hand).join('');
   // the same start gives the same rounds wherever the player is
   const tiles = g.tiles.map((r) => r.slice());
@@ -226,7 +227,7 @@ await check('maze-hunters', () => {
   w.start('maze-dash', ['k1', 'k2'], 'versus'); out.race = w.game.hunters.length;
   w.start('maze-dash', ['k1', 'k2'], 'versus:hunters'); out.huntersMode = w.game.hunters.length;
   out.others = ['dark', 'blockers', 'catch'].map((v) => { w.start('maze-dash', ['k1', 'k2'], 'versus:' + v); return w.game.hunters.length; }).join('');
-  const ok = out.m1 === 0 && out.m2 === 0 && out.m3 > 0 && out.hands.startsWith('r') && (out.m3 < 2 || out.hands[1] === 'l') && out.fixed && out.minX > 2 && out.stunned && out.still && out.hunterMoved && out.secs <= 5.1 && out.race === 0 && out.huntersMode > 0 && out.others === '000';
+  const ok = out.m1 === 0 && out.m2 === 0 && out.coop6 === 0 && out.m3 > 0 && out.hands.startsWith('r') && (out.m3 < 2 || out.hands[1] === 'l') && out.fixed && out.minX > 2 && out.stunned && out.still && out.hunterMoved && out.secs <= 5.1 && out.race === 0 && out.huntersMode > 0 && out.others === '000';
   return ok ? 'ok' : JSON.stringify(out);
 });
 
