@@ -269,7 +269,7 @@ const toExit = (g) => ({ x: g.tw - 1, y: g.exitRow });
 step('maze-dash', 'Run through the maze with the stick or arrows. You keep running until a wall stops you, and you turn at junctions.', {
   bot: 'mazeBot((g, p) => g.gems.find((m) => !m.got) || toExit(g))', rec: 150,
 });
-step('maze-dash', 'Grab the yellow gems for points, and stay away from the red hunters.', {
+step('maze-dash', 'Grab the gems for points. From maze 3 hunters walk their rounds: stay out of their way.', {
   bot: 'mazeBot((g, p) => { const left = g.gems.filter((m) => !m.got); return left.sort((a, b) => Math.abs(a.x - p.x) + Math.abs(a.y - p.y) - Math.abs(b.x - p.x) - Math.abs(b.y - p.y))[0] || toExit(g); })', warm: 60, rec: 170,
 });
 step('maze-dash', 'Leave through the open gap in the right-hand wall. When every player is out, the next maze starts.', {
@@ -438,7 +438,7 @@ step('hive-breaker', 'With 5 energy, press B to call the cannon, line it up with
 const VERSUS = {
   'iron-yard': { players: 2, bot: 'tankAim(true)', setup: (g) => { const [a, b] = g.players; a.x = 60; a.y = 338; a.a = 0; b.x = 580; b.y = 338; b.a = Math.PI; }, warm: 10 },
   'four-walls': { players: 4, bot: paddleBot, warm: 120 },
-  'maze-dash': { players: 3, bot: 'mazeBot(toExit)', setup: (g) => { g.hunters = g.hunters.slice(0, 1); }, warm: 200 },
+  'maze-dash': { players: 3, bot: 'mazeBot(toExit)', warm: 200 },
   'rink-rally': { players: 4, bot: rinkBot, warm: 60 },
   'descent-wave': { players: 2, bot: waveBot, warm: 60 },
   'brick-rain': { players: 4, bot: 'brickAuto', warm: 600, rec: 240 },
@@ -448,6 +448,7 @@ const VERSUS = {
     setup: (g) => { g.players.forEach((p, i) => { p.wx += i * 700; p.cam = Math.max(0, p.wx - 170); }); } },
   'night-drive-split': { id: 'night-drive', mode: 'versus:split', players: 2, bot: driveBot, warm: 300 },
   // Maze Dash's extra versus rule sets
+  'maze-dash-hunters': { id: 'maze-dash', mode: 'versus:hunters', players: 3, bot: 'mazeBot(toExit)', warm: 120, rec: 260 },
   'maze-dash-dark': { id: 'maze-dash', mode: 'versus:dark', players: 3, bot: 'mazeBot(toExit)', setup: (g) => { g.hunters = g.hunters.slice(0, 1); }, warm: 120, rec: 260 },
   'maze-dash-blockers': { id: 'maze-dash', mode: 'versus:blockers', players: 3, setup: (g) => { g.hunters = []; }, warm: 0,
     bot: '(() => { const run = mazeBot(toExit); return (i, g, p, t) => (i > 0 && t < 45 * i ? {} : { ...run(i, g, p), a: i === 0 && t > 60 && t % 40 === 0 }); })()', rec: 300 },

@@ -219,16 +219,18 @@ dict(id='maze-dash', title='Maze Dash', genre='Maze race',
  tag='Get the whole team through a new maze every round, past hunters and into the dark.',
  goal='Get **every player** out through the open gap in the right-hand wall before time runs out.',
  how=['Each round is a freshly generated maze. You start on the left; the exit is on the right.',
-      'Maze 1 is a warm-up with no hunters and lots of open space. From maze 2, hunters roam the maze. Touching one costs a life.',
+      'Mazes 1 and 2 have no hunters; maze 1 is a warm-up with lots of open space.',
+      'From maze 3, hunters walk fixed rounds: some always take the right-hand turn, the others the left-hand turn. They never chase you, so learn their rounds. Touching one costs a life.',
+      'A hunter that catches someone is dazed for 2 seconds, then creeps and is back to full speed about 5 seconds after the catch.',
       'Players who reach the exit wait there safely until the rest arrive.',
       'Gems in the corridors are optional points.',
-      'From maze 3 the lights go out: you only see the area around each player.'],
- controls=[('Run', 'Stick or arrows (turns happen at junctions, so you can press early)'), ('Drop a wall behind you (only in Versus: Blockers)', 'A')],
+      'Also from maze 3 the lights go out: you only see the area around each player.'],
+ controls=[('Run', 'Stick or arrows (turns happen at junctions, so you can press early; hold a diagonal to take either way without stopping)'), ('Drop a wall behind you (only in Versus: Blockers)', 'A')],
  score=[('Gem', '100'), ('Player escapes', '500 + 20 per second left'), ('Maze cleared', '1,000 × maze number')],
  winlose='Mazes keep coming: play for score. The game ends if the time runs out or the team runs out of lives. ' + LIVES,
  coop=['In the dark, staying close shares your light.', 'Send a scout ahead; the others follow the path they found.'],
- diff=['**Story, Easy:** a bigger circle of light in dark mazes.', 'Higher levels: more hunters, moving faster and chasing more cleverly.'],
- tips=['Hold the direction you want before you reach a junction: you turn the moment you get there.', 'Hunters lose interest when you are far away.'],
+ diff=['**Story, Easy:** a bigger circle of light in dark mazes.', 'Higher levels: more hunters, moving faster.'],
+ tips=['Hold the direction you want before you reach a junction: you turn the moment you get there.', 'Hold a diagonal (say up and right) and you run round every corner that goes either way, without a stop.', 'Hunters never leave the start column, so it is always safe to begin.'],
  faq=[('The round did not end when I escaped.', 'Everyone has to get out. Escaped players wait at the exit.')]),
 
 dict(id='floe-builder', title='Floe Builder', genre='Arctic hopper',
@@ -405,9 +407,8 @@ VERSUS = {
    'The last player with shields wins. Bricks and the gem still score points, but they don\'t decide the winner.',
    'Crystals, multi-ball bricks and power-ups work in versus too (no extra lives). A power-up falls toward whoever broke its brick.']),
  'maze-dash': ('Maze race', [
-   'Everyone starts on the same square and races for the exit. There are no gems in a race.',
+   'A friendly race: **no hunters**. Everyone starts on the same square and races for the exit. There are no gems in a race.',
    'First out scores **3**, second **2**, third **1**. The race ends when only one player is still in the maze, or when time runs out.',
-   'A hunter doesn\'t cost a life: it sends you back to the start.',
    'Five races; most points wins.']),
  'rink-rally': ('Left against right', [
    '**P1 and P3 play on the left**, attacking the right goal. **P2 and P4 play on the right**, attacking the left goal.',
@@ -431,6 +432,10 @@ VERSUS = {
 # Extra versus rule sets a game offers (shown as separate choices: "Versus: <name>"); keep in step with def.variants.
 VARIANTS = {
  'maze-dash': [
+  ('hunters', 'Hunters', [
+    'The same five-maze race, with **hunters** walking fixed rounds: some always take the right-hand turn, the others the left-hand turn.',
+    'A hunter doesn\'t cost a life: it sends you back to the start. Then it is dazed for 2 seconds and creeps back up to speed.',
+    'Hunters stay out of the start column. Hunters are in Lights out and Blockers too.']),
   ('dark', 'Lights out', [
     'The same five-maze race, but **in the dark from the first maze**: you only see the area around each player.',
     'Every 5 seconds the whole maze **flashes into view** for a moment. Use it to plan your route.',

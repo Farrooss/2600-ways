@@ -32,7 +32,7 @@ Twenty games for 1 to 4 people. Every game can be played together in **co-op**; 
 <td width="50%" valign="top"><a href="shaft-rescue.md"><img src="../media/games/shaft-rescue.png" alt="Shaft Rescue"></a><br><b>10. <a href="shaft-rescue.md">Shaft Rescue</a></b> · <i>Cave flyer</i><br>Fly down a collapsing mine shaft on rotor-packs to rescue a trapped miner.<br><sub>Modes: Co-op</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="maze-dash.md"><img src="../media/games/maze-dash.png" alt="Maze Dash"></a><br><b>11. <a href="maze-dash.md">Maze Dash</a></b> · <i>Maze race</i><br>Get the whole team through a new maze every round, past hunters and into the dark.<br><sub>Modes: Co-op · Versus (4 kinds) · computer players</sub></td>
+<td width="50%" valign="top"><a href="maze-dash.md"><img src="../media/games/maze-dash.png" alt="Maze Dash"></a><br><b>11. <a href="maze-dash.md">Maze Dash</a></b> · <i>Maze race</i><br>Get the whole team through a new maze every round, past hunters and into the dark.<br><sub>Modes: Co-op · Versus (5 kinds) · computer players</sub></td>
 <td width="50%" valign="top"><a href="floe-builder.md"><img src="../media/games/floe-builder.png" alt="Floe Builder"></a><br><b>12. <a href="floe-builder.md">Floe Builder</a></b> · <i>Arctic hopper</i><br>Hop across drifting ice to build an igloo before you freeze.<br><sub>Modes: Co-op · Take turns · computer players</sub></td>
 </tr>
 <tr>

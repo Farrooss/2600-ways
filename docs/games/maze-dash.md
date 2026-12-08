@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/maze-dash.gif" alt="Maze Dash being played by four players" width="640"></p>
 
-**Maze race** · Game 11 of 20 · 1–4 players · Co-op · Versus (4 kinds)
+**Maze race** · Game 11 of 20 · 1–4 players · Co-op · Versus (5 kinds)
 
 > Get the whole team through a new maze every round, past hunters and into the dark.
 
@@ -16,9 +16,9 @@ Get **every player** out through the open gap in the right-hand wall before time
 
 <img src="../media/howto/maze-dash-1.gif" alt="Step 1: Run through the maze with the stick or arrows" width="400">
 
-**2. Grab the yellow gems for points, and stay away from the red hunters.**
+**2. Grab the gems for points. From maze 3 hunters walk their rounds: stay out of their way.**
 
-<img src="../media/howto/maze-dash-2.gif" alt="Step 2: Grab the yellow gems for points, and stay away from the red hunters" width="400">
+<img src="../media/howto/maze-dash-2.gif" alt="Step 2: Grab the gems for points" width="400">
 
 **3. Leave through the open gap in the right-hand wall. When every player is out, the next maze starts.**
 
@@ -27,16 +27,18 @@ Get **every player** out through the open gap in the right-hand wall before time
 ## The rules in detail
 
 - Each round is a freshly generated maze. You start on the left; the exit is on the right.
-- Maze 1 is a warm-up with no hunters and lots of open space. From maze 2, hunters roam the maze. Touching one costs a life.
+- Mazes 1 and 2 have no hunters; maze 1 is a warm-up with lots of open space.
+- From maze 3, hunters walk fixed rounds: some always take the right-hand turn, the others the left-hand turn. They never chase you, so learn their rounds. Touching one costs a life.
+- A hunter that catches someone is dazed for 2 seconds, then creeps and is back to full speed about 5 seconds after the catch.
 - Players who reach the exit wait there safely until the rest arrive.
 - Gems in the corridors are optional points.
-- From maze 3 the lights go out: you only see the area around each player.
+- Also from maze 3 the lights go out: you only see the area around each player.
 
 ## Controls
 
 | Action | Control |
 |---|---|
-| Run | Stick or arrows (turns happen at junctions, so you can press early) |
+| Run | Stick or arrows (turns happen at junctions, so you can press early; hold a diagonal to take either way without stopping) |
 | Drop a wall behind you (only in Versus: Blockers) | A |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
 | Back to the games (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Back to the games*) |
@@ -66,7 +68,7 @@ Everyone is on one team, with one score and one pool of lives.
 - In the dark, staying close shares your light.
 - Send a scout ahead; the others follow the path they found.
 
-There are 4 kinds of versus game, each a separate choice when you pick the game: **Maze race**, **Lights out**, **Blockers**, **Catch**.
+There are 5 kinds of versus game, each a separate choice when you pick the game: **Maze race**, **Hunters**, **Lights out**, **Blockers**, **Catch**.
 
 <img src="../media/modes-maze-dash.png" alt="Choosing a kind of versus game in Maze Dash" width="480">
 
@@ -74,11 +76,18 @@ There are 4 kinds of versus game, each a separate choice when you pick the game:
 
 <img src="../media/versus/maze-dash.gif" alt="Maze Dash in versus mode" width="400">
 
-- Everyone starts on the same square and races for the exit. There are no gems in a race.
+- A friendly race: **no hunters**. Everyone starts on the same square and races for the exit. There are no gems in a race.
 - First out scores **3**, second **2**, third **1**. The race ends when only one player is still in the maze, or when time runs out.
-- A hunter doesn't cost a life: it sends you back to the start.
 - Five races; most points wins.
 - The top bar shows how each player is doing, in their own colour. At the end you see who won and the full standings.
+
+### Versus: Hunters (2–4 players)
+
+<img src="../media/versus/maze-dash-hunters.gif" alt="Maze Dash, versus: Hunters" width="400">
+
+- The same five-maze race, with **hunters** walking fixed rounds: some always take the right-hand turn, the others the left-hand turn.
+- A hunter doesn't cost a life: it sends you back to the start. Then it is dazed for 2 seconds and creeps back up to speed.
+- Hunters stay out of the start column. Hunters are in Lights out and Blockers too.
 
 ### Versus: Lights out (2–4 players)
 
@@ -113,13 +122,14 @@ Short of players? Add **computer players** when joining (press right) or with th
 ## Difficulty
 
 - **Story, Easy:** a bigger circle of light in dark mazes.
-- Higher levels: more hunters, moving faster and chasing more cleverly.
+- Higher levels: more hunters, moving faster.
 - More players also means more enemies (about a third more per extra player) and one extra team life per player.
 
 ## Tips
 
 - Hold the direction you want before you reach a junction: you turn the moment you get there.
-- Hunters lose interest when you are far away.
+- Hold a diagonal (say up and right) and you run round every corner that goes either way, without a stop.
+- Hunters never leave the start column, so it is always safe to begin.
 
 ## FAQ
 

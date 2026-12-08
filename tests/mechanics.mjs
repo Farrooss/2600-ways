@@ -197,6 +197,62 @@ await check('maze-exit', () => {
   return { levelBefore: lvl, levelAfter: g.level, score: g.score };
 });
 
+// Maze Dash: no hunters in co-op mazes 1-2 or in the plain race; hunters walk a fixed hand rule
+// (not the players), keep out of the start column, and a catch dazes them for about 5 s.
+await check('maze-hunters', () => {
+  const w = window.__w2600, out = {};
+  w.start('maze-dash', ['k1']);
+  let g = w.game;
+  out.m1 = g.hunters.length; g.newMaze(2); out.m2 = g.hunters.length; g.newMaze(3); out.m3 = g.hunters.length;
+  out.hands = g.hunters.map((h) => h.hand).join('');
+  // the same start gives the same rounds wherever the player is
+  const tiles = g.tiles.map((r) => r.slice());
+  const trace = (py) => { g.tiles = tiles.map((r) => r.slice()); g.hunters = [{ x: 21, y: 9, dir: 'l', hand: 'r', speed: 4, stun: 0 }];
+    const h = g.hunters[0], p = g.players[0]; p.x = 1; p.y = py; p.dir = null; p.inv = 1e9; let path = '', minX = 99;
+    for (let i = 0; i < 900; i++) { g.timeLeft = 99; p.input = inp(); g.step(1 / 60); path += Math.round(h.x) + ',' + Math.round(h.y) + ';'; minX = Math.min(minX, h.x); } return [path, minX]; };
+  const [pa, ma] = trace(1), [pb] = trace(19);
+  out.fixed = pa === pb; out.minX = Math.round(ma * 10) / 10;
+  // stun: catch a player, then watch the hunter stand, creep and speed up
+  g.newMaze(3); const h = g.hunters[0], p = g.players[0];
+  g.hunters = [h]; p.inv = 0; p.x = Math.round(h.x); p.y = Math.round(h.y);
+  g.timeLeft = 99; g.step(1 / 60);
+  out.caught = p.dead; out.stun = Math.round(h.stun * 10) / 10;
+  const x0 = h.x + h.y; run(g, 60, () => { g.timeLeft = 99; }); out.still = Math.abs(h.x + h.y - x0) < 1e-6;
+  let t = 1; while (h.stun > 0 && t < 600) { g.timeLeft = 99; g.step(1 / 60); t++; }
+  out.secs = Math.round((t + 1) / 60 * 10) / 10;
+  w.start('maze-dash', ['k1', 'k2'], 'versus'); out.race = w.game.hunters.length;
+  w.start('maze-dash', ['k1', 'k2'], 'versus:hunters'); out.huntersMode = w.game.hunters.length;
+  const ok = out.m1 === 0 && out.m2 === 0 && out.m3 > 0 && out.hands.startsWith('r') && (out.m3 < 2 || out.hands[1] === 'l') && out.fixed && out.minX > 2 && out.caught && out.still && out.secs <= 6 && out.race === 0 && out.huntersMode > 0;
+  return ok ? 'ok' : JSON.stringify(out);
+});
+
+// Maze Dash: holding a diagonal runs round corners without stopping and without losing speed.
+await check('maze-corner', () => {
+  const w = window.__w2600;
+  w.start('maze-dash', ['k1']);
+  const g = w.game, p = g.players[0];
+  g.hunters = [];
+  // a hand-made maze: a staircase corridor going right and up
+  const H = 21, W = 39, T = []; for (let y = 0; y < H; y++) T.push(new Array(W).fill(1));
+  let x = 1, y = 19; T[y][x] = 0;
+  for (let k = 0; k < 8; k++) { for (let i = 0; i < 2; i++) T[y][++x] = 0; for (let i = 0; i < 2; i++) T[--y][x] = 0; }
+  g.tiles = T; g.th = H; g.tw = W; g.gems = []; g.exitRow = 1;
+  p.x = 1; p.y = 19; p.dir = null; p.inv = 1e9;
+  let stops = 0, minStep = 1e9;
+  run(g, 60 * 2, () => {
+    g.timeLeft = 99; p.input = inp({ x: 0.75, y: -0.75 });
+    const bx = p.x, by = p.y; g.step(1 / 60);
+    const d = Math.abs(p.x - bx) + Math.abs(p.y - by);
+    if (p.x < 16) { minStep = Math.min(minStep, d); if (d < 1e-6) stops++; }
+  });
+  const end = { x: p.x, y: p.y };
+  // pushing straight into a one-way bend also takes the bend
+  p.x = 1; p.y = 19; p.dir = null;
+  run(g, 60, () => { g.timeLeft = 99; p.input = inp({ x: 1 }); });
+  const bend = p.y < 18;
+  return stops === 0 && minStep > 6.5 / 60 * 0.99 && end.x >= 14.9 && bend ? 'ok' : JSON.stringify({ stops, minStep, end, bend, p: [p.x, p.y] });
+});
+
 // Floe Builder: jumping down onto a floe that is under you keeps you alive and adds a block
 await check('floe-land', () => {
   window.__w2600.start('floe-builder', ['k1']);

@@ -25,7 +25,7 @@ for (const id of SPLIT) check(modes[id].includes('versus:split'), id + ' offers 
 // Every versus game runs to an end with random bots, for 2, 3 and 4 players, and names a winner.
 // Games' own versus rule sets ('versus:<id>') are run too.
 const RUNS = [...VERSUS, ...SPLIT].flatMap((id) => modes[id].filter((m) => m.startsWith('versus')).map((mode) => [id, mode]));
-check(modes['maze-dash'].filter((m) => m.startsWith('versus:')).length === 3, 'maze-dash offers 3 extra versus rule sets');
+check(modes['maze-dash'].filter((m) => m.startsWith('versus:')).length === 4, 'maze-dash offers 4 extra versus rule sets');
 for (const [id, mode] of RUNS) {
   for (const n of [2, 3, 4]) {
     const r = await page.evaluate(({ id, n, mode }) => {

@@ -4,6 +4,16 @@ Read this first when you pick the project up. Update it at the end of every work
 
 ## State (2026-12-07)
 
+- **Maze Dash playtest fixes (2026-12-08, owner's request, branch `ccr-aaa77505-7vkreg`, unreleased):**
+  hunters no longer chase: each walks a fixed hand rule (`hand` 'r'/'l', alternating; `hunterDir`) and
+  keeps out of the start column and off the exit (`hunterOpen`). A hunter that catches someone is dazed
+  2 s (harmless, circling stars), then creeps back to full speed over 3 s (`STUN_STILL`, `STUN_SLOW`).
+  Co-op hunters start at maze 3 (mazes 1–2 have none). Versus: the plain Maze race is a friendly race
+  without hunters; the new `hunters` rule set (shown second) has them, as do Lights out and Blockers.
+  Player turns: a held diagonal takes either way at each centre, turning off the current line first;
+  pushing into a one-way bend takes the bend (`wants`, `playerTurn`); leftover distance carries round
+  the turn, so cornering never stops. tests/mechanics.mjs `maze-hunters`, `maze-corner`.
+
 - **v0.6.4** (2026-12-07, owner's request): the Four Walls specials below.
 
 - **Four Walls specials (2026-12-07, owner's request):** the fortress
