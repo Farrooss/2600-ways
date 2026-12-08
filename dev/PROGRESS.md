@@ -10,6 +10,7 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 | Branch | Commit | What | Pushed |
 | --- | --- | --- | --- |
 | `ccr-ddfff187-g6zmw0` | `c836263` | Maze Dash: co-op has no hunters or darkness in any maze | 2026-12-08 |
+| `ccr-2f543ecf-fsqdpe` | `526669d` | Progress: this "Pushed, not merged" list | 2026-12-08 |
 
 `ccr-c2ac651c-2h17mp` and `size-check` also have commits that aren't on main, but they come from before
 main's history was rewritten (no common ancestor). Their work (v0.4.x, Tauri) was released long ago, so
