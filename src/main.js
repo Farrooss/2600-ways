@@ -18,7 +18,7 @@ const STORE = 'w2600.v1';
 const save = (() => {
   try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; }
 })();
-const settings = Object.assign({ theme: 0, diff: 2, glow: true, sound: true, music: true, volume: 0.5, crt: true, modes: {} }, save.settings || {});
+const settings = Object.assign({ theme: 0, diff: 2, glow: true, sound: true, music: true, volume: 0.5, crt: true, screensaver: true, modes: {} }, save.settings || {});
 if (!settings.modes) settings.modes = {};
 const best = save.best || {};
 function persist() {
@@ -368,6 +368,8 @@ const Hub = {
         else { settings.sound = true; settings.music = true; }
         audio.enabled = settings.sound; audio.musicOn = settings.music;
       } },
+      { label: 'Screensaver: ' + (settings.screensaver ? 'on' : 'off'), act: () => { settings.screensaver = !settings.screensaver; idleT = 0; } },
+      { label: 'Test it', act: () => Attract.start() }, // shows the screensaver now (works with it off too)
       { label: 'Fullscreen', act: () => toggleFullscreen() },
       { label: 'Controls ?', act: () => openHelp() },
       ...(DESKTOP && DESKTOP.info.steam.canAdd && !DESKTOP.info.steam.launched ? [{ label: 'Add to Steam', act: () => addToSteam() }] : []),
@@ -724,6 +726,94 @@ const Over = {
   },
 };
 
+// ---------- screensaver ----------
+// After IDLE_SECS with no key, controller, touch or mouse on a menu screen or a paused game (never
+// while a game is being played), computer players play the games at half volume: a different game every ROUND seconds, 2-4
+// players, co-op or a versus rule set (never take turns). The people-only adventure games get wandering
+// demo players and a shorter round. Any input brings back the screen that was left, as it was; that
+// press does nothing else. A paused game is kept whole and comes back paused with Resume selected. It keeps no screen awake: the device's own screensaver still takes over.
+const IDLE_SECS = 600, ROUND = 30, ROUND_PEOPLE_ONLY = 10;
+let idleT = 0, pointerMoved = false;
+window.addEventListener('mousemove', () => { pointerMoved = true; }, { passive: true });
+window.addEventListener('mousedown', () => { pointerMoved = true; }, { passive: true });
+window.addEventListener('wheel', () => { pointerMoved = true; }, { passive: true });
+// Did anyone touch anything since the last tick?
+function inputActivity() {
+  const used = input.anyKey || pointerMoved || input.touch.points.length > 0 || input.touch.taps.length > 0
+    || Object.values(input.devices).some((d) => d && (d.x || d.y || d.a || d.b || d.start || d.esc || d.back));
+  pointerMoved = false;
+  return used;
+}
+const idleScene = () => scene === Title || scene === Join || scene === Hub || scene === Over || (scene === Play && Play.paused);
+
+const Attract = {
+  saved: null, order: [], t: 0, len: ROUND, demo: [], armed: false,
+  start() {
+    this.armed = false; // input wakes it only after everything is let go (the Test press is still down)
+    this.saved = { scene, sceneT, slots, game, currentDef, match, brains };
+    this.order = [];
+    this.last = null;
+    audio.duck(0.5);
+    scene = this;
+    this.next();
+  },
+  // A different game each round: every game once (in a shuffled order) before any comes back.
+  next() {
+    if (!this.order.length) {
+      this.order = GAMES.filter((d) => d !== this.last);
+      for (let i = this.order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [this.order[i], this.order[j]] = [this.order[j], this.order[i]]; }
+    }
+    const def = this.order.pop();
+    this.last = def;
+    const n = 2 + Math.floor(Math.random() * 3);
+    const vs = gameModes(def).filter((m) => m !== 'coop' && m !== 'turns');
+    const mode = vs.length && Math.random() < 0.5 ? vs[Math.floor(Math.random() * vs.length)] : 'coop';
+    slots = Array.from({ length: n }, (_, i) => ({ device: 'cpu' + (i + 1), bot: true }));
+    currentDef = def;
+    match = { mode, turn: 0, results: [] };
+    newGame();
+    this.demo = game.players.map(() => ({}));
+    this.t = 0;
+    this.len = def.bot ? ROUND : ROUND_PEOPLE_ONLY;
+    sceneT = 0;
+  },
+  wake() {
+    const s = this.saved;
+    ({ slots, game, currentDef, match, brains } = s);
+    scene = s.scene; sceneT = s.sceneT;
+    if (scene === Play) { Play.paused = true; Play.pauseSel = 0; } // back on the pause menu, Resume selected
+    this.saved = null;
+    audio.duck(1);
+    input.takeTaps();
+    idleT = 0;
+  },
+  update(dt) {
+    this.t += dt;
+    if (this.t >= this.len || (game.over && game.overT <= 0)) { this.next(); return; }
+    game.players.forEach((q, i) => {
+      if (currentDef.bot) { q.input = brains[q.slot].think(game, q); return; }
+      // people-only games: a wandering demo player, mostly heading right (as in the game list's preview)
+      const d = this.demo[i];
+      if (!(d.t > game.t)) { d.t = game.t + 0.5 + Math.random(); d.x = Math.random() < 0.6 ? 1 : Math.round(Math.random() * 2 - 1); d.y = Math.round(Math.random() * 2 - 1); }
+      const a = Math.random() < 0.08;
+      q.input = { x: d.x, y: d.y, a, ap: a, b: false, bp: false, left: d.x < 0, right: d.x > 0, up: d.y < 0, down: d.y > 0, leftP: false, rightP: false, upP: false, downP: false, start: false, startP: false };
+    });
+    game.touches = null;
+    game.step(dt);
+  },
+  draw() {
+    const p = pal(), paused = Play.paused;
+    Play.paused = false; // the left game may be paused; the screensaver's own game never is
+    Play.draw();
+    Play.paused = paused;
+    if (this.t < 0.4) { g.alpha(1 - this.t / 0.4); g.rect(0, 0, W, H, p.bg); g.alpha(1); }
+    const label = currentDef.title + '  ·  ' + modeName(currentDef, match.mode) + '  ·  press any button';
+    const w = g.textWidth(label, 9, true) + 20;
+    g.alpha(0.75); g.rect(W / 2 - w / 2, H - 22, w, 16, p.bg); g.alpha(1);
+    g.text(label, W / 2, H - 18, { size: 9, color: Math.floor(sceneT * 1.5) % 2 ? p.dim : p.fg, align: 'center', bold: true });
+  },
+};
+
 function turnsResult() {
   const rows = [...match.results].sort((a, b) => b.score - a.score);
   const top = rows[0].score, winners = rows.filter((r) => r.score === top);
@@ -948,7 +1038,7 @@ function mergeInput(a, b) {
 }
 
 function drawTouch(p) {
-  if (!input.touchUsed() || scene === Title) return;
+  if (!input.touchUsed() || scene === Title || scene === Attract) return;
   // Back button, top left (in game: opens the pause menu on "Back to the games").
   {
     const y = scene === Play ? 38 : 14;
@@ -1006,8 +1096,17 @@ function tick(dt) {
   if (!audio.running && Object.keys(input.devices).some((id) => id.startsWith('gp') && input.devices[id] && (input.devices[id].ap || input.devices[id].startP))) audio.unlock();
   // music: a lively loop on the title and join screens, a calmer one in the game list, each game's own tune in play
   audio.music(scene === Title || scene === Join ? 'title' : scene === Hub ? 'menu'
-    : (scene === Play || scene === Turn) && currentDef && !(game && game.over) ? 'game:' + currentDef.id : null,
-    scene === Play && game ? game.musicRate || 1 : 1);
+    : (scene === Play || scene === Turn || scene === Attract) && currentDef && !(game && game.over) ? 'game:' + currentDef.id : null,
+    (scene === Play || scene === Attract) && game ? game.musicRate || 1 : 1);
+  // screensaver: any input wakes it (and does nothing else); idle menus start it
+  const active = inputActivity();
+  if (scene === Attract) {
+    if (active && Attract.armed) { Attract.wake(); input.anyKey = false; return; }
+    if (!active) Attract.armed = true;
+    sceneT += dt; Attract.update(dt); input.anyKey = false; return;
+  }
+  if (active || !settings.screensaver || !idleScene() || Quit.open || Help.open) idleT = 0;
+  else if ((idleT += dt) >= IDLE_SECS) { Attract.start(); input.anyKey = false; return; }
   if (Quit.open) { Quit.update(); input.anyKey = false; return; }
   const hk = input.pressedKey('KeyH') || input.pressedKey('F1'), hEdge = hk && !helpKey;
   helpKey = hk;
@@ -1065,7 +1164,7 @@ window.__w2600 = {
   pick(id) { Hub.sel = GAMES.findIndex((d) => d.id === id); Hub.row = 1; Hub.choose(GAMES[Hub.sel]); },
   step(frames = 60) { for (let i = 0; i < frames; i++) tick(STEP); render(); },
   get game() { return game; },
-  get scene() { return scene === Play ? (Play.paused ? 'paused' : 'play') : scene === Over ? 'over' : scene === Turn ? 'turn' : scene === Hub ? (Hub.picker ? 'picker' : 'hub') : scene === Join ? 'join' : 'title'; },
+  get scene() { return scene === Attract ? 'screensaver' : scene === Play ? (Play.paused ? 'paused' : 'play') : scene === Over ? 'over' : scene === Turn ? 'turn' : scene === Hub ? (Hub.picker ? 'picker' : 'hub') : scene === Join ? 'join' : 'title'; },
   hub() { if (!slots.length) slots = [{ device: 'k1' }]; go(Hub); },
   hubSel(i) { Hub.sel = i; Hub.row = 1; },
   get hubFocus() { return Hub.row === 1 ? 'game' : Hub.setSel === Hub.settingsItems().length ? 'quit' : 'setting'; },
@@ -1074,6 +1173,12 @@ window.__w2600 = {
   get helpOpen() { return Help.open; },
   get music() { return audio.playing; },
   setTheme(i) { settings.theme = i; },
+  idle(sec) { idleT += sec; },
+  hubSetting(label) { Hub.row = 0; Hub.setSel = Hub.settingsItems().findIndex((it) => it.label.startsWith(label)); }, // fast-forward the screensaver's idle timer
+  get attract() { return scene === Attract ? { id: currentDef.id, mode: match.mode, players: game.n, t: Attract.t, len: Attract.len, volume: audio.duckLevel } : null; },
+  get volumeFactor() { return audio.duckLevel; },
+  attractNext() { if (scene === Attract) Attract.next(); },
+  set screensaver(on) { settings.screensaver = on; },
   setDiff(i) { settings.diff = i; },
   bot: null, // (playerIndex, game, player) => input state, for screenshots and GIFs
   manual: false, // true stops the real-time loop so captures can step frames exactly

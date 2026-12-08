@@ -2,7 +2,17 @@
 
 Read this first when you pick the project up. Update it at the end of every work session.
 
-## State (2026-12-07)
+## State (2026-12-08)
+
+- **Screensaver (2026-12-08, owner's request; branch `ccr-1090a436-lba8os`, not merged, unreleased):**
+  after 10 idle minutes on a menu or a paused game, computer players play the games at half volume, a
+  different game every 30 s (10 s for the people-only adventure games), 2–4 players, co-op or versus,
+  never take turns. Any input returns to the screen that was left; a paused game is kept and comes back
+  paused (Resume carries on). Settings row: **Screensaver: on/off** (on by default) and **Test it**.
+  No wake lock, at the owner's request: the device's own screensaver works as usual. See dev/BUILDING.md
+  "Screensaver"; tests/screensaver.mjs (in CI). Release notes not written yet (next version 0.6.5).
+  tests/bots.mjs's "beats an idle player" check failed once each on Rink Rally and Four Walls during
+  this work and passed on re-runs (random; the code it tests wasn't touched).
 
 - **v0.6.4** (2026-12-07, owner's request): the Four Walls specials below.
 
