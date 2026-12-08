@@ -269,7 +269,7 @@ const toExit = (g) => ({ x: g.tw - 1, y: g.exitRow });
 step('maze-dash', 'Run through the maze with the stick or arrows. You keep running until a wall stops you, and you turn at junctions.', {
   bot: 'mazeBot((g, p) => g.gems.find((m) => !m.got) || toExit(g))', rec: 150,
 });
-step('maze-dash', 'Grab the gems for points. From maze 3 hunters walk their rounds: stay out of their way.', {
+step('maze-dash', 'Grab the gems for points. There are no enemies in co-op, just you, your team and the clock.', {
   bot: 'mazeBot((g, p) => { const left = g.gems.filter((m) => !m.got); return left.sort((a, b) => Math.abs(a.x - p.x) + Math.abs(a.y - p.y) - Math.abs(b.x - p.x) - Math.abs(b.y - p.y))[0] || toExit(g); })', warm: 60, rec: 170,
 });
 step('maze-dash', 'Leave through the open gap in the right-hand wall. When every player is out, the next maze starts.', {
@@ -539,7 +539,7 @@ for (const [id, steps] of Object.entries(S)) {
 writeFileSync(root + 'tools/howto.json', JSON.stringify(captions, null, 1) + '\n');
 // Co-op clips (two players) with a still, for the co-op section of a game page: docs/media/coop/.
 const COOP = {
-  // maze 3: the lights are out and the hunters walk their rounds; the team heads for the exit
+  // maze 3: a twistier maze (co-op has no hunters and no darkness); the team heads for the exit
   'maze-dash': { players: 2, bot: 'mazeBot(toExit)', setup: (g) => { g.newMaze(3); g.timeLeft = 80; }, warm: 30, rec: 300, still: true, stillAt: 0.4 },
 };
 if (!only || only === 'coop' || COOP[only.replace(/^coop:/, '')]) {

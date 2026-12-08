@@ -130,7 +130,7 @@ Everyone plays at once, each for themselves (or, in Rink Rally, left team agains
 |---|---|
 | [Iron Yard](games/iron-yard.md) | **Tank duel.** No enemy squads. Two minutes; every hit on a rival scores 1; most hits wins, and 10 hits ends it early. You always come back after a hit. |
 | [Four Walls](games/four-walls.md) | **Last wall standing.** Each wall has 5 shields; a ball past your paddle breaks one. At zero you're out and your wall turns solid. More balls join over time. |
-| [Maze Dash](games/maze-dash.md) | **Maze race.** Five mazes. First out scores 3, second 2, third 1. A hunter sends you back to the start. Three more kinds of race are separate choices: **Lights out** (the maze is dark and flashes into view every 5 seconds), **Blockers** (A drops a wall behind you) and **Catch** (catch the runaway sparks before the exit opens). |
+| [Maze Dash](games/maze-dash.md) | **Maze race.** Five mazes, no hunters, no darkness. First out scores 3, second 2, third 1. Four more kinds of race are separate choices: **Hunters** (hunters on their rounds stun you), **Lights out** (the maze is dark and flashes into view every 5 seconds), **Blockers** (A drops a wall behind you) and **Catch** (catch the runaway sparks before the exit opens). |
 | [Rink Rally](games/rink-rally.md) | **Left against right.** P1 and P3 play left, P2 and P4 right (with three players the machine joins P2). First team to 7 goals. |
 | [Descent Wave](games/descent-wave.md) | **Score battle.** Same formation, own lives. Highest score wins. |
 | [Drift Field](games/drift-field.md) | **Score battle with friendly fire.** Your shots hit rivals too (+300). Own lives. Highest score wins. |

@@ -4,7 +4,7 @@
 
 **Maze race** · Game 11 of 20 · 1–4 players · Co-op · Versus (5 kinds)
 
-> Get the whole team through a new maze every round, past hunters and into the dark.
+> Get the whole team through a new maze every round. No enemies in co-op: it is a friendly run against the clock.
 
 ## The goal
 
@@ -27,12 +27,10 @@ Get **every player** out through the open gap in the right-hand wall before time
 ## The rules in detail
 
 - Each round is a freshly generated maze. You start on the left; the exit is on the right.
-- Mazes 1 and 2 have no hunters; maze 1 is a warm-up with lots of open space.
-- From maze 3, hunters walk fixed rounds: some always take the right-hand turn, the others the left-hand turn. They never chase you, so learn their rounds.
-- A hunter that touches you **stuns** you where you stand and carries on its round. You stand still for a moment, then start slowly and are back to full speed 5 seconds after the touch. It costs time, not a life.
+- Maze 1 is a warm-up with lots of open space; later mazes have more dead ends.
+- Co-op has **no hunters and no darkness**. Hunters only come in the Versus race **Hunters**, and the dark only in **Lights out**.
 - Players who reach the exit wait there safely until the rest arrive.
 - Gems in the corridors are optional points.
-- Also from maze 3 the lights go out: you only see the area around each player.
 
 ## Controls
 
@@ -71,9 +69,8 @@ Everyone is on one team, with one score and one pool of lives.
 - The team shares **one score** and **one pool of lives**: the difficulty's lives plus one for each extra player.
 - A maze is cleared when **every player** is out. Players who are out wait safely at the exit; the next maze starts when the last one gets there.
 - Each maze has **60 seconds, plus 10 for each player**. When the time runs out, every player still inside loses a life and the clock gets 30 more seconds.
-- Mazes 1 and 2 have no hunters. From maze 3 the hunters walk their rounds (more of them in later mazes and with more players), and the lights go out.
-- A hunter that touches you stuns you for a moment; it costs time, not a life.
-- In the dark, staying close shares your light.
+- Co-op is a friendly run: **no hunters and no darkness** in any maze. For those, pick the Versus races **Hunters** or **Lights out**.
+- Split up to grab the gems, then meet at the exit.
 - Send a scout ahead; the others follow the path they found.
 
 There are 5 kinds of versus game, each a separate choice when you pick the game: **Maze race**, **Hunters**, **Lights out**, **Blockers**, **Catch**.
@@ -130,19 +127,19 @@ There are 5 kinds of versus game, each a separate choice when you pick the game:
 
 Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in versus, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It takes the shortest way to the exit (a gem nearby in co-op, the nearest spark in Catch), keeps its distance from hunters, and in Blockers drops a wall on a rival right behind it.
+- It takes the shortest way to the exit (a gem nearby in co-op, the nearest spark in Catch), keeps its distance from hunters in the Hunters race, and in Blockers drops a wall on a rival right behind it.
 
 ## Difficulty
 
-- **Story, Easy:** a bigger circle of light in dark mazes.
-- Higher levels: more hunters, moving faster.
+- Later mazes have more dead ends.
+- **Versus, Hunters:** higher levels bring more hunters, moving faster. **Lights out, Story and Easy:** a bigger circle of light.
 - More players also means more enemies (about a third more per extra player) and one extra team life per player.
 
 ## Tips
 
 - Hold the direction you want before you reach a junction: you turn the moment you get there.
 - Hold a diagonal (say up and right) and you run round every corner that goes either way, without a stop.
-- Hunters never leave the start column, so it is always safe to begin.
+- In the Hunters race, hunters never leave the start column, so it is always safe to begin.
 
 ## FAQ
 

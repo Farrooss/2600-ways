@@ -45,8 +45,8 @@ used where sharing the screen wouldn't be fair.
 
 **How do I change the mode?**
 Pick the game again from the list: the mode question comes up each time (your last choice is
-pre-selected). Playing alone is always co-op. Maze Dash has four kinds of versus game to choose from:
-the standard maze race, **Lights out**, **Blockers** and **Catch**.
+pre-selected). Playing alone is always co-op. Maze Dash has five kinds of versus game to choose from:
+the standard maze race, **Hunters**, **Lights out**, **Blockers** and **Catch**.
 
 **Can I play alone?**
 Of course. Every game works with one player. With one player, enemy counts are lower and the lives

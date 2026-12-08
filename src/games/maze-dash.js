@@ -31,8 +31,9 @@ class MazeDash extends Game {
     this.level = w;
     // co-op maze 1 is a warm-up: no hunters, no dead ends and many walls knocked through
     const easy = !this.versus && w === 1;
-    // hunters: co-op from maze 3; in versus only in the Hunters rule set
-    const hunted = this.versus ? this.variant === 'hunters' : w >= 3;
+    // co-op is a friendly run with no hunters and no darkness: hunters come only in the Hunters
+    // rule set and darkness only in Lights out
+    const hunted = this.variant === 'hunters';
     const cells = makeMaze(19, 10, this.r, easy ? 1 : w > 2 ? 0.25 : 0.1);
     this.tiles = mazeToTiles(cells);
     this.th = this.tiles.length; this.tw = this.tiles[0].length;
@@ -41,7 +42,7 @@ class MazeDash extends Game {
     }
     this.exitRow = 1 + 2 * this.r.int(0, 9);
     this.tiles[this.exitRow][this.tw - 1] = 0;
-    this.dark = w >= 3;
+    this.dark = false;
     // versus rule sets: 'dark' (lights out, the maze flashes now and then), 'blockers' (A drops a
     // wall behind you), 'catch' (catch the runaway sparks; the exit opens once they're all caught)
     if (this.variant === 'dark') { this.dark = true; this.flashT = 0; }
@@ -385,7 +386,7 @@ export default {
   id: 'maze-dash',
   title: 'Maze Dash',
   genre: 'Maze race',
-  blurb: 'A new maze every round. Get everybody out through the gap in the right-hand wall before time runs out. From maze 3 hunters walk their rounds and the lights go out: you only see what is near you.',
+  blurb: 'A new maze every round. Get everybody out through the gap in the right-hand wall before time runs out, grabbing gems on the way.',
   controls: 'Stick/arrows: run (turns happen at junctions).  Grab the gems for points.  Escaped players wait at the exit.',
   versus: 'A friendly race over five mazes, no hunters: first out scores 3, second 2, third 1.',
   versusName: 'Maze race',
