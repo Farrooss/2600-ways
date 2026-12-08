@@ -31,9 +31,8 @@ class MazeDash extends Game {
     this.level = w;
     // co-op maze 1 is a warm-up: no hunters, no dead ends and many walls knocked through
     const easy = !this.versus && w === 1;
-    // hunters: co-op from maze 3; in versus only in the rule sets that have them (the plain race is
-    // a friendly race)
-    const hunted = this.versus ? ['hunters', 'dark', 'blockers'].includes(this.variant) : w >= 3;
+    // hunters: co-op from maze 3; in versus only in the Hunters rule set
+    const hunted = this.versus ? this.variant === 'hunters' : w >= 3;
     const cells = makeMaze(19, 10, this.r, easy ? 1 : w > 2 ? 0.25 : 0.1);
     this.tiles = mazeToTiles(cells);
     this.th = this.tiles.length; this.tw = this.tiles[0].length;
@@ -392,8 +391,8 @@ export default {
   versusName: 'Maze race',
   variants: [
     { id: 'hunters', name: 'Hunters', line: 'The race with hunters on their rounds: a touch stuns you for a few seconds.' },
-    { id: 'dark', name: 'Lights out', line: 'The race in the dark: you only see near you, and the maze flashes into view every 5 seconds.' },
-    { id: 'blockers', name: 'Blockers', line: 'Race, and press A to drop a wall behind you (3 per maze, gone after 8 s).' },
+    { id: 'dark', name: 'Lights out', line: 'The race in the dark, no hunters: you only see near you, and the maze flashes into view every 5 seconds.' },
+    { id: 'blockers', name: 'Blockers', line: 'Race without hunters, and press A to drop a wall behind you (3 per maze, gone after 8 s).' },
     { id: 'catch', name: 'Catch', line: 'No hunters. Catch the runaway sparks (+1 each); the exit opens once all are caught.' },
   ],
   icon: ['XXXXXXXX', 'X...X..X', 'X.X.X.XX', 'X.X...g.', 'X.XXXX.X', 'X.o..r.X', 'X...X..X', 'XXXXXXXX'],

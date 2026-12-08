@@ -87,7 +87,7 @@ There are 5 kinds of versus game, each a separate choice when you pick the game:
 
 - The same five-maze race, with **hunters** walking fixed rounds: some always take the right-hand turn, the others the left-hand turn.
 - A hunter that touches you **stuns** you where you stand: you stand still for a moment, then start slowly and are back to full speed after 5 seconds. The hunter carries on its round.
-- Hunters stay out of the start column. Hunters are in Lights out and Blockers too.
+- Hunters stay out of the start column. This is the only race with hunters.
 
 ### Versus: Lights out (2–4 players)
 
@@ -95,7 +95,7 @@ There are 5 kinds of versus game, each a separate choice when you pick the game:
 
 - The same five-maze race, but **in the dark from the first maze**: you only see the area around each player.
 - Every 5 seconds the whole maze **flashes into view** for a moment. Use it to plan your route.
-- The exit and the hunters stay marked even in the dark.
+- No hunters: just you, your rivals and the dark. The exit stays marked.
 
 ### Versus: Blockers (2–4 players)
 
@@ -103,7 +103,7 @@ There are 5 kinds of versus game, each a separate choice when you pick the game:
 
 - The race, with one more button: **A drops a wall on the square behind you**, to cut off whoever is following.
 - Each player has **3 walls per maze** (the ■ marks next to your points). A wall stands for **8 seconds**, then disappears.
-- You can't drop a wall on top of another player or a hunter, so drop it once you have a little lead.
+- No hunters. You can't drop a wall on top of another player, so drop it once you have a little lead.
 
 ### Versus: Catch (2–4 players)
 

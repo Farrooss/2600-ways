@@ -449,7 +449,7 @@ const VERSUS = {
   'night-drive-split': { id: 'night-drive', mode: 'versus:split', players: 2, bot: driveBot, warm: 300 },
   // Maze Dash's extra versus rule sets
   'maze-dash-hunters': { id: 'maze-dash', mode: 'versus:hunters', players: 3, bot: 'mazeBot(toExit)', warm: 120, rec: 260 },
-  'maze-dash-dark': { id: 'maze-dash', mode: 'versus:dark', players: 3, bot: 'mazeBot(toExit)', setup: (g) => { g.hunters = g.hunters.slice(0, 1); }, warm: 120, rec: 260 },
+  'maze-dash-dark': { id: 'maze-dash', mode: 'versus:dark', players: 3, bot: 'mazeBot(toExit)', warm: 120, rec: 260 },
   'maze-dash-blockers': { id: 'maze-dash', mode: 'versus:blockers', players: 3, setup: (g) => { g.hunters = []; }, warm: 0,
     bot: '(() => { const run = mazeBot(toExit); return (i, g, p, t) => (i > 0 && t < 45 * i ? {} : { ...run(i, g, p), a: i === 0 && t > 60 && t % 40 === 0 }); })()', rec: 300 },
   'maze-dash-catch': { id: 'maze-dash', mode: 'versus:catch', players: 3, warm: 540, rec: 400,

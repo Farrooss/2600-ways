@@ -215,16 +215,18 @@ await check('maze-hunters', () => {
   // stun: a touch stuns the player in place; the hunter keeps going; full speed back within 5 s
   g.newMaze(3); g.dark = false; const h = g.hunters[0], p = g.players[0];
   g.hunters = [h]; p.inv = 0; p.x = Math.round(h.x); p.y = Math.round(h.y); p.dir = null;
-  const lives = g.lives, hx = h.x + h.y;
+  const lives = g.lives;
   g.timeLeft = 99; g.step(1 / 60);
   out.stunned = p.stun > 0 && !p.dead && g.lives === lives;
-  const px = p.x + p.y; run(g, 60, () => { g.timeLeft = 99; p.input = inp({ x: 1 }); });
-  out.still = Math.abs(p.x + p.y - px) < 1e-6; out.hunterMoved = Math.abs(h.x + h.y - hx) > 1;
+  const px = p.x + p.y; let hd = 0;
+  for (let i = 0; i < 60; i++) { g.timeLeft = 99; p.input = inp({ x: 1 }); const hx0 = h.x, hy0 = h.y; g.step(1 / 60); hd += Math.abs(h.x - hx0) + Math.abs(h.y - hy0); }
+  out.still = Math.abs(p.x + p.y - px) < 1e-6; out.hunterMoved = hd > 1;
   let t = 61; while (p.stun > 0 && t < 900) { g.timeLeft = 99; g.step(1 / 60); t++; }
   out.secs = Math.round(t / 60 * 10) / 10;
   w.start('maze-dash', ['k1', 'k2'], 'versus'); out.race = w.game.hunters.length;
   w.start('maze-dash', ['k1', 'k2'], 'versus:hunters'); out.huntersMode = w.game.hunters.length;
-  const ok = out.m1 === 0 && out.m2 === 0 && out.m3 > 0 && out.hands.startsWith('r') && (out.m3 < 2 || out.hands[1] === 'l') && out.fixed && out.minX > 2 && out.stunned && out.still && out.hunterMoved && out.secs <= 5.1 && out.race === 0 && out.huntersMode > 0;
+  out.others = ['dark', 'blockers', 'catch'].map((v) => { w.start('maze-dash', ['k1', 'k2'], 'versus:' + v); return w.game.hunters.length; }).join('');
+  const ok = out.m1 === 0 && out.m2 === 0 && out.m3 > 0 && out.hands.startsWith('r') && (out.m3 < 2 || out.hands[1] === 'l') && out.fixed && out.minX > 2 && out.stunned && out.still && out.hunterMoved && out.secs <= 5.1 && out.race === 0 && out.huntersMode > 0 && out.others === '000';
   return ok ? 'ok' : JSON.stringify(out);
 });
 

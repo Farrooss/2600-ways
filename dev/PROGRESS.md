@@ -10,7 +10,7 @@ Read this first when you pick the project up. Update it at the end of every work
   doesn't send you back: it stuns the player in place (`p.stun`, circling stars) for 1.5 s, then the
   player speeds back up to full over 3.5 s (`STUN_STILL`, `STUN_SLOW`); the hunter carries on.
   Co-op hunters start at maze 3 (mazes 1–2 have none). Versus: the plain Maze race is a friendly race
-  without hunters; the new `hunters` rule set (shown second) has them, as do Lights out and Blockers.
+  without hunters; only the new `hunters` rule set (shown second) has them.
   Player turns: a held diagonal takes either way at each centre, turning off the current line first;
   pushing into a one-way bend takes the bend (`wants`, `playerTurn`); leftover distance carries round
   the turn, so cornering never stops. tests/mechanics.mjs `maze-hunters`, `maze-corner`.
