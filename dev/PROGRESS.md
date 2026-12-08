@@ -433,7 +433,8 @@ Read this first when you pick the project up. Update it at the end of every work
 - Tauri builds not yet tried on real machines: Windows, macOS, arm64 Linux, the pacman package, SteamOS
   Game Mode (dev/TAURI.md "Tested so far"). Done: the AppImage with bundled GStreamer has sound on SteamOS
   (owner checked on a Steam Machine, 2026-12-06).
-- Social preview image: upload docs/media/social-preview.png in Settings → General → Social preview.
+- **Social preview and topics: done 2026-12-09.** docs/media/social-preview.png is the repo's social preview;
+  topics: arcade, retro, game, games, local-multiplayer, coop, atari-2600, tauri, javascript, linux, steam-deck, gamepad.
 - Difficulty is tuned only by automated bots. It still needs real playtests, with 1 and with 4 players.
 - Graphics pass and colour check: done 2026-12-06 (see "Graphics pass and colour check" above).
   Only people can say if the new art is better; playtest it.
