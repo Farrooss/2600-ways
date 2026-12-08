@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" role="img" aria-labelledby="t d" font-family="ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace">
+<title id="t">Gamepad controls</title>
+<desc id="d">Generic gamepad. Left stick or D-pad: move. Bottom face button: A. Any other face button: B. Right shoulder and trigger: also A. Left shoulder and trigger: also B. The two centre buttons: pause. Right stick: not used. Up to four gamepads; each player joins with A on their own pad.</desc>
+<defs>
+<linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f3549"/><stop offset="0.45" stop-color="#24283b"/><stop offset="1" stop-color="#1f2335"/></linearGradient>
+<radialGradient id="well" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="#1a1b26"/><stop offset="1" stop-color="#1f2335"/></radialGradient>
+<radialGradient id="capGrey" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#6b7499"/><stop offset="1" stop-color="#565f89"/></radialGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#000" flood-opacity="0.45"/></filter>
+</defs>
+<rect x="322" y="84" width="62" height="46" rx="16" fill="#f7768e" fill-opacity="0.32" stroke="#f7768e" stroke-opacity="0.75" stroke-width="2"/>
+<rect x="310" y="114" width="92" height="24" rx="12" fill="#f7768e" fill-opacity="0.5" stroke="#f7768e" stroke-width="2"/>
+<rect x="516" y="84" width="62" height="46" rx="16" fill="#9ece6a" fill-opacity="0.32" stroke="#9ece6a" stroke-opacity="0.75" stroke-width="2"/>
+<rect x="498" y="114" width="92" height="24" rx="12" fill="#9ece6a" fill-opacity="0.5" stroke="#9ece6a" stroke-width="2"/>
+<path d="M450,140C414,136 378,126 343,130C310,134 294,167 289,207C283,262 288,322 305,350C320,375 357,377 372,354C385,334 396,313 413,306C429,300 442,300 450,300C458,300 471,300 487,306C504,313 515,334 528,354C543,377 580,375 595,350C612,322 617,262 611,207C606,167 590,134 557,130C522,126 486,136 450,140Z" fill="url(#body)" stroke="#414868" stroke-width="3" stroke-linejoin="round" filter="url(#shadow)"/>
+<path d="M348,142 C380,138 420,148 450,150 C480,148 520,138 552,142" fill="none" stroke="#2f3549" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
+<circle cx="356" cy="192" r="31" fill="url(#well)" stroke="#414868" stroke-width="2.5"/>
+<circle cx="356" cy="192" r="23" fill="#7aa2f7" fill-opacity="0.9" stroke="#7aa2f7" stroke-width="2" filter="url(#glow)"/>
+<circle cx="356" cy="192" r="15" fill="none" stroke="#1a1b26" stroke-opacity="0.35" stroke-width="2"/>
+<circle cx="402" cy="256" r="31" fill="url(#well)" stroke="#414868" stroke-width="2.5"/>
+<path d="M393,233 H411 V247 H425 V265 H411 V279 H393 V265 H379 V247 H393 Z" fill="#7aa2f7" fill-opacity="0.9" stroke="#7aa2f7" stroke-width="2" stroke-linejoin="round" filter="url(#glow)"/>
+<circle cx="402" cy="256" r="4" fill="#1a1b26" fill-opacity="0.35"/>
+<circle cx="500" cy="256" r="31" fill="url(#well)" stroke="#414868" stroke-width="2.5"/>
+<circle cx="500" cy="256" r="23" fill="url(#capGrey)" stroke="#414868" stroke-width="2"/>
+<circle cx="500" cy="256" r="15" fill="none" stroke="#1a1b26" stroke-opacity="0.35" stroke-width="2"/>
+<circle cx="546" cy="192" r="44" fill="#1f2335" fill-opacity="0.55" stroke="#414868" stroke-width="1.5"/>
+<circle cx="546" cy="167" r="12.5" fill="#f7768e" stroke="#f7768e" stroke-width="2" filter="url(#glow)"/>
+<circle cx="542.5" cy="163" r="4" fill="#fff" fill-opacity="0.28"/>
+<circle cx="521" cy="192" r="12.5" fill="#f7768e" stroke="#f7768e" stroke-width="2" filter="url(#glow)"/>
+<circle cx="517.5" cy="188" r="4" fill="#fff" fill-opacity="0.28"/>
+<circle cx="571" cy="192" r="12.5" fill="#f7768e" stroke="#f7768e" stroke-width="2" filter="url(#glow)"/>
+<circle cx="567.5" cy="188" r="4" fill="#fff" fill-opacity="0.28"/>
+<circle cx="546" cy="217" r="12.5" fill="#9ece6a" stroke="#9ece6a" stroke-width="2" filter="url(#glow)"/>
+<circle cx="542.5" cy="213" r="4" fill="#fff" fill-opacity="0.28"/>
+<rect x="413" y="180" width="22" height="12" rx="6" fill="#bb9af7" stroke="#bb9af7" stroke-width="1.5" filter="url(#glow)"/>
+<rect x="465" y="180" width="22" height="12" rx="6" fill="#bb9af7" stroke="#bb9af7" stroke-width="1.5" filter="url(#glow)"/>
+<path d="M322,104 L290,86 L268,86" fill="none" stroke="#f7768e" stroke-width="2" stroke-opacity="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="322" cy="104" r="4" fill="#f7768e" stroke="#1a1b26" stroke-width="1.5"/>
+<text x="262" y="80" text-anchor="end" font-size="25" font-weight="700" fill="#f7768e">also B</text>
+<text x="262" y="104" text-anchor="end" font-size="19" fill="#c0caf5">shoulder + trigger</text>
+<path d="M333,198 L284,224" fill="none" stroke="#7aa2f7" stroke-width="2" stroke-opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="333" cy="198" r="4" fill="#7aa2f7" stroke="#1a1b26" stroke-width="1.5"/>
+<path d="M379,256 L302,256 L284,224" fill="none" stroke="#7aa2f7" stroke-width="2" stroke-opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="379" cy="256" r="4" fill="#7aa2f7" stroke="#1a1b26" stroke-width="1.5"/>
+<path d="M284,224 H268" stroke="#7aa2f7" stroke-width="2" stroke-linecap="round"/>
+<text x="262" y="218" text-anchor="end" font-size="25" font-weight="700" fill="#7aa2f7">Move</text>
+<text x="262" y="242" text-anchor="end" font-size="19" fill="#c0caf5">left stick + D-pad</text>
+<path d="M424,180 V160 H476 V180" fill="none" stroke="#bb9af7" stroke-width="2" stroke-linejoin="round"/>
+<path d="M450,160 L450,64" fill="none" stroke="#bb9af7" stroke-width="2" stroke-opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="450" cy="160" r="4" fill="#bb9af7" stroke="#1a1b26" stroke-width="1.5"/>
+<text x="450" y="32" text-anchor="middle" font-size="25" font-weight="700" fill="#bb9af7">Pause</text>
+<text x="450" y="56" text-anchor="middle" font-size="19" fill="#c0caf5">start / select</text>
+<path d="M578,104 L610,86 L632,86" fill="none" stroke="#9ece6a" stroke-width="2" stroke-opacity="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="578" cy="104" r="4" fill="#9ece6a" stroke="#1a1b26" stroke-width="1.5"/>
+<text x="638" y="80" text-anchor="start" font-size="25" font-weight="700" fill="#9ece6a">also A</text>
+<text x="638" y="104" text-anchor="start" font-size="19" fill="#c0caf5">shoulder + trigger</text>
+<path d="M584.5,192 L632,188" fill="none" stroke="#f7768e" stroke-width="2" stroke-opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="584.5" cy="192" r="4" fill="#f7768e" stroke="#1a1b26" stroke-width="1.5"/>
+<circle cx="546" cy="167" r="17.5" fill="none" stroke="#f7768e" stroke-width="1.5" stroke-dasharray="3 3" stroke-opacity="0.8"/>
+<circle cx="521" cy="192" r="17.5" fill="none" stroke="#f7768e" stroke-width="1.5" stroke-dasharray="3 3" stroke-opacity="0.8"/>
+<circle cx="571" cy="192" r="17.5" fill="none" stroke="#f7768e" stroke-width="1.5" stroke-dasharray="3 3" stroke-opacity="0.8"/>
+<text x="638" y="182" text-anchor="start" font-size="25" font-weight="700" fill="#f7768e">B</text>
+<text x="638" y="206" text-anchor="start" font-size="19" fill="#c0caf5">any other face button</text>
+<path d="M555,226 L598,262 L632,262" fill="none" stroke="#9ece6a" stroke-width="2" stroke-opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="555" cy="226" r="4" fill="#9ece6a" stroke="#1a1b26" stroke-width="1.5"/>
+<text x="638" y="268" text-anchor="start" font-size="25" font-weight="700" fill="#9ece6a">A</text>
+<text x="638" y="292" text-anchor="start" font-size="19" fill="#c0caf5">bottom button</text>
+<path d="M518,274 L560,340 L632,340" fill="none" stroke="#565f89" stroke-width="2" stroke-opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="518" cy="274" r="4" fill="#565f89" stroke="#1a1b26" stroke-width="1.5"/>
+<text x="638" y="346" font-size="21" fill="#9aa5ce">right stick</text>
+<text x="638" y="370" font-size="19" fill="#565f89">not used</text>
+<text x="450" y="420" text-anchor="middle" font-size="19" fill="#c0caf5">Up to <tspan fill="#e0af68" font-weight="700">four</tspan> gamepads · the game uses button <tspan fill="#7aa2f7" font-weight="700">positions</tspan>, not labels</text>
+<rect x="90.3" y="456" width="50" height="30" rx="9" fill="#7aa2f7" fill-opacity="0.16" stroke="#7aa2f7" stroke-width="2"/>
+<text x="115.3" y="477" text-anchor="middle" font-size="17" font-weight="700" fill="#7aa2f7">P1</text>
+<rect x="150.3" y="456" width="50" height="30" rx="9" fill="#f7768e" fill-opacity="0.16" stroke="#f7768e" stroke-width="2"/>
+<text x="175.3" y="477" text-anchor="middle" font-size="17" font-weight="700" fill="#f7768e">P2</text>
+<rect x="210.3" y="456" width="50" height="30" rx="9" fill="#9ece6a" fill-opacity="0.16" stroke="#9ece6a" stroke-width="2"/>
+<text x="235.3" y="477" text-anchor="middle" font-size="17" font-weight="700" fill="#9ece6a">P3</text>
+<rect x="270.3" y="456" width="50" height="30" rx="9" fill="#e0af68" fill-opacity="0.16" stroke="#e0af68" stroke-width="2"/>
+<text x="295.3" y="477" text-anchor="middle" font-size="17" font-weight="700" fill="#e0af68">P4</text>
+<text x="338.3" y="477" font-size="19" fill="#c0caf5">each player joins with <tspan fill="#9ece6a" font-weight="700">A</tspan> on their own pad</text>
+</svg>

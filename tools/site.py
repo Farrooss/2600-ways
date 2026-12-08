@@ -276,11 +276,6 @@ def home(games):
   <div><b>0</b><span>ads, accounts, trackers</span></div>
 </section>
 
-<section class="wrap sec" id="games">
-  <div class="sec-h"><h2>Pick a cartridge</h2><p>Point at a game to watch it play. Click for the full guide: step-by-step clips, rules, controls, scoring and tips.</p></div>
-  {filters()}
-  <div class="grid games-grid">{cards}</div>
-</section>
 
 <div class="divider wrap" aria-hidden="true"></div>
 <section class="wrap sec" id="modes">
@@ -306,14 +301,10 @@ def home(games):
     </ol>
     <div class="crt sm"><img loading="lazy" src="{BASE}media/menu.gif" alt="Joining with four players, choosing a game and playing" width="640" height="360"></div>
   </div>
-  <div class="tw"><table class="keys">
-    <thead><tr><th>Player</th><th>Move</th><th>A</th><th>B</th><th>Or</th></tr></thead>
-    <tbody>
-      <tr><td><span class="p1">P1</span></td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td><kbd>F</kbd> / <kbd>Space</kbd></td><td><kbd>G</kbd></td><td>any gamepad</td></tr>
-      <tr><td><span class="p2">P2</span></td><td>Arrows</td><td><kbd>Enter</kbd></td><td><kbd>Right Shift</kbd></td><td>any gamepad</td></tr>
-      <tr><td><span class="p3">P3</span></td><td><kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></td><td><kbd>U</kbd></td><td><kbd>O</kbd></td><td>any gamepad</td></tr>
-      <tr><td><span class="p4">P4</span></td><td>Numpad <kbd>8</kbd><kbd>4</kbd><kbd>5</kbd><kbd>6</kbd></td><td><kbd>0</kbd></td><td><kbd>.</kbd></td><td>any gamepad</td></tr>
-    </tbody></table></div>
+  <h3 class="ctl-h">One keyboard, four players</h3>
+  <figure class="ctl kb"><img loading="lazy" src="{BASE}media/keyboard.svg" alt="A full keyboard with four coloured player zones: player 1 W A S D with F or Space and G, player 2 the arrows with Enter and Right Shift, player 3 I J K L with U and O, player 4 the numpad 8 4 5 6 with 0 and dot. Esc pauses."></figure>
+  <h3 class="ctl-h">Or a gamepad each</h3>
+  <figure class="ctl pad"><img loading="lazy" src="{BASE}media/gamepad.svg" alt="A gamepad: stick or d-pad moves, the bottom face button is A, the other face buttons are B, the centre buttons pause."></figure>
   <p class="muted small">Xbox, PlayStation, Switch Pro and Steam Deck controllers and touchscreens work too. <a href="{BASE}controls/">The full controls guide</a></p>
 </section>
 
@@ -323,6 +314,13 @@ def home(games):
   <div class="grid dls">{dl_cards()}</div>
   <p class="muted small">New to installing games from the internet? The <a href="{BASE}install/">install guide</a> walks through every system step by step. Checksums: <a href="{DL}SHA256SUMS.txt">SHA256SUMS.txt</a> · <a href="{REPO}/releases">all releases</a></p>
   <div class="card steam"><span class="mi">{ico("gamepad")}</span><div><h3>Play through Steam</h3><p>Choose <b>Add to Steam</b> in the game's settings and it appears in your Steam library with full artwork. Steam Input then handles all four controllers, the Steam Deck included. <a href="{BASE}install/#add-to-steam">How it works</a></p></div></div>
+</section>
+
+<div class="divider wrap" aria-hidden="true"></div>
+<section class="wrap sec" id="games">
+  <div class="sec-h"><h2>Pick a cartridge</h2><p>Point at a game to watch it play. Click for the full guide: step-by-step clips, rules, controls, scoring and tips.</p></div>
+  {filters()}
+  <div class="grid games-grid">{cards}</div>
 </section>
 
 <section class="wrap sec" id="challenge">
@@ -371,6 +369,10 @@ def play_page():
   </div>
   <div class="screen"><iframe id="game" src="{BASE}play/game" title="2600 Ways to Feel Nostalgic" allow="fullscreen; gamepad; autoplay" allowfullscreen></iframe></div>
   <p class="tap muted small">Click the game first so it hears your keyboard. Everyone presses <kbd>A</kbd> to join: <span class="p1">P1</span> <kbd>F</kbd>/<kbd>Space</kbd>, <span class="p2">P2</span> <kbd>Enter</kbd>, <span class="p3">P3</span> <kbd>U</kbd>, <span class="p4">P4</span> numpad <kbd>0</kbd>, or <kbd>A</kbd> on a gamepad. <kbd>H</kbd> shows the controls.</p>
+  <details class="ctl-more"><summary>Show the keyboard and gamepad controls</summary>
+  <figure class="ctl kb"><img loading="lazy" src="{BASE}media/keyboard.svg" alt="A full keyboard with the four players' keys in their colours"></figure>
+  <figure class="ctl pad"><img loading="lazy" src="{BASE}media/gamepad.svg" alt="Which gamepad buttons do what: move, A, B and pause"></figure>
+  </details>
   <div class="grid three">
     <div class="card"><h3>Keep it</h3><p>The browser version saves best scores in this browser. For the full app, with fullscreen, Steam and no browser bars, <a href="{BASE}#download">download it</a>. It's free.</p></div>
     <div class="card"><h3>Play offline</h3><p>Download <a href="{DL}2600-ways.html">2600-ways.html</a>: one file, double-click to play, no internet needed.</p></div>
@@ -422,6 +424,8 @@ def doc_page(fname):
     slug, title = DOC_PAGES[fname]
     text = (DOCS / fname).read_text()
     body = rewrite_links(md(text), f'docs/{fname}')
+    body = re.sub(r'<p align="center">(<img [^>]*media/(keyboard|gamepad)\.svg[^>]*>)</p>',
+                  lambda m: f'<figure class="ctl {"kb" if m.group(2) == "keyboard" else "pad"}">{m.group(1)}</figure>', body)
     return page(title, f'''
 <section class="wrap sec doc">
   <article class="prose">{body}</article>

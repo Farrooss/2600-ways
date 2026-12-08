@@ -37,6 +37,8 @@ in the game list.
 
 One keyboard has room for **four players**, each with their own zone:
 
+<p align="center"><img src="media/keyboard.svg" alt="A full keyboard with the four players' keys in their colours" width="100%"></p>
+
 | Player zone | Move | A | B |
 |---|---|---|---|
 | **Left hand** | W A S D | F or Space | G |
@@ -67,6 +69,8 @@ the game. Gaming keyboards usually handle it; otherwise give one or two players 
 
 Up to **four gamepads** work: Xbox, PlayStation, Switch Pro, 8BitDo, the Steam Deck's built-in
 controls, and most other USB or Bluetooth controllers.
+
+<p align="center"><img src="media/gamepad.svg" alt="Which gamepad buttons do what: move, A, B and pause" width="720"></p>
 
 | Control | Xbox | PlayStation | Nintendo layout |
 |---|---|---|---|

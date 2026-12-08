@@ -269,3 +269,12 @@ tbody tr:nth-child(even) { background: rgba(36,40,59,.35); }
 }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* controls pictures */
+.ctl-h { margin: 2rem 0 .8rem; }
+.ctl { margin: 0 0 1rem; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(.6rem, 2vw, 1.4rem); overflow-x: auto; }
+.ctl img { display: block; width: 100%; min-width: 560px; margin: 0 auto; border: 0; background: none; }
+.ctl.pad img { max-width: 860px; min-width: 0; }
+.prose .ctl img { border: 0; background: none; border-radius: 0; }
+.ctl-more { margin: 1rem 0; }
+.ctl-more summary { cursor: pointer; font: 700 .95rem var(--mono); color: var(--purple); margin-bottom: 1rem; }

@@ -1,0 +1,368 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 964 458" role="img" aria-label="One keyboard, four players: each player's keys in their colour">
+<rect width="964" height="458" rx="14" fill="#1a1b26"/>
+<g font-family='ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace' text-anchor="middle">
+<rect x="24" y="27" width="36" height="33" rx="5" fill="#735f99"/>
+<rect x="24" y="24" width="36" height="33" rx="5" fill="#bb9af7"/>
+<text x="42.0" y="40.5" font-size="12" font-weight="700" fill="#1a1b26" dominant-baseline="central">Esc</text>
+<rect x="104" y="27" width="36" height="33" rx="5" fill="#735f99"/>
+<rect x="104" y="24" width="36" height="33" rx="5" fill="#bb9af7"/>
+<text x="122.0" y="40.5" font-size="12" font-weight="700" fill="#1a1b26" dominant-baseline="central">F1</text>
+<rect x="144" y="27" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="144.5" y="24.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="162.0" y="40.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">F2</text>
+<rect x="184" y="27" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="184.5" y="24.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="202.0" y="40.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">F3</text>
+<rect x="224" y="27" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="224.5" y="24.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="242.0" y="40.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">F4</text>
+<rect x="284.0" y="27" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="284.5" y="24.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="302.0" y="40.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">F5</text>
+<rect x="324.0" y="27" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="324.5" y="24.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="342.0" y="40.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">F6</text>
+<rect x="364.0" y="27" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="364.5" y="24.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="382.0" y="40.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">F7</text>
+<rect x="404.0" y="27" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="404.5" y="24.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="422.0" y="40.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">F8</text>
+<rect x="464.0" y="27" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="464.5" y="24.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="482.0" y="40.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">F9</text>
+<rect x="504.0" y="27" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="504.5" y="24.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="522.0" y="40.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">F10</text>
+<rect x="544.0" y="27" width="36" height="33" rx="5" fill="#735f99"/>
+<rect x="544.0" y="24" width="36" height="33" rx="5" fill="#bb9af7"/>
+<text x="562.0" y="40.5" font-size="12" font-weight="700" fill="#1a1b26" dominant-baseline="central">F11</text>
+<rect x="584.0" y="27" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="584.5" y="24.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="602.0" y="40.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">F12</text>
+<rect x="644.0" y="27" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="644.5" y="24.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="662.0" y="40.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">Prt</text>
+<rect x="684.0" y="27" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="684.5" y="24.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="702.0" y="40.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">Scr</text>
+<rect x="724.0" y="27" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="724.5" y="24.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="742.0" y="40.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">Pse</text>
+<rect x="24" y="87.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="24.5" y="84.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="42.0" y="100.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">`</text>
+<rect x="64" y="87.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="64.5" y="84.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="82.0" y="100.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">1</text>
+<rect x="104" y="87.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="104.5" y="84.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="122.0" y="100.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">2</text>
+<rect x="144" y="87.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="144.5" y="84.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="162.0" y="100.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">3</text>
+<rect x="184" y="87.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="184.5" y="84.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="202.0" y="100.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">4</text>
+<rect x="224" y="87.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="224.5" y="84.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="242.0" y="100.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">5</text>
+<rect x="264" y="87.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="264.5" y="84.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="282.0" y="100.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">6</text>
+<rect x="304" y="87.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="304.5" y="84.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="322.0" y="100.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">7</text>
+<rect x="344" y="87.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="344.5" y="84.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="362.0" y="100.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">8</text>
+<rect x="384" y="87.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="384.5" y="84.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="402.0" y="100.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">9</text>
+<rect x="424" y="87.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="424.5" y="84.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="442.0" y="100.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">0</text>
+<rect x="464" y="87.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="464.5" y="84.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="482.0" y="100.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">-</text>
+<rect x="504" y="87.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="504.5" y="84.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="522.0" y="100.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">=</text>
+<rect x="544" y="87.0" width="76" height="33" rx="5" fill="#16161e"/>
+<rect x="544.5" y="84.5" width="75" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="582.0" y="100.5" font-size="11" font-weight="500" fill="#565f89" dominant-baseline="central">Back</text>
+<rect x="644.0" y="87.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="644.5" y="84.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="662.0" y="100.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">Ins</text>
+<rect x="684.0" y="87.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="684.5" y="84.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="702.0" y="100.5" font-size="11" font-weight="500" fill="#565f89" dominant-baseline="central">Home</text>
+<rect x="724.0" y="87.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="724.5" y="84.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="742.0" y="100.5" font-size="11" font-weight="500" fill="#565f89" dominant-baseline="central">PgUp</text>
+<rect x="784.0" y="87.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="784.5" y="84.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="802.0" y="100.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">Num</text>
+<rect x="824.0" y="87.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="824.5" y="84.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="842.0" y="100.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">/</text>
+<rect x="864.0" y="87.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="864.5" y="84.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="882.0" y="100.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">*</text>
+<rect x="904.0" y="87.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="904.5" y="84.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="922.0" y="100.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">-</text>
+<rect x="24" y="127.0" width="56.0" height="33" rx="5" fill="#16161e"/>
+<rect x="24.5" y="124.5" width="55.0" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="52.0" y="140.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">Tab</text>
+<rect x="84.0" y="127.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="84.5" y="124.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="102.0" y="140.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">Q</text>
+<rect x="124.0" y="127.0" width="36" height="33" rx="5" fill="#4b6499"/>
+<rect x="124.0" y="124.0" width="36" height="33" rx="5" fill="#7aa2f7"/>
+<text x="142.0" y="136.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">W</text>
+<polygon points="142.0,146.4 144.9,149.6 143.1,149.6 143.1,153.6 140.9,153.6 140.9,149.6 139.1,149.6" fill="#1a1b26"/>
+<rect x="164.0" y="127.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="164.5" y="124.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="182.0" y="140.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">E</text>
+<rect x="204.0" y="127.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="204.5" y="124.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="222.0" y="140.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">R</text>
+<rect x="244.0" y="127.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="244.5" y="124.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="262.0" y="140.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">T</text>
+<rect x="284.0" y="127.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="284.5" y="124.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="302.0" y="140.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">Y</text>
+<rect x="324.0" y="127.0" width="36" height="33" rx="5" fill="#617f41"/>
+<rect x="324.0" y="124.0" width="36" height="33" rx="5" fill="#9ece6a"/>
+<text x="342.0" y="136.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">U</text>
+<text x="342.0" y="149.5" font-size="9" font-weight="700" fill="#1a1b26" dominant-baseline="central" opacity="0.8">A</text>
+<rect x="364.0" y="127.0" width="36" height="33" rx="5" fill="#617f41"/>
+<rect x="364.0" y="124.0" width="36" height="33" rx="5" fill="#9ece6a"/>
+<text x="382.0" y="136.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">I</text>
+<polygon points="382.0,146.4 384.9,149.6 383.1,149.6 383.1,153.6 380.9,153.6 380.9,149.6 379.1,149.6" fill="#1a1b26"/>
+<rect x="404.0" y="127.0" width="36" height="33" rx="5" fill="#617f41"/>
+<rect x="404.0" y="124.0" width="36" height="33" rx="5" fill="#9ece6a"/>
+<text x="422.0" y="136.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">O</text>
+<text x="422.0" y="149.5" font-size="9" font-weight="700" fill="#1a1b26" dominant-baseline="central" opacity="0.8">B</text>
+<rect x="444.0" y="127.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="444.5" y="124.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="462.0" y="140.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">P</text>
+<rect x="484.0" y="127.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="484.5" y="124.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="502.0" y="140.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">[</text>
+<rect x="524.0" y="127.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="524.5" y="124.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="542.0" y="140.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">]</text>
+<rect x="564.0" y="127.0" width="56.0" height="33" rx="5" fill="#16161e"/>
+<rect x="564.5" y="124.5" width="55.0" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="592.0" y="140.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">\</text>
+<rect x="644.0" y="127.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="644.5" y="124.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="662.0" y="140.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">Del</text>
+<rect x="684.0" y="127.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="684.5" y="124.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="702.0" y="140.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">End</text>
+<rect x="724.0" y="127.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="724.5" y="124.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="742.0" y="140.5" font-size="11" font-weight="500" fill="#565f89" dominant-baseline="central">PgDn</text>
+<rect x="784.0" y="127.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="784.5" y="124.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="802.0" y="140.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">7</text>
+<rect x="824.0" y="127.0" width="36" height="33" rx="5" fill="#8a6c40"/>
+<rect x="824.0" y="124.0" width="36" height="33" rx="5" fill="#e0af68"/>
+<text x="842.0" y="136.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">8</text>
+<polygon points="842.0,146.4 844.9,149.6 843.1,149.6 843.1,153.6 840.9,153.6 840.9,149.6 839.1,149.6" fill="#1a1b26"/>
+<rect x="864.0" y="127.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="864.5" y="124.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="882.0" y="140.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">9</text>
+<rect x="904" y="127.0" width="36" height="73" rx="5" fill="#16161e"/>
+<rect x="904.5" y="124.5" width="35" height="72" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="922.0" y="160.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">+</text>
+<rect x="24" y="167.0" width="66.0" height="33" rx="5" fill="#16161e"/>
+<rect x="24.5" y="164.5" width="65.0" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="57.0" y="180.5" font-size="11" font-weight="500" fill="#565f89" dominant-baseline="central">Caps</text>
+<rect x="94.0" y="167.0" width="36" height="33" rx="5" fill="#4b6499"/>
+<rect x="94.0" y="164.0" width="36" height="33" rx="5" fill="#7aa2f7"/>
+<text x="112.0" y="176.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">A</text>
+<polygon points="108.4,190.0 111.6,192.9 111.6,191.1 115.6,191.1 115.6,188.9 111.6,188.9 111.6,187.1" fill="#1a1b26"/>
+<rect x="134.0" y="167.0" width="36" height="33" rx="5" fill="#4b6499"/>
+<rect x="134.0" y="164.0" width="36" height="33" rx="5" fill="#7aa2f7"/>
+<text x="152.0" y="176.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">S</text>
+<polygon points="152.0,193.6 154.9,190.4 153.1,190.4 153.1,186.4 150.9,186.4 150.9,190.4 149.1,190.4" fill="#1a1b26"/>
+<rect x="174.0" y="167.0" width="36" height="33" rx="5" fill="#4b6499"/>
+<rect x="174.0" y="164.0" width="36" height="33" rx="5" fill="#7aa2f7"/>
+<text x="192.0" y="176.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">D</text>
+<polygon points="195.6,190.0 192.4,192.9 192.4,191.1 188.4,191.1 188.4,188.9 192.4,188.9 192.4,187.1" fill="#1a1b26"/>
+<rect x="214.0" y="167.0" width="36" height="33" rx="5" fill="#4b6499"/>
+<rect x="214.0" y="164.0" width="36" height="33" rx="5" fill="#7aa2f7"/>
+<text x="232.0" y="176.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">F</text>
+<text x="232.0" y="189.5" font-size="9" font-weight="700" fill="#1a1b26" dominant-baseline="central" opacity="0.8">A</text>
+<rect x="254.0" y="167.0" width="36" height="33" rx="5" fill="#4b6499"/>
+<rect x="254.0" y="164.0" width="36" height="33" rx="5" fill="#7aa2f7"/>
+<text x="272.0" y="176.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">G</text>
+<text x="272.0" y="189.5" font-size="9" font-weight="700" fill="#1a1b26" dominant-baseline="central" opacity="0.8">B</text>
+<rect x="294.0" y="167.0" width="36" height="33" rx="5" fill="#735f99"/>
+<rect x="294.0" y="164.0" width="36" height="33" rx="5" fill="#bb9af7"/>
+<text x="312.0" y="180.5" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">H</text>
+<rect x="334.0" y="167.0" width="36" height="33" rx="5" fill="#617f41"/>
+<rect x="334.0" y="164.0" width="36" height="33" rx="5" fill="#9ece6a"/>
+<text x="352.0" y="176.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">J</text>
+<polygon points="348.4,190.0 351.6,192.9 351.6,191.1 355.6,191.1 355.6,188.9 351.6,188.9 351.6,187.1" fill="#1a1b26"/>
+<rect x="374.0" y="167.0" width="36" height="33" rx="5" fill="#617f41"/>
+<rect x="374.0" y="164.0" width="36" height="33" rx="5" fill="#9ece6a"/>
+<text x="392.0" y="176.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">K</text>
+<polygon points="392.0,193.6 394.9,190.4 393.1,190.4 393.1,186.4 390.9,186.4 390.9,190.4 389.1,190.4" fill="#1a1b26"/>
+<rect x="414.0" y="167.0" width="36" height="33" rx="5" fill="#617f41"/>
+<rect x="414.0" y="164.0" width="36" height="33" rx="5" fill="#9ece6a"/>
+<text x="432.0" y="176.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">L</text>
+<polygon points="435.6,190.0 432.4,192.9 432.4,191.1 428.4,191.1 428.4,188.9 432.4,188.9 432.4,187.1" fill="#1a1b26"/>
+<rect x="454.0" y="167.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="454.5" y="164.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="472.0" y="180.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">;</text>
+<rect x="494.0" y="167.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="494.5" y="164.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="512.0" y="180.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">'</text>
+<rect x="534.0" y="167.0" width="86.0" height="33" rx="5" fill="#994958"/>
+<rect x="534.0" y="164.0" width="86.0" height="33" rx="5" fill="#f7768e"/>
+<text x="577.0" y="176.0" font-size="11" font-weight="700" fill="#1a1b26" dominant-baseline="central">Enter</text>
+<text x="577.0" y="189.5" font-size="9" font-weight="700" fill="#1a1b26" dominant-baseline="central" opacity="0.8">A</text>
+<rect x="784.0" y="167.0" width="36" height="33" rx="5" fill="#8a6c40"/>
+<rect x="784.0" y="164.0" width="36" height="33" rx="5" fill="#e0af68"/>
+<text x="802.0" y="176.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">4</text>
+<polygon points="798.4,190.0 801.6,192.9 801.6,191.1 805.6,191.1 805.6,188.9 801.6,188.9 801.6,187.1" fill="#1a1b26"/>
+<rect x="824.0" y="167.0" width="36" height="33" rx="5" fill="#8a6c40"/>
+<rect x="824.0" y="164.0" width="36" height="33" rx="5" fill="#e0af68"/>
+<text x="842.0" y="176.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">5</text>
+<polygon points="842.0,193.6 844.9,190.4 843.1,190.4 843.1,186.4 840.9,186.4 840.9,190.4 839.1,190.4" fill="#1a1b26"/>
+<rect x="864.0" y="167.0" width="36" height="33" rx="5" fill="#8a6c40"/>
+<rect x="864.0" y="164.0" width="36" height="33" rx="5" fill="#e0af68"/>
+<text x="882.0" y="176.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">6</text>
+<polygon points="885.6,190.0 882.4,192.9 882.4,191.1 878.4,191.1 878.4,188.9 882.4,188.9 882.4,187.1" fill="#1a1b26"/>
+<rect x="24" y="207.0" width="86.0" height="33" rx="5" fill="#16161e"/>
+<rect x="24.5" y="204.5" width="85.0" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="67.0" y="220.5" font-size="11" font-weight="500" fill="#565f89" dominant-baseline="central">Shift</text>
+<rect x="114.0" y="207.0" width="36" height="33" rx="5" fill="#353a54"/>
+<rect x="114.0" y="204.0" width="36" height="33" rx="5" fill="#565f89"/>
+<text x="132.0" y="216.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">Z</text>
+<text x="132.0" y="229.5" font-size="9" font-weight="700" fill="#1a1b26" dominant-baseline="central" opacity="0.8">A</text>
+<rect x="154.0" y="207.0" width="36" height="33" rx="5" fill="#353a54"/>
+<rect x="154.0" y="204.0" width="36" height="33" rx="5" fill="#565f89"/>
+<text x="172.0" y="216.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">X</text>
+<text x="172.0" y="229.5" font-size="9" font-weight="700" fill="#1a1b26" dominant-baseline="central" opacity="0.8">B</text>
+<rect x="194.0" y="207.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="194.5" y="204.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="212.0" y="220.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">C</text>
+<rect x="234.0" y="207.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="234.5" y="204.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="252.0" y="220.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">V</text>
+<rect x="274.0" y="207.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="274.5" y="204.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="292.0" y="220.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">B</text>
+<rect x="314.0" y="207.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="314.5" y="204.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="332.0" y="220.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">N</text>
+<rect x="354.0" y="207.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="354.5" y="204.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="372.0" y="220.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">M</text>
+<rect x="394.0" y="207.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="394.5" y="204.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="412.0" y="220.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">,</text>
+<rect x="434.0" y="207.0" width="36" height="33" rx="5" fill="#994958"/>
+<rect x="434.0" y="204.0" width="36" height="33" rx="5" fill="#f7768e"/>
+<text x="452.0" y="216.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">.</text>
+<text x="452.0" y="229.5" font-size="9" font-weight="700" fill="#1a1b26" dominant-baseline="central" opacity="0.8">A</text>
+<rect x="474.0" y="207.0" width="36" height="33" rx="5" fill="#994958"/>
+<rect x="474.0" y="204.0" width="36" height="33" rx="5" fill="#f7768e"/>
+<text x="492.0" y="216.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">/</text>
+<text x="492.0" y="229.5" font-size="9" font-weight="700" fill="#1a1b26" dominant-baseline="central" opacity="0.8">B</text>
+<rect x="514.0" y="207.0" width="106.0" height="33" rx="5" fill="#994958"/>
+<rect x="514.0" y="204.0" width="106.0" height="33" rx="5" fill="#f7768e"/>
+<text x="567.0" y="216.0" font-size="11" font-weight="700" fill="#1a1b26" dominant-baseline="central">Shift</text>
+<text x="567.0" y="229.5" font-size="9" font-weight="700" fill="#1a1b26" dominant-baseline="central" opacity="0.8">B</text>
+<rect x="684.0" y="207.0" width="36" height="33" rx="5" fill="#994958"/>
+<rect x="684.0" y="204.0" width="36" height="33" rx="5" fill="#f7768e"/>
+<polygon points="702.0,214.0 707.2,219.8 704.0,219.8 704.0,227.0 700.0,227.0 700.0,219.8 696.8,219.8" fill="#1a1b26"/>
+<rect x="784.0" y="207.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="784.5" y="204.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="802.0" y="220.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">1</text>
+<rect x="824.0" y="207.0" width="36" height="33" rx="5" fill="#8a6c40"/>
+<rect x="824.0" y="204.0" width="36" height="33" rx="5" fill="#e0af68"/>
+<text x="842.0" y="216.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">2</text>
+<polygon points="842.0,233.6 844.9,230.4 843.1,230.4 843.1,226.4 840.9,226.4 840.9,230.4 839.1,230.4" fill="#1a1b26"/>
+<rect x="864.0" y="207.0" width="36" height="33" rx="5" fill="#16161e"/>
+<rect x="864.5" y="204.5" width="35" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="882.0" y="220.5" font-size="13" font-weight="500" fill="#565f89" dominant-baseline="central">3</text>
+<rect x="904" y="207.0" width="36" height="73" rx="5" fill="#8a6c40"/>
+<rect x="904" y="204.0" width="36" height="73" rx="5" fill="#e0af68"/>
+<text x="922.0" y="236.0" font-size="12" font-weight="700" fill="#1a1b26" dominant-baseline="central">Ent</text>
+<text x="922.0" y="249.5" font-size="9" font-weight="700" fill="#1a1b26" dominant-baseline="central" opacity="0.8">B</text>
+<rect x="24" y="247.0" width="46.0" height="33" rx="5" fill="#16161e"/>
+<rect x="24.5" y="244.5" width="45.0" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="47.0" y="260.5" font-size="11" font-weight="500" fill="#565f89" dominant-baseline="central">Ctrl</text>
+<rect x="74.0" y="247.0" width="46.0" height="33" rx="5" fill="#16161e"/>
+<rect x="74.5" y="244.5" width="45.0" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="97.0" y="260.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">Sup</text>
+<rect x="124.0" y="247.0" width="46.0" height="33" rx="5" fill="#16161e"/>
+<rect x="124.5" y="244.5" width="45.0" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="147.0" y="260.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">Alt</text>
+<rect x="174.0" y="247.0" width="246.0" height="33" rx="5" fill="#4b6499"/>
+<rect x="174.0" y="244.0" width="246.0" height="33" rx="5" fill="#7aa2f7"/>
+<text x="297.0" y="256.0" font-size="11" font-weight="700" fill="#1a1b26" dominant-baseline="central">Space</text>
+<text x="297.0" y="269.5" font-size="9" font-weight="700" fill="#1a1b26" dominant-baseline="central" opacity="0.8">A</text>
+<rect x="424.0" y="247.0" width="46.0" height="33" rx="5" fill="#16161e"/>
+<rect x="424.5" y="244.5" width="45.0" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="447.0" y="260.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">Alt</text>
+<rect x="474.0" y="247.0" width="46.0" height="33" rx="5" fill="#16161e"/>
+<rect x="474.5" y="244.5" width="45.0" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="497.0" y="260.5" font-size="12" font-weight="500" fill="#565f89" dominant-baseline="central">Sup</text>
+<rect x="524.0" y="247.0" width="46.0" height="33" rx="5" fill="#16161e"/>
+<rect x="524.5" y="244.5" width="45.0" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="547.0" y="260.5" font-size="11" font-weight="500" fill="#565f89" dominant-baseline="central">Menu</text>
+<rect x="574.0" y="247.0" width="46.0" height="33" rx="5" fill="#16161e"/>
+<rect x="574.5" y="244.5" width="45.0" height="32" rx="5" fill="#24283b" stroke="#414868"/>
+<text x="597.0" y="260.5" font-size="11" font-weight="500" fill="#565f89" dominant-baseline="central">Ctrl</text>
+<rect x="644.0" y="247.0" width="36" height="33" rx="5" fill="#994958"/>
+<rect x="644.0" y="244.0" width="36" height="33" rx="5" fill="#f7768e"/>
+<polygon points="655.5,260.5 661.4,265.7 661.4,262.4 668.5,262.4 668.5,258.6 661.4,258.6 661.4,255.3" fill="#1a1b26"/>
+<rect x="684.0" y="247.0" width="36" height="33" rx="5" fill="#994958"/>
+<rect x="684.0" y="244.0" width="36" height="33" rx="5" fill="#f7768e"/>
+<polygon points="702.0,267.0 707.2,261.1 704.0,261.1 704.0,254.0 700.0,254.0 700.0,261.1 696.8,261.1" fill="#1a1b26"/>
+<rect x="724.0" y="247.0" width="36" height="33" rx="5" fill="#994958"/>
+<rect x="724.0" y="244.0" width="36" height="33" rx="5" fill="#f7768e"/>
+<polygon points="748.5,260.5 742.6,265.7 742.6,262.4 735.5,262.4 735.5,258.6 742.6,258.6 742.6,255.3" fill="#1a1b26"/>
+<rect x="784.0" y="247.0" width="76" height="33" rx="5" fill="#8a6c40"/>
+<rect x="784.0" y="244.0" width="76" height="33" rx="5" fill="#e0af68"/>
+<text x="822.0" y="256.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">0</text>
+<text x="822.0" y="269.5" font-size="9" font-weight="700" fill="#1a1b26" dominant-baseline="central" opacity="0.8">A</text>
+<rect x="864.0" y="247.0" width="36" height="33" rx="5" fill="#8a6c40"/>
+<rect x="864.0" y="244.0" width="36" height="33" rx="5" fill="#e0af68"/>
+<text x="882.0" y="256.0" font-size="13" font-weight="700" fill="#1a1b26" dominant-baseline="central">.</text>
+<text x="882.0" y="269.5" font-size="9" font-weight="700" fill="#1a1b26" dominant-baseline="central" opacity="0.8">B</text>
+<rect x="24" y="306.0" width="450" height="36" rx="8" fill="#7aa2f7" fill-opacity="0.12" stroke="#7aa2f7" stroke-opacity="0.55"/>
+<rect x="29" y="311.0" width="70" height="26" rx="5" fill="#7aa2f7"/>
+<text x="64" y="324.0" font-size="18" font-weight="700" fill="#1a1b26" dominant-baseline="central">P1</text>
+<text x="112" y="324.0" font-size="18" text-anchor="start" dominant-baseline="central" xml:space="preserve"><tspan fill="#c0caf5" font-weight="700">W A S D</tspan><tspan fill="#7aa2f7" font-weight="700">  A </tspan><tspan fill="#c0caf5" font-weight="700">F/Space</tspan><tspan fill="#7aa2f7" font-weight="700">  B </tspan><tspan fill="#c0caf5" font-weight="700">G</tspan></text>
+<rect x="490" y="306.0" width="450" height="36" rx="8" fill="#f7768e" fill-opacity="0.12" stroke="#f7768e" stroke-opacity="0.55"/>
+<rect x="495" y="311.0" width="70" height="26" rx="5" fill="#f7768e"/>
+<text x="530" y="324.0" font-size="18" font-weight="700" fill="#1a1b26" dominant-baseline="central">P2</text>
+<text x="578" y="324.0" font-size="18" text-anchor="start" dominant-baseline="central" xml:space="preserve"><tspan fill="#c0caf5" font-weight="700">arrows</tspan><tspan fill="#f7768e" font-weight="700">  A </tspan><tspan fill="#c0caf5" font-weight="700">Enter/.</tspan><tspan fill="#f7768e" font-weight="700">  B </tspan><tspan fill="#c0caf5" font-weight="700">RShift or /</tspan></text>
+<rect x="24" y="352.0" width="450" height="36" rx="8" fill="#9ece6a" fill-opacity="0.12" stroke="#9ece6a" stroke-opacity="0.55"/>
+<rect x="29" y="357.0" width="70" height="26" rx="5" fill="#9ece6a"/>
+<text x="64" y="370.0" font-size="18" font-weight="700" fill="#1a1b26" dominant-baseline="central">P3</text>
+<text x="112" y="370.0" font-size="18" text-anchor="start" dominant-baseline="central" xml:space="preserve"><tspan fill="#c0caf5" font-weight="700">I J K L</tspan><tspan fill="#9ece6a" font-weight="700">  A </tspan><tspan fill="#c0caf5" font-weight="700">U</tspan><tspan fill="#9ece6a" font-weight="700">  B </tspan><tspan fill="#c0caf5" font-weight="700">O</tspan></text>
+<rect x="490" y="352.0" width="450" height="36" rx="8" fill="#e0af68" fill-opacity="0.12" stroke="#e0af68" stroke-opacity="0.55"/>
+<rect x="495" y="357.0" width="70" height="26" rx="5" fill="#e0af68"/>
+<text x="530" y="370.0" font-size="18" font-weight="700" fill="#1a1b26" dominant-baseline="central">P4</text>
+<text x="578" y="370.0" font-size="18" text-anchor="start" dominant-baseline="central" xml:space="preserve"><tspan fill="#c0caf5" font-weight="700">num 8456</tspan><tspan fill="#e0af68" font-weight="700">  A </tspan><tspan fill="#c0caf5" font-weight="700">num 0</tspan><tspan fill="#e0af68" font-weight="700">  B </tspan><tspan fill="#c0caf5" font-weight="700">num ./Ent</tspan></text>
+<rect x="24" y="398.0" width="450" height="36" rx="8" fill="#565f89" fill-opacity="0.12" stroke="#8c96c4" stroke-opacity="0.55"/>
+<rect x="29" y="403.0" width="70" height="26" rx="5" fill="#565f89"/>
+<text x="64" y="416.0" font-size="18" font-weight="700" fill="#1a1b26" dominant-baseline="central">Alone</text>
+<text x="112" y="416.0" font-size="18" text-anchor="start" dominant-baseline="central" xml:space="preserve"><tspan fill="#c0caf5" font-weight="700">Z</tspan><tspan fill="#a9b1d6"> = A   </tspan><tspan fill="#c0caf5" font-weight="700">X</tspan><tspan fill="#a9b1d6"> = B</tspan></text>
+<rect x="490" y="398.0" width="450" height="36" rx="8" fill="#bb9af7" fill-opacity="0.12" stroke="#bb9af7" stroke-opacity="0.55"/>
+<rect x="495" y="403.0" width="70" height="26" rx="5" fill="#bb9af7"/>
+<text x="530" y="416.0" font-size="18" font-weight="700" fill="#1a1b26" dominant-baseline="central">Esc</text>
+<text x="578" y="416.0" font-size="18" text-anchor="start" dominant-baseline="central" xml:space="preserve"><tspan fill="#a9b1d6">pause  </tspan><tspan fill="#c0caf5" font-weight="700">F11</tspan><tspan fill="#a9b1d6"> full  </tspan><tspan fill="#c0caf5" font-weight="700">F1/H</tspan><tspan fill="#a9b1d6"> help</tspan></text>
+</g>
+</svg>
