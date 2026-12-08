@@ -28,8 +28,8 @@ Get **every player** out through the open gap in the right-hand wall before time
 
 - Each round is a freshly generated maze. You start on the left; the exit is on the right.
 - Mazes 1 and 2 have no hunters; maze 1 is a warm-up with lots of open space.
-- From maze 3, hunters walk fixed rounds: some always take the right-hand turn, the others the left-hand turn. They never chase you, so learn their rounds. Touching one costs a life.
-- A hunter that catches someone is dazed for 2 seconds, then creeps and is back to full speed about 5 seconds after the catch.
+- From maze 3, hunters walk fixed rounds: some always take the right-hand turn, the others the left-hand turn. They never chase you, so learn their rounds.
+- A hunter that touches you **stuns** you where you stand and carries on its round. You stand still for a moment, then start slowly and are back to full speed 5 seconds after the touch. It costs time, not a life.
 - Players who reach the exit wait there safely until the rest arrive.
 - Gems in the corridors are optional points.
 - Also from maze 3 the lights go out: you only see the area around each player.
@@ -86,7 +86,7 @@ There are 5 kinds of versus game, each a separate choice when you pick the game:
 <img src="../media/versus/maze-dash-hunters.gif" alt="Maze Dash, versus: Hunters" width="400">
 
 - The same five-maze race, with **hunters** walking fixed rounds: some always take the right-hand turn, the others the left-hand turn.
-- A hunter doesn't cost a life: it sends you back to the start. Then it is dazed for 2 seconds and creeps back up to speed.
+- A hunter that touches you **stuns** you where you stand: you stand still for a moment, then start slowly and are back to full speed after 5 seconds. The hunter carries on its round.
 - Hunters stay out of the start column. Hunters are in Lights out and Blockers too.
 
 ### Versus: Lights out (2–4 players)

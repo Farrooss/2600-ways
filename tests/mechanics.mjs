@@ -212,17 +212,19 @@ await check('maze-hunters', () => {
     for (let i = 0; i < 900; i++) { g.timeLeft = 99; p.input = inp(); g.step(1 / 60); path += Math.round(h.x) + ',' + Math.round(h.y) + ';'; minX = Math.min(minX, h.x); } return [path, minX]; };
   const [pa, ma] = trace(1), [pb] = trace(19);
   out.fixed = pa === pb; out.minX = Math.round(ma * 10) / 10;
-  // stun: catch a player, then watch the hunter stand, creep and speed up
-  g.newMaze(3); const h = g.hunters[0], p = g.players[0];
-  g.hunters = [h]; p.inv = 0; p.x = Math.round(h.x); p.y = Math.round(h.y);
+  // stun: a touch stuns the player in place; the hunter keeps going; full speed back within 5 s
+  g.newMaze(3); g.dark = false; const h = g.hunters[0], p = g.players[0];
+  g.hunters = [h]; p.inv = 0; p.x = Math.round(h.x); p.y = Math.round(h.y); p.dir = null;
+  const lives = g.lives, hx = h.x + h.y;
   g.timeLeft = 99; g.step(1 / 60);
-  out.caught = p.dead; out.stun = Math.round(h.stun * 10) / 10;
-  const x0 = h.x + h.y; run(g, 60, () => { g.timeLeft = 99; }); out.still = Math.abs(h.x + h.y - x0) < 1e-6;
-  let t = 1; while (h.stun > 0 && t < 600) { g.timeLeft = 99; g.step(1 / 60); t++; }
-  out.secs = Math.round((t + 1) / 60 * 10) / 10;
+  out.stunned = p.stun > 0 && !p.dead && g.lives === lives;
+  const px = p.x + p.y; run(g, 60, () => { g.timeLeft = 99; p.input = inp({ x: 1 }); });
+  out.still = Math.abs(p.x + p.y - px) < 1e-6; out.hunterMoved = Math.abs(h.x + h.y - hx) > 1;
+  let t = 61; while (p.stun > 0 && t < 900) { g.timeLeft = 99; g.step(1 / 60); t++; }
+  out.secs = Math.round(t / 60 * 10) / 10;
   w.start('maze-dash', ['k1', 'k2'], 'versus'); out.race = w.game.hunters.length;
   w.start('maze-dash', ['k1', 'k2'], 'versus:hunters'); out.huntersMode = w.game.hunters.length;
-  const ok = out.m1 === 0 && out.m2 === 0 && out.m3 > 0 && out.hands.startsWith('r') && (out.m3 < 2 || out.hands[1] === 'l') && out.fixed && out.minX > 2 && out.caught && out.still && out.secs <= 6 && out.race === 0 && out.huntersMode > 0;
+  const ok = out.m1 === 0 && out.m2 === 0 && out.m3 > 0 && out.hands.startsWith('r') && (out.m3 < 2 || out.hands[1] === 'l') && out.fixed && out.minX > 2 && out.stunned && out.still && out.hunterMoved && out.secs <= 5.1 && out.race === 0 && out.huntersMode > 0;
   return ok ? 'ok' : JSON.stringify(out);
 });
 

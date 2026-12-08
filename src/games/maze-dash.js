@@ -9,9 +9,9 @@ let darkLayer = null; // reused canvas for the lights-out darkness
 const DIRS = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] };
 const BACK = { l: 'r', r: 'l', u: 'd', d: 'u' };
 const RIGHT_OF = { r: 'd', d: 'l', l: 'u', u: 'r' }, LEFT_OF = { r: 'u', u: 'l', l: 'd', d: 'r' };
-// A hunter that catches someone stands dazed for STUN_STILL seconds, then creeps and speeds back up
-// to full speed over STUN_SLOW more seconds.
-const STUN_STILL = 2, STUN_SLOW = 3;
+// A player a hunter touches is stunned: stands still for STUN_STILL seconds, then creeps off and
+// speeds back up to full speed over STUN_SLOW more seconds. The hunter carries on its round.
+const STUN_STILL = 1.5, STUN_SLOW = 3.5, RUN = 6.5;
 
 class MazeDash extends Game {
   constructor(s) {
@@ -56,14 +56,14 @@ class MazeDash extends Game {
     this.place = 0;
     this.gems = [];
     if (!this.versus) for (let i = 0; i < 6; i++) this.gems.push({ x: 1 + 2 * this.r.int(2, 17), y: 1 + 2 * this.r.int(0, 9) });
-    for (const p of this.players) { p.done = false; p.blocksLeft = 3; if (!p.out) { p.dead = false; this.spawn(p); p.inv = 1; } }
+    for (const p of this.players) { p.done = false; p.blocksLeft = 3; p.stun = 0; if (!p.out) { p.dead = false; this.spawn(p); p.inv = 1; } }
     const nh = Math.max(1, Math.round((1 + Math.floor(w / 2)) * this.diff.density * Math.sqrt(this.crowd)));
     this.hunters = [];
     // hunters follow a fixed rule, never the players: even ones always take the right-hand turn,
     // odd ones the left-hand turn, so their rounds can be learned
     for (let i = 0; i < (hunted ? nh : 0); i++) {
       const x = 1 + 2 * this.r.int(8, 18), y = 1 + 2 * this.r.int(0, 9);
-      this.hunters.push({ x, y, dir: 'l', hand: i % 2 ? 'l' : 'r', speed: (3.6 + w * 0.25) * this.diff.speed, stun: 0 });
+      this.hunters.push({ x, y, dir: 'l', hand: i % 2 ? 'l' : 'r', speed: (3.6 + w * 0.25) * this.diff.speed });
     }
     const sub = this.variant === 'hunters' ? ' — WATCH OUT FOR HUNTERS' : this.variant === 'catch' ? ' — CATCH THE SPARKS' : this.variant === 'blockers' ? ' — A: DROP A BLOCK' : this.dark ? ' — LIGHTS OUT' : '';
     this.say((this.versus ? 'RACE ' + w + ' OF ' + this.rounds : 'MAZE ' + w) + sub, 1.5);
@@ -204,7 +204,12 @@ class MazeDash extends Game {
       if (this.variant === 'blockers' && i.ap) this.dropBlock(p);
       // between centres only a straight push back the other way turns you round
       p.rev = ws.length === 1 ? ws[0] : null;
-      this.stepMover(p, (cx, cy) => this.playerTurn(p, ws, cx, cy), 6.5, dt);
+      let speed = RUN;
+      if (p.stun > 0) {
+        p.stun -= dt;
+        speed = p.stun > STUN_SLOW ? 0 : RUN * (0.2 + 0.8 * (1 - Math.max(0, p.stun) / STUN_SLOW));
+      }
+      if (speed > 0) this.stepMover(p, (cx, cy) => this.playerTurn(p, ws, cx, cy), speed, dt);
       for (const sp of this.sparks) if (!sp.got && Math.abs(sp.x - p.x) < 0.7 && Math.abs(sp.y - p.y) < 0.7) {
         sp.got = true; this.add(1, p); this.sfx('pick');
         this.burst(OX + sp.x * TS + 8, OY + sp.y * TS + 8, this.pal.fg, 12);
@@ -224,15 +229,12 @@ class MazeDash extends Game {
     }
     const targets = this.alive().filter((p) => !p.done);
     for (const h of this.hunters) {
-      // dazed after a catch: stands still, then creeps and speeds back up (5 s in all)
-      let speed = h.speed;
-      if (h.stun > 0) {
-        h.stun -= dt;
-        speed = h.stun > STUN_SLOW ? 0 : h.speed * (0.25 + 0.75 * (1 - Math.max(0, h.stun) / STUN_SLOW));
+      this.stepMover(h, (cx, cy) => this.hunterDir(h, cx, cy), h.speed, dt);
+      // a touch stuns the player where they stand (no life lost); stunned players can't be stunned again
+      for (const p of targets) if (!(p.stun > 0) && !(p.inv > 0) && Math.abs(p.x - h.x) < 0.7 && Math.abs(p.y - h.y) < 0.7) {
+        p.stun = STUN_STILL + STUN_SLOW; this.sfx('hit'); this.shake = 0.15;
+        this.burst(OX + p.x * TS + 8, OY + p.y * TS + 8, p.color, 10, 60);
       }
-      if (speed > 0) this.stepMover(h, (cx, cy) => this.hunterDir(h, cx, cy), speed, dt);
-      if (h.stun > STUN_SLOW) continue; // harmless while it stands dazed
-      for (const p of targets) if (Math.abs(p.x - h.x) < 0.7 && Math.abs(p.y - h.y) < 0.7 && this.kill(p)) h.stun = STUN_STILL + STUN_SLOW;
     }
     const left = this.players.filter((p) => !p.out && !p.done);
     if (this.versus) { if (left.length <= 1) this.nextRace(); return; }
@@ -331,12 +333,17 @@ class MazeDash extends Game {
     g.circle(x - 2, y - 2.5 - bob, 2, mix(p.color, P.fg, 0.5)); // shine
     const ex = d[0] * 2, ey = d[1] * 2 - bob;
     g.rect(x - 3 + ex, y - 2 + ey, 2, 2.5, P.bg); g.rect(x + 1 + ex, y - 2 + ey, 2, 2.5, P.bg);
+    if (p.stun > 0) {
+      // stunned: little stars circle the runner's head, fading as it gets back up to speed
+      g.alpha(Math.min(1, p.stun / STUN_SLOW));
+      for (let k = 0; k < 3; k++) { const b = this.t * 6 + (k * Math.PI * 2) / 3; g.rect(x + Math.cos(b) * 8 - 1, y - 10 - bob + Math.sin(b) * 2.5 - 1, 2, 2, P.fg); }
+      g.alpha(1);
+    }
   }
   // A hunter: a spiky shape that spins its spikes, with one watching eye.
   drawHunter(g, h) {
     const P = this.pal, hc = this.hunterColor(), x = OX + h.x * TS + 8, y = OY + h.y * TS + 8;
-    const dazed = h.stun > STUN_SLOW, a = dazed ? h.x : this.t * 4 + h.x, c = g.ctx;
-    if (dazed) g.alpha(0.55);
+    const a = this.t * 4 + h.x, c = g.ctx;
     g.glow(hc, 8);
     c.fillStyle = hc; c.beginPath();
     for (let k = 0; k < 12; k++) { const r = k % 2 ? 4.5 : 7.5, b = a + (k * Math.PI) / 6; if (k) c.lineTo(x + Math.cos(b) * r, y + Math.sin(b) * r); else c.moveTo(x + Math.cos(b) * r, y + Math.sin(b) * r); }
@@ -345,11 +352,6 @@ class MazeDash extends Game {
     const d = DIRS[h.dir] || [0, 0];
     g.circle(x, y, 3.2, P.bg);
     g.circle(x + d[0] * 1.3, y + d[1] * 1.3, 1.6, P.fg);
-    if (dazed) {
-      // little stars circling its head while it is dazed
-      g.alpha(1);
-      for (let k = 0; k < 3; k++) { const b = this.t * 5 + (k * Math.PI * 2) / 3; g.rect(x + Math.cos(b) * 8 - 1, y - 9 + Math.sin(b) * 2.5 - 1, 2, 2, P.fg); }
-    }
   }
   drawExit(g) {
     const P = this.pal, x = OX + (this.tw - 1) * TS, y = OY + this.exitRow * TS;
@@ -389,7 +391,7 @@ export default {
   versus: 'A friendly race over five mazes, no hunters: first out scores 3, second 2, third 1.',
   versusName: 'Maze race',
   variants: [
-    { id: 'hunters', name: 'Hunters', line: 'The race with hunters on their rounds: one sends you back to the start.' },
+    { id: 'hunters', name: 'Hunters', line: 'The race with hunters on their rounds: a touch stuns you for a few seconds.' },
     { id: 'dark', name: 'Lights out', line: 'The race in the dark: you only see near you, and the maze flashes into view every 5 seconds.' },
     { id: 'blockers', name: 'Blockers', line: 'Race, and press A to drop a wall behind you (3 per maze, gone after 8 s).' },
     { id: 'catch', name: 'Catch', line: 'No hunters. Catch the runaway sparks (+1 each); the exit opens once all are caught.' },
