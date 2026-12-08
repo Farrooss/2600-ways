@@ -2,6 +2,19 @@
 
 Read this first when you pick the project up. Update it at the end of every work session.
 
+## Pushed, not merged (owner's rule, 2026-12-08)
+
+The owner said: keep track of all pushes, but don't merge to main until they say so. Every session that
+pushes adds its branch and commits here, and removes a line only once the owner has had it merged.
+
+| Branch | Commit | What | Pushed |
+| --- | --- | --- | --- |
+| `ccr-ddfff187-g6zmw0` | `c836263` | Maze Dash: co-op has no hunters or darkness in any maze | 2026-12-08 |
+
+`ccr-c2ac651c-2h17mp` and `size-check` also have commits that aren't on main, but they come from before
+main's history was rewritten (no common ancestor). Their work (v0.4.x, Tauri) was released long ago, so
+they aren't listed.
+
 ## State (2026-12-08)
 
 - **Official website (2026-12-08, owner's request):** https://tomotiki.app/2600-ways/, built from docs/ by
