@@ -17,6 +17,8 @@ docs/install.md cover those, and GitHub lists the files), and nothing already an
 release. Write each paragraph (and each list item) on **one line**: GitHub shows every line break in release notes as a break.
 Every release follows the same layout: `## 2600 Ways to Feel Nostalgic — vX.Y.Z`, `### What's new`, then
 bold-led paragraphs. All earlier releases were rewritten to it on 2026-12-05.
+Keep each change **general**: say what got better, not how it works. No numbers, timings or mechanics
+(not "a 5-second stun" or how enemies pick their path); the game pages in `docs/games/` hold the details.
 
 ## Android signing key (do once)
 

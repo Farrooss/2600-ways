@@ -33,3 +33,6 @@ A 20-game arcade collection, vanilla JS + Canvas 2D, no runtime dependencies. Re
   how-to with a GIF per step.
 - CI (`.github/workflows/build.yml`) builds every package; a release is made by tag `v*` or by
   running the workflow with a version (see dev/RELEASING.md).
+- Release notes (`.github/release-notes.md`) describe changes in general terms, per game at most
+  ("Maze Dash: smoother turning and fairer enemies"). No numbers, timings or mechanics: never write
+  things like "5-second stun" or how an enemy's path works. Owner's rule, 2026-12-08.
