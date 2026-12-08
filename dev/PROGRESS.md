@@ -9,8 +9,7 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 
 | Branch | Commit | What | Pushed |
 | --- | --- | --- | --- |
-| `ccr-ddfff187-g6zmw0` | `c836263` | Maze Dash: co-op has no hunters or darkness in any maze | 2026-12-08 |
-| `ccr-2f543ecf-fsqdpe` | `526669d` | Progress: this "Pushed, not merged" list | 2026-12-08 |
+| (none) | | Both 2026-12-08 branches merged and released in v0.6.6 on 2026-12-09 (owner's request) | |
 
 `ccr-c2ac651c-2h17mp` and `size-check` also have commits that aren't on main, but they come from before
 main's history was rewritten (no common ancestor). Their work (v0.4.x, Tauri) was released long ago, so
@@ -36,7 +35,7 @@ they aren't listed.
   (claude-memories reviews/2600-ways-website-review-2026-12-08.md): proof people play it, a way to follow
   updates, play page keyboard focus, a press contact address, a domain of its own.
 
-- **Maze Dash co-op without hunters or darkness (2026-12-08, owner's request, unreleased):** co-op is a
+- **Maze Dash co-op without hunters or darkness (2026-12-08, owner's request, released in v0.6.6):** co-op is a
   friendly run in every maze: no hunters, no lights out. Hunters live only in the versus `hunters` rule
   set and darkness only in `dark` (Lights out). Docs, co-op media and `maze-hunters` test updated.
 

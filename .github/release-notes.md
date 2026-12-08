@@ -2,12 +2,6 @@
 
 ### What's new
 
-**Maze Dash: smoother running.** Turning corners is now fluid, and holding a diagonal takes you round bends without stopping.
+**Maze Dash: a friendly co-op run.** Playing together is now relaxed in every maze, with no hunters and no darkness. Want a challenge? Pick the **Hunters** or **Lights out** race in versus.
 
-**Maze Dash: fairer hunters.** Hunters no longer chase you around the maze or crowd the start. Getting caught now slows you down instead of costing a life, and the first mazes are hunter-free.
-
-**Maze Dash: a friendly race.** The standard race with friends now has no hunters. Want them? Pick the new **Hunters** race. Lights out and Blockers are now hunter-free too.
-
-**Screensaver.** Leave the game alone on a menu for a while and the computer players put on a show, playing game after game. Touch anything to carry on where you were. You can turn it off in the settings.
-
-**Better game guides.** The Maze Dash guide now shows every way to play with a clip and a screenshot.
+**Android: smoother updates.** The Android app is now signed with its own permanent key. If you installed an earlier version, uninstall it one last time before installing this one; from now on, updates install straight over the old version and keep your best scores.
