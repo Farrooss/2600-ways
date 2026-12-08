@@ -200,6 +200,12 @@ allow sound after the first key press or click, so press a key on the title scre
 **How do I play fullscreen?**
 Press **F11** in the desktop app, or choose **Fullscreen** in the settings row.
 
+**Games started playing by themselves.**
+That's the screensaver: after 10 minutes without a press, the computer plays the games at half volume.
+Press any button, touch the screen or move the mouse to come back to where you were. A paused game
+waits for you on its pause menu: choose **Resume** to carry on. Turn **Screensaver** off in the
+settings row if you don't want it.
+
 **Why are there bars at the edges of the screen?**
 The game keeps a 16:9 picture so nothing is cut off. On screens with another shape, the rest is filled
 with a dark border.

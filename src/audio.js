@@ -20,7 +20,7 @@ export const audio = {
       if (!AC) return;
       ac = new AC();
       master = ac.createGain();
-      master.gain.value = this.volume;
+      master.gain.value = this.volume * this.duckLevel;
       const comp = ac.createDynamicsCompressor();
       comp.threshold.value = -10; comp.knee.value = 8; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.2;
       master.connect(comp);
@@ -36,7 +36,17 @@ export const audio = {
   },
   setVolume(v) {
     this.volume = v;
-    if (master) master.gain.value = v;
+    if (master) master.gain.value = v * this.duckLevel;
+  },
+  // Plays everything at a fraction of the volume (the screensaver uses half) without touching the setting.
+  duckLevel: 1,
+  duck(f) {
+    this.duckLevel = f;
+    if (!master) return;
+    const now = ac.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setValueAtTime(master.gain.value, now);
+    master.gain.linearRampToValueAtTime(this.volume * f, now + 0.3);
   },
   // Menu music: call every frame with the track that should play ('title', 'menu') or null.
   // Tracks are original loops, written below as note strings and played on the synth.

@@ -55,6 +55,8 @@ The row of buttons at the top is the **settings row**: press **up** from the top
 | **Theme** | Changes every colour in the game. Nine themes, including a light one. See [Themes](#themes). |
 | **Glow** | Soft neon glow around players and effects. Turn it off on slow computers or if you prefer a crisper look. |
 | **Sound** | **on** (effects and music), **no music** (effects only) or **off**. The title, join screen and game list each have their own tune, and every game has its own music in the mood of its genre, played a little quieter so the sound effects stay clear. |
+| **Screensaver** | **on** (the default) or **off**. After 10 minutes without a press, the computer plays the games for you at half the volume: a different game every 30 seconds (10 seconds for the adventure games), with 2 to 4 players in co-op or versus. It also starts from a paused game, which waits for you. Press any button, touch the screen or move the mouse to come back where you were. Your device's own screensaver and sleep still work as usual. |
+| **Test it** | Shows the screensaver now, to see what it looks like. Any button brings you back. |
 | **Fullscreen** | Switch fullscreen on or off (F11 also works in the desktop app). |
 | **Controls ?** | Shows every player's keys, the gamepad and touch basics, and the keys that work everywhere. **H** (or F1) opens it too, from the title, the join screen and the game list. |
 | **Add to Steam** | Desktop app only: adds the game to your Steam library, with artwork. Quit Steam first. See [Add to Steam](install.md#add-to-steam). |
