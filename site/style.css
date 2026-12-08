@@ -350,3 +350,5 @@ video { max-width: 100%; }
   .btn { white-space: normal; }
 }
 .facts dd { overflow-wrap: anywhere; }
+.src-line { color: var(--fg2); margin-top: .8rem; }
+.src-btn .ico, .src-line .ico { width: 1.2em; height: 1.2em; }
