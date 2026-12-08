@@ -93,7 +93,7 @@ There are 5 kinds of versus game, each a separate choice when you pick the game:
 
 - The same five-maze race, with **hunters** walking fixed rounds: some always take the right-hand turn, the others the left-hand turn.
 - A hunter that touches you **stuns** you where you stand: you stand still for a moment, then start slowly and are back to full speed after 5 seconds. The hunter carries on its round.
-- Hunters stay out of the start column. This is the only race with hunters.
+- Hunters never come into the left-hand edge of the maze where you start. This is the only race with hunters.
 - Scoring is the same as the Maze race: 60 seconds a race, 3, 2 and 1 points for the first three out, five races, most points wins.
 
 ### Versus: Lights out (2–4 players)
@@ -139,7 +139,7 @@ Short of players? Add **computer players** when joining (press right) or with th
 
 - Hold the direction you want before you reach a junction: you turn the moment you get there.
 - Hold a diagonal (say up and right) and you run round every corner that goes either way, without a stop.
-- In the Hunters race, hunters never leave the start column, so it is always safe to begin.
+- In the Hunters race, hunters can never enter the left-hand edge of the maze where you start, so you can take a moment there to plan your route before you set off.
 
 ## FAQ
 

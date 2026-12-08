@@ -228,7 +228,7 @@ dict(id='maze-dash', title='Maze Dash', genre='Maze race',
  winlose='Mazes keep coming: play for score. When the time runs out, every player still in the maze loses a life and the clock gets 30 more seconds. The game ends when the team runs out of lives. ' + LIVES,
  coop=['Split up to grab the gems, then meet at the exit.', 'Send a scout ahead; the others follow the path they found.'],
  diff=['Later mazes have more dead ends.', '**Versus, Hunters:** higher levels bring more hunters, moving faster. **Lights out, Story and Easy:** a bigger circle of light.'],
- tips=['Hold the direction you want before you reach a junction: you turn the moment you get there.', 'Hold a diagonal (say up and right) and you run round every corner that goes either way, without a stop.', 'In the Hunters race, hunters never leave the start column, so it is always safe to begin.'],
+ tips=['Hold the direction you want before you reach a junction: you turn the moment you get there.', 'Hold a diagonal (say up and right) and you run round every corner that goes either way, without a stop.', 'In the Hunters race, hunters can never enter the left-hand edge of the maze where you start, so you can take a moment there to plan your route before you set off.'],
  faq=[('The round did not end when I escaped.', 'Everyone has to get out. Escaped players wait at the exit.')]),
 
 dict(id='floe-builder', title='Floe Builder', genre='Arctic hopper',
@@ -434,7 +434,7 @@ VARIANTS = {
   ('hunters', 'Hunters', [
     'The same five-maze race, with **hunters** walking fixed rounds: some always take the right-hand turn, the others the left-hand turn.',
     'A hunter that touches you **stuns** you where you stand: you stand still for a moment, then start slowly and are back to full speed after 5 seconds. The hunter carries on its round.',
-    'Hunters stay out of the start column. This is the only race with hunters.',
+    'Hunters never come into the left-hand edge of the maze where you start. This is the only race with hunters.',
     'Scoring is the same as the Maze race: 60 seconds a race, 3, 2 and 1 points for the first three out, five races, most points wins.']),
   ('dark', 'Lights out', [
     'The same five-maze race, but **in the dark from the first maze**: you only see the area around each player.',
