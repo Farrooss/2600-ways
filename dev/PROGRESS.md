@@ -424,8 +424,11 @@ Read this first when you pick the project up. Update it at the end of every work
 - Steam Deck short link: https://is.gd/2600ways (made 2026-12-05) redirects to
   `releases/latest/download/2600-ways-linux-x64.AppImage`; used in docs/install.md. is.gd links can't be
   edited or deleted, so keep that asset name. Works for everyone since the repo went public (2026-12-06).
-- **Android signing key** isn't set, so the APK is debug-signed and updates need an uninstall. Add the
-  three `ANDROID_*` secrets (dev/RELEASING.md).
+- **Android signing key: done 2026-12-09.** The three `ANDROID_*` secrets are set; the key is a PKCS12
+  keystore (alias `2600ways`, RSA 4096, valid to 2054, SHA-256 6C:EC:09:29:…:4B:BE:8B) kept only on the owner's
+  laptop in `~/.local/share/2600-ways-signing/` (back it up: losing it means players must uninstall again).
+  Build run 48160650787 signed the APK with it. Next release notes: Android players uninstall one last
+  time (debug key → own key); after that, updates install over the old version.
 - macOS build is ad-hoc signed only (Gatekeeper warns on first open). Windows build is unsigned (SmartScreen warns).
 - Tauri builds not yet tried on real machines: Windows, macOS, arm64 Linux, the pacman package, SteamOS
   Game Mode (dev/TAURI.md "Tested so far"). Done: the AppImage with bundled GStreamer has sound on SteamOS
