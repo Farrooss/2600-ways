@@ -86,6 +86,25 @@ window.__w2600.bot = (i, g, p) => {
 // Frames to play before the still is taken (lets each game get going).
 const WARM = { 'vine-runners': 200, 'firefly-hedge': 300, 'brick-rain': 900, 'skyguard': 420, 'fuse-catch': 360, 'four-walls': 200, 'crossing-rush': 300, 'floe-builder': 420, 'night-drive': 420, 'apex-gp': 300, 'rink-rally': 200, 'hive-breaker': 300, 'maze-dash': 200 };
 const DEVICES = ['k1', 'k2', 'k3', 'k4'];
+// Staged stills: games whose best moment doesn't come up by itself. Instead of warming up, the page sets
+// the scene by hand. Vine Runners: P1 swings on the vine over the tar pit while P2 and P3 wait their turn at
+// the edge and P4 runs up behind them.
+const STAGE = {
+  'vine-runners': async (page) => {
+    await page.evaluate(() => {
+      window.__botFor['vine-still'] = (i) => ({ x: i === 3 ? 1 : 0, y: 0 });
+      window.__botId = 'vine-still';
+      const GY = 250, g = window.__w2600.game;
+      g.enter(g.world.findIndex((w, i) => i > 0 && w.kind === 'pit'), 1);
+      g.banner = null; g.settle = 0;
+      g.t = Math.asin(0.3) / g.vine.w; // vine swung out over the middle of the pit
+      const tip = g.vineTip(), [P1, P2, P3, P4] = g.players;
+      Object.assign(P1, { vine: true, ground: false, x: tip.x, y: tip.y + 16, face: 1 });
+      for (const [p, x] of [[P2, 224], [P3, 202], [P4, 120]]) Object.assign(p, { x, y: GY, vx: 0, vy: 0, ground: true, vine: false, face: 1 });
+    });
+    await step(page, 4);
+  },
+};
 
 const browser = await chromium.launch();
 async function newPage(scale) {
@@ -119,7 +138,8 @@ const still = await newPage(2);
 const anim = await newPage(1);
 for (const id of ids) {
   await startGame(still, id);
-  for (let f = 0; f < (WARM[id] || 240); f += 30) { await step(still, 30); await keepAlive(still, id); }
+  if (STAGE[id]) { await step(still, 5); await STAGE[id](still); }
+  else for (let f = 0; f < (WARM[id] || 240); f += 30) { await step(still, 30); await keepAlive(still, id); }
   await still.evaluate(() => { const g = window.__w2600.game; g.banner = null; });
   await step(still, 1);
   await still.screenshot({ path: `${media}games/${id}.png` });
