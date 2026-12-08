@@ -4,6 +4,15 @@ Read this first when you pick the project up. Update it at the end of every work
 
 ## State (2026-12-08)
 
+- **Official website (2026-12-08, owner's request):** https://tomotiki.app/2600-ways/, built from docs/ by
+  tools/site.py: browser play page, guides, downloads, full keyboard and gamepad pictures
+  (docs/media/keyboard.svg, gamepad.svg), and a *Join the crew* page for playtesters and contributors (new
+  Playtest report issue form, `playtest` label, CONTRIBUTING.md). Pixel art in site/art/, made by subagents;
+  generators in tools/site-art/. Hosting and deploy: dev/WEBSITE.md (Cloudflare Worker; the tomotiki.app
+  redirect rule excludes /2600-ways; site.yml deploys on docs/site pushes and releases with the CLOUDFLARE_*
+  secrets). Keep PLAYTESTS in tools/site.py in step with the open playtest items below. A draft of next
+  release's notes about the website was shown to the owner; they said not yet.
+
 - **v0.6.5** (2026-12-08, owner's request): the Maze Dash playtest fixes and guide, and the screensaver.
 
 - **Screensaver (2026-12-08, owner's request):**
