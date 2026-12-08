@@ -2,10 +2,12 @@
 
 ### What's new
 
-**Four Walls: a hollow fortress.** The fortress now has an empty room around the gem, with walls three bricks thick (more on later fortresses). Get a ball inside and it breaks bricks from the inside.
+**Maze Dash: smoother running.** Turning corners is now fluid, and holding a diagonal takes you round bends without stopping.
 
-**Four Walls: crystals.** Bricks with a white diamond blow up every brick around them, and set off other crystals nearby.
+**Maze Dash: fairer hunters.** Hunters no longer chase you around the maze or crowd the start. Getting caught now slows you down instead of costing a life, and the first mazes are hunter-free.
 
-**Four Walls: power-ups.** Bricks with a capsule drop a power-up toward your wall: catch it with your paddle. B gives two extra balls, G guns, L a laser that shoots through bricks, W a wide paddle, F a fireball that smashes straight through bricks, and + an extra life. Multi-ball bricks split the ball into three on the first two fortresses, which are packed with crystals and power-ups.
+**Maze Dash: a friendly race.** The standard race with friends now has no hunters. Want them? Pick the new **Hunters** race. Lights out and Blockers are now hunter-free too.
 
-**Four Walls: aim guide.** Faint dots show where every ball is going and, in your colour, how it will bounce off your paddle. Move the paddle and the line swings with it.
+**Screensaver.** Leave the game alone on a menu for a while and the computer players put on a show, playing game after game. Touch anything to carry on where you were. You can turn it off in the settings.
+
+**Better game guides.** The Maze Dash guide now shows every way to play with a clip and a screenshot.

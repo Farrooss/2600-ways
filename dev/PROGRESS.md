@@ -4,7 +4,9 @@ Read this first when you pick the project up. Update it at the end of every work
 
 ## State (2026-12-08)
 
-- **Screensaver (2026-12-08, owner's request; branch `ccr-1090a436-lba8os`, not merged, unreleased):**
+- **v0.6.5** (2026-12-08, owner's request): the Maze Dash playtest fixes and guide, and the screensaver.
+
+- **Screensaver (2026-12-08, owner's request):**
   after 10 idle minutes on a menu or a paused game, computer players play the games at half volume, a
   different game every 30 s (10 s for the people-only adventure games), 2–4 players, co-op or versus,
   never take turns. Any input returns to the screen that was left; a paused game is kept and comes back
@@ -14,7 +16,7 @@ Read this first when you pick the project up. Update it at the end of every work
   tests/bots.mjs's "beats an idle player" check failed once each on Rink Rally and Four Walls during
   this work and passed on re-runs (random; the code it tests wasn't touched).
 
-- **Maze Dash playtest fixes (2026-12-08, owner's request, branch `ccr-aaa77505-7vkreg`, unreleased):**
+- **Maze Dash playtest fixes (2026-12-08, owner's request):**
   hunters no longer chase: each walks a fixed hand rule (`hand` 'r'/'l', alternating; `hunterDir`) and
   keeps out of the start column and off the exit (`hunterOpen`). A hunter's touch costs no life and
   doesn't send you back: it stuns the player in place (`p.stun`, circling stars) for 1.5 s, then the
