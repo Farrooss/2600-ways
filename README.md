@@ -4,7 +4,8 @@
 
 <p align="center">
   <b>Twenty arcade classics, rebuilt from scratch for 1 to 4 players on one screen: as a team, or against each other.</b><br>
-  Five difficulty levels · nine colour themes · keyboard, gamepad and touch · no ads, no accounts, no internet needed
+  Five difficulty levels · nine colour themes · keyboard, gamepad and touch · no ads, no accounts, no internet needed<br>
+  🌐 <a href="https://tomotiki.app/2600-ways/"><b>Official website</b></a> · ▶ <a href="https://tomotiki.app/2600-ways/play/"><b>Play in your browser</b></a> · 🕹️ <a href="https://tomotiki.app/2600-ways/join/"><b>Become a playtester</b></a>
 </p>
 
 <p align="center">
@@ -148,6 +149,7 @@ recolour every menu, game and player.
 | 🕹️ **[Controls](docs/controls.md)** | Keyboard zones, gamepads, touch, and every game's buttons |
 | 📖 **[The games](docs/games/README.md)** | A full guide to each of the twenty games, with step-by-step clips |
 | ❓ **[FAQ](docs/faq.md)** | Answers to common questions and fixes for common problems |
+| 🕹️ **[Join the crew](https://tomotiki.app/2600-ways/join/)** | Playtest with friends and tell us how it felt, or help with code, art, guides and ideas ([CONTRIBUTING](CONTRIBUTING.md)) |
 | 🐞 **[Report a problem](https://github.com/Farrooss/2600-ways/issues/new/choose)** | Something broken, too hard, or an idea? Tell us |
 
 ## Privacy

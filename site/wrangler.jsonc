@@ -1,0 +1,12 @@
+// The official website, https://tomotiki.app/2600-ways/ (Cloudflare Workers static assets).
+// Build with `uv run tools/site.py`, then `npx wrangler deploy -c site/wrangler.jsonc`. See dev/WEBSITE.md.
+{
+  "name": "2600-ways-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "out",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "tomotiki.app/2600-ways*", "zone_name": "tomotiki.app" }],
+  "workers_dev": true
+}

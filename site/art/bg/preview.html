@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Background art preview</title>
+<style>
+  body { margin: 0; padding: 20px; background: #1a1b26 url(dots.svg); color: #c0caf5;
+         font-family: ui-monospace, "JetBrains Mono", "DejaVu Sans Mono", monospace; }
+  h2 { font-size: 13px; color: #565f89; font-weight: normal; margin: 24px 0 8px; letter-spacing: .1em; }
+  .hero { width: 1400px; height: 480px; background: #1a1b26 url(hero-horizon.svg) center bottom / cover no-repeat;
+          border-radius: 12px; position: relative; overflow: hidden; outline: 1px solid #24283b; }
+  .hero .txt { position: absolute; left: 64px; top: 70px; width: 600px; }
+  .hero h1 { font-size: 150px; line-height: 1; margin: 0; color: #bb9af7; letter-spacing: .02em;
+             text-shadow: 0 0 18px rgba(187,154,247,.55), 0 0 48px rgba(187,154,247,.3); }
+  .hero .sub { font-size: 30px; font-weight: bold; letter-spacing: .14em; margin: 18px 0 14px; }
+  .hero p { font-size: 19px; color: #a9b1d6; line-height: 1.5; margin: 0; }
+  .hero p b { color: #7aa2f7; }
+  .divider { width: 1200px; height: 24px; background: url(divider-tile.svg) repeat-x; }
+  .divider.x2 { height: 48px; background-size: 192px 48px; }
+  .row { display: flex; gap: 20px; }
+  .box { width: 300px; height: 200px; border-radius: 8px; outline: 1px solid #24283b; }
+  .dots { background: #1a1b26 url(dots.svg); }
+  .scan { background: url(scanlines.svg), linear-gradient(135deg, #7aa2f7, #9ece6a 50%, #e0af68); }
+  .scan2 { background: url(scanlines.svg), #f7768e; }
+  .sky { width: 1400px; height: 120px; background: url(footer-skyline.svg) center bottom / cover no-repeat; }
+</style>
+</head>
+<body>
+  <h2>HERO-HORIZON.SVG (1400×480)</h2>
+  <div class="hero">
+    <div class="txt">
+      <h1>2600</h1>
+      <div class="sub">WAYS TO FEEL NOSTALGIC</div>
+      <p>20 original arcade games for <b>1–4</b> players, co-op &amp; versus. Free on Windows, macOS, Linux, Android and in the browser.</p>
+    </div>
+  </div>
+  <h2>DIVIDER-TILE.SVG (repeat-x, 1200 px; then at 2×)</h2>
+  <div class="divider"></div>
+  <div style="height:12px"></div>
+  <div class="divider x2"></div>
+  <h2>DOTS.SVG / SCANLINES.SVG</h2>
+  <div class="row"><div class="box dots"></div><div class="box scan"></div><div class="box scan2"></div></div>
+  <h2>FOOTER-SKYLINE.SVG (1400 px)</h2>
+  <div class="sky"></div>
+</body>
+</html>

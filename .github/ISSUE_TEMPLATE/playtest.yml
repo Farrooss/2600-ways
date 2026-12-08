@@ -1,0 +1,50 @@
+name: Playtest report
+description: You played a session. Tell us how it felt, the good and the bad.
+title: "Playtest: "
+labels: [playtest]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for playtesting! Short is fine. Feelings beat fixes: "Arcade felt hopeless after a minute" is more useful than a number.
+  - type: input
+    id: game
+    attributes:
+      label: Which game(s)?
+      placeholder: e.g. Iron Yard, or "the whole app"
+    validations: { required: true }
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Difficulty
+      multiple: true
+      options: [Story, Easy, Normal, Hard, Arcade]
+  - type: dropdown
+    id: mode
+    attributes:
+      label: How did you play?
+      multiple: true
+      options: [Alone, Alone with computer players, Co-op with people, Versus, Take turns, Split screen]
+  - type: input
+    id: who
+    attributes:
+      label: Who played, on what?
+      placeholder: e.g. me and two kids (8 and 11), Steam Deck + two Xbox pads, v0.6.5
+  - type: textarea
+    id: great
+    attributes:
+      label: What felt great?
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What felt unfair, confusing, boring or broken?
+    validations: { required: true }
+  - type: dropdown
+    id: again
+    attributes:
+      label: Would you play it again?
+      options: [Yes, tonight, Maybe, Probably not]
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else? (screenshots and clips welcome)
