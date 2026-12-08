@@ -36,3 +36,4 @@ A 20-game arcade collection, vanilla JS + Canvas 2D, no runtime dependencies. Re
 - Release notes (`.github/release-notes.md`) describe changes in general terms, per game at most
   ("Maze Dash: smoother turning and fairer enemies"). No numbers, timings or mechanics: never write
   things like "5-second stun" or how an enemy's path works. Owner's rule, 2026-12-08.
+  Never mention website changes (tomotiki.app/2600-ways, `site/`, `tools/site.py`) in release notes. Owner's rule, 2026-12-08.

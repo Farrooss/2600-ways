@@ -10,10 +10,10 @@ Read this first when you pick the project up. Update it at the end of every work
   Playtest report issue form, `playtest` label, CONTRIBUTING.md). Pixel art in site/art/, made by subagents;
   generators in tools/site-art/. Hosting and deploy: dev/WEBSITE.md (Cloudflare Worker; the tomotiki.app
   redirect rule excludes /2600-ways; site.yml deploys on docs/site pushes and releases with the CLOUDFLARE_*
-  secrets). Keep PLAYTESTS in tools/site.py in step with the open playtest items below. A draft of next
-  release's notes about the website was shown to the owner; they said not yet.
+  secrets). Keep PLAYTESTS in tools/site.py in step with the open playtest items below. Website changes never go in
+  release notes (owner's rule, 2026-12-08).
 
-- **Website review fixes (2026-12-08, owner's request; branch ccr-4b210b7e-dmklj8, waiting for approval to merge):**
+- **Website review fixes (2026-12-08, owner's request; merged to main and live 2026-12-08 after the owner checked a preview):**
   short home page (9.4 → 3.9 screens on desktop, 25.7 → 6.7 on a phone) with six "Start here" picks; new
   Download page (cards moved off the home page; the hero button fetches the file for your system); game
   clips are MP4s that play in view on phones (2.7 MB instead of 10.4 MB of GIFs); a 50 s trailer with the

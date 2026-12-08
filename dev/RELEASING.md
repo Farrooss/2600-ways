@@ -14,7 +14,7 @@ doesn't need to be bumped by hand. The release text comes from `.github/release-
 **Release notes:** before each release, rewrite `.github/release-notes.md` with only what's new in
 *that* release, for players. No download table, install steps or developer section (the README and
 docs/install.md cover those, and GitHub lists the files), and nothing already announced in an earlier
-release. Write each paragraph (and each list item) on **one line**: GitHub shows every line break in release notes as a break.
+release. Website changes never go in release notes (owner's rule, 2026-12-08). Write each paragraph (and each list item) on **one line**: GitHub shows every line break in release notes as a break.
 Every release follows the same layout: `## 2600 Ways to Feel Nostalgic — vX.Y.Z`, `### What's new`, then
 bold-led paragraphs. All earlier releases were rewritten to it on 2026-12-05.
 Keep each change **general**: say what got better, not how it works. No numbers, timings or mechanics

@@ -30,6 +30,7 @@ It is built from the player docs, so it stays in step with them.
   `https://<branch>-2600-ways-site.farrooss.workers.dev/2600-ways/` (branch name lowercased, at most 30
   characters; the run's summary shows the link). Needs the repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (skips otherwise).
   By hand: `uv run tools/site.py && npx wrangler deploy -c site/wrangler.jsonc`.
+- Website changes are never mentioned in release notes (owner's rule, 2026-12-08).
 - Players' page rules apply here too: no developer instructions on the site, never name the old console brand.
 - Press contact: `PRESS_EMAIL` in `tools/site.py` (press@tomotiki.app), forwarded by Cloudflare Email Routing on the
   tomotiki.app zone to the owner's own inbox. The owner sets the route up in the Cloudflare dashboard; the
