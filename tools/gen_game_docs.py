@@ -227,7 +227,7 @@ dict(id='maze-dash', title='Maze Dash', genre='Maze race',
       'Also from maze 3 the lights go out: you only see the area around each player.'],
  controls=[('Run', 'Stick or arrows (turns happen at junctions, so you can press early; hold a diagonal to take either way without stopping)'), ('Drop a wall behind you (only in Versus: Blockers)', 'A')],
  score=[('Gem', '100'), ('Player escapes', '500 + 20 per second left'), ('Maze cleared', '1,000 × maze number')],
- winlose='Mazes keep coming: play for score. The game ends if the time runs out or the team runs out of lives. ' + LIVES,
+ winlose='Mazes keep coming: play for score. When the time runs out, every player still in the maze loses a life and the clock gets 30 more seconds. The game ends when the team runs out of lives. ' + LIVES,
  coop=['In the dark, staying close shares your light.', 'Send a scout ahead; the others follow the path they found.'],
  diff=['**Story, Easy:** a bigger circle of light in dark mazes.', 'Higher levels: more hunters, moving faster.'],
  tips=['Hold the direction you want before you reach a junction: you turn the moment you get there.', 'Hold a diagonal (say up and right) and you run round every corner that goes either way, without a stop.', 'Hunters never leave the start column, so it is always safe to begin.'],
@@ -407,8 +407,9 @@ VERSUS = {
    'The last player with shields wins. Bricks and the gem still score points, but they don\'t decide the winner.',
    'Crystals, multi-ball bricks and power-ups work in versus too (no extra lives). A power-up falls toward whoever broke its brick.']),
  'maze-dash': ('Maze race', [
-   'A friendly race: **no hunters**. Everyone starts on the same square and races for the exit. There are no gems in a race.',
-   'First out scores **3**, second **2**, third **1**. The race ends when only one player is still in the maze, or when time runs out.',
+   'A friendly race: **no hunters**. Everyone starts on the same square, the one furthest from the exit, and races for it. There are no gems in a race.',
+   'Each race has **60 seconds** on the clock (top right). First out scores **3**, second **2**, third **1**. The race ends when only one player is still in the maze, or when time runs out.',
+   'Every race is a new maze. Nobody loses lives: the race is only about who gets out first.',
    'Five races; most points wins.']),
  'rink-rally': ('Left against right', [
    '**P1 and P3 play on the left**, attacking the right goal. **P2 and P4 play on the right**, attacking the left goal.',
@@ -435,17 +436,21 @@ VARIANTS = {
   ('hunters', 'Hunters', [
     'The same five-maze race, with **hunters** walking fixed rounds: some always take the right-hand turn, the others the left-hand turn.',
     'A hunter that touches you **stuns** you where you stand: you stand still for a moment, then start slowly and are back to full speed after 5 seconds. The hunter carries on its round.',
-    'Hunters stay out of the start column. This is the only race with hunters.']),
+    'Hunters stay out of the start column. This is the only race with hunters.',
+    'Scoring is the same as the Maze race: 60 seconds a race, 3, 2 and 1 points for the first three out, five races, most points wins.']),
   ('dark', 'Lights out', [
     'The same five-maze race, but **in the dark from the first maze**: you only see the area around each player.',
     'Every 5 seconds the whole maze **flashes into view** for a moment. Use it to plan your route.',
-    'No hunters: just you, your rivals and the dark. The exit stays marked.']),
+    'No hunters: just you, your rivals and the dark. The exit stays marked.',
+    'Scoring is the same as the Maze race: 60 seconds a race, 3, 2 and 1 points for the first three out, five races, most points wins.']),
   ('blockers', 'Blockers', [
     'The race, with one more button: **A drops a wall on the square behind you**, to cut off whoever is following.',
     'Each player has **3 walls per maze** (the ■ marks next to your points). A wall stands for **8 seconds**, then disappears.',
-    'No hunters. You can\'t drop a wall on top of another player, so drop it once you have a little lead.']),
+    'No hunters. You can\'t drop a wall on top of another player, so drop it once you have a little lead.',
+    'Scoring is the same as the Maze race: 60 seconds a race, 3, 2 and 1 points for the first three out, five races, most points wins.']),
   ('catch', 'Catch', [
-    'No hunters. Instead, **runaway sparks** (yellow) flee from whoever is closest. Each spark you catch scores **1**.',
+    'No hunters. Instead, **runaway sparks** flee from whoever is closest. There is one more spark than there are players. Each spark you catch scores **1**.',
+    'Each maze has **80 seconds** on the clock (top right), which also counts the sparks still loose.',
     'The exit is **locked** until every spark has been caught. Then the race is on: first out scores 3, second 2, third 1.',
     'Sparks are slower than you, but they head for the far corners: corner them in dead ends. Five mazes; most points wins.']),
  ],
@@ -484,6 +489,17 @@ BOTS = {
  'rink-rally': 'The team-mate nearest the puck gets behind it, lined up with the goal, and shoots; the other guards the goal.',
  'hive-breaker': 'It chews the shield round the core\'s row, runs from the mine and the swirl, calls the cannon at 5 energy and fires it when the channel lines up with where the core will be.',
 }
+# Extra detail for a game's co-op section (shown before its co-op tips).
+COOP_DETAIL = {
+ 'maze-dash': [
+  'Everyone starts on the left, each on their own row; the exit is a gap in the right-hand wall.',
+  'The team shares **one score** and **one pool of lives**: the difficulty\'s lives plus one for each extra player.',
+  'A maze is cleared when **every player** is out. Players who are out wait safely at the exit; the next maze starts when the last one gets there.',
+  'Each maze has **60 seconds, plus 10 for each player**. When the time runs out, every player still inside loses a life and the clock gets 30 more seconds.',
+  'Mazes 1 and 2 have no hunters. From maze 3 the hunters walk their rounds (more of them in later mazes and with more players), and the lights go out.',
+  'A hunter that touches you stuns you for a moment; it costs time, not a life.',
+ ],
+}
 TURNS = {'fuel-river', 'skyguard', 'fuse-catch', 'floe-builder', 'crossing-rush', 'volt-maze', 'hive-breaker', 'firefly-hedge', 'brick-rain'}
 
 def modes_of(g):
@@ -492,6 +508,15 @@ def modes_of(g):
     if g['id'] in TURNS: m.append('Take turns')
     if g['id'] in SPLIT: m.append('Split screen')
     return m
+
+# A mode's clip, with a screenshot beside it when docs/media/<name>.png exists.
+def media(name, alt):
+    out = [f"<img src=\"../media/{name}.gif\" alt=\"{alt}\" width=\"400\">"]
+    if os.path.exists(os.path.join(OUT, '..', 'media', name + '.png')):
+        out[0] += f" <img src=\"../media/{name}.png\" alt=\"{alt}: screenshot\" width=\"400\">"
+    if not os.path.exists(os.path.join(OUT, '..', 'media', name + '.gif')):
+        return []
+    return [out[0] + "\n"]
 
 order = [g['id'] for g in G]
 for n, g in enumerate(G):
@@ -528,7 +553,9 @@ for n, g in enumerate(G):
         L.append("With two or more players, choosing this game asks **how you want to play**. The choice is remembered for next time. "
                  "See [Game modes](../guide.md#game-modes).\n")
     L.append("### Co-op (1–4 players)\n")
+    L += media(f"coop/{g['id']}", f"{g['title']} in co-op")
     L.append("Everyone is on one team, with one score and one pool of lives.\n")
+    L += [f"- {x}" for x in COOP_DETAIL.get(g['id'], [])]
     L += [f"- {x}" for x in g['coop']]
     L.append("")
     if g['id'] in VERSUS:
@@ -538,13 +565,13 @@ for n, g in enumerate(G):
                      + ", ".join([f"**{name}**"] + [f"**{v[1]}**" for v in VARIANTS[g['id']]]) + ".\n")
             L.append(f"<img src=\"../media/modes-{g['id']}.png\" alt=\"Choosing a kind of versus game in {g['title']}\" width=\"480\">\n")
         L.append(f"### Versus (2–4 players): {name}\n")
-        L.append(f"<img src=\"../media/versus/{g['id']}.gif\" alt=\"{g['title']} in versus mode\" width=\"400\">\n")
+        L += media(f"versus/{g['id']}", f"{g['title']} in versus mode")
         L += [f"- {x}" for x in rules]
         L.append("- The top bar shows how each player is doing, in their own colour. At the end you see who won and the full standings.")
         L.append("")
         for vid, vname, vrules in VARIANTS.get(g['id'], []):
             L.append(f"### Versus: {vname} (2–4 players)\n")
-            L.append(f"<img src=\"../media/versus/{g['id']}-{vid}.gif\" alt=\"{g['title']}, versus: {vname}\" width=\"400\">\n")
+            L += media(f"versus/{g['id']}-{vid}", f"{g['title']}, versus: {vname}")
             L += [f"- {x}" for x in vrules]
             L.append("")
     elif g['id'] in SPLIT:

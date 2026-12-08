@@ -6,7 +6,7 @@
 // Each step: a setup that puts the game in the right situation, and a bot that plays it,
 // so the clip shows exactly what the caption says. Functions run inside the page.
 import { createRequire } from 'node:module';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
@@ -438,7 +438,7 @@ step('hive-breaker', 'With 5 energy, press B to call the cannon, line it up with
 const VERSUS = {
   'iron-yard': { players: 2, bot: 'tankAim(true)', setup: (g) => { const [a, b] = g.players; a.x = 60; a.y = 338; a.a = 0; b.x = 580; b.y = 338; b.a = Math.PI; }, warm: 10 },
   'four-walls': { players: 4, bot: paddleBot, warm: 120 },
-  'maze-dash': { players: 3, bot: 'mazeBot(toExit)', warm: 200 },
+  'maze-dash': { players: 3, bot: '(() => { const run = mazeBot(toExit); return (i, g, p, t) => (i > 0 && t < 40 * i ? {} : run(i, g, p)); })()', warm: 60, still: true },
   'rink-rally': { players: 4, bot: rinkBot, warm: 60 },
   'descent-wave': { players: 2, bot: waveBot, warm: 60 },
   'brick-rain': { players: 4, bot: 'brickAuto', warm: 600, rec: 240 },
@@ -448,11 +448,11 @@ const VERSUS = {
     setup: (g) => { g.players.forEach((p, i) => { p.wx += i * 700; p.cam = Math.max(0, p.wx - 170); }); } },
   'night-drive-split': { id: 'night-drive', mode: 'versus:split', players: 2, bot: driveBot, warm: 300 },
   // Maze Dash's extra versus rule sets
-  'maze-dash-hunters': { id: 'maze-dash', mode: 'versus:hunters', players: 3, bot: 'mazeBot(toExit)', warm: 120, rec: 260 },
-  'maze-dash-dark': { id: 'maze-dash', mode: 'versus:dark', players: 3, bot: 'mazeBot(toExit)', warm: 120, rec: 260 },
-  'maze-dash-blockers': { id: 'maze-dash', mode: 'versus:blockers', players: 3, setup: (g) => { g.hunters = []; }, warm: 0,
+  'maze-dash-hunters': { id: 'maze-dash', mode: 'versus:hunters', players: 3, bot: '(() => { const run = mazeBot(toExit); return (i, g, p, t) => (i > 0 && t < 40 * i ? {} : run(i, g, p)); })()', warm: 30, rec: 260, still: true, stillAt: 0.45 },
+  'maze-dash-dark': { id: 'maze-dash', mode: 'versus:dark', players: 3, bot: '(() => { const run = mazeBot(toExit); return (i, g, p, t) => (i > 0 && t < 40 * i ? {} : run(i, g, p)); })()', warm: 30, rec: 260, still: true, stillAt: 0.35 },
+  'maze-dash-blockers': { id: 'maze-dash', mode: 'versus:blockers', players: 3, warm: 0, still: true,
     bot: '(() => { const run = mazeBot(toExit); return (i, g, p, t) => (i > 0 && t < 45 * i ? {} : { ...run(i, g, p), a: i === 0 && t > 60 && t % 40 === 0 }); })()', rec: 300 },
-  'maze-dash-catch': { id: 'maze-dash', mode: 'versus:catch', players: 3, warm: 540, rec: 400,
+  'maze-dash-catch': { id: 'maze-dash', mode: 'versus:catch', players: 3, warm: 540, rec: 400, still: true, stillAt: 0.3,
     setup: (g) => { [[1, 9], [11, 17], [17, 11], [29, 5]].forEach(([x, y], k) => { if (g.sparks[k]) { g.sparks[k].x = x; g.sparks[k].y = y; } }); },
     // each player chases its own spark (the exit once they're all caught); no turning back mid-corridor
     bot: `(i, g, p) => {
@@ -521,6 +521,8 @@ async function run(id, sc, mode, out) {
   }
   await page.evaluate(() => { window.__w2600.bot = null; });
   gif(dir, out, 15, 400);
+  // a still from the same run, for a screenshot next to the clip
+  if (sc.still) copyFileSync(`${dir}${String(Math.floor(frames * (sc.stillAt ?? 0.6))).padStart(4, '0')}.png`, out.replace(/\.gif$/, '.png'));
 }
 
 mkdirSync(OUT, { recursive: true }); mkdirSync(VS, { recursive: true });
@@ -535,6 +537,20 @@ for (const [id, steps] of Object.entries(S)) {
   }
 }
 writeFileSync(root + 'tools/howto.json', JSON.stringify(captions, null, 1) + '\n');
+// Co-op clips (two players) with a still, for the co-op section of a game page: docs/media/coop/.
+const COOP = {
+  // maze 3: the lights are out and the hunters walk their rounds; the team heads for the exit
+  'maze-dash': { players: 2, bot: 'mazeBot(toExit)', setup: (g) => { g.newMaze(3); g.timeLeft = 80; }, warm: 30, rec: 300, still: true, stillAt: 0.4 },
+};
+if (!only || only === 'coop' || COOP[only.replace(/^coop:/, '')]) {
+  const CO = root + 'docs/media/coop/';
+  mkdirSync(CO, { recursive: true });
+  for (const [id, sc] of Object.entries(COOP)) {
+    if (only && only !== 'coop' && only.replace(/^coop:/, '') !== id) continue;
+    await run(id, sc, 'coop', `${CO}${id}.gif`);
+    console.log('coop', id);
+  }
+}
 if (!only || only === 'versus' || VERSUS[only]) {
   for (const [id, sc] of Object.entries(VERSUS)) {
     if (only && only !== 'versus' && only !== id) continue;

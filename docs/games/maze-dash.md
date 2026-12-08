@@ -55,7 +55,7 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 ## Winning and losing
 
-Mazes keep coming: play for score. The game ends if the time runs out or the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
+Mazes keep coming: play for score. When the time runs out, every player still in the maze loses a life and the clock gets 30 more seconds. The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
 
 ## Modes: co-op and competitive
 
@@ -63,8 +63,16 @@ With two or more players, choosing this game asks **how you want to play**. The 
 
 ### Co-op (1–4 players)
 
+<img src="../media/coop/maze-dash.gif" alt="Maze Dash in co-op" width="400"> <img src="../media/coop/maze-dash.png" alt="Maze Dash in co-op: screenshot" width="400">
+
 Everyone is on one team, with one score and one pool of lives.
 
+- Everyone starts on the left, each on their own row; the exit is a gap in the right-hand wall.
+- The team shares **one score** and **one pool of lives**: the difficulty's lives plus one for each extra player.
+- A maze is cleared when **every player** is out. Players who are out wait safely at the exit; the next maze starts when the last one gets there.
+- Each maze has **60 seconds, plus 10 for each player**. When the time runs out, every player still inside loses a life and the clock gets 30 more seconds.
+- Mazes 1 and 2 have no hunters. From maze 3 the hunters walk their rounds (more of them in later mazes and with more players), and the lights go out.
+- A hunter that touches you stuns you for a moment; it costs time, not a life.
 - In the dark, staying close shares your light.
 - Send a scout ahead; the others follow the path they found.
 
@@ -74,42 +82,47 @@ There are 5 kinds of versus game, each a separate choice when you pick the game:
 
 ### Versus (2–4 players): Maze race
 
-<img src="../media/versus/maze-dash.gif" alt="Maze Dash in versus mode" width="400">
+<img src="../media/versus/maze-dash.gif" alt="Maze Dash in versus mode" width="400"> <img src="../media/versus/maze-dash.png" alt="Maze Dash in versus mode: screenshot" width="400">
 
-- A friendly race: **no hunters**. Everyone starts on the same square and races for the exit. There are no gems in a race.
-- First out scores **3**, second **2**, third **1**. The race ends when only one player is still in the maze, or when time runs out.
+- A friendly race: **no hunters**. Everyone starts on the same square, the one furthest from the exit, and races for it. There are no gems in a race.
+- Each race has **60 seconds** on the clock (top right). First out scores **3**, second **2**, third **1**. The race ends when only one player is still in the maze, or when time runs out.
+- Every race is a new maze. Nobody loses lives: the race is only about who gets out first.
 - Five races; most points wins.
 - The top bar shows how each player is doing, in their own colour. At the end you see who won and the full standings.
 
 ### Versus: Hunters (2–4 players)
 
-<img src="../media/versus/maze-dash-hunters.gif" alt="Maze Dash, versus: Hunters" width="400">
+<img src="../media/versus/maze-dash-hunters.gif" alt="Maze Dash, versus: Hunters" width="400"> <img src="../media/versus/maze-dash-hunters.png" alt="Maze Dash, versus: Hunters: screenshot" width="400">
 
 - The same five-maze race, with **hunters** walking fixed rounds: some always take the right-hand turn, the others the left-hand turn.
 - A hunter that touches you **stuns** you where you stand: you stand still for a moment, then start slowly and are back to full speed after 5 seconds. The hunter carries on its round.
 - Hunters stay out of the start column. This is the only race with hunters.
+- Scoring is the same as the Maze race: 60 seconds a race, 3, 2 and 1 points for the first three out, five races, most points wins.
 
 ### Versus: Lights out (2–4 players)
 
-<img src="../media/versus/maze-dash-dark.gif" alt="Maze Dash, versus: Lights out" width="400">
+<img src="../media/versus/maze-dash-dark.gif" alt="Maze Dash, versus: Lights out" width="400"> <img src="../media/versus/maze-dash-dark.png" alt="Maze Dash, versus: Lights out: screenshot" width="400">
 
 - The same five-maze race, but **in the dark from the first maze**: you only see the area around each player.
 - Every 5 seconds the whole maze **flashes into view** for a moment. Use it to plan your route.
 - No hunters: just you, your rivals and the dark. The exit stays marked.
+- Scoring is the same as the Maze race: 60 seconds a race, 3, 2 and 1 points for the first three out, five races, most points wins.
 
 ### Versus: Blockers (2–4 players)
 
-<img src="../media/versus/maze-dash-blockers.gif" alt="Maze Dash, versus: Blockers" width="400">
+<img src="../media/versus/maze-dash-blockers.gif" alt="Maze Dash, versus: Blockers" width="400"> <img src="../media/versus/maze-dash-blockers.png" alt="Maze Dash, versus: Blockers: screenshot" width="400">
 
 - The race, with one more button: **A drops a wall on the square behind you**, to cut off whoever is following.
 - Each player has **3 walls per maze** (the ■ marks next to your points). A wall stands for **8 seconds**, then disappears.
 - No hunters. You can't drop a wall on top of another player, so drop it once you have a little lead.
+- Scoring is the same as the Maze race: 60 seconds a race, 3, 2 and 1 points for the first three out, five races, most points wins.
 
 ### Versus: Catch (2–4 players)
 
-<img src="../media/versus/maze-dash-catch.gif" alt="Maze Dash, versus: Catch" width="400">
+<img src="../media/versus/maze-dash-catch.gif" alt="Maze Dash, versus: Catch" width="400"> <img src="../media/versus/maze-dash-catch.png" alt="Maze Dash, versus: Catch: screenshot" width="400">
 
-- No hunters. Instead, **runaway sparks** (yellow) flee from whoever is closest. Each spark you catch scores **1**.
+- No hunters. Instead, **runaway sparks** flee from whoever is closest. There is one more spark than there are players. Each spark you catch scores **1**.
+- Each maze has **80 seconds** on the clock (top right), which also counts the sparks still loose.
 - The exit is **locked** until every spark has been caught. Then the race is on: first out scores 3, second 2, third 1.
 - Sparks are slower than you, but they head for the far corners: corner them in dead ends. Five mazes; most points wins.
 

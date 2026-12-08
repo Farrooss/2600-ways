@@ -46,7 +46,10 @@ node tools/capture.mjs fuel-river # one game only
 node tools/banner.mjs             # banner.png and social-preview.png from the game stills
 node tools/howto.mjs              # how-to-play step GIFs (docs/media/howto), versus clips, mode screens
 node tools/howto.mjs fuel-river   # one game's steps;  `versus` = versus clips;  `screens` = mode/touch stills
+node tools/howto.mjs coop         # co-op clips + stills (docs/media/coop, games listed in COOP; Maze Dash so far)
 python3 tools/gen_game_docs.py    # regenerate docs/games/*.md from the steps in tools/howto.json
+# A clip with `still: true` (VERSUS, COOP) also writes a .png beside its .gif; a game page shows the
+# screenshot next to the clip when it exists. COOP_DETAIL in gen_game_docs.py adds co-op rules per game.
 ```
 
 `tools/howto.mjs` holds every game's how-to steps (caption, setup, bot) and writes the captions to
