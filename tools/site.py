@@ -34,6 +34,7 @@ BASE = '/2600-ways/'
 ORIGIN = 'https://tomotiki.app'
 REPO = 'https://github.com/Farrooss/2600-ways'
 DL = REPO + '/releases/latest/download/'
+PRESS_EMAIL = 'press@tomotiki.app'  # Cloudflare Email Routing forwards it to the owner (dev/WEBSITE.md)
 LOCAL = '--local' in sys.argv
 
 ORDER = ['vine-runners', 'firefly-hedge', 'fuel-river', 'descent-wave', 'skyguard', 'drift-field', 'iron-yard',
@@ -89,17 +90,34 @@ PICKS = [
 ]
 
 
-def get_release():
-    """(version, date, play-html bytes or None)."""
-    if LOCAL:
-        v = json.loads((ROOT / 'package.json').read_text())['version']
-        return 'v' + v, datetime.now(timezone.utc).strftime('%Y-%m-%d'), (ROOT / 'dist' / '2600-ways.html').read_bytes()
+def release_api():
     req = urllib.request.Request('https://api.github.com/repos/Farrooss/2600-ways/releases/latest',
                                  headers={'Accept': 'application/vnd.github+json', 'User-Agent': '2600-ways-site-build'})
     tok = os.environ.get('GITHUB_TOKEN')
     if tok:
         req.add_header('Authorization', 'Bearer ' + tok)
-    rel = json.load(urllib.request.urlopen(req, timeout=30))
+    return json.load(urllib.request.urlopen(req, timeout=30))
+
+
+def get_sizes():
+    """{file name: size in MB, as text} from the latest release; empty if GitHub can't be reached (--local)."""
+    try:
+        return {a['name']: mb(a['size']) for a in release_api()['assets']}
+    except Exception:
+        return {}
+
+
+def mb(n):
+    v = n / 1048576
+    return f'{v:.1f} MB' if v < 10 else f'{v:.0f} MB'
+
+
+def get_release():
+    """(version, date, play-html bytes or None)."""
+    if LOCAL:
+        v = json.loads((ROOT / 'package.json').read_text())['version']
+        return 'v' + v, datetime.now(timezone.utc).strftime('%Y-%m-%d'), (ROOT / 'dist' / '2600-ways.html').read_bytes()
+    rel = release_api()
     ver, date = rel['tag_name'], rel['published_at'][:10]
     asset = next(a for a in rel['assets'] if a['name'] == '2600-ways.html')
     data = urllib.request.urlopen(urllib.request.Request(asset['browser_download_url'],
@@ -262,6 +280,7 @@ def dl_cards():
         out.append(f'''<div class="card dl" data-os="{key}">
   <div class="dl-h"><span class="dl-i">{ico(icon)}</span><b>{esc(system)}</b><span class="you">your system</span></div>
   <a class="btn btn-dl" href="{DL}{f}">⬇ {esc(label)}</a>
+  <p class="all20">All 20 games in one file{f' · <b>{SIZES[f]}</b>' if f in SIZES else ''}</p>
   <p class="dl-x">{ex}</p>{f'<p class="dl-n">{note}</p>' if note else ''}
 </div>''')
     return '\n'.join(out)
@@ -269,13 +288,13 @@ def dl_cards():
 
 def dl_data():
     """Which file the hero's download button fetches on each system (site.js picks one)."""
-    return esc(json.dumps({k: [DL + f, label] for k, _, _, f, label, _, _ in DOWNLOADS}))
+    return esc(json.dumps({k: [DL + f, label, SIZES.get(f, '')] for k, _, _, f, label, _, _ in DOWNLOADS}))
 
 
 def download_page():
     return page('Download', f'''
 <section class="wrap sec">
-  <div class="sec-h"><h1>Download</h1><p>Free, about 5 MB for most systems. Version <b>{VERSION}</b>, released {VDATE}. Each file is the complete game: nothing else to install. Your system is shown first.</p></div>
+  <div class="sec-h"><h1>Download all 20 games</h1><p class="lead">One free download holds <b>every game</b>, about 5 MB for most systems. You never download games one by one.</p><p>Version <b>{VERSION}</b>, released {VDATE}. Nothing else to install. Your system is shown first.</p></div>
   <div class="grid dls">{dl_cards()}</div>
   <p class="note">New to installing games from the internet? The <a href="{BASE}install/">install guide</a> walks through every system step by step. Checksums: <a href="{DL}SHA256SUMS.txt">SHA256SUMS.txt</a> · <a href="{REPO}/releases">all releases</a></p>
   <div class="card steam"><span class="mi">{ico("gamepad")}</span><div><h3>Play through Steam</h3><p>Choose <b>Add to Steam</b> in the game's settings and it appears in your Steam library with full artwork. Steam Input then handles all four controllers, the Steam Deck included. <a href="{BASE}install/#add-to-steam">How it works</a></p></div></div>
@@ -295,9 +314,9 @@ def home(games):
       <p class="lead">Twenty arcade classics, rebuilt from scratch for <b class="c-blue">1</b>–<b class="c-yellow">4</b> players on one screen. As a team, or against each other.</p>
       <div class="cta">
         <a class="btn btn-play" href="{BASE}play/">▶ Play in your browser</a>
-        <a class="btn btn-dl big-dl" href="{BASE}download/" id="dl-main" data-dl="{dl_data()}">⬇ Download free</a>
+        <a class="btn btn-dl big-dl" href="{BASE}download/" id="dl-main" data-dl="{dl_data()}"><span class="bl">⬇ Download free</span><span class="bs">all 20 games, one small file</span></a>
       </div>
-      <p class="note">{VERSION} · Windows · macOS · Linux · Steam Deck · Android · Browser · <a href="{BASE}download/" id="dl-other">all downloads</a></p>
+      <p class="note"><b>One download, all 20 games.</b> {VERSION} · Windows · macOS · Linux · Steam Deck · Android · Browser · <a href="{BASE}download/" id="dl-other">all downloads</a></p>
     </div>
     <div class="hero-s">
       <div class="crt"><video class="hero-v" autoplay muted loop playsinline poster="{BASE}media/games/maze-dash.png" src="{BASE}clips/highlights.mp4" aria-label="A quick look at twelve of the games, played by four players"></video></div>
@@ -308,7 +327,7 @@ def home(games):
 {trailer_dialog()}
 
 <section class="stats wrap" aria-label="At a glance">
-  <div><b>20</b><span>original games</span></div>
+  <div><b>20</b><span>games in one download</span></div>
   <div><b>1–4</b><span>players, one screen</span></div>
   <div><b>4</b><span>ways to play together</span></div>
   <div><b>5</b><span>difficulty levels</span></div>
@@ -329,7 +348,7 @@ def home(games):
 
 <div class="divider wrap" aria-hidden="true"></div>
 <section class="wrap sec" id="games">
-  <div class="sec-h"><h2>Start here</h2><p>Six good first picks. <span class="hover-only">Point at a game to watch it play.</span><span class="touch-only">Scroll to watch them play.</span></p></div>
+  <div class="sec-h"><h2>Start here</h2><p>Six good first picks. All 20 games come in the same one download. <span class="hover-only">Point at a game to watch it play.</span><span class="touch-only">Scroll to watch them play.</span></p></div>
   <div class="grid games-grid">{picks}</div>
   <div class="cta center"><a class="btn btn-play" href="{BASE}games/">See all 20 games →</a></div>
 </section>
@@ -367,7 +386,7 @@ def press_page(games):
     logo_html = ''.join(f'<a class="pk-logo" href="{BASE}{f}" download><img loading="lazy" src="{BASE}{f}" alt=""><span>{n}</span></a>' for f, n in logos)
     return page('Press kit', f'''
 <section class="wrap sec press">
-  <div class="sec-h"><h1>Press kit</h1><p>Everything you need to write about 2600 Ways to Feel Nostalgic. All of it may be used freely in articles, videos and streams.</p></div>
+  <div class="sec-h"><h1>Press kit</h1><p>Everything you need to write about 2600 Ways to Feel Nostalgic. All of it may be used freely in articles, videos and streams. Questions, interviews or review help: <a href="mailto:{PRESS_EMAIL}">{PRESS_EMAIL}</a>.</p></div>
   <div class="cta"><a class="btn btn-dl" href="{BASE}2600-ways-press-kit.zip" download>⬇ Download the whole kit (.zip)</a><a class="btn btn-ghost" href="{BASE}media/trailer.mp4" download>⬇ Trailer, 1080p MP4</a></div>
 
   <div class="press-grid">
@@ -380,7 +399,7 @@ def press_page(games):
       <p>It runs on Windows, macOS, Linux, the Steam Deck, Android and in any web browser. There are no ads, no accounts and no tracking, and the game never connects to the internet. It is free software under the GPL-3.0, made in the open on GitHub.</p>
       <h2 id="features">Features</h2>
       <ul class="feat">
-        <li>20 original games, each with its own art, sound and music</li>
+        <li>20 original games, each with its own art, sound and music, all in one small download</li>
         <li>1 to 4 players on one screen: keyboard, gamepads and touch, in any mix</li>
         <li>Co-op in every game, versus in {vs}, take turns in {tt}, split-screen racing in 2</li>
         <li>Computer players as team-mates or rivals, sharper on harder difficulties</li>
@@ -397,12 +416,13 @@ def press_page(games):
         <dt>Latest version</dt><dd>{VERSION}, {VDATE}</dd>
         <dt>Platforms</dt><dd>Windows, macOS, Linux, Steam Deck, Android, web browser</dd>
         <dt>Price</dt><dd>Free</dd>
+        <dt>Download</dt><dd>One app with all 20 games, about 5 MB on most systems</dd>
         <dt>Players</dt><dd>1–4, same screen</dd>
         <dt>Licence</dt><dd>GPL-3.0, open source</dd>
         <dt>Language</dt><dd>English</dd>
         <dt>Website</dt><dd><a href="{ORIGIN}{BASE}">tomotiki.app/2600-ways</a></dd>
         <dt>Source</dt><dd><a href="{REPO}">github.com/Farrooss/2600-ways</a></dd>
-        <dt>Contact</dt><dd><a href="{REPO}/issues/new/choose">Open an issue on GitHub</a></dd>
+        <dt>Press contact</dt><dd><a href="mailto:{PRESS_EMAIL}">{PRESS_EMAIL}</a></dd>
       </dl>
     </aside>
   </div>
@@ -434,7 +454,7 @@ def play_page():
   <figure class="ctl pad"><img loading="lazy" src="{BASE}media/gamepad.svg" alt="Which gamepad buttons do what: move, A, B and pause"></figure>
   </details>
   <div class="grid three">
-    <div class="card"><h3>Keep it</h3><p>The browser version saves best scores in this browser. For the full app, with fullscreen, Steam and no browser bars, <a href="{BASE}download/">download it</a>. It's free.</p></div>
+    <div class="card"><h3>Keep it</h3><p>The browser version saves best scores in this browser. For the full app, with fullscreen, Steam and no browser bars, <a href="{BASE}download/">download it</a>: one small free file with all 20 games.</p></div>
     <div class="card"><h3>Play offline</h3><p>Download <a href="{DL}2600-ways.html">2600-ways.html</a>: one file, double-click to play, no internet needed.</p></div>
     <div class="card"><h3>Something off?</h3><p>Tell us in a <a href="{BASE}join/#playtest">playtest report</a>. Which game, how many players, what felt wrong.</p></div>
   </div>
@@ -468,7 +488,7 @@ def game_page(g, i, games):
   <div class="game-hero">
     <div><p class="genre">{esc(g["genre"])}</p><h1>{esc(g["title"])}</h1><p class="lead">{esc(g["tag"])}</p>
     <p class="meta">{esc(re.sub(r'[*]', '', g["meta"]))}</p><p class="badges">{badges(g)}</p>
-    <div class="cta"><a class="btn btn-play" href="{BASE}play/">▶ Play it now</a><a class="btn btn-ghost" href="{BASE}download/">⬇ Download</a></div></div>
+    <div class="cta"><a class="btn btn-play" href="{BASE}play/">▶ Play it now</a><a class="btn btn-ghost" href="{BASE}download/">⬇ Download all 20 games</a></div></div>
     <div class="crt"><img src="{BASE}media/games/{g["id"]}.gif" alt="{esc(g["title"])} being played by four players" width="640" height="360"></div>
   </div>
   <article class="prose">{body}</article>
@@ -568,8 +588,10 @@ Twenty arcade classics, rebuilt from scratch for one to four players on one scre
 Developer: Farrooss and contributors (https://github.com/Farrooss)
 Latest version: {VERSION}, {VDATE}
 Platforms: Windows, macOS, Linux, Steam Deck, Android, web browser
+Download: one app with all 20 games, about 5 MB on most systems.
 Price: free. Licence: GPL-3.0, open source. No ads, no accounts, no tracking.
 Players: 1 to 4 on one screen. Co-op in every game, versus, take turns and split-screen racing.
+Press contact: {PRESS_EMAIL}
 Website: {ORIGIN}{BASE}
 Press page: {ORIGIN}{BASE}press/
 Source: {REPO}
@@ -589,8 +611,9 @@ Games: {', '.join(g['title'] for g in games)}.
 
 
 def main():
-    global VERSION, VDATE, ASSET_V, NO_BOTS, TRAILER_LEN
+    global VERSION, VDATE, ASSET_V, NO_BOTS, TRAILER_LEN, SIZES
     VERSION, VDATE, play_html = get_release()
+    SIZES = get_sizes()
     VDATE = datetime.strptime(VDATE, '%Y-%m-%d').strftime('%-d %B %Y')
     import hashlib
     ASSET_V = hashlib.sha1((SITE / 'style.css').read_bytes() + (SITE / 'site.js').read_bytes()).hexdigest()[:8]

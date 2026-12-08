@@ -25,7 +25,7 @@
   if (main && os) {
     const files = JSON.parse(main.dataset.dl || '{}'), f = files[os];
     const names = { windows: 'Windows', mac: 'macOS', deck: 'Steam Deck', deb: 'Ubuntu', rpm: 'Fedora', linux: 'Linux', android: 'Android', web: 'offline play' };
-    if (f) { main.href = f[0]; main.textContent = `⬇ Download for ${names[os]}`; }
+    if (f) { main.href = f[0]; main.querySelector('.bl').textContent = `⬇ Download for ${names[os]}`; main.querySelector('.bs').textContent = `all 20 games${f[2] ? ' · ' + f[2] : ', one file'}`; }
   }
 
   // game filters

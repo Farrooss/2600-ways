@@ -63,6 +63,10 @@ No. Every game is an original take on a classic arcade *genre*. All the art, sou
 
 ## Installing
 
+**Do I download each game separately?**
+No. One download holds all 20 games, about 5 MB on most systems. Install it once and every game is
+in the game list.
+
 **Which file do I download?**
 See the table at the top of the [install guide](install.md). Short version: Windows → `setup.exe`,
 Mac → `.dmg`, Ubuntu/Mint → `.deb`, Fedora → `.rpm`, Arch → `.pacman`, anything else on Linux →

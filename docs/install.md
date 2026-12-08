@@ -1,7 +1,7 @@
 # Install guide
 
 2600 Ways runs on **Windows, macOS, Linux, Android** and in any modern **web browser**. Each download
-is a complete game: there's nothing else to install, no account to create, and no internet needed once
+holds **all 20 games** in one small file (about 5 MB on most systems): there's nothing else to install, no account to create, and no internet needed once
 it's on your device.
 
 All downloads are on the [**Releases page**](https://github.com/Farrooss/2600-ways/releases/latest).

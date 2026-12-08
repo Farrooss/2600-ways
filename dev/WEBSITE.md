@@ -31,3 +31,8 @@ It is built from the player docs, so it stays in step with them.
   characters; the run's summary shows the link). Needs the repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (skips otherwise).
   By hand: `uv run tools/site.py && npx wrangler deploy -c site/wrangler.jsonc`.
 - Players' page rules apply here too: no developer instructions on the site, never name the old console brand.
+- Press contact: `PRESS_EMAIL` in `tools/site.py` (press@tomotiki.app), forwarded by Cloudflare Email Routing on the
+  tomotiki.app zone to the owner's own inbox. The owner sets the route up in the Cloudflare dashboard; the
+  destination address never goes in this repo.
+- Download sizes on the cards come from the latest release's assets (left out with `--local` when GitHub can't
+  be reached). Every download holds all 20 games: the site and docs say so wherever a download is offered.
