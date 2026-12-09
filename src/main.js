@@ -350,7 +350,7 @@ const Hub = {
   pickCells() {
     const n = this.picker.modes.length;
     if (n <= 4) return null;
-    const cw = 250, ch = 40, gap = 10, x0 = W / 2 - cw - gap / 2, y0 = 124;
+    const cw = 250, ch = 44, gap = 8, x0 = W / 2 - cw - gap / 2, y0 = 122;
     return this.picker.modes.map((m, i) => ({ x: x0 + (i % 2) * (cw + gap), y: y0 + Math.floor(i / 2) * (ch + gap), w: cw, h: ch }));
   },
   drawPicker(p) {
@@ -364,11 +364,11 @@ const Hub = {
         const c = cells[i], on = i === pk.sel;
         g.rect(c.x, c.y, c.w, c.h, p.bg2);
         g.frame(c.x, c.y, c.w, c.h, on ? p.yellow : p.line, on ? 2 : 1);
-        const ix = pk.def.pickIcon ? 58 : 10; // a picture of the mode on the left, when the game draws one
-        if (pk.def.pickIcon) pk.def.pickIcon(g, m, c.x + 5, c.y + 5, 46, c.h - 10, p);
-        g.text(modeName(pk.def, m).replace('Versus: ', ''), c.x + ix, c.y + 7, { size: 12, color: on ? p.yellow : p.fg, bold: true });
+        const ix = pk.def.pickIcon ? 66 : 10; // a picture of the mode on the left, when the game draws one
+        if (pk.def.pickIcon) pk.def.pickIcon(g, m, c.x + 5, c.y + 5, 54, c.h - 10, p, sceneT);
+        g.text(modeName(pk.def, m).replace('Versus: ', ''), c.x + ix, c.y + 9, { size: 12, color: on ? p.yellow : p.fg, bold: true });
         g.text(m === 'coop' ? 'TEAM' : m === 'turns' ? 'TURNS' : 'VERSUS', c.x + c.w - 6, c.y + 5, { size: 7, color: m === 'coop' ? p.green : p.cyan, align: 'right', bold: true });
-        g.text(modeShort(pk.def, m), c.x + ix, c.y + 25, { size: 8, color: on ? p.fg : p.dim });
+        g.text(modeShort(pk.def, m), c.x + ix, c.y + 28, { size: 8, color: on ? p.fg : p.dim });
       });
       g.text('Arrows: choose   ·   A: play   ·   B: back', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
       return;
