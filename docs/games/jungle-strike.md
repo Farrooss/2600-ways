@@ -27,10 +27,12 @@ Fight your way north through each stage and destroy the **fort gun** at the end.
 ## The rules in detail
 
 - Move in 8 directions; you fire in the direction you move.
-- Enemy soldiers and gun turrets shoot at you. Rocks block the way.
+- Enemy soldiers and gun turrets shoot at you. Bigger **heavy gunners** take three hits and fire rings of slow bullets. Rocks block the way.
 - Shoot open the **cages** to free prisoners. A freed prisoner runs to the nearest player and gives them a grenade.
 - Grenades (B) blow up rocks, bunkers and groups of enemies. You start each stage with 3 and can carry up to 9.
-- The screen scrolls up when someone pushes ahead.
+- The screen scrolls up on its own: quickly while the way is clear, slowly while enemies fill the screen. You can't leave the screen, and its bottom edge pushes you along.
+- Enemies sometimes drop a **power-up** crate (heavy gunners and bunkers more often than soldiers), and now and then one drifts across the screen by itself. Walk into it to take it. **G** upgrades your gun (double, then spread, then rapid spread), **A** gives armor that soaks up one hit (up to 3, shown as a ring and dots over your soldier), and the rare **1UP** is an extra life for the team.
+- Losing a life takes your gun down one level.
 
 ## Controls
 
@@ -49,8 +51,10 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 | What | Points |
 |---|---|
 | Soldier | 100 |
+| Heavy gunner | 300 |
 | Gun turret | 400 |
 | Prisoner freed | 500 + a grenade |
+| Power-up you can't use (gun or armor full) | 500 |
 | Stage cleared | 3,000 × stage |
 
 ## Winning and losing
@@ -65,6 +69,7 @@ Everyone is on one team, with one score and one pool of lives.
 
 - Move up as a line, each player covering a lane.
 - Pass the grenade work to whoever has the most.
+- Let a player without armor or a gun upgrade take the next crate.
 
 Jungle Strike is co-op only: there's no competitive mode.
 
@@ -72,17 +77,20 @@ Jungle Strike is co-op only: there's no competitive mode.
 
 Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as your team-mates, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It sidesteps bullets, shoots the nearest soldier, cage or bunker, throws grenades at bunkers, rocks and the fort, and pushes north.
+- It grabs power-ups near it, shoots the nearest soldier, cage or bunker, throws grenades at bunkers, rocks and the fort, and otherwise holds its own lane low on the screen. Before every move it checks the bullets and soldiers around it and steps to the safest spot if it would be hit.
 
 ## Difficulty
 
-- Higher levels: more soldiers, firing more often and aiming better.
+- **Story, Easy:** soldiers fire single shots; heavy gunners fire small, slow rings.
+- **Normal and up:** soldiers sometimes fire a three-shot spread, heavy gunners add an aimed shot, and the fort adds a ring now and then. Hard and Arcade bunkers fire wider fans.
+- Higher levels: more soldiers and heavy gunners, firing more often and aiming better.
 - More players also means more enemies (about a third more per extra player) and one extra team life per player.
 
 ## Tips
 
-- Save a couple of grenades for the fort.
+- Save a couple of grenades for the fort, and for heavy gunners: a grenade takes one out at once.
 - Free every prisoner you pass: the grenades are worth it.
+- Clearing the screen fast keeps the jungle rolling; a crowded screen slows it down.
 
 ## FAQ
 
