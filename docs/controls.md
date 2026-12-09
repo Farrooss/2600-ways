@@ -26,7 +26,7 @@ touchscreen. Every player gets the same two buttons, called **A** and **B**, plu
    [Computer players](guide.md#computer-players).
 5. When everyone is in, **player 1** presses **A** once more (or Start on a gamepad) to continue to the game list.
 
-To change the players later, choose **Players** in the settings row of the game list, or press **B**
+To change the players later, choose **Players** in the game list's **Options**, or press **B**
 in the game list.
 
 ![The join screen with four players](media/join.png)
@@ -152,7 +152,7 @@ button or a key again, they go away until the next touch.
 
 ## Menus
 
-Forgot the keys? Choose **Controls ?** in the settings row, or press **H** (or F1) on the title, join
+Forgot the keys? Choose **Controls and help** in the **Options**, or press **H** (or F1) on the title, join
 screen or game list. It shows a keyboard with each player's keys in their colour (A and B marked on the
 keys), plus the gamepad and touch basics.
 
@@ -162,11 +162,11 @@ keys), plus the gamepad and touch basics.
 |---|---|
 | **Title** | A, Space, Enter or Start: begin (whoever presses becomes player 1) · Esc, or B on a controller: quit (desktop and Android apps) |
 | **Who is playing?** | A: join · B: leave; when you're the only person (or nobody has joined) B does what Esc does · Player 1 presses A again, or Start: continue · Esc: *Quit 2600 Ways?* in the desktop and Android apps; in a browser it clears the players, then goes back to the title |
-| **Game list** | Direction: choose a game · A or Start: play · B: back to *Who is playing?* · Up from the top row: settings (up once more, or right from the last setting, reaches **Quit ✕** in the desktop and Android apps) · Esc: back to *Who is playing?* |
-| **Settings row** | Left / right: choose a setting · A: change it · Down or B: back to the games |
+| **Game list** | Direction: choose a game · A or Start: play · B: back to *Who is playing?* · Up from the top row: the **OPTIONS** button (right from it reaches **Quit ✕** in the desktop and Android apps) · Esc: back to *Who is playing?* |
+| **Options** | Up / down: choose a line · Left / right: change it · A: open the lines marked › · B or Esc: back |
 | **How do you want to play?** (2+ players, games with a competitive mode) | Up / down: *Co-op*, *Versus*, *Take turns* or *Split screen* · A: play · B or Esc: back to the games |
 | **Whose turn?** (take turns) | The next player hands over and presses A (or Start, or taps) |
-| **Pause** (Esc / Start / top-right corner, or the touch back button) | Up / down: choose · A: confirm · Esc or B: resume |
+| **Pause** (Esc / Start / top-right corner, or the touch back button) | Up / down: *Resume*, *Restart*, *Options*, *Back to the games* · A: confirm · Esc or B: resume |
 | **Game over** | Up / down: *Play again* or *Back to the games* · A: confirm · B or Esc: back to the games |
 | **Quit 2600 Ways?** (desktop and Android apps) | Up / down: *Quit* or *Keep playing* · A or Enter: confirm · Esc or B: keep playing |
 
@@ -178,7 +178,7 @@ While playing, **any** player can pause. The pause menu offers **Resume**, **Res
 In the **desktop app** and the **Android app**, **Esc** steps back one screen at a time: game list →
 *Who is playing?* → *Quit 2600 Ways?*. Confirm with **A** or **Enter**; choose *Keep playing* (or press
 Esc or B) and everyone stays joined. In the Android app, the phone's **back gesture** works like Esc,
-so it never closes the game without asking. On a controller, **B** takes the same steps. On the title screen Esc (or B) asks straight away. You can also pick **Quit ✕** at the top right of the game list (with a controller: up from the settings row), or
+so it never closes the game without asking. On a controller, **B** takes the same steps. On the title screen Esc (or B) asks straight away. You can also pick **Quit ✕** at the top right of the game list (with a controller: up to OPTIONS, then right), or
 **Quit the game** in the pause menu. Esc during a game pauses it; Esc again resumes. In a **browser**, close
 the tab; there Esc on *Who is playing?* clears the players, and once more goes to the title screen.
 
@@ -188,8 +188,8 @@ the tab; there Esc on *Who is playing?* clears the players, and once more goes t
 
 ## Fullscreen and window
 
-- **Desktop app:** press **F11**, or choose **Fullscreen** in the settings row.
-- **Browser:** choose **Fullscreen** in the settings row. Press Esc to leave fullscreen.
+- **Desktop app:** press **F11**, or choose **Fullscreen** in the **Options**.
+- **Browser:** choose **Fullscreen** in the **Options**. Press Esc to leave fullscreen.
 - **Android:** the game always fills the screen in landscape.
 
 The picture keeps its 16:9 shape and scales to any window size, so on screens with another shape

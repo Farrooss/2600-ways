@@ -97,7 +97,7 @@ Not at the moment.
 
 **Is it on Steam, Flathub or the Play Store?**
 Not as a store page, but you can put it in your own Steam library in one step: choose **Add to Steam**
-in the game's settings row (quit Steam first). See [Add to Steam](install.md#add-to-steam).
+in the game's **Options** (quit Steam first). See [Add to Steam](install.md#add-to-steam).
 
 **"Add to Steam" says Steam is running.**
 Steam must be fully closed: **Steam → Exit** (on a Steam Deck in Desktop mode, right-click the Steam
@@ -154,7 +154,7 @@ Pause (**Esc**, **Start** or the **top-right corner** on touch) and choose **Bac
 touchscreen you can also tap the **back button** (◀) in the **top-left corner**, then tap it again.
 
 **How do I add or remove players without restarting?**
-In the game list, press **B** (or choose **Players** in the settings row) to go back to the join screen.
+In the game list, press **B** (or choose **Players** in the **Options**) to go back to the join screen.
 
 **Can two people share the touchscreen?**
 No. The touchscreen is one player. Others can join with Bluetooth or USB controllers.
@@ -168,7 +168,7 @@ Good first games for a group: **Fuse Catch**, **Four Walls**, **Rink Rally** and
 are easy to understand and everyone is busy at once. For something to master, try **Firefly Hedge**.
 
 **We keep losing. Is it too hard?**
-Try **Easy** or **Story** in the settings row. They slow everything down, add lives and turn on
+Try **Easy** or **Story** for **Difficulty** in the **Options**. They slow everything down, add lives and turn on
 assists. With more players there are also more enemies, so a group may prefer one level lower.
 
 **Can I play alone against the computer, or with it?**
@@ -198,24 +198,24 @@ Player colours come from the theme: P1 is always that theme's blue, P2 red, P3 g
 ## Sound, picture and speed
 
 **There's no sound.**
-Check that **Sound** is **on** in the settings row and that your device isn't muted. Browsers only
+Check in the **Options** that **Volume** isn't at zero, that **Sound effects** and **Music** are **on**, and that your device isn't muted. Browsers only
 allow sound after the first key press or click, so press a key on the title screen.
 
 **How do I play fullscreen?**
-Press **F11** in the desktop app, or choose **Fullscreen** in the settings row.
+Press **F11** in the desktop app, or choose **Fullscreen** in the **Options**.
 
 **Games started playing by themselves.**
 That's the screensaver: after 10 minutes without a press, the computer plays the games at half volume.
 Press any button, touch the screen or move the mouse to come back to where you were. A paused game
 waits for you on its pause menu: choose **Resume** to carry on. Turn **Screensaver** off in the
-settings row if you don't want it.
+**Options** if you don't want it.
 
 **Why are there bars at the edges of the screen?**
 The game keeps a 16:9 picture so nothing is cut off. On screens with another shape, the rest is filled
 with a dark border.
 
 **The game is slow or stutters.**
-Turn **Glow** off in the settings row. That helps a lot on older laptops and on Raspberry Pi. Closing
+Turn **Glow** off in the **Options**. That helps a lot on older laptops and on Raspberry Pi. Closing
 other browser tabs helps too.
 
 **Is there a light mode?**

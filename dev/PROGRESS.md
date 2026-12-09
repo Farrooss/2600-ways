@@ -9,13 +9,27 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 
 | Branch | Commit | What | Pushed |
 | --- | --- | --- | --- |
-| (none) | | 2026-12-09 (owner's request): `claude/night-drive-game-bugs-zezofc` and the website SEO branch `ccr-baa1ecae-skagwx` merged to main and released as v0.6.7 | |
+| `ccr-0a21dc80-9o5ta3` | (see git log) | Options screen: every setting on one screen (owner's pick, option A of three mockups) | 2026-12-09 |
 
 `ccr-c2ac651c-2h17mp` and `size-check` also have commits that aren't on main, but they come from before
 main's history was rewritten (no common ancestor). Their work (v0.4.x, Tauri) was released long ago, so
 they aren't listed.
 
 ## State (2026-12-09)
+
+- **Options screen (2026-12-09, owner's request; branch `ccr-0a21dc80-9o5ta3`, pushed, not merged, unreleased):**
+  the owner asked for all settings in one place "appropriate for the era" and picked option A of three
+  mockups (claude.ai design canvas "2600 Ways — settings in one place: options"; B was a pop-up over the
+  game list, C a switch panel). The game list's settings row is gone: the header has an OPTIONS button
+  (up from the top games, or tap it) beside "N players + N computers · Difficulty", and Quit ✕ to its right
+  in the apps. `Opts` in src/main.js is one screen in four groups (PLAY: players, computer players,
+  difficulty; PICTURE: theme, glow, fullscreen; SOUND: volume, sound effects, music; MORE: screensaver,
+  test it, controls and help, Add to Steam), with a help box for the chosen line. The pause menu has
+  Options too (players/computers/difficulty locked there). New: a volume control (`settings.volume`
+  existed with no control) and separate effects/music switches (`audio.musicOn` no longer depends on
+  `audio.enabled`). Test hooks: `options()`, `optSel(label)`, `opt`, `settings`; `hubFocus` is
+  game/options/quit. tests/flow.mjs has an Options block. docs/guide.md has an Options section with
+  docs/media/options.png (tools/capture.mjs menus). Release notes for 0.6.8 not written yet.
 
 - **Owner's reports, later 2026-12-09 (branch `claude/night-drive-game-bugs-zezofc`, released in v0.6.7):** see
   dev/fixed-bugs.md. Gamepads: Steam's virtual pads recognised by name on WebKitGTK, plus `TwinFilter`

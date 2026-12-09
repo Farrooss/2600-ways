@@ -31,7 +31,7 @@ await page.waitForTimeout(800);
 await shot('4-game');
 await press('Escape', 200);
 await shot('5-pause');
-await press('ArrowDown'); await press('ArrowDown'); await press('KeyF', 300);
+await press('ArrowDown'); await press('ArrowDown'); await press('ArrowDown'); await press('KeyF', 300);
 const s4 = await page.evaluate(() => window.__w2600.scene);
 console.log(JSON.stringify({ afterTitle: s1, afterJoin: s2, picker: sPick, afterPick: s3, game: g, afterQuit: s4, errors }));
 const sc = () => page.evaluate(() => window.__w2600.scene);
@@ -62,7 +62,7 @@ await dp.evaluate(() => { window.__quitCalled = false; window.__w2600.start('fus
 await dp.waitForTimeout(200);
 await dpress('Escape'); expect(await dp.evaluate(() => window.__w2600.scene), 'paused', 'desktop: Esc in a game pauses');
 await dpress('Escape'); expect(await dp.evaluate(() => window.__w2600.scene), 'play', 'desktop: Esc again resumes');
-await dpress('Escape'); await dpress('ArrowDown'); await dpress('ArrowDown'); await dpress('ArrowDown'); await dpress('Enter', 300);
+await dpress('Escape'); for (let i = 0; i < 4; i++) await dpress('ArrowDown'); await dpress('Enter', 300);
 expect(await dp.evaluate(() => window.__w2600.quitOpen), true, 'desktop: pause menu "Quit the game" asks to quit');
 // Music: menus have their loops, every game its own tune (sound starts after the key presses above).
 const mus = await dp.evaluate(async () => { const w = window.__w2600, bad = [];
@@ -85,9 +85,9 @@ const btn = async (n, wait = 150) => { await gp.evaluate((n) => window.__pad.add
 const gs = () => gp.evaluate(() => window.__w2600.scene + ' ' + window.__w2600.slots.length + ' ' + window.__w2600.quitOpen);
 await btn(0, 500); expect(await gs(), 'join 1 false', 'gamepad: A on the title joins');
 await btn(0); expect(await gs(), 'hub 1 false', 'gamepad: A again goes to the game list');
-await btn(12); expect(await gp.evaluate(() => window.__w2600.hubFocus), 'setting', 'gamepad: up from the top games stops on the settings row');
-await btn(12);
-expect(await gp.evaluate(() => window.__w2600.hubFocus), 'quit', 'gamepad: up from the settings row reaches Quit');
+await btn(12); expect(await gp.evaluate(() => window.__w2600.hubFocus), 'options', 'gamepad: up from the top games stops on OPTIONS');
+await btn(15);
+expect(await gp.evaluate(() => window.__w2600.hubFocus), 'quit', 'gamepad: right from OPTIONS reaches Quit');
 await btn(0); expect(await gs(), 'hub 1 true', 'gamepad: A on Quit asks to quit');
 await btn(1); expect(await gs(), 'hub 1 false', 'gamepad: B keeps playing');
 await btn(13); await btn(1); expect(await gs(), 'join 1 false', 'gamepad: B in the game list goes to the players');
@@ -149,5 +149,36 @@ expect(await ap.evaluate(() => window.__quitCalled), null, 'android back: never 
   await ctx.close();
 }
 expect(errors.length, 0, 'no page errors');
+// Options: every setting on one screen, from the game list (up, then A) and from the pause menu.
+{
+  const op = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  op.on('pageerror', (e) => errors.push(e.message));
+  await op.goto(url); await op.waitForTimeout(300);
+  const k = async (key, wait = 120) => { await op.keyboard.down(key); await op.waitForTimeout(60); await op.keyboard.up(key); await op.waitForTimeout(wait); };
+  const st = () => op.evaluate(() => window.__w2600.settings);
+  await op.evaluate(() => window.__w2600.hub()); await op.waitForTimeout(150);
+  await k('KeyW'); expect(await op.evaluate(() => window.__w2600.hubFocus), 'options', 'options: up from the top games stops on OPTIONS');
+  await k('KeyF'); expect(await op.evaluate(() => window.__w2600.scene), 'options', 'options: A opens the options screen');
+  await op.evaluate(() => window.__w2600.optSel('Theme')); await k('KeyD');
+  expect((await st()).theme, 1, 'options: right changes the theme');
+  await k('KeyA'); expect((await st()).theme, 0, 'options: left changes it back');
+  await op.evaluate(() => window.__w2600.optSel('Sound effects')); await k('KeyF');
+  const fx = await st(); expect(fx.sound + ' ' + fx.music, 'false true', 'options: sound effects and music are switched apart');
+  await k('KeyF');
+  await op.evaluate(() => window.__w2600.optSel('Volume')); await k('KeyA');
+  expect((await st()).volume, 0.4, 'options: left turns the volume down a step');
+  await op.evaluate(() => window.__w2600.optSel('Computer players')); await k('KeyD');
+  expect(await op.evaluate(() => window.__w2600.slots.length), 2, 'options: right adds a computer player');
+  await k('KeyG'); expect(await op.evaluate(() => window.__w2600.scene + ' ' + window.__w2600.hubFocus), 'hub options', 'options: B goes back to the game list, on OPTIONS');
+  await op.reload(); await op.waitForTimeout(300);
+  expect((await st()).volume, 0.4, 'options: settings are kept after a restart');
+  await op.evaluate(() => window.__w2600.start('fuse-catch', ['k1'])); await op.waitForTimeout(200);
+  await k('Escape'); await k('KeyS'); await k('KeyS'); await k('KeyF', 200);
+  expect(await op.evaluate(() => window.__w2600.scene + ' ' + window.__w2600.opt.from), 'options paused', 'options: the pause menu opens the options');
+  await op.evaluate(() => window.__w2600.optSel('Difficulty')); await k('KeyD');
+  expect((await st()).diff + ' ' + (await op.evaluate(() => window.__w2600.opt.locked)), '2 true', 'options: difficulty is locked during a game');
+  await k('KeyG'); expect(await op.evaluate(() => window.__w2600.scene), 'paused', 'options: B goes back to the paused game');
+  await op.close();
+}
 await browser.close();
 if (fails.length) process.exit(1);

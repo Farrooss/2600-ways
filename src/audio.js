@@ -56,7 +56,7 @@ export const audio = {
   // rate: tempo factor (a game can quicken its tune as it gets harder, see Game.musicRate)
   music(name, rate = 1) {
     if (!ac || ac.state !== 'running') return;
-    const want = this.enabled && this.musicOn ? name : null;
+    const want = this.musicOn ? name : null; // music has its own switch; `enabled` is the sound effects
     const now = ac.currentTime;
     if (want !== mus.name) {
       mus.name = want;

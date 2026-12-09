@@ -177,7 +177,7 @@ artwork. This works with the Windows, macOS and Linux versions.
 1. **Quit Steam completely**: in Steam, choose **Steam → Exit** (on the Steam Deck in Desktop mode,
    right-click the Steam icon in the taskbar → **Exit Steam**). Steam overwrites its game list when
    it closes, so it must be closed while the game is added.
-2. Start **2600 Ways**, go to the game list, press **up** to reach the settings row, choose
+2. Start **2600 Ways**, go to the game list, press **up** to reach **OPTIONS**, press **A**, choose
    **Add to Steam** and press **A**. A message confirms it.
 3. Start Steam again. The game is in your library, under **Non-Steam** if you filter by type.
 

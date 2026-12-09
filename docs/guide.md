@@ -6,7 +6,7 @@ settings, difficulty, lives, scores and themes. For buttons see the [controls gu
 
 - [Getting started](#getting-started)
 - [The game list](#the-game-list)
-- [Settings](#settings)
+- [Settings](#options)
 - [Difficulty](#difficulty)
 - [Game modes](#game-modes): [Co-op](#co-op), [Versus](#versus), [Take turns](#take-turns), [Split screen](#split-screen)
 - [Computer players](#computer-players)
@@ -41,27 +41,35 @@ All 20 games are in a 5 × 4 grid. Move with the arrows or stick; the panel on t
 selected game by itself** (a silent preview with two computer players), and shows its description, its controls, whether it has **computer players**, the **modes** it offers, and your **best score** at the
 current difficulty. Press **A** to play. On a touchscreen, tap a game to select it, then tap it again or tap its preview.
 
-The row of buttons at the top is the **settings row**: press **up** from the top row of games to reach it.
+Every setting is on one **Options** screen: press **up** from the top row of games to reach the **OPTIONS** button at the top right, then **A** (or tap it). Next to the button you see who is playing and the difficulty.
 
 ---
 
-## Settings
+## Options
 
-| Setting | What it does |
+![The options screen](media/options.png)
+
+The options are in four groups: **Play**, **Picture**, **Sound** and **More**. Up and down choose a line, left and right change it, and **A** opens the lines marked **›**. The box on the right says what the chosen line does. **B** or **Esc** goes back. On a touchscreen, tap a line to change it (tap the left of a value to step back) and use the arrow at the top left to go back.
+
+You can also open the options from the **pause menu** during a game. Picture and sound change right away; **Players**, **Computer players** and **Difficulty** are locked until the game ends.
+
+| Option | What it does |
 |---|---|
 | **Players** | Back to *Who is playing?* to add or remove players. |
-| **Computer** | How many computer players join you (0 to 3, up to four players in all). Press it to add one more; past the last it goes back to none. See [Computer players](#computer-players). |
+| **Computer players** | How many computer players join you (0 to 3, up to four players in all). Left and right take one away or add one. See [Computer players](#computer-players). |
 | **Difficulty** | Story, Easy, Normal, Hard or Arcade. See [Difficulty](#difficulty). |
 | **Theme** | Changes every colour in the game. Nine themes, including a light one. See [Themes](#themes). |
 | **Glow** | Soft neon glow around players and effects. Turn it off on slow computers or if you prefer a crisper look. |
-| **Sound** | **on** (effects and music), **no music** (effects only) or **off**. The title, join screen and game list each have their own tune, and every game has its own music in the mood of its genre, played a little quieter so the sound effects stay clear. |
-| **Screensaver** | **on** (the default) or **off**. After 10 minutes without a press, the computer plays the games for you at half the volume: a different game every 30 seconds (10 seconds for the adventure games), with 2 to 4 players in co-op or versus. It also starts from a paused game, which waits for you. Press any button, touch the screen or move the mouse to come back where you were. Your device's own screensaver and sleep still work as usual. |
-| **Test it** | Shows the screensaver now, to see what it looks like. Any button brings you back. |
 | **Fullscreen** | Switch fullscreen on or off (F11 also works in the desktop app). |
-| **Controls ?** | Shows every player's keys, the gamepad and touch basics, and the keys that work everywhere. **H** (or F1) opens it too, from the title, the join screen and the game list. |
+| **Volume** | How loud everything is, in ten steps. |
+| **Sound effects** | The beeps, blasts and jingles, on or off. |
+| **Music** | The tunes, on or off. The title, join screen and game list each have their own tune, and every game has its own music in the mood of its genre, played a little quieter so the sound effects stay clear. |
+| **Screensaver** | **on** (the default) or **off**. After 10 minutes without a press, the computer plays the games for you at half the volume: a different game every 30 seconds (10 seconds for the adventure games), with 2 to 4 players in co-op or versus. It also starts from a paused game, which waits for you. Press any button, touch the screen or move the mouse to come back where you were. Your device's own screensaver and sleep still work as usual. |
+| **Test the screensaver** | Shows the screensaver now, to see what it looks like. Any button brings you back. |
+| **Controls and help** | Shows every player's keys, the gamepad and touch basics, and the keys that work everywhere. **H** (or F1) opens it too, from the title, the join screen, the game list and the options. |
 | **Add to Steam** | Desktop app only: adds the game to your Steam library, with artwork. Quit Steam first. See [Add to Steam](install.md#add-to-steam). |
 
-Settings are saved automatically and are remembered next time.
+Options are saved as you change them and are remembered next time.
 
 ---
 
@@ -289,7 +297,6 @@ Nine colour themes change the whole game: menus, every game's art and every play
 **Tokyo Night** (default), **Catppuccin**, **Gruvbox**, **Nord**, **Rose Pine**, **Everforest**,
 **Kanagawa**, **Matrix**, and **Latte**, a light theme for bright rooms.
 
-Change the theme in the settings row. You can even change it mid-session: the next game you start uses
-the new colours.
+Change the theme in the **Options**. The screen changes as you go, and you can even change it during a game from the pause menu.
 
 [← Back to the main page](../README.md) · [Controls](controls.md) · [The games](games/README.md) · [FAQ](faq.md)

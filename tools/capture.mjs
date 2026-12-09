@@ -179,6 +179,11 @@ if (!only || only === 'menus') {
   await press('KeyH', 20); // controls help
   await p.screenshot({ path: media + 'controls-help.png' });
   await press('KeyH', 10);
+  await press('KeyW', 10); // up to OPTIONS
+  await press('KeyF', 20); // the options screen
+  await p.screenshot({ path: media + 'options.png' });
+  await press('KeyG', 10); // back to the game list, on OPTIONS
+  await press('KeyS', 10); // back down to the games
   await press('KeyF', 20); // four players (two people, two computers): the mode picker opens
   await press('KeyF', 240); // co-op
   await press('Escape', 20);
