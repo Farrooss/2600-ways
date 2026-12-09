@@ -27,10 +27,11 @@ Catch every bomb in each wave. Waves get longer and faster.
 ## The rules in detail
 
 - The bomber runs along the rooftop dropping bombs. Slide your buckets under them.
-- Each player has their own set of buckets on the field, so more players cover more ground.
+- Each player has their own stack of buckets on the field, so more players cover more ground.
 - If one bomb reaches the ground, all the bombs still falling explode, the team loses a bucket and play drops back one wave. That wave is only half as long, so you climb back quickly.
+- Clearing a wave earns a bucket (up to 9 in stock).
 - Every **1,000 points** a lost bucket comes back (never more than you started with).
-- The HUD shows **BUCKETS**: the team's shared stock.
+- The HUD shows **BUCKETS**: the team's shared stock. Every player has a stack of 3 buckets while the stock is 3 or more; the rest wait in reserve. Below 3, every stack shrinks to match.
 
 ## Controls
 
@@ -48,7 +49,7 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 | What | Points |
 |---|---|
 | Bomb caught | The wave number (1 in wave 1, 2 in wave 2...) |
-| Wave cleared | 100 × wave number |
+| Wave cleared | 100 × wave number and a bucket |
 | Every 1,000 points | A lost bucket back |
 
 ## Winning and losing
@@ -65,6 +66,7 @@ Everyone is on one team, with one score and one pool of lives.
 
 - Split the rooftop into zones: each player covers their own stretch.
 - Don't all chase the same bomb.
+- A computer team-mate leaves the bombs near you to you, but dives in to save one you're about to miss.
 
 ### Take turns (2–4 players)
 

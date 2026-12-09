@@ -7,8 +7,11 @@ import { clamp } from '../util.js';
 const BW = 44, BH = 10, GAP = 15;
 const GRAB = 40; // how far off the buckets a finger may land and still grab them
 const HANDOFF = 60; // a computer team-mate leaves a bomb this close to a person's buckets to them
+const RESCUE = 0.4; // ...but snatches it in its last this-many seconds if the person won't get there
 const TOP_WAVE = 8; // bombs stop speeding up after this wave (the count still grows)
 const BONUS = 1000; // a lost bucket comes back every this many points
+const STACK = 3; // buckets on the field per player; spare lives beyond this are kept in reserve
+const MAX_LIVES = 9; // wave-clear lives stop here
 const SPEED = 380; // buckets' top speed with keys, pads or the stick
 
 class FuseCatch extends Game {
@@ -51,6 +54,14 @@ class FuseCatch extends Game {
       for (const p of this.players) if (!p.out) this.fx.push({ x: p.x, y: p.y, t: 0, life: 0.6, r: 40, color: p.color });
     }
   }
+  // clearing a wave earns a bucket (a spare life once every player has a full stack), up to MAX_LIVES
+  waveLife() {
+    if (this.lives >= MAX_LIVES) return;
+    this.lives++;
+    this.sfx('extra');
+    this.say('WAVE ' + this.level + '  +1 BUCKET', 1.5);
+    for (const p of this.players) if (!p.out) this.fx.push({ x: p.x, y: p.y, t: 0, life: 0.6, r: 40, color: p.color });
+  }
   // Touch, one person playing: put a finger on (or near) your buckets and drag them. The buckets
   // keep their distance from the finger, so they slide with it and never jump to where it is.
   dragTo(p) {
@@ -67,7 +78,8 @@ class FuseCatch extends Game {
     }
     return t.x + p.grab.off;
   }
-  stack(p) { return clamp(Math.ceil(this.lives / this.n), 1, 3); }
+  // Every player has a full stack of buckets while the team has 3 or more left; below that, one per bucket left.
+  stack() { return clamp(this.lives, 1, STACK); }
   update(dt) {
     if (this.over) return;
     for (const p of this.players) {
@@ -95,6 +107,7 @@ class FuseCatch extends Game {
       this.add(this.level * 100);
       this.sfx('win');
       this.startWave(this.level + 1);
+      this.waveLife();
       this.bonus();
     }
     for (const bm of this.bombs) {
@@ -275,27 +288,66 @@ export default {
 
   // Bot: catch the lowest bomb that is its to catch; otherwise shadow the bomber.
   // With people on the team it hands off: a bomb near a person, that they can reach in time, is theirs, and the bot
-  // steps out from under it rather than catching it for them.
+  // stays out of their way rather than crowd them. But when the person is about to miss one (it's nearly down and
+  // they're not under it or heading there), the bot dives in for a last-moment save if it can get there: while
+  // such a bomb falls it waits beside it, on the far side from the person. Whether it tries goes with its skill.
   bot(g, p, m) {
     const live = g.players.filter((q) => q !== p && !q.out);
     const people = live.filter((q) => !q.bot);
     const lands = (q, bm) => Math.max(0, (q.y - bm.y) / g.fall); // seconds until it reaches q's buckets
+    // seconds until it falls past q's lowest bucket: the very last chance to catch it
+    const last = (q, bm) => Math.max(0, (q.y + (g.stack(q) - 1) * GAP + BH - 2 - bm.y) / g.fall);
+    const reach = BW / 2 + 4; // how far off the middle of the buckets a bomb is still caught
     const theirs = (bm) => people.some((q) => Math.abs(q.x - bm.x) - BW / 2 < Math.min(HANDOFF, SPEED * 0.6 * lands(q, bm)));
-    // a handed-off bomb stays theirs while they stay near it, even when it's too late for them to
-    // reach it (no last-moment rescue); the bot takes it back only if they go off after another one
+    // a handed-off bomb stays theirs while they stay near it; the bot takes it back if they go off after another one
     const given = m.given || (m.given = new WeakSet());
     for (const bm of g.bombs) if (!given.has(bm) && theirs(bm)) given.add(bm);
     const handed = g.bombs.filter((bm) => given.has(bm) && people.some((q) => Math.abs(q.x - bm.x) - BW / 2 < HANDOFF + 30));
+    // How each person is moving: the stick, or for a finger dragging the buckets, how far they went since the last look.
+    const seen = m.seen || (m.seen = new WeakMap());
+    const vel = (q) => {
+      const s = seen.get(q), dt = s ? g.t - s.t : 0;
+      return g.touches && dt > 0 ? clamp((q.x - s.x) / dt, -SPEED * 3, SPEED * 3) : q.input.x * SPEED;
+    };
+    const vs = new Map(people.map((q) => [q, vel(q)]));
+    for (const q of people) seen.set(q, { x: q.x, t: g.t });
+    // heading under it: the way they're moving now takes their buckets under it before it falls past them
+    const heading = (bm) => people.some((q) => {
+      const goes = clamp(q.x + vs.get(q) * last(q, bm), BW / 2, 640 - BW / 2);
+      return bm.x > Math.min(q.x, goes) - reach + 4 && bm.x < Math.max(q.x, goes) + reach - 4;
+    });
+    // Will a person get it? Yes if they're under it or heading there, or while there's still time for them
+    // to react and get there at full speed.
+    const saved = (bm) => heading(bm) || people.some((q) => last(q, bm) > Math.max(0, Math.abs(q.x - bm.x) - reach) / SPEED + 0.35);
+    // whether the bot will try to save a bomb is decided once per bomb: more often on higher difficulties
+    const tries = m.tries || (m.tries = new WeakMap());
+    const will = (bm) => {
+      if (!tries.has(bm)) tries.set(bm, m.rnd() < 0.45 + 0.55 * m.skill);
+      return tries.get(bm);
+    };
+    // The bot sets off once it's the last moment for the person, or for itself to still get there (its
+    // reaction time counted).
+    const rescue = handed.filter((bm) => {
+      const t = last(p, bm), gap = Math.abs(p.x - bm.x) - reach;
+      return t < Math.max(RESCUE, Math.max(0, gap) / SPEED + 0.4 - 0.25 * m.skill) && gap < SPEED * t + 6 && !saved(bm) && will(bm);
+    }).sort((a, b) => b.y - a.y)[0];
     const mine = g.bombs.filter((bm) => !handed.includes(bm)
       && !live.some((q) => q.bot && Math.abs(q.x - bm.x) < Math.abs(p.x - bm.x) - 10))
       .sort((a, b) => b.y - a.y)[0];
+    if (rescue && (!mine || rescue.y >= mine.y - 20)) {
+      const rx = rescue.x + Bot.miss(m, 12);
+      return { x: Math.abs(rx - p.x) < 4 ? 0 : Math.sign(rx - p.x) };
+    }
     let tx = (mine ? mine.x : g.bomber.x) + Bot.miss(m, 26);
-    // the lowest handed-off bomb over (or about to be over) its buckets, falling before its own target
-    const near = handed.filter((bm) => (!mine || bm.y > mine.y) && Math.min(Math.abs(bm.x - tx), Math.abs(bm.x - p.x)) < BW + 12)
+    // The lowest handed-off bomb falling before its own target that is over (or about to be over) its buckets,
+    // or that the person isn't heading for: it waits beside that one, out of the person's way (on the far
+    // side from them when it's standing by), ready to step in.
+    const watch = (bm) => !heading(bm) && will(bm);
+    const near = handed.filter((bm) => (!mine || bm.y > mine.y) && (watch(bm) || Math.min(Math.abs(bm.x - tx), Math.abs(bm.x - p.x)) < BW + 12))
       .sort((a, b) => b.y - a.y)[0];
     if (near) {
       const owner = people.reduce((a, q) => (Math.abs(q.x - near.x) < Math.abs(a.x - near.x) ? q : a));
-      let side = Math.sign(p.x - near.x) || Math.sign(near.x - owner.x) || 1;
+      let side = watch(near) ? Math.sign(near.x - owner.x) || Math.sign(p.x - near.x) || 1 : Math.sign(p.x - near.x) || Math.sign(near.x - owner.x) || 1;
       if (near.x + side * (BW + 16) < BW / 2 || near.x + side * (BW + 16) > 640 - BW / 2) side = -side;
       tx = near.x + side * (BW + 16);
     }
