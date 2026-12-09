@@ -16,7 +16,7 @@ Get **every player** out through the open gap in the right-hand wall before time
 
 <img src="../media/howto/maze-dash-1.gif" alt="Step 1: Run through the maze with the stick or arrows" width="400">
 
-**2. Grab the gems for points. From maze 3 hunters walk their rounds: stay out of their way.**
+**2. Grab the gems for points. There are no enemies in co-op, just you, your team and the clock.**
 
 <img src="../media/howto/maze-dash-2.gif" alt="Step 2: Grab the gems for points" width="400">
 
