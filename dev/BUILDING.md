@@ -168,7 +168,8 @@ people only (`inPlay()` in main.js). Test hook: a device name starting with `cpu
 
 Each game player has `p.bot` (true for a computer), so a bot can tell people from computers. In co-op
 a bot should leave people something to do: Fuse Catch's bot hands off bombs falling near a person
-(`HANDOFF`) and steps out from under them, with no last-moment rescue while the person stays near.
+(`HANDOFF`) and steps out from under them, waits beside the bomb, and dives in for a last-moment save
+only when it predicts the person won't reach it (more often on harder difficulties).
 
 Check a new bot with `tests/bots.mjs` (it must beat an idle player on Normal); trying it out by hand at
 several difficulties is still the best test.

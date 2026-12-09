@@ -15,6 +15,31 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 main's history was rewritten (no common ancestor). Their work (v0.4.x, Tauri) was released long ago, so
 they aren't listed.
 
+## State (2026-12-09)
+
+- **Playtest fixes, 8 games (2026-12-09, owner's request; branch `claude/nostalgic-game-bugs-fixes-q9acqc`, not merged):**
+  - Vine Runners: four runners could look like one (all on the vine tip, start/entry spots 14 px apart for
+    21 px runners). Several can hang on the vine 28 px apart (`vineRiders`), `entryAt(i)` spaces entries,
+    outlines drawn before bodies, a blinking respawn can't sink through a pit. Test `vine-four`.
+  - Firefly Hedge: Maze Dash's `wants`/`playerTurn` cornering; movers keep one on-screen speed in all
+    directions (tiles are 16x21). Test `hedge-corner`.
+  - Fuse Catch: buckets per player = min(3, stock) (was the stock shared between players, so 2 buckets with
+    team-mates or on Arcade, also after Play again); +1 bucket per wave cleared (stock up to 9); the bot
+    dives for a last-moment save when it predicts a person won't reach a bomb (chance by difficulty).
+    Tests `fuse-buckets`, `fuse-rescue`; bots.mjs hand-off test rewritten.
+  - Floe Builder: smoother bots, team-mates don't hop in step (preview), points stop scaling after level 5
+    (`PTS_CAP`), ice speed stops rising after level 8 (`SPEED_CAP`), water drifts a swimmer with its row's ice.
+    Test `floe-caps`.
+  - Jungle Strike: auto-scroll (`SCROLL_FAST`/`SCROLL_SLOW` by on-screen threat), heavy gunners with bullet
+    rings, spreads on harder difficulties, crates G (gun 0–3), A (armor 0–3), rare 1UP; tougher enemies drop
+    more; a drifting crate every 25–40 s; a life lost costs a gun level. New bot. Test `jungle-strike`.
+  - Apex Grand Prix: camera keeps the lead car at or left of mid-screen at full speed; bridges taper in and
+    out over 200 px (collision follows). Test `apex-camera-taper`.
+  - Night Drive: runs of roadside posts outside the kerb (reflectors only at night/fog). Test `drive-posts`.
+  - Volt Maze: room goals (clear the room; a power cell every second room), ROOM CLEARED banner and bonus on
+    the last robot, per-player scores in the top strip. Test `volt-maze-goals`.
+  - Media for those games re-captured. Release notes not written yet (next version 0.6.7).
+
 ## State (2026-12-08)
 
 - **Official website (2026-12-08, owner's request):** https://tomotiki.app/2600-ways/, built from docs/ by
