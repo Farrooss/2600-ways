@@ -9,6 +9,7 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 
 | Branch | Commit | What | Pushed |
 | --- | --- | --- | --- |
+| `claude/night-drive-game-bugs-zezofc` | COMMIT | Double-joining gamepads under Steam (desktop app on Linux); Night Drive dark cars at night, dark night on the light theme, five-day trip (DAY 1/5); Maze Dash creepy Lights out tune, Blockers walls look like maze walls | 2026-12-09 |
 | (none) | | Playtest-fix branch `claude/nostalgic-game-bugs-fixes-q9acqc` merged to main 2026-12-09 (owner's request), not released | |
 
 `ccr-c2ac651c-2h17mp` and `size-check` also have commits that aren't on main, but they come from before
@@ -16,6 +17,14 @@ main's history was rewritten (no common ancestor). Their work (v0.4.x, Tauri) wa
 they aren't listed.
 
 ## State (2026-12-09)
+
+- **Owner's reports, later 2026-12-09 (branch `claude/night-drive-game-bugs-zezofc`, not merged):** see
+  dev/fixed-bugs.md. Gamepads: Steam's virtual pads recognised by name on WebKitGTK, plus `TwinFilter`
+  (one controller seen twice can't join twice). Untested on the owner's Steam machine: needs a playtest
+  there with a Steam controller + a Bluetooth pad. Night Drive: cars at night are dark with tail lights
+  and a plate in the player's colour; light theme nights are dark; co-op is a five-day trip that can be won
+  (`lastLevel` hook, HUD DAY 1/5). Maze Dash: Lights out has its own creepy tune (`musicName` hook),
+  Blockers walls look like maze walls. Media re-captured for both games. Release notes not written yet.
 
 - **Playtest fixes, 8 games (2026-12-09, owner's request; branch `claude/nostalgic-game-bugs-fixes-q9acqc`, not merged):**
   - Vine Runners: four runners could look like one (all on the vine tip, start/entry spots 14 px apart for

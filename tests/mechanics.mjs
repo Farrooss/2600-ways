@@ -487,6 +487,16 @@ await check('drive-pass', () => {
   return { passed: g.passed, speed: Math.round(g.speed) };
 });
 
+// Night Drive: co-op is a five-day trip (DAY 1/5); meeting the last day's quota wins.
+await check('drive-trip', () => {
+  window.__w2600.start('night-drive', ['k1']);
+  const g = window.__w2600.game;
+  if (g.lastLevel !== 5) return 'lastLevel ' + g.lastLevel;
+  g.newDay(5); g.roads[0].passed = g.quota; g.dayT = 79.99;
+  run(g, 10, () => { g.players[0].input = inp({}); });
+  return g.over && g.won ? 'ok' : 'over ' + g.over + ' won ' + g.won;
+});
+
 // Night Drive: roadside posts come and go in runs, and stand outside the kerb.
 await check('drive-posts', () => {
   window.__w2600.start('night-drive', ['k1']);

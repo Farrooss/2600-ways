@@ -3,6 +3,48 @@
 A log of bugs found in playtests and how they were fixed: what the player saw, the cause, and the fix.
 Newest first. Add an entry for every bug fix.
 
+## 2026-12-09 (later) — owner's reports (branch `claude/night-drive-game-bugs-zezofc`)
+
+### Gamepads: one 8BitDo pad joined as two players (Steam machine, desktop app)
+- **Seen:** with a Steam controller and an 8BitDo pad over Bluetooth, pressing A on the 8BitDo joined two
+  players at once (P2 and P3), and both were then driven by the 8BitDo.
+- **Cause:** under Steam every controller is seen twice: as itself and as Steam's virtual pad. We keep only
+  Steam's virtual pads, recognised by vendor 28de / product 11ff in `Gamepad.id`. The desktop app on Linux
+  uses WebKitGTK, whose `Gamepad.id` is only the device name, and there Steam's virtual pads are called
+  "Microsoft X-Box 360 pad 0", "... pad 1". So Steam Input wasn't recognised and the 8BitDo was read both as
+  itself and as Steam's copy. (The Steam controller itself showed only once: Steam holds it.)
+- **Fix:** `isSteamVirtual` also matches the name "Microsoft X-Box 360 pad <n>" when no vendor is given (a
+  real wired pad has no number). As a last guard for any platform, `TwinFilter` in src/gamepads.js:
+  a join press that comes within 3 polls after another pad's press is held back until the two pads are
+  known to be two people, and two pads whose presses keep coinciding are one controller, so the copy is
+  hidden. Tests in tests/gamepads.mjs.
+
+### Night Drive: players' cars fully lit at night
+- **Seen:** at night the road cars showed only red tail lights, but the players' cars were still fully drawn
+  in bright colour.
+- **Cause:** `drawPlayerCar` had no night look.
+- **Fix:** at night and in fog a player's car (and a split-screen rival) is a faint body with glowing red
+  tail lights like every other car; only its number plate glows in the player's colour, so each person can
+  find their own car.
+
+### Night Drive: the light theme's night wasn't dark
+- **Seen:** on the light theme (Latte) the night was pale grey.
+- **Cause:** night colours came from the theme's background colours, which are light on a light theme.
+- **Fix:** night sky, ground, hills and road use `nb`/`nb2`: the theme's background on dark themes, its text
+  colour darkened (`shade` in gfx.js) on a light theme.
+
+### Night Drive: no total number of days
+- **Seen:** the HUD said DAY 1 with no total.
+- **Cause:** co-op was endless (play until a quota was missed).
+- **Fix:** co-op is a five-day trip; meeting the last day's quota wins. The HUD shows DAY 1/5 (split screen
+  DAY 1/3) through the new `lastLevel` hook. Test `drive-trip`.
+
+### Maze Dash (asked for): creepy tune in Lights out, Blockers walls look like the maze
+- Lights out plays its own original tune (`game:maze-dash-dark` in audio.js: slow drone, music-box line,
+  heartbeat) through the new `musicName` hook.
+- A dropped wall in Blockers was a block in the player's colour that blinked before going; it is now drawn
+  exactly like the maze's walls (the wall drawing treats blocks as walls), so nobody can tell it from a real one.
+
 ## 2026-12-09 — owner's playtest (branch `claude/nostalgic-game-bugs-fixes-q9acqc`)
 
 ### Vine Runners: 4 players not all visible on one screen

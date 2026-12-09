@@ -1,5 +1,5 @@
 // Input for up to four players: four keyboard zones, gamepads, and touch. GPL-3.0-or-later.
-import { usablePads, isSteamVirtual, padKind } from './gamepads.js';
+import { usablePads, isSteamVirtual, padKind, TwinFilter } from './gamepads.js';
 
 export const KEY_SCHEMES = {
   k1: { label: 'WASD + F/G', up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'], a: ['KeyF', 'Space'], b: ['KeyG'] },
@@ -8,6 +8,7 @@ export const KEY_SCHEMES = {
   k4: { label: 'Numpad 8456 + 0/.', up: ['Numpad8'], down: ['Numpad5', 'Numpad2'], left: ['Numpad4'], right: ['Numpad6'], a: ['Numpad0'], b: ['NumpadDecimal', 'NumpadEnter'] },
 };
 const KB_IDS = Object.keys(KEY_SCHEMES);
+const twins = new TwinFilter(); // one controller seen as two pads
 const padLabels = {}; // gamepad id -> 'Xbox controller 1', 'Steam controller 2'...
 const SOLO_EXTRA = { a: ['KeyZ'], b: ['KeyX'] };
 
@@ -112,7 +113,7 @@ export const input = {
       raw[id] = { x: (anyRight ? 1 : 0) - (anyLeft ? 1 : 0), y: (anyDown ? 1 : 0) - (anyUp ? 1 : 0), a, b, start: false, esc: down.has('Escape') || escPulse };
     }
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-    const usable = usablePads(pads);
+    const usable = twins.update(usablePads(pads));
     this.steamInput = usable.some((u) => isSteamVirtual(u.info));
     // Gamepads keep their browser index as id, so a player's pad stays theirs while others come and go.
     for (const id of Object.keys(state)) if (id.startsWith('gp')) raw[id] = null;
@@ -187,8 +188,9 @@ export const input = {
   },
 
   // Device ids whose A was just pressed (for joining).
-  joinPresses() {
-    return Object.keys(state).filter((id) => state[id] && state[id].ap);
+  // joined(id): whether that device already has a player, so its twin copy is the one held back.
+  joinPresses(joined) {
+    return Object.keys(state).filter((id) => state[id] && state[id].ap && (!id.startsWith('gp') || twins.canJoin(id, joined)));
   },
 
   pressedKey(code) {

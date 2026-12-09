@@ -221,6 +221,38 @@ const TRACKS = {
     arp: bar('. . . B5 . . . B5 . . . B5 . . . B5'),
     drums: 'k . h . s . h h k . h . s . h . k . h . s . h h k k h . s . s s',
   }),
+  // Maze Dash, Lights out: creepy. Slow, D minor, a low drone sliding down by half steps, a lonely
+  // music-box line falling over tritones and half steps, low groans, and a heartbeat for drums.
+  'game:maze-dash-dark': Object.assign(track(76, {
+    arp: bar(
+      'D6 . . . . . A5 . . . . . G#5 . . .',
+      '. . . . F5 . . . . . . . E5 . . .',
+      'D6 . . . . . A5 . . . . . G#5 . . .',
+      '. . . . F5 . . . G#5 . . . . . . .',
+      'C#6 . . . . . G#5 . . . . . G5 . . .',
+      '. . . . E5 . . . . . . . D#5 . . .',
+      'D6 . . . . . A#5 . . . . . A5 . . .',
+      '. . . . G#5 . . . . . . . . . . .'),
+    lead: bar(
+      'D3 . . . . . . . . . . . . . . .',
+      '. . . . . . . . C#3 . . . . . . .',
+      'D3 . . . . . . . . . . . . . . .',
+      '. . . . . . . . G#2 . . . . . . .',
+      'C#3 . . . . . . . . . . . . . . .',
+      '. . . . . . . . C3 . . . . . . .',
+      'A#2 . . . . . . . . . . . . . . .',
+      '. . . . . . . . A2 . . . G#2 . . .'),
+    bass: bar(
+      'D2 . . . . . . . . . . . . . . .',
+      'D2 . . . . . . . . . . . . . . .',
+      'D2 . . . . . . . . . . . . . . .',
+      'D2 . . . . . . . . . . . . . . .',
+      'C#2 . . . . . . . . . . . . . . .',
+      'C#2 . . . . . . . . . . . . . . .',
+      'A#1 . . . . . . . . . . . . . . .',
+      'A1 . . . . . . . . . . . . . . .'),
+    drums: 'k . k . . . . . . . . . . . . .',
+  }), { leadWave: 'triangle', leadLen: 6, drone: true, gain: 0.36 }),
   // Game list: calmer, C major, Cmaj7 Am7 Dm7 G7, with rolling arpeggios.
   menu: track(104, {
     arp: bar(

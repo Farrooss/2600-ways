@@ -152,7 +152,7 @@ const Join = {
   enter() { this.cool = 0.2; },
   update(dt) {
     this.cool -= dt;
-    for (const id of input.joinPresses()) {
+    for (const id of input.joinPresses((o) => slots.some((s) => s.device === o))) {
       if (this.cool > 0) break;
       if (!slots.some((s) => s.device === id) && addHuman(id)) audio.play('pick', 1 + slots.length * 0.15);
     }
@@ -653,7 +653,7 @@ function drawHud(p) {
     g.text(game.livesLabel + ' ' + Math.max(0, game.lives), x, 5, { size: 10, color: p.red, bold: true });
     x += 90;
   }
-  if (game.levelLabel) g.text(game.levelLabel + ' ' + game.level, x, 5, { size: 10, color: p.cyan, bold: true });
+  if (game.levelLabel) g.text(game.levelLabel + ' ' + game.level + (game.lastLevel ? '/' + game.lastLevel : ''), x, 5, { size: 10, color: p.cyan, bold: true });
   if (game.extra) g.text(game.extra, W - 8, 5, { size: 10, color: p.yellow, align: 'right', bold: true });
 }
 
@@ -1096,7 +1096,7 @@ function tick(dt) {
   if (!audio.running && Object.keys(input.devices).some((id) => id.startsWith('gp') && input.devices[id] && (input.devices[id].ap || input.devices[id].startP))) audio.unlock();
   // music: a lively loop on the title and join screens, a calmer one in the game list, each game's own tune in play
   audio.music(scene === Title || scene === Join ? 'title' : scene === Hub ? 'menu'
-    : (scene === Play || scene === Turn || scene === Attract) && currentDef && !(game && game.over) ? 'game:' + currentDef.id : null,
+    : (scene === Play || scene === Turn || scene === Attract) && currentDef && !(game && game.over) ? 'game:' + ((game && game.musicName) || currentDef.id) : null,
     (scene === Play || scene === Attract) && game ? game.musicRate || 1 : 1);
   // screensaver: any input wakes it (and does nothing else); idle menus start it
   const active = inputActivity();

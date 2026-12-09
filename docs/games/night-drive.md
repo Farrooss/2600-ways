@@ -8,7 +8,7 @@
 
 ## The goal
 
-Overtake enough cars before the day ends. Each day has a **quota** shown as CARS in the HUD.
+Overtake enough cars before each day ends, for five days. Each day has a **quota** shown as CARS in the HUD.
 
 ## How to play, step by step
 
@@ -27,7 +27,7 @@ Overtake enough cars before the day ends. Each day has a **quota** shown as CARS
 ## The rules in detail
 
 - A day lasts 80 seconds (the bar at the top left). It goes from day to snow to dusk to night to fog.
-- **Snow** makes the road slippery. At **night** you only see tail lights. In **fog** you only see cars close to you.
+- **Snow** makes the road slippery. At **night** you only see tail lights; your own car's number plate glows in your colour. In **fog** you only see cars close to you.
 - Hitting a car slows the whole convoy almost to a stop.
 - Driving on the shoulder slows you down.
 - The convoy shares one speed: anyone can accelerate or brake. Each player steers their own car.
@@ -53,7 +53,7 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 ## Winning and losing
 
-Days keep coming: play for score. If the quota isn't met when the day ends, the game is over. There are no lives here.
+The trip lasts five days (DAY 1/5 at the top). Meet the last day's quota and you win. If the quota isn't met when a day ends, the game is over. There are no lives here.
 
 ## Modes: co-op and competitive
 
@@ -71,7 +71,7 @@ Everyone is on one team, with one score and one pool of lives.
 <img src="../media/versus/night-drive-split.gif" alt="Night Drive in split screen" width="400">
 
 - The screen splits into **one view per player**: two players one above the other, three or four in four corners. It is **one race on one road**: each view is the race seen from that player's car, with the same traffic and the same bends.
-- There is no convoy: your gas and brake are your own. Rivals show up as cars in their own colour (lit even at night). Run into the back of a rival and you slow down.
+- There is no convoy: your gas and brake are your own. Rivals show up as cars in their own colour; at night, like every car, they show only tail lights and a number plate in their colour. Run into the back of a rival and you slow down.
 - The race lasts **three days**. At the end of each day, anyone who passed fewer cars than the quota is out.
 - **Highest score wins** (20 points a car, times the day, plus 1000 times the day for each quota met).
 - The top bar shows how each player is doing, in their own colour. With three players the fourth corner shows the standings. At the end you see who won and the full standings.

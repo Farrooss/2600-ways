@@ -2,9 +2,9 @@
 import { Game } from '../game.js';
 import { Bot } from '../bots.js';
 import { clamp } from '../util.js';
-import { mix, playerGap } from '../gfx.js';
+import { mix, shade, playerGap } from '../gfx.js';
 
-const HOR = 118, BASE = 330, D = 70, DAY = 80;
+const HOR = 118, BASE = 330, D = 70, DAY = 80, CO_OP_DAYS = 5;
 const POST = 60, RUN = 14; // roadside posts: one every POST along the road, in runs of RUN slots
 
 // Road cars' body colour for a palette: the first of purple, pink, fg (then muted versions of them)
@@ -23,12 +23,16 @@ class NightDrive extends Game {
     super(s);
     this.levelLabel = 'DAY';
     this.showLives = false;
+    // a trip of a set number of days (shown as DAY 1/5): co-op wins by meeting the last day's quota,
+    // split screen is scored after the last day
+    this.lastDay = this.split ? 3 : CO_OP_DAYS;
+    this.lastLevel = this.lastDay;
     // Co-op: one road for the whole convoy (one speed, distance, bends and traffic).
     // Split screen: everyone races on one shared road with shared traffic, each car at its own place
     // and speed; each player's view (p.road) is the race seen from their own car.
     this.roads = this.split ? [] : [this.newRoad(this.players)];
     if (this.split) {
-      this.versusEnd = 'score'; this.lastDay = 3;
+      this.versusEnd = 'score';
       this.cars = [];
       this.bends = [{ d: 0, c: 0 }];
       for (const p of this.players) { p.dist = 0; p.speed = 0; p.passed = 0; this.viewOf(p); }
@@ -77,7 +81,7 @@ class NightDrive extends Game {
     this.dayT += dt;
     if (this.split) {
       this.race(dt);
-      this.extra = `DAY ${this.level}/${this.lastDay}  PASS ${this.quota}  ${this.phase().toUpperCase()}`;
+      this.extra = `PASS ${this.quota}  ${this.phase().toUpperCase()}`;
       if (this.dayT >= DAY) this.endSplitDay();
       return;
     }
@@ -87,7 +91,11 @@ class NightDrive extends Game {
     this.extra = `CARS ${left}   ${Math.round(R0.speed)} km/h   ${this.phase().toUpperCase()}`;
     if (R0.passed >= this.quota && !R0.quotaDone) { R0.quotaDone = true; this.say('QUOTA MET!', 1.2); this.sfx('power'); }
     if (this.dayT >= DAY) {
-      if (R0.passed >= this.quota) { this.add(1000 * this.level); this.newDay(this.level + 1); }
+      if (R0.passed >= this.quota) {
+        this.add(1000 * this.level);
+        if (this.level >= this.lastDay) { this.end(true); return; }
+        this.newDay(this.level + 1);
+      }
       else this.end(false);
     }
   }
@@ -249,12 +257,15 @@ class NightDrive extends Game {
     this._colsFor = P;
     const body = trafficBody(P);
     const pale = mix(body, P.fg, light ? 0.25 : 0.35);
+    // night ground and road: the theme's dark colours; a light theme uses its dark text colour,
+    // darkened further, so night is dark there too
+    const nb = light ? shade(P.fg, 0.42) : P.bg, nb2 = light ? shade(P.fg, 0.68) : P.bg2;
     // c.col (picked when a car spawns) only chooses the shade
     const car = { purple: body, pink: pale, silver: body, fg: pale };
     const roof = {}, glass = {};
     for (const k in car) { roof[k] = mix(car[k], dark, 0.25); glass[k] = mix(car[k], dark, 0.6); }
     return (this._cols = {
-      light, dark, car, roof, glass,
+      light, dark, car, roof, glass, nb, nb2,
       tail: mix(P.red, P.bg, 0.35), kerb: mix(P.red, P.bg, 0.3), snow: light ? P.bg : P.fg,
       moon: light ? P.bg : P.fg, star: light ? P.bg : P.fg, flake: light ? P.dim : P.fg,
       beam: mix(P.yellow, P.fg, light ? 0.2 : 0.5), post: light ? P.bg : P.fg,
@@ -264,22 +275,35 @@ class NightDrive extends Game {
         day: light ? [mix(P.blue, P.bg, 0.55), mix(P.blue, P.bg, 0.86)] : [mix(P.blue, dark, 0.3), mix(P.blue, P.fg, 0.4)],
         snow: [P.dim, mix(P.dim, P.fg, 0.45)],
         dusk: [mix(P.purple, P.bg, 0.45), P.orange],
-        // the light theme gets a dusky grey night sky, so the moon and stars show
-        night: light ? [mix(P.dim, P.purple, 0.2), mix(P.dim, P.bg, 0.45)] : [P.bg, mix(P.bg, P.purple, 0.22)],
-        fog: [P.bg, mix(P.bg, P.dim, 0.4)],
+        night: [nb, mix(nb, P.purple, 0.22)],
+        fog: [nb, mix(nb, P.dim, 0.4)],
       },
       grass: {
         day: [mix(P.green, P.bg, 0.45), mix(P.green, P.bg, 0.55)],
         snow: [light ? P.bg : P.fg, mix(light ? P.bg : P.fg, P.dim, 0.18)],
         dusk: [mix(P.green, P.bg, 0.6), mix(P.green, P.bg, 0.68)],
-        night: [mix(P.bg, P.green, 0.15), mix(P.bg, P.green, 0.1)],
-        fog: [mix(P.bg, P.green, 0.15), mix(P.bg, P.green, 0.1)],
+        night: [mix(nb, P.green, 0.15), mix(nb, P.green, 0.1)],
+        fog: [mix(nb, P.green, 0.15), mix(nb, P.green, 0.1)],
       },
     });
   }
   // A player's car from behind (scale s): low body, cabin, rear wing, plate and tail lights.
-  drawPlayerCar(g, x, y, s, col, C, P, glow = 10) {
+  // At night (and in fog) it's dark like every other car: a faint body, glowing red tail lights and
+  // only the number plate lit in the player's colour, so each person can still find their own car.
+  drawPlayerCar(g, x, y, s, col, C, P, glow = 10, night = false) {
     const d = C.dark;
+    if (night) {
+      const body = mix(col, C.nb2, 0.87), wing = mix(col, C.nb2, 0.78);
+      g.rect(x - 26 * s, y - 18 * s, 52 * s, 20 * s, body);
+      g.rect(x - 18 * s, y - 28 * s, 36 * s, 11 * s, body);
+      g.rect(x - 28 * s, y - 33 * s, 56 * s, 2 * s, wing);
+      g.glow(C.tail, 6);
+      g.rect(x - 24 * s, y - 15 * s, 13 * s, 6 * s, C.tail); g.rect(x + 11 * s, y - 15 * s, 13 * s, 6 * s, C.tail);
+      g.glow(col, 6);
+      g.rect(x - 5 * s, y - 8 * s, 10 * s, 3 * s, col); // plate
+      g.noGlow();
+      return;
+    }
     g.rect(x - 28 * s, y - 20 * s, 56 * s, 25 * s, d); // outline, so the car stands out on any ground
     g.glow(col, glow);
     g.rect(x - 26 * s, y - 18 * s, 52 * s, 20 * s, col);
@@ -342,11 +366,11 @@ class NightDrive extends Game {
         g.alpha((i + Math.floor(this.t * 3)) % 7 === 0 ? 0.35 : 0.8); g.rect(x, y, 2, 2, C.star);
       }
       g.alpha(1);
-      g.circle(sx - 260, 50, 11, C.light && ph === 'fog' ? P.dim : C.moon); g.circle(sx - 255, 46, 10, mix(s0, s1, 0.2));
+      g.circle(sx - 260, 50, 11, C.moon); g.circle(sx - 255, 46, 10, mix(s0, s1, 0.2));
     }
     // two ranges of mountains, the near one moving faster
-    const fm = night ? (C.light ? mix(s0, P.fg, 0.25) : P.bg2) : C.light ? mix(P.dim, s0, 0.35) : mix(s1, P.bg, 0.45);
-    const nm = night ? (C.light ? mix(s0, P.fg, 0.4) : mix(P.bg2, P.bg, 0.4)) : C.light ? mix(P.dim, P.green, 0.25) : mix(s1, P.bg, 0.65);
+    const fm = night ? C.nb2 : C.light ? mix(P.dim, s0, 0.35) : mix(s1, P.bg, 0.45);
+    const nm = night ? mix(C.nb2, C.nb, 0.4) : C.light ? mix(P.dim, P.green, 0.25) : mix(s1, P.bg, 0.65);
     const mo = (R.dist * 0.01 + R.curve * 30) % 200;
     for (let i = -3; i < 8; i++) {
       const x = i * 200 - mo;
@@ -357,7 +381,7 @@ class NightDrive extends Game {
     for (let i = -4; i < 12; i++) { const x = i * 130 - mo2; g.poly([x, HOR, x + 65, HOR - 20, x + 130, HOR], nm); }
     // ground, road and rumble strips, line by line
     const [g0, g1] = C.grass[ph];
-    const road = night ? P.bg2 : P.line;
+    const road = night ? C.nb2 : P.line;
     g.rect(-320, HOR, 1280, 360 - HOR, g0);
     for (let y = HOR + 1; y < 360; y += 2) {
       const s = (y - HOR) / (BASE - HOR);
@@ -379,8 +403,8 @@ class NightDrive extends Game {
       const s = this.scaleAt(Math.max(-20, c.z)), y = this.yAt(Math.max(-20, c.z)), x = this.cx(c.z, R) + c.lat * 270 * s;
       const w = 52 * s, h = 26 * s;
       if (c.rival) {
-        // a rival in split screen: a player's car in their own colour, lit up even at night
-        this.drawPlayerCar(g, x, y + 2 * s, s, c.color, C, P, 8);
+        // a rival in split screen: a player's car in their own colour (at night only lights and plate)
+        this.drawPlayerCar(g, x, y + 2 * s, s, c.color, C, P, 8, night);
       } else if (night) {
         g.glow(C.tail, 6);
         g.rect(x - w / 2, y - h / 2, w * 0.25, h * 0.3, C.tail);
@@ -430,7 +454,7 @@ class NightDrive extends Game {
     for (const p of R.players) {
       const x = 320 + p.lat * 270, y = BASE + 10;
       const sh = p.bump > 0 ? Math.sin(this.t * 60) * 3 : 0;
-      this.drawPlayerCar(g, x + sh, y, 1, p.color, C, P);
+      this.drawPlayerCar(g, x + sh, y, 1, p.color, C, P, 10, night);
       // exhaust flicker at speed
       if (R.speed > 120 && Math.floor(this.t * 20 + p.i) % 2) { g.alpha(0.5); g.rect(x + sh - 20, y + 3, 4, 3, P.dim); g.rect(x + sh + 16, y + 3, 4, 3, P.dim); g.alpha(1); }
     }

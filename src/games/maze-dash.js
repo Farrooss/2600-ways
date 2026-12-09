@@ -45,7 +45,7 @@ class MazeDash extends Game {
     this.dark = false;
     // versus rule sets: 'dark' (lights out, the maze flashes now and then), 'blockers' (A drops a
     // wall behind you), 'catch' (catch the runaway sparks; the exit opens once they're all caught)
-    if (this.variant === 'dark') { this.dark = true; this.flashT = 0; }
+    if (this.variant === 'dark') { this.dark = true; this.flashT = 0; this.musicName = 'maze-dash-dark'; } // its own creepy tune (audio.js)
     this.blocks = [];
     this.sparks = [];
     if (this.variant === 'catch') {
@@ -259,23 +259,20 @@ class MazeDash extends Game {
     const rim = mix(wk, P.bg, 0.3), fill = mix(wk, P.bg, 0.78), speck = mix(wk, P.bg, 0.6);
     g.rect(OX, OY, this.tw * TS, this.th * TS, mix(P.bg, P.bg2, 0.55));
     const T = this.tiles, W = this.tw, H = this.th;
-    const solid = (x, y) => x < 0 || y < 0 || x >= W || y >= H || T[y][x];
+    // Blockers: a dropped block is drawn exactly like the maze's walls (no colour, no blinking), so
+    // nobody can tell it from a real wall
+    const blk = new Set(this.blocks.map((b) => b.y * W + b.x));
+    const wall = (x, y) => T[y][x] || blk.has(y * W + x);
+    const solid = (x, y) => x < 0 || y < 0 || x >= W || y >= H || wall(x, y);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const sx = OX + x * TS, sy = OY + y * TS;
-      if (!T[y][x]) { if ((x + y) % 2 === 0 && x % 2 && y % 2) g.rect(sx + 7, sy + 7, 2, 2, P.bg2); continue; }
+      if (!wall(x, y)) { if ((x + y) % 2 === 0 && x % 2 && y % 2) g.rect(sx + 7, sy + 7, 2, 2, P.bg2); continue; }
       const l = solid(x - 1, y) ? 0 : 2, r = solid(x + 1, y) ? 0 : 2, u = solid(x, y - 1) ? 0 : 2, d = solid(x, y + 1) ? 0 : 2;
       if (l || r || u || d) g.rect(sx, sy, TS, TS, rim);
       g.rect(sx + l, sy + u, TS - l - r, TS - u - d, fill);
       if ((x * 7 + y * 13) % 5 === 0) g.rect(sx + 5 + ((x * 3) % 5), sy + 6 + ((y * 5) % 4), 2, 2, speck);
     }
     this.drawExit(g);
-    for (const b of this.blocks) {
-      const bx = OX + b.x * TS, by = OY + b.y * TS;
-      g.alpha(b.t < 2 && Math.floor(b.t * 8) % 2 ? 0.4 : 1);
-      g.rect(bx + 1, by + 1, TS - 2, TS - 2, b.owner.color);
-      g.rect(bx + 1, by + 7, TS - 2, 2, P.bg); g.rect(bx + 7, by + 1, 2, 6, P.bg); g.rect(bx + 4, by + 9, 2, 6, P.bg); g.rect(bx + 10, by + 9, 2, 6, P.bg);
-      g.alpha(1);
-    }
     // gems: a small pale crystal that glints now and then (not yellow: P4 is yellow)
     const gemLo = mix(P.fg, P.dim, 0.45);
     for (const gm of this.gems) {

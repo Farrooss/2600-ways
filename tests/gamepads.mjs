@@ -1,6 +1,6 @@
 // Unit test for src/gamepads.js: Steam Input virtual pads replace the physical ones. Usage: node tests/gamepads.mjs
 import assert from 'node:assert';
-import { padInfo, usablePads, isSteamVirtual, padKind, steamInputActive } from '../src/gamepads.js';
+import { padInfo, usablePads, isSteamVirtual, padKind, steamInputActive, TwinFilter } from '../src/gamepads.js';
 
 const pad = (index, id) => ({ index, id, connected: true, buttons: new Array(17).fill({ pressed: false }), axes: [0, 0, 0, 0] });
 
@@ -34,4 +34,39 @@ assert.strictEqual(padKind(u[0].info), 'Steam controller');
 
 // Disconnected and odd devices are ignored.
 assert.strictEqual(usablePads([{ ...pad(0, 'x'), connected: false }, { ...pad(1, 'y'), buttons: [1] }]).length, 0);
+// Desktop app on Linux (WebKitGTK): ids are bare device names. Steam controller + 8BitDo over Bluetooth
+// under Steam: the Steam controller is only seen as Steam's virtual pad, the 8BitDo both as itself and
+// as Steam's second virtual pad. Only the two virtual pads may count.
+const gtk = [pad(0, 'Microsoft X-Box 360 pad 0'), pad(1, '8BitDo Pro 2'), pad(2, 'Microsoft X-Box 360 pad 1')];
+assert.deepStrictEqual(usablePads(gtk).map((x) => x.pad.index), [0, 2]);
+assert.strictEqual(steamInputActive(gtk), true);
+// A real wired pad (no number) or one with a non-Steam vendor is not Steam's.
+assert.strictEqual(isSteamVirtual(padInfo('Microsoft X-Box 360 pad')), false);
+assert.strictEqual(isSteamVirtual(padInfo('Microsoft X-Box 360 pad 0 (STANDARD GAMEPAD Vendor: 045e Product: 028e)')), false);
+
+// TwinFilter: one controller seen as two pads, whatever their names.
+{
+  const mk = (index, id) => ({ index, id, connected: true, buttons: Array.from({ length: 17 }, () => ({ pressed: false })), axes: [0, 0, 0, 0] });
+  const a = mk(0, 'Mystery Pad'), b = mk(1, 'Mystery Pad copy'), c = mk(2, 'Other Pad');
+  const tf = new TwinFilter();
+  const step = (n = 1) => { let out; for (let i = 0; i < n; i++) out = tf.update(usablePads([a, b, c])); return out; };
+  const set = (p, i, v) => { p.buttons[i] = { pressed: v }; };
+  step(5);
+  // the twin presses A one poll after the first: only the first may join
+  set(a, 0, true); step();
+  assert.ok(tf.canJoin('gp0'));
+  set(b, 0, true); step();
+  assert.ok(!tf.canJoin('gp1', (o) => o === 'gp0'), 'the copy must not join');
+  set(a, 0, false); set(b, 0, false); step(10);
+  // a different person pressing on their own pad may join
+  set(c, 0, true); step();
+  assert.ok(tf.canJoin('gp2', (o) => o === 'gp0'));
+  set(c, 0, false); step(10);
+  // a few more presses together: a and b become a twin and b is hidden
+  for (let k = 0; k < 4; k++) { set(a, 1, true); set(b, 1, true); step(); set(a, 1, false); set(b, 1, false); step(8); }
+  assert.deepStrictEqual(step().map((x) => x.pad.index), [0, 2], 'twin hidden');
+  // c pressing alone never makes it a twin
+  for (let k = 0; k < 4; k++) { set(c, 1, true); step(); set(c, 1, false); step(8); }
+  assert.deepStrictEqual(step().map((x) => x.pad.index), [0, 2]);
+}
 console.log('gamepad tests passed');

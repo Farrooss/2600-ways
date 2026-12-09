@@ -116,6 +116,13 @@ export function mix(a, b, t) {
 }
 
 // How different two #rrggbb colours look (CIE76 distance in Lab; about 2 is just noticeable).
+// A colour made darker (k < 1) by scaling its channels: for night scenes on light themes, whose
+// palettes have no near-black.
+export function shade(c, k) {
+  const p = parseInt(c.slice(1), 16), f = (v) => Math.max(0, Math.min(255, Math.round(v * k)));
+  return '#' + ((1 << 24) | (f((p >> 16) & 255) << 16) | (f((p >> 8) & 255) << 8) | f(p & 255)).toString(16).slice(1);
+}
+
 export function colorDist(a, b) {
   const lab = (h) => {
     const n = parseInt(h.slice(1), 16);
