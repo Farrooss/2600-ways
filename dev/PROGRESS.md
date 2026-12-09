@@ -9,7 +9,7 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 
 | Branch | Commit | What | Pushed |
 | --- | --- | --- | --- |
-| `claude/nostalgic-game-bugs-fixes-q9acqc` | 579851c | Playtest fixes: Vine Runners, Firefly Hedge, Fuse Catch, Floe Builder, Jungle Strike, Apex GP, Night Drive, Volt Maze (see State 2026-12-09) | 2026-12-09 |
+| (none) | | Playtest-fix branch `claude/nostalgic-game-bugs-fixes-q9acqc` merged to main 2026-12-09 (owner's request), not released | |
 
 `ccr-c2ac651c-2h17mp` and `size-check` also have commits that aren't on main, but they come from before
 main's history was rewritten (no common ancestor). Their work (v0.4.x, Tauri) was released long ago, so
