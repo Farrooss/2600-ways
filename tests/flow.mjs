@@ -194,7 +194,7 @@ expect(errors.length, 0, 'no page errors');
   await endRound(1, 4); await op.waitForTimeout(700);
   expect(await op.evaluate(() => JSON.stringify(window.__w2600.series)), '{"round":2,"wins":{"0":1,"1":1}}', 'next round: rounds won add up');
   await k('KeyS'); await k('KeyF', 200);
-  expect(await op.evaluate(() => window.__w2600.scene + ' ' + window.__w2600.series), 'hub null', 'next round: back to the games ends the series');
+  expect(await op.evaluate(() => window.__w2600.scene + ' ' + window.__w2600.series), 'hub null', 'next round: main menu ends the series');
   // Restart from the pause menu goes back to the choice of mode for the same game.
   await op.evaluate(() => window.__w2600.start('fuse-catch', ['k1', 'k2'])); await op.waitForTimeout(200);
   await k('Escape'); await k('KeyS'); await k('KeyF', 200);

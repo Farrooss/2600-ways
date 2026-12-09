@@ -543,7 +543,7 @@ for n, g in enumerate(G):
     L.append("| Action | Control |\n|---|---|")
     L += [f"| {a} | {c} |" for a, c in g['controls']]
     L.append("| Pause | Esc · Start / Select on a gamepad · top-right corner on touch |")
-    L.append("| Back to the games (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Back to the games*) |")
+    L.append("| Main menu (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Main menu*) |")
     L.append("\nKeyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).\n")
     L.append("## Scoring\n")
     L.append("| What | Points |\n|---|---|")

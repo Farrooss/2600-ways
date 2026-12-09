@@ -133,7 +133,7 @@ const tr = await page.evaluate(() => window.__w2600.match);
 check(tr.results.length === 2, 'take turns recorded both scores');
 await page.evaluate(() => { window.__w2600.manual = false; });
 
-// Touch back button in game: first tap opens pause on "Back to the games", second tap leaves.
+// Touch back button in game: first tap opens pause on "Main menu", second tap leaves.
 const tp = await browser.newPage({ viewport: { width: 1280, height: 720 }, hasTouch: true });
 tp.on('pageerror', (e) => errors.push(e.message));
 await tp.goto(url);

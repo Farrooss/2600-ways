@@ -147,7 +147,7 @@ Everyone plays at once, each for themselves (or, in Rink Rally, left team agains
   their own lives (♥).
 - In the score battles, a game ends when only one player is left **and** that player is ahead. A last
   survivor who is behind keeps playing until they take the lead, or lose their last life.
-- At the end you see **who won** and the full standings. **Next round** (chosen first) starts another round with the same players and rules, scores back to zero; the winner screen counts how many rounds each player has won until you go back to the games.
+- At the end you see **who won** and the full standings. **Next round** (chosen first) starts another round with the same players and rules, scores back to zero; the winner screen counts how many rounds each player has won until you go to the main menu.
 
 ![The end of a versus game](media/versus-result.png)
 
@@ -257,7 +257,7 @@ what just happened.
 
 **Any** player can pause with **Esc**, **Start** or the **top-right corner** of a touchscreen. The pause
 menu shows the current game's controls (and, in versus, its rules) and lets you **Resume**, **Restart** (back to the choice of mode for the same game; alone, it starts again at once),
-open the **Options**, or go **Back to the games**. Esc again resumes.
+open the **Options**, or go to the **Main menu**. Esc again resumes.
 
 **Quitting** (desktop and Android apps): Esc steps back one screen at a time. In the game list it goes
 to *Who is playing?*; pressed once more it asks to quit: confirm with **Enter**. On a controller, **B** takes the same steps. Or choose **Quit ✕**
@@ -265,7 +265,7 @@ at the top right of the game list, or **Quit the game** in the pause menu. See
 [Quitting](controls.md#quitting).
 
 **On a touchscreen** there's also a **back button** (◀) in the **top-left corner**. Tap it during a game
-and the pause menu opens with **Back to the games** already selected; tap it again to leave, or tap
+and the pause menu opens with **Main menu** already selected; tap it again to leave, or tap
 **Resume** to carry on. In the game list it takes you back to *Who is playing?*. Every menu item can be
 tapped.
 
@@ -273,7 +273,7 @@ tapped.
 
 When a game ends you see **GAME OVER** (or **YOU MADE IT** if you completed it), your score, and
 **NEW BEST!** if you beat your record. After a versus or take-turns game you see the winner and the
-standings instead. Choose **Next round** or **Back to the games**.
+standings instead. Choose **Next round** or **Main menu**.
 
 ---
 

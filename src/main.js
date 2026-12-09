@@ -553,7 +553,7 @@ const Turn = {
     });
     if (slots[i].bot) g.text('The computer plays this turn. Watch, or press A to start it now.', W / 2, 270, { size: 12, color: p.cyan, align: 'center', bold: true });
     else if (Math.floor(sceneT * 2) % 2 === 0) g.text('Hand over the controls, then press A to start', W / 2, 270, { size: 12, color: p.yellow, align: 'center', bold: true });
-    g.text('B: back to the games', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
+    g.text('B: main menu', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
   },
 };
 
@@ -569,7 +569,7 @@ const Play = {
       if (any.upP) this.pauseSel = (this.pauseSel + n - 1) % n;
       if (any.downP) this.pauseSel = (this.pauseSel + 1) % n;
       const t = tappedItem(taps, PAUSE_Y, PAUSE_LH, n);
-      const toGames = pauseItems().indexOf('Back to the games');
+      const toGames = pauseItems().indexOf('Main menu');
       if (any.backP && this.pauseSel === toGames) { audio.play('select'); this.paused = false; go(Hub); return; }
       if (any.backP) { this.pauseSel = toGames; audio.play('blip'); return; }
       if (any.ap || t >= 0) {
@@ -580,7 +580,7 @@ const Play = {
         // Restart goes back to the choice of mode for the same game (straight into it when there's no choice)
         if (it === 'Restart') { Hub.sel = GAMES.indexOf(currentDef); Hub.row = 1; go(Hub); Hub.choose(currentDef); return; }
         if (it === 'Options') { this.paused = true; Opts.open(Play); }
-        if (it === 'Back to the games') go(Hub);
+        if (it === 'Main menu') go(Hub);
         if (it === 'Quit the game') { this.paused = true; askQuit(); }
         return;
       }
@@ -588,8 +588,8 @@ const Play = {
       return;
     }
     if (any.startP || any.escP) { this.paused = true; this.pauseSel = 0; audio.play('back'); return; }
-    // Touch back button: pause with "Back to the games" selected; tap it again to leave.
-    if (any.backP) { this.paused = true; this.pauseSel = pauseItems().indexOf('Back to the games'); audio.play('back'); return; }
+    // Touch back button: pause with "Main menu" selected; tap it again to leave.
+    if (any.backP) { this.paused = true; this.pauseSel = pauseItems().indexOf('Main menu'); audio.play('back'); return; }
     // refresh player input references
     const bot = window.__w2600 && window.__w2600.bot; // test/capture hook
     // The on-screen stick and buttons play for the person who joined by touch, or else for the first
@@ -696,7 +696,7 @@ const Over = {
     } else this.isBest = recordBest(game.score);
     if (this.result) countRound(this.result);
   },
-  items() { return [this.result ? 'Next round' : 'Play again', 'Back to the games']; },
+  items() { return [this.result ? 'Next round' : 'Play again', 'Main menu']; },
   menuY() { return this.result ? 286 : 220; },
   update() {
     const a = input.any();
@@ -781,7 +781,7 @@ const Opts = {
   },
   // The lines: { group } headings, and settings with a value to change (change(d)) or an action to open (act).
   items() {
-    const lock = this.from === Play ? 'Locked while a game is on. Finish it or go back to the games to change this.' : null;
+    const lock = this.from === Play ? 'Locked while a game is on. Finish it or go to the main menu to change this.' : null;
     const steam = DESKTOP && DESKTOP.info.steam.canAdd && !DESKTOP.info.steam.launched;
     const vol = Math.round(settings.volume * 10);
     const steamIt = steam ? [{ label: 'Add to Steam', act: () => { settings.steamFirst = false; persist(); addToSteam(); },
@@ -1132,7 +1132,7 @@ function quitApp() {
   if (DESKTOP && DESKTOP.quit) DESKTOP.quit();
   else if (ANDROID) Promise.resolve(window.Capacitor.nativePromise('W2600', 'quit', {})).catch(() => {});
 }
-function pauseItems() { return ['Resume', 'Restart', 'Options', 'Back to the games', ...(CAN_QUIT() ? ['Quit the game'] : [])]; }
+function pauseItems() { return ['Resume', 'Restart', 'Options', 'Main menu', ...(CAN_QUIT() ? ['Quit the game'] : [])]; }
 const PAUSE_Y = 132, PAUSE_LH = 22;
 function askQuit() {
   if (!CAN_QUIT()) return;
@@ -1262,7 +1262,7 @@ function mergeInput(a, b) {
 
 function drawTouch(p) {
   if (!input.touchUsed() || scene === Title || scene === Attract) return;
-  // Back button, top left (in game: opens the pause menu on "Back to the games").
+  // Back button, top left (in game: opens the pause menu on "Main menu").
   {
     const y = scene === Play ? 38 : 14;
     g.alpha(0.35);

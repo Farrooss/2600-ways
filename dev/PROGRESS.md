@@ -486,7 +486,7 @@ they aren't listed.
   (score battles; Drift Field has friendly fire). Take turns: Fuel River, Skyguard, Fuse Catch, Floe
   Builder, Crossing Rush, Volt Maze, Hive Breaker. The other seven are co-op only. See dev/BUILDING.md
   "Game modes". Best scores record only for co-op and turn games.
-- **Touch:** back button top-left (opens pause with "Back to the games" selected; again leaves); all
+- **Touch:** back button top-left (opens pause with "Main menu" selected; again leaves); all
   menus tappable; tap a game once to select, twice to play. Corner taps are latched in src/input.js.
 - **Docs:** every docs/games page has "How to play, step by step" (3–5 GIF steps from tools/howto.mjs)
   and a Modes section; guide.md has "Game modes"; controls/faq/install/README cover modes and touch back.

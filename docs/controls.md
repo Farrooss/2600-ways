@@ -124,7 +124,7 @@ back a screen. There is no stick in the menus.
 | **Left half** | Virtual stick. Put your thumb down anywhere and slide it the way you want to go. |
 | **Lower right** | **A** |
 | **Upper right** | **B** |
-| **Top-left corner** (◀) | Back: opens the pause menu with **Back to the games** selected; tap again to leave |
+| **Top-left corner** (◀) | Back: opens the pause menu with **Main menu** selected; tap again to leave |
 | **Top-right corner** (II) | Pause |
 
 The stick starts wherever your thumb lands, so you don't need to find a fixed spot. You can hold the
@@ -164,14 +164,14 @@ keys), plus the gamepad and touch basics.
 | **Who is playing?** | A: join · B: leave; when you're the only person (or nobody has joined) B does what Esc does · Player 1 presses A again, or Start: continue · Esc: *Quit 2600 Ways?* in the desktop and Android apps; in a browser it clears the players, then goes back to the title |
 | **Game list** | Direction: choose a game · A or Start: play · B: back to *Who is playing?* · Up from the top row: the **OPTIONS** button (right from it reaches **Quit ✕** in the desktop and Android apps) · Esc: back to *Who is playing?* |
 | **Options** | Up / down: choose a line · Left / right: change it · A: open the lines marked › · B or Esc: back |
-| **How do you want to play?** (2+ players, games with a competitive mode) | Up / down: *Co-op*, *Versus*, *Take turns* or *Split screen* (Maze Dash's six choices are boxes in two columns, each with a little picture, Maze race first: use all four directions) · A: play · B or Esc: back to the games |
+| **How do you want to play?** (2+ players, games with a competitive mode) | Up / down: *Co-op*, *Versus*, *Take turns* or *Split screen* (Maze Dash's six choices are boxes in two columns, each with a little picture, Maze race first: use all four directions) · A: play · B or Esc: main menu |
 | **Whose turn?** (take turns) | The next player hands over and presses A (or Start, or taps) |
-| **Pause** (Esc / Start / top-right corner, or the touch back button) | Up / down: *Resume*, *Restart*, *Options*, *Back to the games* · A: confirm · Esc or B: resume |
-| **Game over** | Up / down: *Play again* (*Next round* after versus or take turns) or *Back to the games* · A: confirm · B or Esc: back to the games |
+| **Pause** (Esc / Start / top-right corner, or the touch back button) | Up / down: *Resume*, *Restart*, *Options*, *Main menu* · A: confirm · Esc or B: resume |
+| **Game over** | Up / down: *Play again* (*Next round* after versus or take turns) or *Main menu* · A: confirm · B or Esc: main menu |
 | **Quit 2600 Ways?** (desktop and Android apps) | Up / down: *Quit* or *Keep playing* · A or Enter: confirm · Esc or B: keep playing |
 
 While playing, **any** player can pause. The pause menu offers **Resume**, **Restart**, **Options** and
-**Back to the games** (and, in the desktop and Android apps, **Quit the game**), and shows the current game's controls.
+**Main menu** (and, in the desktop and Android apps, **Quit the game**), and shows the current game's controls.
 **Restart** takes you back to *How do you want to play?* for the same game, so you can pick the same mode or another (a game played alone starts again straight away).
 
 ### Quitting

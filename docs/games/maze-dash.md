@@ -39,7 +39,7 @@ Get **every player** out through the open gap in the right-hand wall before time
 | Run | Stick or arrows (turns happen at junctions, so you can press early; hold a diagonal to take either way without stopping) |
 | Drop a wall behind you (only in Versus: Blockers) | A |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
-| Back to the games (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Back to the games*) |
+| Main menu (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Main menu*) |
 
 Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
 

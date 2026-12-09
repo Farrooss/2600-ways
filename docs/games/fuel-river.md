@@ -44,7 +44,7 @@ Fly as far up the river as you can. Shoot what is in your way, blow up each **br
 | Speed up / slow down | Up / down (the squad's average counts) |
 | Fire | A |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
-| Back to the games (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Back to the games*) |
+| Main menu (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Main menu*) |
 
 Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
 

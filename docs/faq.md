@@ -150,7 +150,7 @@ playing?*, then it asks *Quit 2600 Ways?*: press **Enter**. On a controller, **B
 of the game list, or **Quit the game** in the pause menu.) In a browser, close the tab. In the Android app the back gesture works like Esc.
 
 **How do I get back to the game list?**
-Pause (**Esc**, **Start** or the **top-right corner** on touch) and choose **Back to the games**. On a
+Pause (**Esc**, **Start** or the **top-right corner** on touch) and choose **Main menu**. On a
 touchscreen you can also tap the **back button** (◀) in the **top-left corner**, then tap it again.
 
 **How do I add or remove players without restarting?**
@@ -258,7 +258,7 @@ No, scores stay on the device where they were set.
   didn't.
 
 **A game got stuck or behaved strangely.**
-Pause and choose **Restart** (or **Back to the games**). Then please [report it](https://github.com/Farrooss/2600-ways/issues/new/choose):
+Pause and choose **Restart** (or **Main menu**). Then please [report it](https://github.com/Farrooss/2600-ways/issues/new/choose):
 which game, which difficulty, how many players, and what happened.
 
 **Where do I report a bug or suggest an idea?**
