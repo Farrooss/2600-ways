@@ -30,6 +30,16 @@ It is built from the player docs, so it stays in step with them.
   `https://<branch>-2600-ways-site.farrooss.workers.dev/2600-ways/` (branch name lowercased, at most 30
   characters; the run's summary shows the link). Needs the repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (skips otherwise).
   By hand: `uv run tools/site.py && npx wrangler deploy -c site/wrangler.jsonc`.
+- Search engines (tools/site.py, 2026-12-09): every page passes `path=` to `page()`, which gives it a canonical
+  link and og:url on tomotiki.app, og/twitter tags and its own title and description (the build stops if two pages
+  share either). Home and game pages carry JSON-LD (`collection_ld`, `game_ld`, `crumbs_ld`: VideoGame and
+  BreadcrumbList). No FAQ, HowTo or rating markup: Google doesn't show the first two for sites like this, and
+  ratings must come from real reviews. The sitemap's `lastmod` comes from git (site.yml checks out the full history).
+  `SITE_PREVIEW=1` (set by site.yml for branch previews) adds noindex to every page; the bare `play/game.html` and the
+  404 page are always noindex. Never use the old console's or real games' names as keywords.
+  Still for the owner: `robots.txt` lives at the tomotiki.app root, outside this worker, so add
+  `Sitemap: https://tomotiki.app/2600-ways/sitemap.xml` there, and add the site in Google Search Console and Bing
+  Webmaster Tools and submit the sitemap.
 - Website changes are never mentioned in release notes (owner's rule, 2026-12-08).
 - Players' page rules apply here too: no developer instructions on the site, never name the old console brand.
 - Press contact: `PRESS_EMAIL` in `tools/site.py` (press@tomotiki.app), forwarded by Cloudflare Email Routing on the

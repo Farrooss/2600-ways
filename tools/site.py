@@ -41,12 +41,19 @@ ORDER = ['vine-runners', 'firefly-hedge', 'fuel-river', 'descent-wave', 'skyguar
          'fuse-catch', 'four-walls', 'shaft-rescue', 'maze-dash', 'floe-builder', 'jungle-strike', 'brick-rain',
          'apex-gp', 'night-drive', 'crossing-rush', 'volt-maze', 'rink-rally', 'hive-breaker']
 
-DOC_PAGES = {  # docs file -> (url slug, nav title, short title)
-    'guide.md': ('guide', 'How to play'),
-    'controls.md': ('controls', 'Controls'),
-    'install.md': ('install', 'Install guide'),
-    'faq.md': ('faq', 'FAQ'),
+DOC_PAGES = {  # docs file -> (url slug, page title, search description)
+    'guide.md': ('guide', 'How to play: modes, settings and scores',
+                 'How to play 2600 Ways to Feel Nostalgic: joining, co-op and versus modes, computer players, difficulty, lives, scores and themes.'),
+    'controls.md': ('controls', 'Controls for keyboard, gamepads and touch',
+                    'Keyboard, gamepad and touch controls for up to four players on one screen, with a picture of every key and button.'),
+    'install.md': ('install', 'Install guide for every system',
+                   'Install 2600 Ways step by step on Windows, macOS, Linux, Steam Deck and Android, or play it in any web browser.'),
+    'faq.md': ('faq', 'FAQ: questions and answers',
+               'Questions about 2600 Ways to Feel Nostalgic: installing, controllers, multiplayer, saves, the Steam Deck and more.'),
 }
+PREVIEW = bool(os.environ.get('SITE_PREVIEW'))  # branch previews on workers.dev: kept out of search engines
+SITE_NAME = '2600 Ways to Feel Nostalgic'
+DEVELOPER = {'@type': 'Person', 'name': 'Farrooss', 'url': 'https://github.com/Farrooss'}
 
 # Download cards: (key, icon, system, main file, main label, [(extra label, file)], note)
 DOWNLOADS = [
@@ -193,9 +200,28 @@ NAV = [('games/', 'Games'), ('guide/', 'How to play'), ('controls/', 'Controls')
        ('faq/', 'FAQ'), ('join/', 'Join the crew')]
 
 
-def page(title, body, current='', desc='', cls=''):
-    desc = desc or 'Twenty arcade classics, rebuilt from scratch for 1 to 4 players on one screen. Free for Windows, macOS, Linux, Steam Deck, Android and the browser.'
-    full = f'{title} · 2600 Ways to Feel Nostalgic' if title else '2600 Ways to Feel Nostalgic · 20 arcade classics for 1–4 players'
+HOME_DESC = ('Twenty free retro arcade games, rebuilt from scratch for 1 to 4 players on one screen: co-op, versus and '
+             'split screen. For Windows, macOS, Linux, Steam Deck, Android and the browser.')
+PAGES = {}  # url path -> (title, description): checked for duplicates at the end of the build
+
+
+def ld(data):
+    """A JSON-LD block: structured data that tells search engines what the page is about."""
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace('</', '<\\/') + '</script>'
+
+
+def page(title, body, current='', desc='', cls='', path=None, data=(), image='media/social-preview.png',
+         image_alt='2600 Ways to Feel Nostalgic: twenty arcade games for one to four players'):
+    """path: the page's URL below BASE ('' for home, 'games/' ...). None: not a page of its own (404): noindex, no canonical."""
+    desc = desc or HOME_DESC
+    full = f'{title} · 2600 Ways' if title else f'{SITE_NAME} · 20 free retro arcade games for 1–4 players'
+    url = f'{ORIGIN}{BASE}{path}' if path is not None else ''
+    if path is not None:
+        assert path not in PAGES, path
+        PAGES[path] = (full, desc)
+    robots = '<meta name="robots" content="noindex">\n' if PREVIEW or path is None else ''
+    canon = f'<link rel="canonical" href="{url}">\n<meta property="og:url" content="{url}">\n' if url else ''
+    extra = ''.join(ld(d) + '\n' for d in data)
     nav = ''.join(f'<a href="{BASE}{u}"{" aria-current=page" if u == current else ""}>{n}</a>' for u, n in NAV)
     return f'''<!DOCTYPE html>
 <html lang="en">
@@ -204,17 +230,22 @@ def page(title, body, current='', desc='', cls=''):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(full)}</title>
 <meta name="description" content="{esc(desc)}">
-<meta name="theme-color" content="#1a1b26">
+{robots}{canon}<meta name="theme-color" content="#1a1b26">
 <link rel="icon" href="{BASE}icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{BASE}icon-192.png">
 <link rel="stylesheet" href="{BASE}style.css?v={ASSET_V}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="2600 Ways to Feel Nostalgic">
+<meta property="og:site_name" content="{SITE_NAME}">
+<meta property="og:locale" content="en">
 <meta property="og:title" content="{esc(full)}">
 <meta property="og:description" content="{esc(desc)}">
-<meta property="og:image" content="{ORIGIN}{BASE}media/social-preview.png">
+<meta property="og:image" content="{ORIGIN}{BASE}{image}">
+<meta property="og:image:alt" content="{esc(image_alt)}">
 <meta name="twitter:card" content="summary_large_image">
-<script defer src="{BASE}site.js?v={ASSET_V}"></script>
+<meta name="twitter:title" content="{esc(full)}">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image:alt" content="{esc(image_alt)}">
+{extra}<script defer src="{BASE}site.js?v={ASSET_V}"></script>
 </head>
 <body class="{cls}">
 <a class="skip" href="#main">Skip to content</a>
@@ -258,10 +289,86 @@ def clip(gid):
     return f'<video class="clip" muted loop playsinline preload="none" aria-hidden="true" data-src="{BASE}clips/{gid}.mp4"></video>'
 
 
+def git_date(*paths):
+    """Date (YYYY-MM-DD) of the last commit touching any of paths; '' without git history."""
+    r = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', *paths], cwd=ROOT, capture_output=True, text=True)
+    return r.stdout.strip()
+
+
+MODE_WORDS = {'versus': 'versus', 'turns': 'take turns', 'split': 'split screen'}
+
+
+def game_desc(g):
+    modes = ', '.join(['co-op'] + [MODE_WORDS[f] for f in g['flags']])
+    return f'{g["tag"]} A free {g["genre"].lower()} for 1–4 players ({modes}). Play it in your browser or download all 20 games.'
+
+
+def free_offer():
+    return {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD', 'availability': 'https://schema.org/InStock',
+            'url': f'{ORIGIN}{BASE}download/'}
+
+
+PLAY_MODES = ['SinglePlayer', 'MultiPlayer', 'CoOp']
+PLATFORMS = ['Windows', 'macOS', 'Linux', 'Steam Deck', 'Android', 'Web browser']
+
+
+def collection_ld(games):
+    """The collection as a whole, for the home page."""
+    trailer = {'@type': 'VideoObject', 'name': f'{SITE_NAME} trailer',
+               'description': 'Twenty arcade games for one to four players, with the games\' own sound.',
+               'thumbnailUrl': f'{ORIGIN}{BASE}media/trailer-poster.jpg', 'contentUrl': f'{ORIGIN}{BASE}media/trailer.mp4',
+               'duration': f'PT{TRAILER_SECS}S'}
+    if TRAILER_DATE:
+        trailer['uploadDate'] = TRAILER_DATE
+    return {
+        '@context': 'https://schema.org', '@type': 'VideoGame', 'name': SITE_NAME, 'alternateName': '2600 Ways',
+        'url': f'{ORIGIN}{BASE}', 'description': HOME_DESC, 'inLanguage': 'en',
+        'image': f'{ORIGIN}{BASE}media/social-preview.png',
+        'screenshot': [f'{ORIGIN}{BASE}media/games/{gid}.png' for gid, _ in PICKS],
+        'genre': ['Arcade', 'Retro', 'Party', 'Action'], 'gamePlatform': PLATFORMS,
+        'operatingSystem': 'Windows, macOS, Linux, Android', 'applicationCategory': 'GameApplication',
+        'playMode': PLAY_MODES, 'numberOfPlayers': {'@type': 'QuantitativeValue', 'minValue': 1, 'maxValue': 4},
+        'softwareVersion': VERSION.lstrip('v'), 'license': 'https://www.gnu.org/licenses/gpl-3.0.html',
+        'isAccessibleForFree': True, 'offers': free_offer(), 'author': DEVELOPER, 'publisher': DEVELOPER,
+        'sameAs': [REPO], 'trailer': trailer,
+        'hasPart': [{'@type': 'VideoGame', 'name': g['title'], 'url': f'{ORIGIN}{BASE}games/{g["id"]}/'} for g in games],
+    }
+
+
+def game_ld(g):
+    return {
+        '@context': 'https://schema.org', '@type': 'VideoGame', 'name': g['title'], 'url': f'{ORIGIN}{BASE}games/{g["id"]}/',
+        'description': g['tag'], 'inLanguage': 'en', 'genre': g['genre'],
+        'image': f'{ORIGIN}{BASE}media/games/{g["id"]}.png', 'gamePlatform': PLATFORMS,
+        'operatingSystem': 'Windows, macOS, Linux, Android', 'applicationCategory': 'GameApplication',
+        'playMode': PLAY_MODES, 'numberOfPlayers': {'@type': 'QuantitativeValue', 'minValue': 1, 'maxValue': 4},
+        'isAccessibleForFree': True, 'offers': free_offer(), 'author': DEVELOPER,
+        'isPartOf': {'@type': 'VideoGame', 'name': SITE_NAME, 'url': f'{ORIGIN}{BASE}'},
+    }
+
+
+def crumbs_ld(trail):
+    items = [('Home', '')] + trail
+    return {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': f'{ORIGIN}{BASE}{u}'} for i, (n, u) in enumerate(items)]}
+
+
+def seo_check():
+    """Every page needs its own title and description; long descriptions get cut in search results."""
+    for kind, i in (('title', 0), ('description', 1)):
+        seen = {}
+        for path, v in PAGES.items():
+            assert v[i] not in seen, f'pages {seen.get(v[i])!r} and {path!r} share a {kind}: {v[i]}'
+            seen[v[i]] = path
+    for path, (t, d) in PAGES.items():
+        if len(d) > 300:
+            print(f'warning: /{path} description is {len(d)} characters', file=sys.stderr)
+
+
 def game_card(g, i, why=''):
     flags = ' '.join(g['flags'] + (['bots'] if g['id'] not in NO_BOTS else []))
     return f'''<a class="card game" href="{BASE}games/{g["id"]}/" data-flags="{flags}">
-  <span class="shot"><img loading="lazy" decoding="async" src="{BASE}media/games/{g["id"]}.png" alt="{esc(g["title"])}" width="640" height="360">{clip(g["id"])}<span class="num">{i:02d}</span>{f'<span class="pick">{esc(why)}</span>' if why else ''}</span>
+  <span class="shot"><img loading="lazy" decoding="async" src="{BASE}media/games/{g["id"]}.png" alt="{esc(g["title"])}, a {esc(g["genre"].lower())}, played by four players" width="640" height="360">{clip(g["id"])}<span class="num">{i:02d}</span>{f'<span class="pick">{esc(why)}</span>' if why else ''}</span>
   <span class="card-b"><b class="gt">{esc(g["title"])}</b><span class="genre">{esc(g["genre"])}</span>
   <span class="tag">{esc(g["tag"])}</span><span class="badges">{badges(g)}</span></span>
 </a>'''
@@ -292,7 +399,7 @@ def dl_data():
 
 
 def download_page():
-    return page('Download', f'''
+    return page('Download free for Windows, macOS, Linux and Android', f'''
 <section class="wrap sec">
   <div class="sec-h"><h1>Download all 20 games</h1><p class="lead">One free download holds <b>every game</b>, about 5 MB for most systems. You never download games one by one.</p><p>Version <b>{VERSION}</b>, released {VDATE}. Nothing else to install. Your system is shown first.</p>
   <p class="src-line">{ico("code")} Open source: <a href="{REPO}">view the source code</a>. Every file below is built from it by GitHub, in public: <a href="{REPO}/actions/workflows/build.yml">see the builds</a>.</p></div>
@@ -300,7 +407,8 @@ def download_page():
   <p class="note">New to installing games from the internet? The <a href="{BASE}install/">install guide</a> walks through every system step by step. Checksums: <a href="{DL}SHA256SUMS.txt">SHA256SUMS.txt</a> · <a href="{REPO}/releases">all releases</a></p>
   <div class="card steam"><span class="mi">{ico("gamepad")}</span><div><h3>Play through Steam</h3><p>Choose <b>Add to Steam</b> in the game's settings and it appears in your Steam library with full artwork. Steam Input then handles all four controllers, the Steam Deck included. <a href="{BASE}install/#add-to-steam">How it works</a></p></div></div>
   <div class="card steam"><span class="mi">{ico("globe")}</span><div><h3>Rather not install anything?</h3><p><a href="{BASE}play/">Play in your browser</a> right now. Same games, same controls.</p></div></div>
-</section>''', current='download/', desc='Download 2600 Ways to Feel Nostalgic free for Windows, macOS, Linux, Steam Deck, Android or as one HTML file.')
+</section>''', current='download/', path='download/',
+                desc='Download all 20 games of 2600 Ways to Feel Nostalgic free for Windows, macOS, Linux, Steam Deck, Android or as one HTML file.')
 
 
 def home(games):
@@ -369,7 +477,7 @@ def home(games):
     <img loading="lazy" src="{BASE}art/cabinet.svg" alt="An arcade cabinet with a glowing coin slot">
   </div>
 </section>
-''', cls='home')
+''', cls='home', path='', data=[collection_ld(games)])
 
 
 def trailer_dialog():
@@ -436,11 +544,11 @@ def press_page(games):
   <div class="pk-logos">{logo_html}</div>
   <h2 id="more">More footage</h2>
   <p>Every <a href="{BASE}games/">game page</a> has gameplay clips you may use. The <a href="{BASE}media/highlights.gif">highlights reel</a> shows twelve games in a few seconds.</p>
-</section>''', current='press/', desc='Press kit for 2600 Ways to Feel Nostalgic: trailer, fact sheet, description, screenshots and logos.')
+</section>''', current='press/', path='press/', desc='Press kit for 2600 Ways to Feel Nostalgic: trailer, fact sheet, description, screenshots and logos.')
 
 
 def play_page():
-    return page('Play in your browser', f'''
+    return page('Play free in your browser', f'''
 <section class="wrap sec play">
   <div class="play-h">
     <h1>Play now</h1>
@@ -460,19 +568,21 @@ def play_page():
     <div class="card"><h3>Play offline</h3><p>Download <a href="{DL}2600-ways.html">2600-ways.html</a>: one file, double-click to play, no internet needed.</p></div>
     <div class="card"><h3>Something off?</h3><p>Tell us in a <a href="{BASE}join/#playtest">playtest report</a>. Which game, how many players, what felt wrong.</p></div>
   </div>
-</section>''', current='', desc='Play 2600 Ways to Feel Nostalgic right now in your browser: twenty arcade classics for 1 to 4 players.', cls='play-page')
+</section>''', current='', path='play/',
+                desc='Play 2600 Ways to Feel Nostalgic free in your browser, no download: twenty retro arcade games for 1 to 4 players on one screen.', cls='play-page')
 
 
 def games_index(games):
     rd = (DOCS / 'games' / 'README.md').read_text()
     intro = md(rd.split('\n\n')[1])  # first paragraph after the title
     cards = '\n'.join(game_card(g, i + 1) for i, g in enumerate(games))
-    return page('The games', f'''
+    return page('All 20 games', f'''
 <section class="wrap sec">
   <div class="sec-h"><h1>The games</h1>{rewrite_links(intro, "docs/games/README.md")}</div>
   {filters()}
   <div class="grid games-grid">{cards}</div>
-</section>''', current='games/', desc='All twenty games of 2600 Ways to Feel Nostalgic, each with a full guide: how to play, rules, controls, scoring and tips.')
+</section>''', current='games/', path='games/',
+                desc='All twenty games of 2600 Ways to Feel Nostalgic: shooters, maze games, racers, puzzles and more, each with a guide to rules, controls and tips.')
 
 
 def game_page(g, i, games):
@@ -484,14 +594,14 @@ def game_page(g, i, games):
     body = re.sub(r'^\s*<blockquote>.*?</blockquote>', '', body, count=1, flags=re.S)  # tagline: shown in the hero
     body = re.sub(r'<hr />\s*<p>← .*?</p>\s*$', '', body.rstrip(), flags=re.S)  # the doc's own prev/next line: the site has its own
     prev, nxt = games[i - 1], games[(i + 1) % len(games)]
-    return page(g['title'], f'''
+    return page(f'{g["title"]}: free {g["genre"].lower()} game for 1–4 players', f'''
 <section class="wrap sec doc game-doc">
   <p class="crumbs"><a href="{BASE}games/">The games</a> › Game {i + 1} of {len(games)}</p>
   <div class="game-hero">
     <div><p class="genre">{esc(g["genre"])}</p><h1>{esc(g["title"])}</h1><p class="lead">{esc(g["tag"])}</p>
     <p class="meta">{esc(re.sub(r'[*]', '', g["meta"]))}</p><p class="badges">{badges(g)}</p>
     <div class="cta"><a class="btn btn-play" href="{BASE}play/">▶ Play it now</a><a class="btn btn-ghost" href="{BASE}download/">⬇ Download all 20 games</a><a class="btn btn-ghost" href="{REPO}/blob/main/src/games/{g["id"]}.js">{ico("code")} Source code</a></div></div>
-    <div class="crt"><img src="{BASE}media/games/{g["id"]}.gif" alt="{esc(g["title"])} being played by four players" width="640" height="360"></div>
+    <div class="crt"><img src="{BASE}media/games/{g["id"]}.gif" alt="{esc(g["title"])} being played by four players" width="640" height="360" fetchpriority="high"></div>
   </div>
   <article class="prose">{body}</article>
   <nav class="pn">
@@ -499,11 +609,13 @@ def game_page(g, i, games):
     <a href="{BASE}games/{nxt["id"]}/" class="r"><span class="muted small">next →</span><b>{esc(nxt["title"])}</b></a>
   </nav>
   <div class="card feedback"><p><b>Played {esc(g["title"])}?</b> Tell us how it felt: too hard, too easy, unclear, or just great. <a href="{REPO}/issues/new?template=playtest.yml&amp;game={urllib.parse.quote(g["title"])}">Send a playtest report</a></p></div>
-</section>''', current='games/', desc=f'{g["title"]}: {g["tag"]} A {g["genre"].lower()} for 1 to 4 players in 2600 Ways to Feel Nostalgic.')
+</section>''', current='games/', path=f'games/{g["id"]}/', desc=game_desc(g),
+                image=f'media/games/{g["id"]}.png', image_alt=f'{g["title"]}, a {g["genre"].lower()}, played by four players',
+                data=[game_ld(g), crumbs_ld([('Games', 'games/'), (g['title'], f'games/{g["id"]}/')])])
 
 
 def doc_page(fname):
-    slug, title = DOC_PAGES[fname]
+    slug, title, desc = DOC_PAGES[fname]
     text = (DOCS / fname).read_text()
     body = rewrite_links(md(text), f'docs/{fname}')
     body = re.sub(r'<p align="center">(<img [^>]*media/(keyboard|gamepad)\.svg[^>]*>)</p>',
@@ -512,12 +624,12 @@ def doc_page(fname):
 <section class="wrap sec doc">
   <article class="prose">{body}</article>
   <div class="card feedback"><p><b>Still stuck?</b> <a href="{REPO}/issues/new/choose">Ask or report a problem</a> on GitHub. Want to help make this page better? <a href="{BASE}join/#contribute">Join the crew</a>.</p></div>
-</section>''', current=slug + '/')
+</section>''', current=slug + '/', path=slug + '/', desc=desc)
 
 
 def join_page():
     tests = ''.join(f'<li class="card"><span class="pt-i">{ico(i)}</span><b>{t}</b><span>{d}</span></li>' for i, t, d in PLAYTESTS)
-    return page('Join the crew', f'''
+    return page('Join the crew: playtest and contribute', f'''
 <section class="wrap sec join-hero">
   <p class="insert blink">INSERT COIN</p>
   <h1>Join the crew</h1>
@@ -558,7 +670,7 @@ def join_page():
   </div>
   <div class="card rules"><h3>One house rule</h3><p>Every game is an <b>original take on a genre</b>. Never use the names, characters, art, sounds or level layouts of real existing games. Make it feel nostalgic, never copied.</p></div>
   <div class="cta"><a class="btn btn-play" href="{REPO}">★ The project on GitHub</a><a class="btn btn-ghost" href="{REPO}/blob/main/CONTRIBUTING.md">Read CONTRIBUTING.md</a></div>
-</section>''', current='join/', desc='Help make 2600 Ways better: become a playtester or contribute code, art, ideas and guides. Free and open source.')
+</section>''', current='join/', path='join/', desc='Help make 2600 Ways better: become a playtester or contribute code, art, ideas and guides. Free and open source.')
 
 
 def not_found():
@@ -613,8 +725,9 @@ Games: {', '.join(g['title'] for g in games)}.
 
 
 def main():
-    global VERSION, VDATE, ASSET_V, NO_BOTS, TRAILER_LEN, SIZES
+    global VERSION, VDATE, ASSET_V, NO_BOTS, TRAILER_LEN, TRAILER_SECS, TRAILER_DATE, SIZES
     VERSION, VDATE, play_html = get_release()
+    rel_date = VDATE
     SIZES = get_sizes()
     VDATE = datetime.strptime(VDATE, '%Y-%m-%d').strftime('%-d %B %Y')
     import hashlib
@@ -623,6 +736,7 @@ def main():
     secs = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0',
                                  str(DOCS / 'media' / 'trailer.mp4')], capture_output=True, text=True, check=True).stdout)
     TRAILER_LEN = f'{round(secs)} s'
+    TRAILER_SECS, TRAILER_DATE = round(secs), git_date('docs/media/trailer.mp4')
 
     if OUT.parent.exists():
         shutil.rmtree(OUT.parent)
@@ -649,22 +763,35 @@ def main():
 
     write('index.html', home(games))
     write('play/index.html', play_page())
+    # The bare game, shown in the play page's frame: no text of its own, so search engines index the play page instead.
+    play_html = re.sub(rb'<head([^>]*)>', rb'<head\1><meta name="robots" content="noindex">', play_html, count=1, flags=re.I)
     (OUT / 'play' / 'game.html').write_bytes(play_html)
     write('games/index.html', games_index(games))
     for i, g in enumerate(games):
         write(f'games/{g["id"]}/index.html', game_page(g, i, games))
-    for fname, (slug, _) in DOC_PAGES.items():
+    for fname, (slug, *_) in DOC_PAGES.items():
         write(f'{slug}/index.html', doc_page(fname))
     write('join/index.html', join_page())
     write('download/index.html', download_page())
     write('press/index.html', press_page(games))
     press_zip(games)
     write('404.html', not_found())
-    urls = ['', 'play/', 'games/', 'download/', 'press/', 'join/'] + [f'games/{g["id"]}/' for g in games] + [s + '/' for s, _ in DOC_PAGES.values()]
+    urls = ['', 'play/', 'games/', 'download/', 'press/', 'join/'] + [f'games/{g["id"]}/' for g in games] + [v[0] + '/' for v in DOC_PAGES.values()]
+    assert set(urls) == set(PAGES), set(urls) ^ set(PAGES)
+    seo_check()
+    # lastmod: the page's own source or the site builder, whichever changed last, or the release (every page shows the version).
+    srcs = {f'games/{g["id"]}/': [f'docs/games/{g["id"]}.md'] for g in games}
+    srcs.update({v[0] + '/': [f'docs/{f}'] for f, v in DOC_PAGES.items()})
+    srcs['games/'] = ['docs/games/']
+
+    def lastmod(u):
+        d = max(git_date('tools/site.py', *srcs.get(u, [])), rel_date)
+        return f'<lastmod>{d}</lastmod>' if d else ''
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-          + ''.join(f'<url><loc>{ORIGIN}{BASE}{u}</loc></url>\n' for u in urls) + '</urlset>\n')
+          + ''.join(f'<url><loc>{ORIGIN}{BASE}{u}</loc>{lastmod(u)}</url>\n' for u in urls) + '</urlset>\n')
     # The workers.dev preview has nothing at its root: send it to the site.
-    (OUT.parent / 'index.html').write_text(f'<!DOCTYPE html><meta http-equiv="refresh" content="0;url={BASE}"><a href="{BASE}">2600 Ways</a>\n')
+    (OUT.parent / 'index.html').write_text(f'<!DOCTYPE html><meta name="robots" content="noindex"><link rel="canonical" href="{ORIGIN}{BASE}">'
+                                           f'<meta http-equiv="refresh" content="0;url={BASE}"><a href="{BASE}">2600 Ways</a>\n')
     n = sum(1 for _ in OUT.rglob('*') if _.is_file())
     print(f'built {VERSION} ({VDATE}) → {OUT} ({n} files)')
 
