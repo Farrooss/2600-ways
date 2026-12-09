@@ -23,6 +23,11 @@ Keep each change **general**: say what got better, not how it works. No numbers,
 **After the release:** republish the owner's play page artifact (https://claude.ai/artifact/HRdTq55no6TkLKBTHQnGL4,
 private) with the release's single-file build `dist/2600-ways.html` (keep its `claude:search` meta after
 `<title>`). Check that the published release has all its files before calling the release done.
+Then delete every branch that is now in main, on GitHub and locally (owner's request, 2026-12-09):
+check each with `gh api repos/Farrooss/2600-ways/compare/main...<branch>` (ahead 0, or its commits are
+in main as copies), then `git push origin --delete <branch>` and `git branch -D <branch>`. A Claude
+cloud session can't delete GitHub branches (its connection refuses deletes, tag pushes too): list them
+for the owner to delete on GitHub's Branches page instead.
 
 ## Android signing key (do once)
 
