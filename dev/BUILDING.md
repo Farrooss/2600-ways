@@ -141,7 +141,7 @@ game-over screen and a paused game, never in play; any key, controller input, to
 leaves the volume setting alone) and plays a shuffled round of games: 2–4 computer players, co-op or a
 random versus rule set (never take turns), `ROUND` s each, `ROUND_PEOPLE_ONLY` s for games without a bot
 (wandering demo players like the game list's preview). No best scores are recorded. Any input after
-everything has been let go (`armed`, so the settings row's **Test it** press doesn't wake it) restores the
+everything has been let go (`armed`, so the options screen's **Test the screensaver** press doesn't wake it) restores the
 globals; a paused game comes back paused with Resume selected. It holds no wake lock, on purpose: the
 device's own screensaver and sleep stay in charge. Setting: `settings.screensaver` (on by default).
 Test hooks: `__w2600.idle(sec)`, `.attract`, `.attractNext()`, `.volumeFactor`, `.hubSetting(label)`.

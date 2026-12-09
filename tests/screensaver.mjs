@@ -82,14 +82,14 @@ await ev(() => { window.__w2600.hub(); window.__w2600.screensaver = false; windo
 await step(3);
 expect(await ev(() => window.__w2600.scene), 'hub', 'Screensaver: off keeps the game list');
 
-// The Test button next to the setting shows it at once (even when it is off); its own press doesn't wake it.
-await ev(() => { window.__w2600.manual = false; window.__w2600.hubSetting('Test it'); });
+// "Test the screensaver" on the options screen shows it at once (even when it is off); its own press doesn't wake it.
+await ev(() => { window.__w2600.manual = false; window.__w2600.options(); window.__w2600.optSel('Test the screensaver'); });
 await press('KeyF', 400);
 expect(await ev(() => window.__w2600.scene), 'screensaver', 'Test it starts the screensaver (setting off)');
 await page.waitForTimeout(500);
 expect(await ev(() => window.__w2600.scene), 'screensaver', 'the Test press does not wake it');
 await press('KeyF', 300);
-expect(await ev(() => [window.__w2600.scene, window.__w2600.hubFocus]), ['hub', 'setting'], 'a press goes back to the settings row');
+expect(await ev(() => [window.__w2600.scene, window.__w2600.opt.label]), ['options', 'Test the screensaver'], 'a press goes back to the options screen');
 
 // The title screen also starts it, and a wake goes back to the title.
 await ev(() => { window.__w2600.screensaver = true; });

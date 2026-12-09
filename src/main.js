@@ -25,7 +25,7 @@ function persist() {
   try { localStorage.setItem(STORE, JSON.stringify({ settings, best })); } catch {}
 }
 const pal = () => THEMES[settings.theme % THEMES.length];
-audio.enabled = settings.sound;
+audio.enabled = settings.sound; // sound effects
 audio.musicOn = settings.music;
 audio.setVolume(settings.volume);
 
@@ -63,7 +63,7 @@ function playerList(only = null) {
 
 // Modes a game offers besides co-op: 'versus' (at the same time) or 'turns' (one game each, best score wins).
 const MODE_INFO = {
-  coop: { name: 'Co-op', line: 'Everyone on one team: shared score and lives.' },
+  coop: { name: 'Co-op', line: 'Everyone on one team: shared score and lives.', short: 'One team: shared score and lives.' },
   versus: { name: 'Versus', line: '' },
   turns: { name: 'Take turns', line: 'Each player plays a full game in turn. Highest score wins.' },
 };
@@ -81,6 +81,8 @@ function modeName(def, m) {
   return MODE_INFO[m].name;
 }
 function modeLine(def, m) { const v = variantOf(def, m); return v ? v.line : m === 'versus' ? def.versus : MODE_INFO[m].line; }
+// One short sentence for the mode picker (def.versusShort and a variant's short, else the full rules).
+function modeShort(def, m) { const v = variantOf(def, m); return (v ? v.short : m === 'versus' ? def.versusShort : MODE_INFO[m].short) || modeLine(def, m); }
 
 // Logical screen position of a touch (fractions of the canvas) and the taps since last frame.
 function tapsLogical() {
@@ -258,22 +260,31 @@ function continuePressed() {
 const COLS = 5;
 const Hub = {
   sel: 0,
-  row: 1, // 0 = settings row, 1 = grid
+  row: 1, // 0 = header buttons (OPTIONS, Quit), 1 = grid
   setSel: 0,
   picker: null, // { def, modes, sel } while choosing co-op / versus / turns
-  enter() { this.picker = null; },
+  enter() { this.picker = null; series = null; }, // back in the game list: a new match starts at round 1
   choose(def) {
     this.tapped = null;
     const modes = gameModes(def);
     if (inPlay(def).length < 2 || modes.length < 2) { startGame(def, 'coop'); return; }
+    if (def.pickFirst && modes.includes(def.pickFirst)) modes.unshift(...modes.splice(modes.indexOf(def.pickFirst), 1)); // e.g. Maze Dash's race first
     const last = settings.modes[def.id];
     this.picker = { def, modes, sel: Math.max(0, modes.indexOf(last)) };
   },
   updatePicker(a, taps) {
-    const pk = this.picker;
-    if (a.upP) { pk.sel = (pk.sel + pk.modes.length - 1) % pk.modes.length; audio.play('blip'); }
-    if (a.downP) { pk.sel = (pk.sel + 1) % pk.modes.length; audio.play('blip'); }
-    const t = tappedItem(taps, this.pickY(), this.pickH(), pk.modes.length);
+    const pk = this.picker, n = pk.modes.length, cells = this.pickCells();
+    let t = -1;
+    if (cells) {
+      if (a.upP) { pk.sel = pk.sel >= 2 ? pk.sel - 2 : (n - 1 - ((n - 1 - pk.sel) % 2)); audio.play('blip'); } // top row wraps to the bottom
+      if (a.downP) { pk.sel = pk.sel + 2 < n ? pk.sel + 2 : pk.sel % 2; audio.play('blip'); }
+      if (a.leftP || a.rightP) { pk.sel = pk.sel % 2 ? pk.sel - 1 : Math.min(n - 1, pk.sel + 1); audio.play('blip'); }
+      for (const tp of taps) { const i = cells.findIndex((c) => tp.x > c.x && tp.x < c.x + c.w && tp.y > c.y && tp.y < c.y + c.h); if (i >= 0) t = i; }
+    } else {
+      if (a.upP) { pk.sel = (pk.sel + n - 1) % n; audio.play('blip'); }
+      if (a.downP) { pk.sel = (pk.sel + 1) % n; audio.play('blip'); }
+      t = tappedItem(taps, this.pickY(), this.pickH(), n);
+    }
     if (t >= 0) pk.sel = t;
     if (a.ap || a.startP || t >= 0) {
       audio.play('select');
@@ -285,28 +296,23 @@ const Hub = {
     }
     if (a.bp || a.backP || a.escP) { audio.play('back'); this.picker = null; }
   },
-  // Screen boxes of the settings row (the same sizes draw() uses).
-  settingsBoxes() {
-    const items = this.settingsItems();
-    // shrink the text a little when the row would run off the screen (e.g. with Add to Steam)
-    for (const [fs, pad, gap] of [[9, 14, 5], [8, 10, 4], [7, 8, 3]]) {
-      let x = 10;
-      const boxes = items.map((it) => { const w = g.textWidth(it.label, fs) + pad, r = { x, w, fs, pad }; x += w + gap; return r; });
-      if (x <= W - 6 || fs === 7) return boxes;
-    }
+  // The header's buttons (the same boxes draw() uses): OPTIONS, and Quit in the apps that can close.
+  headButtons() {
+    const q = CAN_QUIT(), ow = 64, ox = W - 8 - (q ? 58 : 0) - ow;
+    return [{ x: ox, y: 10, w: ow, h: 20, id: 'options' }, ...(q ? [{ x: W - 60, y: 10, w: 52, h: 20, id: 'quit' }] : [])];
   },
   playBtn() { return PREVIEW; },
   // The live preview: the selected game playing itself, silently, in the info panel. Computer
   // players drive it; the people-only games get a wandering demo player instead.
-  stepPreview() {
-    const def = GAMES[this.sel];
-    let v = this.pv;
+  // hold: the object that keeps the demo (the game list, or the options screen's theme preview)
+  stepPreview(def = GAMES[this.sel], hold = this) {
+    let v = hold.pv;
     if (!v || v.def !== def || v.theme !== settings.theme || v.game.over || v.game.t > 45) {
       const P = pal();
       const players = [0, 1].map((i) => ({ slot: i, device: 'demo', bot: true, colorKey: PLAYER_KEYS[i], color: P[PLAYER_KEYS[i]], input: input.get('none') }));
       const game = new def.Game({ players, mode: 'coop', diff: DIFFICULTIES[2], pal: P, seed: (Math.random() * 1e9) >>> 0 });
       game.sfx = () => {};
-      v = this.pv = { def, game, theme: settings.theme, brains: players.map((q, i) => makeBot(def, 3, 77 + i * 7919)), demo: [{}, {}] };
+      v = hold.pv = { def, game, theme: settings.theme, brains: players.map((q, i) => makeBot(def, 3, 77 + i * 7919)), demo: [{}, {}] };
     }
     const gm = v.game;
     gm.players.forEach((q, i) => {
@@ -318,10 +324,10 @@ const Hub = {
     });
     gm.step(1 / 60);
   },
-  drawPreview(p) {
-    const R = PREVIEW, v = this.pv;
+  drawPreview(p, R = PREVIEW, hold = this, def = GAMES[this.sel]) {
+    const v = hold.pv;
     g.rect(R.x, R.y, R.w, R.h, p.bg);
-    if (v && v.def === GAMES[this.sel]) {
+    if (v && v.def === def) {
       const s = R.w / W;
       g.save();
       g.clip(R.x, R.y, R.w, R.h);
@@ -333,64 +339,70 @@ const Hub = {
       g.noGlow(); g.alpha(1);
     }
     g.frame(R.x, R.y, R.w, R.h, p.line);
-    if (input.touchUsed()) {
+    if (hold === this && input.touchUsed()) {
       g.alpha(0.55); g.circle(R.x + R.w / 2, R.y + R.h / 2, 18, p.bg); g.alpha(1);
       g.poly([R.x + R.w / 2 - 6, R.y + R.h / 2 - 10, R.x + R.w / 2 + 10, R.y + R.h / 2, R.x + R.w / 2 - 6, R.y + R.h / 2 + 10], p.fg);
     }
   },
   pickY() { return this.picker.modes.length > 3 ? 132 : 150; },
   pickH() { return this.picker.modes.length > 3 ? 34 : 40; },
+  // With more than four modes the picker is two columns of boxes, row by row (left/right and up/down move).
+  pickCells() {
+    const n = this.picker.modes.length;
+    if (n <= 4) return null;
+    const cw = 250, ch = 44, gap = 8, x0 = W / 2 - cw - gap / 2, y0 = 122;
+    return this.picker.modes.map((m, i) => ({ x: x0 + (i % 2) * (cw + gap), y: y0 + Math.floor(i / 2) * (ch + gap), w: cw, h: ch }));
+  },
   drawPicker(p) {
     const pk = this.picker;
-    g.alpha(0.96); g.rect(0, 0, W, H, p.bg); g.alpha(1);
+    g.alpha(0.96); fillScreen(p.bg); g.alpha(1);
     g.text(pk.def.title, W / 2, pk.modes.length > 3 ? 70 : 84, { size: 20, color: p.yellow, align: 'center', bold: true });
     g.text('How do you want to play?  (' + inPlay(pk.def).length + ' players)', W / 2, pk.modes.length > 3 ? 100 : 114, { size: 11, color: p.dim, align: 'center' });
+    const cells = this.pickCells();
+    if (cells) {
+      pk.modes.forEach((m, i) => {
+        const c = cells[i], on = i === pk.sel;
+        g.rect(c.x, c.y, c.w, c.h, p.bg2);
+        g.frame(c.x, c.y, c.w, c.h, on ? p.yellow : p.line, on ? 2 : 1);
+        const ix = pk.def.pickIcon ? 66 : 10; // a picture of the mode on the left, when the game draws one
+        if (pk.def.pickIcon) pk.def.pickIcon(g, m, c.x + 5, c.y + 5, 54, c.h - 10, p, sceneT);
+        g.text(modeName(pk.def, m).replace('Versus: ', ''), c.x + ix, c.y + 9, { size: 12, color: on ? p.yellow : p.fg, bold: true });
+        g.text(m === 'coop' ? 'TEAM' : m === 'turns' ? 'TURNS' : 'VERSUS', c.x + c.w - 6, c.y + 5, { size: 7, color: m === 'coop' ? p.green : p.cyan, align: 'right', bold: true });
+        g.text(modeShort(pk.def, m), c.x + ix, c.y + 28, { size: 8, color: on ? p.fg : p.dim });
+      });
+      g.text('Arrows: choose   ·   A: play   ·   B: back', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
+      return;
+    }
     pk.modes.forEach((m, i) => {
       const lh = this.pickH(), on = i === pk.sel, y = this.pickY() + i * lh;
       g.rect(W / 2 - 260, y - 5, 520, lh - 4, on ? p.bg2 : p.bg);
       if (on) g.frame(W / 2 - 260, y - 5, 520, lh - 4, p.yellow, 2);
       g.text(modeName(pk.def, m), W / 2, y, { size: lh < 40 ? 12 : 13, color: on ? p.yellow : p.fg, align: 'center', bold: true });
-      g.text(modeLine(pk.def, m), W / 2, y + (lh < 40 ? 14 : 16), { size: 8, color: p.dim, align: 'center' });
+      g.text(modeShort(pk.def, m), W / 2, y + (lh < 40 ? 14 : 16), { size: 8, color: p.dim, align: 'center' });
     });
     g.text('Up/down: choose   ·   A: play   ·   B: back', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
-  },
-  settingsItems() {
-    return [
-      { label: 'Players: ' + humans().length, act: () => go(Join) },
-      { label: 'Computer: ' + cpuCount(), act: () => { if (!addBot()) while (removeBot()); } },
-      { label: 'Difficulty: ' + DIFFICULTIES[settings.diff].name, act: (d) => { settings.diff = (settings.diff + d + DIFFICULTIES.length) % DIFFICULTIES.length; } },
-      { label: 'Theme: ' + pal().name, act: (d) => { settings.theme = (settings.theme + d + THEMES.length) % THEMES.length; } },
-      { label: 'Glow: ' + (settings.glow ? 'on' : 'off'), act: () => { settings.glow = !settings.glow; } },
-      // Sound cycles: everything on, effects without the menu music, off.
-      { label: 'Sound: ' + (!settings.sound ? 'off' : settings.music ? 'on' : 'no music'), act: () => {
-        if (settings.sound && settings.music) settings.music = false;
-        else if (settings.sound) settings.sound = false;
-        else { settings.sound = true; settings.music = true; }
-        audio.enabled = settings.sound; audio.musicOn = settings.music;
-      } },
-      { label: 'Screensaver: ' + (settings.screensaver ? 'on' : 'off'), act: () => { settings.screensaver = !settings.screensaver; idleT = 0; } },
-      { label: 'Test it', act: () => Attract.start() }, // shows the screensaver now (works with it off too)
-      { label: 'Fullscreen', act: () => toggleFullscreen() },
-      { label: 'Controls ?', act: () => openHelp() },
-      ...(DESKTOP && DESKTOP.info.steam.canAdd && !DESKTOP.info.steam.launched ? [{ label: 'Add to Steam', act: () => addToSteam() }] : []),
-    ];
   },
   update() {
     const a = input.any();
     const taps = tapsLogical();
     this.stepPreview();
     if (this.picker) { this.updatePicker(a, taps); return; }
-    const onGames = this.row === 1; // one press moves one step: up from the games stops on the settings row
+    const onGames = this.row === 1; // one press moves one step: up from the games stops on OPTIONS
     // Esc: back to the players (Esc there clears them, then asks to quit)
     if (a.escP) { audio.play('back'); go(Join); return; }
-    if (CAN_QUIT() && taps.some((t) => t.x > W - 60 && t.y < 22)) { askQuit(); return; }
+    const hb = this.headButtons();
+    for (const t of taps) {
+      const b = hb.find((r) => t.x > r.x - 2 && t.x < r.x + r.w + 2 && t.y < r.y + r.h + 4);
+      if (b && b.id === 'quit') { askQuit(); return; }
+      if (b) { this.row = 0; this.setSel = 0; Opts.open(Hub); return; }
+    }
     if (this.row === 1) {
       const c = this.sel % COLS, r = Math.floor(this.sel / COLS);
       if (a.leftP) { this.sel = r * COLS + ((c + COLS - 1) % COLS); audio.play('blip'); }
       if (a.rightP) { this.sel = r * COLS + ((c + 1) % COLS); audio.play('blip'); }
       if (a.downP) { this.sel = Math.min(GAMES.length - 1, this.sel + COLS); audio.play('blip'); }
       if (a.upP) {
-        if (r === 0) { this.row = 0; this.setSel = Math.min(this.setSel, 5); }
+        if (r === 0) { this.row = 0; this.setSel = 0; }
         else this.sel -= COLS;
         audio.play('blip');
       }
@@ -398,7 +410,7 @@ const Hub = {
       if (a.ap) { audio.play('select'); this.choose(GAMES[this.sel]); return; }
       if (a.bp || a.backP) { audio.play('back'); go(Join); }
     }
-    // Touch: tap a game to select it, tap it again (or PLAY under the info panel) to play; tap a setting.
+    // Touch: tap a game to select it, tap it again (or PLAY under the info panel) to play.
     for (const t of taps) {
       const c = Math.floor((t.x - 10) / 76), r = Math.floor((t.y - 52) / 62), i = r * COLS + c;
       if (c >= 0 && c < COLS && r >= 0 && t.x <= 390 && i < GAMES.length) {
@@ -407,21 +419,16 @@ const Hub = {
       }
       const b = this.playBtn();
       if (t.x > b.x && t.x < b.x + b.w && t.y > b.y - 4 && t.y < b.y + b.h + 4) { audio.play('select'); this.choose(GAMES[this.sel]); return; }
-      const hit = this.settingsBoxes().findIndex((r) => t.x > r.x && t.x < r.x + r.w && t.y > 24 && t.y < 48);
-      if (hit >= 0) { const it = this.settingsItems()[hit]; this.row = 1; it.act(1); audio.play('select'); persist(); return; }
     }
     if (this.row !== 1 && !onGames) {
-      // The header's Quit button (desktop app) is the last stop of the settings row, so a gamepad
-      // can reach it: right from the last setting, or up from the row.
-      const items = this.settingsItems(), n = items.length + (CAN_QUIT() ? 1 : 0);
+      // The header: OPTIONS, then (in the apps) Quit to its right.
+      const n = hb.length;
       if (this.setSel >= n) this.setSel = n - 1;
-      if (a.leftP) { this.setSel = (this.setSel + n - 1) % n; audio.play('blip'); }
-      if (a.rightP) { this.setSel = (this.setSel + 1) % n; audio.play('blip'); }
-      if (a.upP && CAN_QUIT()) { this.setSel = items.length; audio.play('blip'); }
+      if (a.leftP || a.rightP) { this.setSel = (this.setSel + 1) % n; audio.play('blip'); }
       if (a.downP || a.bp) { this.row = 1; audio.play('blip'); }
-      if (a.ap) {
-        if (this.setSel === items.length) { askQuit(); return; }
-        items[this.setSel].act(1); audio.play('select'); persist();
+      if (a.ap || a.startP) {
+        if (hb[this.setSel].id === 'quit') { askQuit(); return; }
+        Opts.open(Hub); return;
       }
     }
     if (a.startP && this.row === 1) { audio.play('select'); this.choose(GAMES[this.sel]); }
@@ -429,23 +436,18 @@ const Hub = {
   draw() {
     const p = pal();
     g.clear();
-    // header
+    // header: the title, who plays and how hard, OPTIONS (every setting) and, in the apps, Quit
     const hx = input.touchUsed() ? 36 : 10; // room for the touch back button
-    g.text('2600', hx, 6, { size: 14, color: p.purple, bold: true });
-    g.text('WAYS TO FEEL NOSTALGIC', hx + 42, 9, { size: 10, color: p.fg, bold: true });
-    if (CAN_QUIT()) {
-      const on = this.row === 0 && this.setSel === this.settingsItems().length;
-      g.rect(W - 58, 5, 50, 16, on ? p.purple : p.bg2);
-      g.text('Quit \u2715', W - 33, 9, { size: 9, color: on ? p.bg : p.fg, align: 'center' });
-    }
-    // settings row
-    const items = this.settingsItems();
-    const y = 28;
-    this.settingsBoxes().forEach((r, i) => {
+    g.text('2600', hx, 11, { size: 18, color: p.purple, bold: true });
+    g.text('WAYS TO FEEL NOSTALGIC', hx + 54, 16, { size: 11, color: p.fg, bold: true });
+    const hb = this.headButtons();
+    hb.forEach((r, i) => {
       const on = this.row === 0 && this.setSel === i;
-      g.rect(r.x, y, r.w, 16, on ? p.purple : p.bg2);
-      g.text(items[i].label, r.x + r.pad / 2, y + 4 + (9 - r.fs) / 2, { size: r.fs, color: on ? p.bg : p.fg });
+      g.rect(r.x, r.y, r.w, r.h, on ? p.purple : p.bg2);
+      g.frame(r.x, r.y, r.w, r.h, on ? p.purple : p.line, 1);
+      g.text(r.id === 'quit' ? 'Quit \u2715' : 'OPTIONS', r.x + r.w / 2, r.y + 6, { size: 9, color: on ? p.bg : r.id === 'quit' ? p.red : p.fg, align: 'center', bold: true });
     });
+    g.text(playSummary(), hb[0].x - 10, 16, { size: 9, color: p.dim, align: 'right' });
     // grid
     const gx = 10, gy = 52, cw = 72, ch = 58, gap = 4;
     GAMES.forEach((gm, i) => {
@@ -490,17 +492,10 @@ const Hub = {
     const bk = best[gm.id + ':' + settings.diff] || 0;
     g.text('BEST (' + DIFFICULTIES[settings.diff].name + '): ' + bk, px + 10, py + ph - 16, { size: 9, color: p.green, bold: true });
     // footer
-    if (toast && toast.t > 0) {
-      toast.t -= 1 / 60;
-      const lines = wrapLines(toast.text, W - 60, 10);
-      const h = lines.length * 13 + 10, ty = H - 24 - h;
-      g.rect(20, ty, W - 40, h, p.bg2);
-      g.frame(20, ty, W - 40, h, toast.ok === false ? p.red : toast.ok ? p.green : p.yellow);
-      lines.forEach((l, i) => g.text(l, W / 2, ty + 6 + i * 13, { size: 10, color: p.fg, align: 'center' }));
-    }
+    drawToast(p);
     if (input.touchUsed()) {
-      g.text('Tap a game to choose it, then tap it again or tap its picture to play  ·  tap a setting to change it', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
-    } else g.text('Arrows / stick: choose  ·  A: play  ·  Up: settings  ·  B: players  ·  H: controls  ·  Esc: players', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
+      g.text('Tap a game to choose it, then tap it again or tap its picture to play  ·  OPTIONS: all settings', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
+    } else g.text('Arrows / stick: choose  ·  A: play  ·  Up: options  ·  B: players  ·  H: controls  ·  Esc: players', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
     if (this.picker) this.drawPicker(p);
   },
 };
@@ -513,6 +508,7 @@ function startGame(def, mode = match.mode) {
   currentDef = def;
   if (mode !== 'coop' && inPlay(def).length < 2) mode = 'coop';
   match = { mode, turn: 0, results: [] };
+  Play.paused = false; // a new game never starts paused
   if (mode === 'turns') { go(Turn); return; }
   newGame();
   go(Play);
@@ -557,7 +553,7 @@ const Turn = {
     });
     if (slots[i].bot) g.text('The computer plays this turn. Watch, or press A to start it now.', W / 2, 270, { size: 12, color: p.cyan, align: 'center', bold: true });
     else if (Math.floor(sceneT * 2) % 2 === 0) g.text('Hand over the controls, then press A to start', W / 2, 270, { size: 12, color: p.yellow, align: 'center', bold: true });
-    g.text('B: back to the games', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
+    g.text('B: main menu', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
   },
 };
 
@@ -572,24 +568,28 @@ const Play = {
       const n = pauseItems().length;
       if (any.upP) this.pauseSel = (this.pauseSel + n - 1) % n;
       if (any.downP) this.pauseSel = (this.pauseSel + 1) % n;
-      const t = tappedItem(taps, 150, 24, n);
-      if (any.backP && this.pauseSel === 2) { audio.play('select'); this.paused = false; go(Hub); return; }
-      if (any.backP) { this.pauseSel = 2; audio.play('blip'); return; }
+      const t = tappedItem(taps, PAUSE_Y, PAUSE_LH, n);
+      const toGames = pauseItems().indexOf('Main menu');
+      if (any.backP && this.pauseSel === toGames) { audio.play('select'); this.paused = false; go(Hub); return; }
+      if (any.backP) { this.pauseSel = toGames; audio.play('blip'); return; }
       if (any.ap || t >= 0) {
         if (t >= 0) this.pauseSel = t;
+        const it = pauseItems()[this.pauseSel];
         audio.play('select');
         this.paused = false;
-        if (this.pauseSel === 1) { newGame(); this.paused = false; }
-        if (this.pauseSel === 2) go(Hub);
-        if (this.pauseSel === 3) { this.paused = true; askQuit(); }
+        // Restart goes back to the choice of mode for the same game (straight into it when there's no choice)
+        if (it === 'Restart') { Hub.sel = GAMES.indexOf(currentDef); Hub.row = 1; go(Hub); Hub.choose(currentDef); return; }
+        if (it === 'Options') { this.paused = true; Opts.open(Play); }
+        if (it === 'Main menu') go(Hub);
+        if (it === 'Quit the game') { this.paused = true; askQuit(); }
         return;
       }
       if (any.startP || any.escP || any.bp) { this.paused = false; }
       return;
     }
     if (any.startP || any.escP) { this.paused = true; this.pauseSel = 0; audio.play('back'); return; }
-    // Touch back button: pause with "Back to the games" selected; tap it again to leave.
-    if (any.backP) { this.paused = true; this.pauseSel = 2; audio.play('back'); return; }
+    // Touch back button: pause with "Main menu" selected; tap it again to leave.
+    if (any.backP) { this.paused = true; this.pauseSel = pauseItems().indexOf('Main menu'); audio.play('back'); return; }
     // refresh player input references
     const bot = window.__w2600 && window.__w2600.bot; // test/capture hook
     // The on-screen stick and buttons play for the person who joined by touch, or else for the first
@@ -612,6 +612,7 @@ const Play = {
     game.drawParticles(g);
     g.restore();
     g.noGlow();
+    if (padB) { g.rect(0, H, W, padB, p.bg2); g.rect(0, H, W, 1, p.line); } // floor strip in the frame
     drawHud(p);
     if (game.banner && !this.paused) {
       const s = game.banner.text;
@@ -623,11 +624,11 @@ const Play = {
       g.text(s, W / 2, 158, { size: 16, color: p.yellow, align: 'center', bold: true });
     }
     if (this.paused) {
-      g.alpha(0.8); g.rect(0, 0, W, H, p.bg); g.alpha(1);
-      g.text('PAUSED', W / 2, 100, { size: 24, color: p.fg, align: 'center', bold: true });
+      g.alpha(0.8); fillScreen(p.bg); g.alpha(1);
+      g.text('PAUSED', W / 2, 88, { size: 24, color: p.fg, align: 'center', bold: true });
       pauseItems().forEach((s, i) => {
         const on = i === this.pauseSel;
-        g.text((on ? '> ' : '  ') + s, W / 2, 150 + i * 24, { size: 14, color: on ? p.yellow : p.dim, align: 'center', bold: on });
+        g.text((on ? '> ' : '  ') + s, W / 2, PAUSE_Y + i * PAUSE_LH, { size: 14, color: on ? p.yellow : p.dim, align: 'center', bold: on });
       });
       wrapText(currentDef.controls, 60, 250, W - 120, 9, p.dim, 13, 'center');
       if (isVersus(match.mode)) wrapText(modeName(currentDef, match.mode).toUpperCase().replace('VERSUS: ', 'VERSUS, ') + ': ' + modeLine(currentDef, match.mode), 60, 300, W - 120, 9, p.cyan, 13, 'center');
@@ -636,25 +637,27 @@ const Play = {
   },
 };
 
+// HUD text row: centred in the strip, which reaches up into the frame on taller screens.
+const hudY = () => 5 - padT / 2;
 function drawHud(p) {
   g.alpha(0.9);
-  g.rect(0, 0, W, TOP - 2, p.bg2);
+  g.rect(0, -padT, W, TOP - 2 + padT, p.bg2);
   g.alpha(1);
   g.rect(0, TOP - 2, W, 1, p.line);
-  g.text(currentDef.title.toUpperCase(), 8, 5, { size: 10, color: p.purple, bold: true });
+  g.text(currentDef.title.toUpperCase(), 8, hudY(), { size: 10, color: p.purple, bold: true });
   if (game.versus) { drawVersusHud(p); return; }
   if (match.mode === 'turns') {
     const col = p[PLAYER_KEYS[match.turn]];
-    g.text('P' + (match.turn + 1), 160, 5, { size: 10, color: col, bold: true });
+    g.text('P' + (match.turn + 1), 160, hudY(), { size: 10, color: col, bold: true });
   }
-  g.text('SCORE ' + game.score, 200, 5, { size: 10, color: p.fg, bold: true });
+  g.text('SCORE ' + game.score, 200, hudY(), { size: 10, color: p.fg, bold: true });
   let x = 320;
   if (game.showLives) {
-    g.text(game.livesLabel + ' ' + Math.max(0, game.lives), x, 5, { size: 10, color: p.red, bold: true });
+    g.text(game.livesLabel + ' ' + Math.max(0, game.lives), x, hudY(), { size: 10, color: p.red, bold: true });
     x += 90;
   }
-  if (game.levelLabel) g.text(game.levelLabel + ' ' + game.level + (game.lastLevel ? '/' + game.lastLevel : ''), x, 5, { size: 10, color: p.cyan, bold: true });
-  if (game.extra) g.text(game.extra, W - 8, 5, { size: 10, color: p.yellow, align: 'right', bold: true });
+  if (game.levelLabel) g.text(game.levelLabel + ' ' + game.level + (game.lastLevel ? '/' + game.lastLevel : ''), x, hudY(), { size: 10, color: p.cyan, bold: true });
+  if (game.extra) g.text(game.extra, W - 8, hudY(), { size: 10, color: p.yellow, align: 'right', bold: true });
 }
 
 // Versus: one coloured score (and lives) per player instead of the team score.
@@ -666,14 +669,25 @@ function drawVersusHud(p) {
     const x = x0 + i * per;
     const lives = game.showLives && q.lives !== Infinity ? ' ' + (q.out ? 'OUT' : '\u2665' + Math.max(0, q.lives)) : '';
     const label = (game.vsLabel ? game.vsLabel(q) : 'P' + (i + 1) + ' ' + q.score) + lives;
-    g.text(label, x, 5, { size: per < 80 ? 9 : 10, color: q.out ? p.dim : q.color, bold: true });
+    g.text(label, x, hudY(), { size: per < 80 ? 9 : 10, color: q.out ? p.dim : q.color, bold: true });
   });
-  if (game.extra) g.text(game.extra, W - 8, 5, { size: 10, color: p.yellow, align: 'right', bold: true });
+  if (game.extra) g.text(game.extra, W - 8, hudY(), { size: 10, color: p.yellow, align: 'right', bold: true });
 }
 
+// Rounds of a versus or take-turns match: "Next round" on the winner screen starts a fresh game (scores back to
+// zero) with the same game, mode and players, and the winner screen counts the rounds each player has won.
+// Leaving to the game list ends the series.
+let series = null; // { key, round, wins: { playerIndex: n } }
+function countRound(result) {
+  const key = currentDef.id + '|' + match.mode + '|' + inPlay().map((s) => s.device).join(',');
+  if (!series || series.key !== key) series = { key, round: 0, wins: {} };
+  series.round++;
+  const won = result.rows.filter((r) => r.win);
+  if (won.length === 1) series.wins[won[0].p.i] = (series.wins[won[0].p.i] || 0) + 1; // a draw counts for nobody
+}
 const Over = {
   enter() {
-    this.sel = 0;
+    this.sel = 0; // "Next round" / "Play again" is chosen first
     this.isBest = false;
     this.result = null;
     if (isVersus(match.mode) && game.versus) this.result = game.standings();
@@ -683,7 +697,9 @@ const Over = {
       if (match.results.length < inPlay().length) { match.turn++; this.next = true; go(Turn); return; }
       this.result = turnsResult();
     } else this.isBest = recordBest(game.score);
+    if (this.result) countRound(this.result);
   },
+  items() { return [this.result ? 'Next round' : 'Play again', 'Main menu']; },
   menuY() { return this.result ? 286 : 220; },
   update() {
     const a = input.any();
@@ -699,15 +715,18 @@ const Over = {
     const p = pal();
     g.clear();
     game.draw(g);
-    g.alpha(this.result ? 0.92 : 0.82); g.rect(0, 0, W, H, p.bg); g.alpha(1);
+    g.alpha(this.result ? 0.92 : 0.82); fillScreen(p.bg); g.alpha(1);
     if (this.result) {
       const r = this.result;
       g.glow(r.color, 12);
       g.text(r.title, W / 2, 60, { size: 28, color: r.color, align: 'center', bold: true });
       g.noGlow();
-      g.text(currentDef.title + '  ·  ' + modeName(currentDef, match.mode), W / 2, 98, { size: 12, color: p.dim, align: 'center' });
+      g.text(currentDef.title + '  ·  ' + modeName(currentDef, match.mode) + (series ? '  ·  Round ' + series.round : ''), W / 2, 98, { size: 12, color: p.dim, align: 'center' });
+      const most = series ? Math.max(...Object.values(series.wins), 0) : 0;
+      if (series) g.text('ROUNDS WON', W / 2 + 190, 114, { size: 8, color: p.dim, align: 'center', bold: true });
       r.rows.forEach((row, i) => {
         const y = 128 + i * 24;
+        if (series) { const n = series.wins[row.p.i] || 0; g.text(String(n), W / 2 + 190, y, { size: 13, color: n && n === most ? p.yellow : p.fg, align: 'center', bold: true }); }
         g.text((i + 1) + '.', W / 2 - 130, y, { size: 13, color: p.dim, bold: true });
         g.text('P' + (row.p.i + 1) + (slots[row.p.i] && slots[row.p.i].bot ? ' (CPU)' : ''), W / 2 - 100, y, { size: 13, color: row.p.color, bold: true });
         g.text(row.text, W / 2 + 130, y, { size: 13, color: row.win ? p.yellow : p.fg, align: 'right', bold: row.win });
@@ -719,10 +738,202 @@ const Over = {
       g.text('SCORE ' + game.score, W / 2, 156, { size: 18, color: p.fg, align: 'center', bold: true });
       if (this.isBest) g.text('NEW BEST!', W / 2, 182, { size: 12, color: p.yellow, align: 'center', bold: true });
     }
-    ['Play again', 'Back to the games'].forEach((s, i) => {
+    this.items().forEach((s, i) => {
       const on = i === this.sel;
       g.text((on ? '> ' : '  ') + s, W / 2, this.menuY() + i * 24, { size: 14, color: on ? p.yellow : p.dim, align: 'center', bold: on });
     });
+  },
+};
+
+// ---------- options ----------
+// Every setting on one screen, in four groups (PLAY, PICTURE, SOUND, MORE). Opened from the game list's
+// OPTIONS button (up from the top games) and from the pause menu; there the players, computer players and
+// difficulty stay locked until the game ends. Every change is saved at once; B or Esc goes back.
+const DIFF_HELP = [
+  'Slow, with nine lives and a helping hand. For young players and first tries.',
+  'A little slower, six lives and some help.',
+  'The games as they are meant to be played.',
+  'Faster, more enemies and three lives.',
+  'Fastest, most enemies, two lives and no help. For high scores.',
+];
+// (the desktop app's window has no fullscreen element: there a window as big as the screen counts)
+const isFullscreen = () => !!document.fullscreenElement
+  || (!!DESKTOP && Math.abs(window.innerWidth - screen.width) < 2 && Math.abs(window.innerHeight - screen.height) < 2);
+const onOff = (b) => (b ? 'On' : 'Off');
+// The games the theme preview cycles through: a mix of looks (maze, river, space, road, jungle, bricks...).
+const DEMO_GAMES = ['maze-dash', 'fuel-river', 'descent-wave', 'night-drive', 'vine-runners', 'four-walls', 'jungle-strike', 'floe-builder']
+  .map((id) => GAMES.find((d) => d.id === id)).filter(Boolean);
+const OPT = { x: 14, y: 34, w: 354, top: 40, gh: 13, rh: 16, vx: 290 }; // list panel; vx = centre of the value column
+const Opts = {
+  sel: 1, from: null, demoI: 0, demoT: 0, pv: null,
+  // Add to Steam comes first (and chosen) until the options have been seen once or it has been used; then it is last.
+  steamFirst() { return settings.steamFirst !== false && !!DESKTOP && DESKTOP.info.steam.canAdd && !DESKTOP.info.steam.launched; },
+  open(from) {
+    this.from = from;
+    if (this.steamFirst()) this.sel = 0;
+    else if (!this.items()[this.sel] || !this.items()[this.sel].label) this.sel = 1;
+    tapsLogical();
+    go(this);
+  },
+  close() {
+    audio.play('back');
+    if (this.steamFirst()) settings.steamFirst = false;
+    persist();
+    if (this.from === Play) { Play.paused = true; Play.pauseSel = pauseItems().indexOf('Options'); go(Play); }
+    else { Hub.row = 0; Hub.setSel = 0; go(Hub); }
+  },
+  // The lines: { group } headings, and settings with a value to change (change(d)) or an action to open (act).
+  items() {
+    const lock = this.from === Play ? 'Locked while a game is on. Finish it or go to the main menu to change this.' : null;
+    const steam = DESKTOP && DESKTOP.info.steam.canAdd && !DESKTOP.info.steam.launched;
+    const vol = Math.round(settings.volume * 10);
+    const steamIt = steam ? [{ label: 'Add to Steam', act: () => { settings.steamFirst = false; persist(); addToSteam(); },
+      help: 'Puts the game in your Steam library, with artwork, so Steam Input handles the controllers. Quit Steam first.' }] : [];
+    const first = this.steamFirst();
+    return [
+      ...(first ? steamIt : []),
+      { group: 'PLAY' },
+      { label: 'Players', value: humans().length + (humans().length === 1 ? ' person' : ' people'), lock, act: () => go(Join),
+        help: 'Who is playing. Opens the join screen: people join with A (or a tap) and leave with B.' },
+      { label: 'Computer players', value: String(cpuCount()), lock,
+        change: (d) => { if (d > 0) { if (!addBot()) while (removeBot()); } else if (!removeBot()) while (addBot()); },
+        help: 'Computer players join the people: team-mates in co-op, rivals in versus. They play at the difficulty below. Up to four players in all.' },
+      { label: 'Difficulty', value: DIFFICULTIES[settings.diff].name, lock,
+        change: (d) => { settings.diff = (settings.diff + d + DIFFICULTIES.length) % DIFFICULTIES.length; },
+        help: DIFF_HELP[settings.diff] + ' Each difficulty keeps its own best scores.' },
+      { group: 'PICTURE' },
+      { label: 'Theme', value: pal().name, swatch: true,
+        change: (d) => { settings.theme = (settings.theme + d + THEMES.length) % THEMES.length; },
+        help: 'The colours of every game and menu. The screen changes as you go, so try them all.' },
+      { label: 'Glow', value: onOff(settings.glow), change: () => { settings.glow = !settings.glow; },
+        help: 'A soft glow round bright things, like an old picture tube. Turn it off on slow computers.' },
+      { label: 'Fullscreen', value: onOff(isFullscreen()), change: () => toggleFullscreen(),
+        help: DESKTOP ? 'Fill the whole screen. F11 also switches it.' : 'Fill the whole screen. Esc leaves fullscreen.' },
+      { group: 'SOUND' },
+      { label: 'Volume', value: vol + ' of 10', bars: vol,
+        change: (d) => { settings.volume = clamp(vol + d, 0, 10) / 10; audio.setVolume(settings.volume); },
+        help: 'How loud the sound effects and the music are.' },
+      { label: 'Sound effects', value: onOff(settings.sound), change: () => { settings.sound = audio.enabled = !settings.sound; },
+        help: 'The beeps, blasts and jingles of the games and menus.' },
+      { label: 'Music', value: onOff(settings.music), change: () => { settings.music = audio.musicOn = !settings.music; },
+        help: 'The tunes: one for the menus and one for each game.' },
+      { group: 'MORE' },
+      { label: 'Screensaver', value: onOff(settings.screensaver), change: () => { settings.screensaver = !settings.screensaver; idleT = 0; },
+        help: 'After 10 minutes without a press on a menu or a paused game, the computer plays the games for you, quietly. Any button brings you back.' },
+      { label: 'Test the screensaver', act: () => Attract.start(), help: 'Shows the screensaver now, even when it is off. Any button brings you back here.' },
+      { label: 'Controls and help', act: () => openHelp(), help: 'Every player\'s keys, the controllers and the touch controls. H or F1 opens it too.' },
+      ...(first ? [] : steamIt),
+    ];
+  },
+  rowY(i) { // top of line i
+    const its = this.items();
+    let y = OPT.top;
+    for (let k = 0; k <= i; k++) {
+      if (its[k].group && k) y += 4; // a little space above each group's heading but the first
+      if (k < i) y += its[k].group ? OPT.gh : OPT.rh;
+    }
+    return y;
+  },
+  move(d) {
+    const its = this.items();
+    do this.sel = (this.sel + d + its.length) % its.length; while (its[this.sel].group);
+    audio.play('blip');
+  },
+  use(it, d) {
+    if (it.lock) { audio.play('back'); return; }
+    if (it.change) { it.change(d); audio.play('select'); persist(); return; }
+    if (it.act && d > 0) { audio.play('select'); it.act(); }
+  },
+  // The theme line shows the games themselves in the chosen colours: a different game every few seconds.
+  demoDef() { return DEMO_GAMES[this.demoI % DEMO_GAMES.length]; },
+  update(dt) {
+    const a = input.any(), taps = tapsLogical();
+    const its = this.items();
+    if (this.sel >= its.length || its[this.sel].group) this.move(1);
+    if ((its[this.sel] || {}).swatch) {
+      if ((this.demoT += dt) > 6) { this.demoT = 0; this.demoI++; }
+      Hub.stepPreview(this.demoDef(), this);
+    }
+    if (a.escP || a.bp || a.backP) { this.close(); return; }
+    if (a.upP) this.move(-1);
+    if (a.downP) this.move(1);
+    const it = this.items()[this.sel];
+    if (it.change && (a.leftP || a.rightP)) this.use(it, a.leftP ? -1 : 1);
+    else if (a.ap || a.startP) { this.use(it, 1); return; }
+    // Touch: tap a line to choose it and change it; on the value, the left half steps back, the right half on.
+    for (const t of taps) {
+      if (t.x < OPT.x || t.x > OPT.x + OPT.w) continue;
+      const i = its.findIndex((r, k) => !r.group && t.y >= this.rowY(k) - 2 && t.y < this.rowY(k) + OPT.rh - 2);
+      if (i < 0) continue;
+      this.sel = i;
+      this.use(its[i], its[i].change && t.x > OPT.vx - 64 && t.x < OPT.vx ? -1 : 1);
+      return;
+    }
+  },
+  draw() {
+    const p = pal();
+    g.clear();
+    const hx = input.touchUsed() ? 36 : 10;
+    g.text('2600', hx, 11, { size: 18, color: p.purple, bold: true });
+    g.text('WAYS TO FEEL NOSTALGIC', hx + 54, 16, { size: 11, color: p.dim, bold: true });
+    g.text('OPTIONS', W - 12, 10, { size: 18, color: p.yellow, align: 'right', bold: true });
+    if (this.from === Play && currentDef) g.text('Game paused: ' + currentDef.title, W - 112, 16, { size: 9, color: p.dim, align: 'right' });
+    // the list
+    const its = this.items();
+    const ph = this.rowY(its.length - 1) + OPT.rh + 6 - OPT.y;
+    g.rect(OPT.x, OPT.y, OPT.w, ph, p.bg2);
+    g.frame(OPT.x, OPT.y, OPT.w, ph, p.line);
+    its.forEach((it, i) => {
+      const y = this.rowY(i);
+      if (it.group) { g.text(it.group, OPT.x + 10, y + 2, { size: 8, color: p.cyan, bold: true }); return; }
+      const on = i === this.sel;
+      if (on) { g.rect(OPT.x + 4, y - 1, OPT.w - 8, OPT.rh - 1, p.bg); g.frame(OPT.x + 4, y - 1, OPT.w - 8, OPT.rh - 1, p.yellow, 1); }
+      const c = it.lock ? p.dim : on ? p.yellow : p.fg;
+      g.text((on ? '> ' : '  ') + it.label, OPT.x + 8, y + 2, { size: 10, color: c, bold: on });
+      if (it.bars !== undefined) {
+        for (let k = 0; k < 10; k++) g.rect(OPT.vx - 49 + k * 10, y + 2, 8, 9, k < it.bars ? p.green : p.line);
+      } else if (it.value !== undefined) {
+        g.text(it.value, OPT.vx, y + 2, { size: 10, color: c, align: 'center', bold: on });
+      }
+      if (it.change && !it.lock) {
+        g.text('◄', OPT.vx - 62, y + 2, { size: 9, color: on ? p.yellow : p.dim, align: 'center' });
+        g.text('►', OPT.vx + 62, y + 2, { size: 9, color: on ? p.yellow : p.dim, align: 'center' });
+      } else if (it.act && !it.lock) g.text(it.value === undefined ? 'open ›' : '›', it.value === undefined ? OPT.vx + 62 : OPT.vx + 62, y + 2, { size: 9, color: on ? p.yellow : p.cyan, align: it.value === undefined ? 'right' : 'center', bold: true });
+    });
+    // what the chosen line does
+    const it = its[this.sel] || {};
+    const bx = 382, bw = W - 14 - bx;
+    let by = OPT.y;
+    const lines = it.help ? wrapLines(it.help, bw - 20, 9) : [];
+    const bh = 34 + lines.length * 12 + (it.swatch ? Math.round((bw - 20) * (H - TOP) / W) + 36 : 0) + (it.lock ? 30 : 0);
+    g.rect(bx, by, bw, bh, p.bg2);
+    g.frame(bx, by, bw, bh, p.line);
+    g.text(it.label || '', bx + 10, by + 10, { size: 12, color: p.yellow, bold: true });
+    lines.forEach((l, k) => g.text(l, bx + 10, by + 30 + k * 12, { size: 9, color: p.fg }));
+    let yy = by + 34 + lines.length * 12;
+    if (it.swatch) {
+      const R = { x: bx + 10, y: yy, w: bw - 20, h: Math.round((bw - 20) * (H - TOP) / W) };
+      Hub.drawPreview(p, R, this, this.demoDef());
+      yy += R.h + 6;
+      ['blue', 'red', 'green', 'yellow', 'purple', 'cyan', 'orange', 'pink'].forEach((k, n) => {
+        g.rect(bx + 10 + n * 27, yy, 23, 12, p[k]);
+        g.frame(bx + 10 + n * 27, yy, 23, 12, p.line, 1);
+      });
+      g.text((settings.theme % THEMES.length + 1) + ' of ' + THEMES.length + '  \u00b7  ' + this.demoDef().title, bx + 10, yy + 17, { size: 8, color: p.dim });
+      yy += 30;
+    }
+    if (it.lock) wrapText(it.lock, bx + 10, yy, bw - 20, 9, p.orange, 12);
+    // a reminder of how it works
+    const ty = by + bh + 10;
+    const tip = wrapLines(input.touchUsed() ? 'Tap a line to change it; tap the left of a value to step back. The arrow at the top left goes back.'
+      : 'Up and down choose a line, left and right change it, A opens the lines marked ›.', bw - 20, 9);
+    g.rect(bx, ty, bw, 30 + tip.length * 12, p.bg2);
+    g.frame(bx, ty, bw, 30 + tip.length * 12, p.line);
+    g.text('SAVED AS YOU GO', bx + 10, ty + 10, { size: 8, color: p.cyan, bold: true });
+    tip.forEach((l, k) => g.text(l, bx + 10, ty + 24 + k * 12, { size: 9, color: p.fg }));
+    drawToast(p);
+    g.text(input.touchUsed() ? 'Tap a line to change it  ·  top-left arrow: back'
+      : 'Up/down: choose  ·  Left/right: change  ·  A: open  ·  B or Esc: back  ·  H: controls', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
   },
 };
 
@@ -744,7 +955,7 @@ function inputActivity() {
   pointerMoved = false;
   return used;
 }
-const idleScene = () => scene === Title || scene === Join || scene === Hub || scene === Over || (scene === Play && Play.paused);
+const idleScene = () => scene === Title || scene === Join || scene === Hub || scene === Opts || scene === Over || (scene === Play && Play.paused);
 
 const Attract = {
   saved: null, order: [], t: 0, len: ROUND, demo: [], armed: false,
@@ -806,7 +1017,7 @@ const Attract = {
     Play.paused = false; // the left game may be paused; the screensaver's own game never is
     Play.draw();
     Play.paused = paused;
-    if (this.t < 0.4) { g.alpha(1 - this.t / 0.4); g.rect(0, 0, W, H, p.bg); g.alpha(1); }
+    if (this.t < 0.4) { g.alpha(1 - this.t / 0.4); fillScreen(p.bg); g.alpha(1); }
     const label = currentDef.title + '  ·  ' + modeName(currentDef, match.mode) + '  ·  press any button';
     const w = g.textWidth(label, 9, true) + 20;
     g.alpha(0.75); g.rect(W / 2 - w / 2, H - 22, w, 16, p.bg); g.alpha(1);
@@ -880,7 +1091,21 @@ function drawStars(p) {
 // The desktop app (Tauri) exposes a small bridge; in a browser this is undefined.
 const DESKTOP = typeof window !== 'undefined' ? window.w2600Desktop : undefined;
 
-let toast = null; // { text, t } short message in the game list
+let toast = null; // { text, t } short message in the game list and on the options screen
+function drawToast(p) {
+  if (!toast || !(toast.t > 0)) return;
+  toast.t -= 1 / 60;
+  const lines = wrapLines(toast.text, W - 60, 10);
+  const h = lines.length * 13 + 10, ty = H - 24 - h;
+  g.rect(20, ty, W - 40, h, p.bg2);
+  g.frame(20, ty, W - 40, h, toast.ok === false ? p.red : toast.ok ? p.green : p.yellow);
+  lines.forEach((l, i) => g.text(l, W / 2, ty + 6 + i * 13, { size: 10, color: p.fg, align: 'center' }));
+}
+// "2 players + 1 computer  ·  Normal": who plays and how hard, beside the game list's OPTIONS button.
+function playSummary() {
+  const nh = humans().length, nb = cpuCount();
+  return nh + (nh === 1 ? ' player' : ' players') + (nb ? ' + ' + nb + ' computer' + (nb > 1 ? 's' : '') : '') + '  ·  ' + DIFFICULTIES[settings.diff].name;
+}
 function addToSteam() {
   toast = { text: 'Adding to Steam…', t: 30 };
   DESKTOP.addToSteam().then((r) => {
@@ -910,7 +1135,8 @@ function quitApp() {
   if (DESKTOP && DESKTOP.quit) DESKTOP.quit();
   else if (ANDROID) Promise.resolve(window.Capacitor.nativePromise('W2600', 'quit', {})).catch(() => {});
 }
-function pauseItems() { return ['Resume', 'Restart', 'Back to the games', ...(CAN_QUIT() ? ['Quit the game'] : [])]; }
+function pauseItems() { return ['Resume', 'Restart', 'Options', 'Main menu', ...(CAN_QUIT() ? ['Quit the game'] : [])]; }
+const PAUSE_Y = 132, PAUSE_LH = 22;
 function askQuit() {
   if (!CAN_QUIT()) return;
   audio.play('back');
@@ -932,7 +1158,7 @@ const Quit = {
     if (a.escP || a.bp || a.backP) { audio.play('back'); this.open = false; }
   },
   draw(p) {
-    g.alpha(0.75); g.rect(0, 0, W, H, p.bg); g.alpha(1);
+    g.alpha(0.75); fillScreen(p.bg); g.alpha(1);
     g.rect(W / 2 - 150, 120, 300, 130, p.bg2);
     g.frame(W / 2 - 150, 120, 300, 130, p.purple, 2);
     g.text('Quit 2600 Ways?', W / 2, 138, { size: 18, color: p.fg, align: 'center', bold: true });
@@ -945,7 +1171,7 @@ const Quit = {
 };
 
 // Controls help: every player's keys, gamepads, touch and the keys that work everywhere. Opened from
-// the settings row (Controls ?) or with H / F1 on the title, join and game-list screens.
+// the options screen (Controls and help) or with H / F1 on the title, join, game-list and options screens.
 let helpKey = false;
 function openHelp() { audio.play('select'); Help.open = true; Help.t = 0; tapsLogical(); }
 // A drawn keyboard for the help screen: [label, code, width in key units]; null = a gap. Rows run
@@ -994,7 +1220,7 @@ const Help = {
     if (this.t > 0.2 && (a.ap || a.bp || a.startP || a.escP || a.backP || tapped || hEdge)) { audio.play('back'); this.open = false; }
   },
   draw(p) {
-    g.rect(0, 0, W, H, p.bg);
+    fillScreen(p.bg);
     g.text('CONTROLS', W / 2, 8, { size: 16, color: p.yellow, align: 'center', bold: true });
     g.text('Up to four players share one keyboard: each colour is one player. A and B are marked on the keys.', W / 2, 28, { size: 9, color: p.dim, align: 'center' });
     const u = 22.5;
@@ -1039,7 +1265,7 @@ function mergeInput(a, b) {
 
 function drawTouch(p) {
   if (!input.touchUsed() || scene === Title || scene === Attract) return;
-  // Back button, top left (in game: opens the pause menu on "Back to the games").
+  // Back button, top left (in game: opens the pause menu on "Main menu").
   {
     const y = scene === Play ? 38 : 14;
     g.alpha(0.35);
@@ -1053,8 +1279,9 @@ function drawTouch(p) {
   const t = input.touch;
   g.alpha(0.25);
   if (t.active) {
-    g.ring(t.sx * W, t.sy * H, 30, p.fg, 2);
-    g.circle(t.x * W, t.y * H, 12, p.fg);
+    const lx = (v) => (v * window.innerWidth - ox) / scale, ly = (v) => (v * window.innerHeight - oy) / scale;
+    g.ring(lx(t.sx), ly(t.sy), 30, p.fg, 2);
+    g.circle(lx(t.x), ly(t.y), 12, p.fg);
   } else g.ring(90, 290, 30, p.fg, 2);
   g.circle(560, 300, 24, t.a ? p.green : p.fg);
   g.circle(590, 210, 18, t.b ? p.red : p.fg);
@@ -1065,6 +1292,13 @@ function drawTouch(p) {
 
 // ---------- main loop ----------
 let scale = 1, ox = 0, oy = 0, dpr = 1;
+// The frame round the 640×360 picture on screens a little taller than 16:9 (see resize()).
+// Games still play on 640×360: the HUD reaches up into the top rows and a floor strip fills the
+// bottom ones; menus and overlays just cover them in the theme's background.
+const MAX_EXTRA = 40;
+let padT = 0, padB = 0;
+// Cover the whole visible picture, frame rows included (overlays and fades).
+function fillScreen(c) { g.rect(0, -padT, W, H + padT + padB, c); }
 function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = window.innerWidth, h = window.innerHeight;
@@ -1072,9 +1306,14 @@ function resize() {
   canvas.height = Math.floor(h * dpr);
   canvas.style.width = w + 'px';
   canvas.style.height = h + 'px';
-  scale = Math.min(w / W, h / H);
+  // Screens taller than 16:9 (16:10: Steam Deck 1280×800 is exactly 2× 640×400) get up to
+  // MAX_EXTRA more rows instead of bars, half above and half below the 640×360 picture.
+  const extra = clamp(Math.round((W * h) / w - H), 0, MAX_EXTRA);
+  padT = Math.floor(extra / 2);
+  padB = extra - padT;
+  scale = Math.min(w / W, h / (H + extra));
   ox = (w - W * scale) / 2;
-  oy = (h - H * scale) / 2;
+  oy = (h - (H + extra) * scale) / 2 + padT * scale; // (ox, oy) stays the 640×360 picture's corner
 }
 window.addEventListener('resize', resize);
 resize();
@@ -1095,9 +1334,11 @@ function tick(dt) {
   input.poll(solo);
   if (!audio.running && Object.keys(input.devices).some((id) => id.startsWith('gp') && input.devices[id] && (input.devices[id].ap || input.devices[id].startP))) audio.unlock();
   // music: a lively loop on the title and join screens, a calmer one in the game list, each game's own tune in play
-  audio.music(scene === Title || scene === Join ? 'title' : scene === Hub ? 'menu'
-    : (scene === Play || scene === Turn || scene === Attract) && currentDef && !(game && game.over) ? 'game:' + ((game && game.musicName) || currentDef.id) : null,
-    (scene === Play || scene === Attract) && game ? game.musicRate || 1 : 1);
+  // (the options screen keeps the music of the screen it was opened from)
+  const ms = scene === Opts ? Opts.from : scene;
+  audio.music(ms === Title || ms === Join ? 'title' : ms === Hub ? 'menu'
+    : (ms === Play || ms === Turn || ms === Attract) && currentDef && !(game && game.over) ? 'game:' + ((game && game.musicName) || currentDef.id) : null,
+    (ms === Play || ms === Attract) && game ? game.musicRate || 1 : 1);
   // screensaver: any input wakes it (and does nothing else); idle menus start it
   const active = inputActivity();
   if (scene === Attract) {
@@ -1111,7 +1352,7 @@ function tick(dt) {
   const hk = input.pressedKey('KeyH') || input.pressedKey('F1'), hEdge = hk && !helpKey;
   helpKey = hk;
   if (Help.open) { Help.update(hEdge); input.anyKey = false; return; }
-  if (hEdge && (scene === Title || scene === Join || scene === Hub)) { openHelp(); return; }
+  if (hEdge && (scene === Title || scene === Join || scene === Hub || scene === Opts)) { openHelp(); return; }
   sceneT += dt;
   scene.update(dt);
   input.anyKey = false;
@@ -1124,7 +1365,8 @@ function render() {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(dpr * scale, 0, 0, dpr * scale, ox * dpr, oy * dpr);
   ctx.save();
-  g.clip(0, 0, W, H);
+  g.clip(0, -padT, W, H + padT + padB);
+  fillScreen(p.bg);
   scene.draw();
   drawTouch(p);
   if (Help.open) Help.draw(p);
@@ -1162,19 +1404,27 @@ window.__w2600 = {
   modes: Object.fromEntries(GAMES.map((d) => [d.id, gameModes(d)])),
   bots: GAMES.filter((d) => d.bot).map((d) => d.id), // games with computer players
   pick(id) { Hub.sel = GAMES.findIndex((d) => d.id === id); Hub.row = 1; Hub.choose(GAMES[Hub.sel]); },
+  get picker() { return Hub.picker ? { sel: Hub.picker.sel, mode: Hub.picker.modes[Hub.picker.sel] } : null; },
   step(frames = 60) { for (let i = 0; i < frames; i++) tick(STEP); render(); },
   get game() { return game; },
-  get scene() { return scene === Attract ? 'screensaver' : scene === Play ? (Play.paused ? 'paused' : 'play') : scene === Over ? 'over' : scene === Turn ? 'turn' : scene === Hub ? (Hub.picker ? 'picker' : 'hub') : scene === Join ? 'join' : 'title'; },
+  get scene() { return scene === Attract ? 'screensaver' : scene === Play ? (Play.paused ? 'paused' : 'play') : scene === Over ? 'over' : scene === Turn ? 'turn' : scene === Hub ? (Hub.picker ? 'picker' : 'hub') : scene === Join ? 'join' : scene === Opts ? 'options' : 'title'; },
   hub() { if (!slots.length) slots = [{ device: 'k1' }]; go(Hub); },
   hubSel(i) { Hub.sel = i; Hub.row = 1; },
-  get hubFocus() { return Hub.row === 1 ? 'game' : Hub.setSel === Hub.settingsItems().length ? 'quit' : 'setting'; },
+  get hubFocus() { return Hub.row === 1 ? 'game' : Hub.headButtons()[Hub.setSel].id; },
+  options() { if (!slots.length) slots = [{ device: 'k1' }]; Opts.open(scene === Play ? Play : Hub); },
+  optSel(label) { Opts.sel = Opts.items().findIndex((it) => it.label && it.label.startsWith(label)); }, // select an options line
+  get opt() { const it = Opts.items()[Opts.sel]; return scene === Opts ? { label: it.label, value: it.value, locked: !!it.lock, from: Opts.from === Play ? 'paused' : 'hub' } : null; },
+  get series() { return series ? { round: series.round, wins: { ...series.wins } } : null; },
+  get overItems() { return Over.items(); },
+  get settings() { return JSON.parse(JSON.stringify(settings)); },
+  get optLabels() { return Opts.items().filter((it) => it.label).map((it) => it.label); },
+  get optDemo() { return Opts.pv ? Opts.pv.def.id + ':' + Opts.pv.theme : null; },
   get quitOpen() { return Quit.open; },
   get touchUsed() { return input.touchUsed(); },
   get helpOpen() { return Help.open; },
   get music() { return audio.playing; },
   setTheme(i) { settings.theme = i; },
-  idle(sec) { idleT += sec; },
-  hubSetting(label) { Hub.row = 0; Hub.setSel = Hub.settingsItems().findIndex((it) => it.label.startsWith(label)); }, // fast-forward the screensaver's idle timer
+  idle(sec) { idleT += sec; }, // fast-forward the screensaver's idle timer
   get attract() { return scene === Attract ? { id: currentDef.id, mode: match.mode, players: game.n, t: Attract.t, len: Attract.len, volume: audio.duckLevel } : null; },
   get volumeFactor() { return audio.duckLevel; },
   attractNext() { if (scene === Attract) Attract.next(); },

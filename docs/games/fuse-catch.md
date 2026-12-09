@@ -40,7 +40,7 @@ Catch every bomb in each wave. Waves get longer and faster.
 | Move buckets | Left / right |
 | Move buckets (touch, playing on your own) | Put a finger on your buckets, or just next to them, and drag |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
-| Back to the games (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Back to the games*) |
+| Main menu (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Main menu*) |
 
 Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
 

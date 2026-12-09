@@ -9,15 +9,44 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 
 | Branch | Commit | What | Pushed |
 | --- | --- | --- | --- |
-| (none) | | 2026-12-09 (owner's request): `claude/night-drive-game-bugs-zezofc` and the website SEO branch `ccr-baa1ecae-skagwx` merged to main and released as v0.6.7; the RELEASING.md play-page note merged to main afterwards | |
-| `ccr-7e5554a5-u2lnzx` | 7ef9d36 | README download table: arm64 files in their own Raspberry Pi / ARM row, no longer next to the Steam Deck AppImage (owner picked the arm64 AppImage by mistake) | 2026-12-09 |
-| `ccr-7e5554a5-u2lnzx` | a3ac43d | Website download page: own Raspberry Pi / ARM Linux card; Steam Deck card and home button say SteamOS, SteamOS spotted in Desktop Mode too; README row "Any Linux · SteamOS (Steam Deck)" | 2026-12-09 |
+| (none) | | 2026-12-09 (owner's request): the website/README branch `ccr-7e5554a5-u2lnzx`, the options branch `ccr-0a21dc80-9o5ta3` and the 16:10 frame (`claude/16x10-frame`, merged by way of `claude/16x10-on-options`) merged to main, not released yet | |
 
 `ccr-c2ac651c-2h17mp` and `size-check` also have commits that aren't on main, but they come from before
 main's history was rewritten (no common ancestor). Their work (v0.4.x, Tauri) was released long ago, so
 they aren't listed.
 
 ## State (2026-12-09)
+
+- **Options screen (2026-12-09, owner's request; branch `ccr-0a21dc80-9o5ta3`, merged to main 2026-12-09, unreleased):**
+  the owner asked for all settings in one place "appropriate for the era" and picked option A of three
+  mockups (claude.ai design canvas "2600 Ways — settings in one place: options"; B was a pop-up over the
+  game list, C a switch panel). The game list's settings row is gone: the header has an OPTIONS button
+  (up from the top games, or tap it) beside "N players + N computers · Difficulty", and Quit ✕ to its right
+  in the apps. `Opts` in src/main.js is one screen in four groups (PLAY: players, computer players,
+  difficulty; PICTURE: theme, glow, fullscreen; SOUND: volume, sound effects, music; MORE: screensaver,
+  test it, controls and help, Add to Steam), with a help box for the chosen line. The pause menu has
+  Options too (players/computers/difficulty locked there). New: a volume control (`settings.volume`
+  existed with no control) and separate effects/music switches (`audio.musicOn` no longer depends on
+  `audio.enabled`). Test hooks: `options()`, `optSel(label)`, `opt`, `settings`; `hubFocus` is
+  game/options/quit. tests/flow.mjs has an Options block. docs/guide.md has an Options section with
+  docs/media/options.png (tools/capture.mjs menus). Release notes for 0.6.8 not written yet.
+  Then, at the owner's request: Add to Steam is the first line (and chosen) the first time the options are
+  opened in the desktop app, and the last line after that (`settings.steamFirst`, cleared when the options
+  close or Add to Steam is used); the pause menu's Restart goes back to the mode picker of the same game
+  (`Hub.choose`; straight into the game when there's no choice; in take turns this restarts the whole round,
+  not just the current turn); the Theme line's help box plays the games in the chosen colours, a different
+  one every 6 s (`DEMO_GAMES`, using the game list's preview code with a `hold` object). Also `startGame`
+  now clears `Play.paused`.
+  Then, also asked for by the owner: the mode picker shows one short sentence per mode (`short` on a variant,
+  `versusShort` on a game, `MODE_INFO[m].short`; the full rules stay in the pause menu), and with more than
+  four modes (only Maze Dash) it is two columns of boxes moved round with all four directions, each with a
+  small animated scene of the mode from the game's `pickIcon(g, mode, x, y, w, h, P, t)` (Maze Dash draws a short
+  corridor with its own runners, hunter, sparks, gem and exit, by calling the game's draw methods on a stand-in object).
+  Then, owner's request: after a versus or take-turns game the winner screen offers **Next round** first (was
+  "Play again"): same game, mode and players, scores from zero. `series` in main.js counts rounds and rounds won
+  (a draw counts for nobody); the winner screen shows "Round N" and a ROUNDS WON column (only there, never in
+  play, as the owner asked). Going back to the game list ends the series. Test hooks `series`, `overItems`. Maze Dash lists the Maze
+  race first and chooses it the first time (`pickFirst: 'versus'`; the last mode used is still remembered).
 
 - **Owner's reports, later 2026-12-09 (branch `claude/night-drive-game-bugs-zezofc`, released in v0.6.7):** see
   dev/fixed-bugs.md. Gamepads: Steam's virtual pads recognised by name on WebKitGTK, plus `TwinFilter`
@@ -457,7 +486,7 @@ they aren't listed.
   (score battles; Drift Field has friendly fire). Take turns: Fuel River, Skyguard, Fuse Catch, Floe
   Builder, Crossing Rush, Volt Maze, Hive Breaker. The other seven are co-op only. See dev/BUILDING.md
   "Game modes". Best scores record only for co-op and turn games.
-- **Touch:** back button top-left (opens pause with "Back to the games" selected; again leaves); all
+- **Touch:** back button top-left (opens pause with "Main menu" selected; again leaves); all
   menus tappable; tap a game once to select, twice to play. Corner taps are latched in src/input.js.
 - **Docs:** every docs/games page has "How to play, step by step" (3–5 GIF steps from tools/howto.mjs)
   and a Modes section; guide.md has "Game modes"; controls/faq/install/README cover modes and touch back.
@@ -516,8 +545,19 @@ they aren't listed.
   - **Steam Deck mode**, switched on automatically with the same detection as `wants_fullscreen()` in
     `src-tauri/src/steam.rs` (pass a flag to the page): smallest text at least size 10, glow off by default,
     optional 40 fps drawing (game logic stays 60), Deck-style button hints and no keyboard hints.
-  - Bigger job, plan separately: a 640×400 picture on 16:10 screens (Deck 1280×800 = exact 2×) so the
-    top/bottom bars disappear; every game must handle the extra height.
+  - 16:10 screens: see "16:10 frame" below (phase 1 done; phase 2, real 640×400 playfields, open).
+
+## 16:10 frame (owner's request, 2026-12-09, phase 1)
+
+- Screens taller than 16:9 get up to 40 more rows instead of bars (`MAX_EXTRA`, `padT`/`padB` in
+  `resize()`, src/main.js); the Steam Deck's 1280×800 is exactly 2× 640×400. Taller screens (4:3) still
+  get bars for the rest. `(ox, oy)` stays the 640×360 picture's corner, so taps and games are unchanged.
+- Games still play on 640×360. Half the extra rows sit above: the HUD strip (`drawHud`, same for every
+  game) reaches up into them with its text centred (`hudY()`); half below: a `bg2` floor strip. Menus and
+  overlays fill the frame with the theme background (`fillScreen`).
+- The touch stick is now drawn where the finger is (it used screen fractions × 640/360, off with bars).
+- Phase 2, open: let games opt in, one at a time, to a real 640×400 playfield (a flag on the def, `H`
+  per game instead of fixed 334/338/350 coordinates, bots and tests checked at both heights).
 
 ## Ideas for next steps
 

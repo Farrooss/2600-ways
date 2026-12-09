@@ -54,7 +54,7 @@ Break the bricks of the fortress, then hit the **gem** at its heart.
 | Move paddle | Left / right (bottom and top walls), up / down (side walls) |
 | Serve | A |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
-| Back to the games (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Back to the games*) |
+| Main menu (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Main menu*) |
 
 Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
 
