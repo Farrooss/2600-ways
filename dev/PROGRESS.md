@@ -9,8 +9,7 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 
 | Branch | Commit | What | Pushed |
 | --- | --- | --- | --- |
-| `claude/night-drive-game-bugs-zezofc` | a4be4bd | RELEASING.md: republish the play page after each release | 2026-12-09 |
-| (none) | | 2026-12-09 (owner's request): `claude/night-drive-game-bugs-zezofc` and the website SEO branch `ccr-baa1ecae-skagwx` merged to main and released as v0.6.7 | |
+| (none) | | 2026-12-09 (owner's request): `claude/night-drive-game-bugs-zezofc` and the website SEO branch `ccr-baa1ecae-skagwx` merged to main and released as v0.6.7; the RELEASING.md play-page note merged to main afterwards | |
 
 `ccr-c2ac651c-2h17mp` and `size-check` also have commits that aren't on main, but they come from before
 main's history was rewritten (no common ancestor). Their work (v0.4.x, Tauri) was released long ago, so
