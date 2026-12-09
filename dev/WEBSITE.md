@@ -52,3 +52,7 @@ It is built from the player docs, so it stays in step with them.
   destination address never goes in this repo.
 - Download sizes on the cards come from the latest release's assets (left out with `--local` when GitHub can't
   be reached). Every download holds all 20 games: the site and docs say so wherever a download is offered.
+- Download for your system (site.js): SteamOS is Steam's own browser ("Valve" in the user agent) or a Linux
+  touchscreen with a 1280x800 screen (the Steam Deck in Desktop Mode, where Firefox only says Linux); it gets the
+  x64 AppImage labelled SteamOS. ARM Linux (aarch64 in the user agent) gets the arm64 card, which is kept apart
+  from the Steam Deck so nobody picks the arm64 AppImage by mistake.

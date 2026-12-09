@@ -9,12 +9,16 @@
   // which system is this?
   const ua = navigator.userAgent, plat = (navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
   let os = null;
-  if (/SteamOS|Steam Deck|Valve/i.test(ua)) os = 'deck';
+  // SteamOS: Steam's own browser says so; Firefox in Desktop Mode only says Linux, so also take a
+  // Linux touchscreen with the Steam Deck's 1280x800 screen as SteamOS
+  const deckScreen = navigator.maxTouchPoints > 0 && Math.max(screen.width, screen.height) === 1280 && Math.min(screen.width, screen.height) === 800;
+  if (/SteamOS|Steam Deck|Valve/i.test(ua) || (/Linux/i.test(ua) && !/Android/i.test(ua) && deckScreen)) os = 'deck';
   else if (/Android/i.test(ua)) os = 'android';
   else if (/iPhone|iPad|iPod/i.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1)) os = 'web';
   else if (/win/.test(plat) || /Windows/i.test(ua)) os = 'windows';
   else if (/mac/.test(plat) || /Mac OS X/i.test(ua)) os = 'mac';
   else if (/CrOS/i.test(ua)) os = 'web';
+  else if (/aarch64|arm64|armv8/i.test(ua + ' ' + plat)) os = 'arm';
   else if (/Fedora|Red Hat|SUSE/i.test(ua)) os = 'rpm';
   else if (/Ubuntu|Debian|Mint/i.test(ua)) os = 'deb';
   else if (/linux/.test(plat) || /Linux/i.test(ua)) os = 'linux';
@@ -24,7 +28,7 @@
   const main = $('#dl-main');
   if (main && os) {
     const files = JSON.parse(main.dataset.dl || '{}'), f = files[os];
-    const names = { windows: 'Windows', mac: 'macOS', deck: 'Steam Deck', deb: 'Ubuntu', rpm: 'Fedora', linux: 'Linux', android: 'Android', web: 'offline play' };
+    const names = { windows: 'Windows', mac: 'macOS', deck: 'SteamOS', deb: 'Ubuntu', rpm: 'Fedora', linux: 'Linux', arm: 'ARM Linux', android: 'Android', web: 'offline play' };
     if (f) { main.href = f[0]; main.querySelector('.bl').textContent = `⬇ Download for ${names[os]}`; main.querySelector('.bs').textContent = `all 20 games${f[2] ? ' · ' + f[2] : ', one file'}`; }
   }
 

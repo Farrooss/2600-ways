@@ -30,7 +30,7 @@
 | 🐧 **Ubuntu · Debian · Mint · Pop!_OS** | [**2600-ways-linux-x64.deb**](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways-linux-x64.deb) | |
 | 🐧 **Fedora · Nobara · openSUSE** | [**2600-ways-linux-x64.rpm**](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways-linux-x64.rpm) | |
 | 🐧 **Arch · Manjaro · EndeavourOS · Omarchy** | [**2600-ways-linux-x64.pacman**](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways-linux-x64.pacman) | |
-| 🐧 **Any Linux · Steam Deck** | [**2600-ways-linux-x64.AppImage**](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways-linux-x64.AppImage) | |
+| 🐧 **Any Linux · SteamOS (Steam Deck)** | [**2600-ways-linux-x64.AppImage**](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways-linux-x64.AppImage) | |
 | 🍓 **Raspberry Pi 4/5 · other 64-bit ARM Linux** | [**2600-ways-linux-arm64.AppImage**](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways-linux-arm64.AppImage) | or the arm64 [.deb](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways-linux-arm64.deb) or [.rpm](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways-linux-arm64.rpm). Not for the Steam Deck |
 | 🤖 **Android 8+** | [**2600-ways-android.apk**](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways-android.apk) | |
 | 🌐 **Any web browser** | [**2600-ways.html**](https://github.com/Farrooss/2600-ways/releases/latest/download/2600-ways.html) | one file, double-click to play, works offline |
