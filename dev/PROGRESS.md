@@ -10,6 +10,7 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 | Branch | Commit | What | Pushed |
 | --- | --- | --- | --- |
 | `ccr-baa1ecae-skagwx` | 9d2a320 | Website SEO: canonical links, JSON-LD, titles and descriptions, noindex previews, sitemap lastmod (owner's request) | 2026-12-09 |
+| `ccr-baa1ecae-skagwx` | dd9a4eb | tomotiki.app/robots.txt served by the site worker (needs the apex redirect rule to skip /robots.txt, see dev/WEBSITE.md) | 2026-12-09 |
 
 `ccr-c2ac651c-2h17mp` and `size-check` also have commits that aren't on main, but they come from before
 main's history was rewritten (no common ancestor). Their work (v0.4.x, Tauri) was released long ago, so
@@ -18,8 +19,9 @@ they aren't listed.
 ## State (2026-12-08)
 
 - **Website SEO (2026-12-09, owner's request; branch ccr-baa1ecae-skagwx, not merged):** canonical links, unique
-  titles and descriptions, JSON-LD, noindex on previews, sitemap lastmod. See dev/WEBSITE.md. The owner still needs
-  to add the sitemap to tomotiki.app's robots.txt and to Google Search Console / Bing Webmaster Tools.
+  titles and descriptions, JSON-LD, noindex on previews, sitemap lastmod. See dev/WEBSITE.md. The worker now also serves
+  tomotiki.app/robots.txt; the owner still needs to make the apex redirect rule skip /robots.txt, and to add the
+  sitemap to Google Search Console / Bing Webmaster Tools.
 
 - **Official website (2026-12-08, owner's request):** https://tomotiki.app/2600-ways/, built from docs/ by
   tools/site.py: browser play page, guides, downloads, full keyboard and gamepad pictures
