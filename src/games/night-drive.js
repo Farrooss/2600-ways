@@ -5,6 +5,7 @@ import { clamp } from '../util.js';
 import { mix, playerGap } from '../gfx.js';
 
 const HOR = 118, BASE = 330, D = 70, DAY = 80;
+const POST = 60, RUN = 14; // roadside posts: one every POST along the road, in runs of RUN slots
 
 // Road cars' body colour for a palette: the first of purple, pink, fg (then muted versions of them)
 // that is far from every player colour, or the furthest one. Traffic must never look like a player.
@@ -256,7 +257,7 @@ class NightDrive extends Game {
       light, dark, car, roof, glass,
       tail: mix(P.red, P.bg, 0.35), kerb: mix(P.red, P.bg, 0.3), snow: light ? P.bg : P.fg,
       moon: light ? P.bg : P.fg, star: light ? P.bg : P.fg, flake: light ? P.dim : P.fg,
-      beam: mix(P.yellow, P.fg, light ? 0.2 : 0.5),
+      beam: mix(P.yellow, P.fg, light ? 0.2 : 0.5), post: light ? P.bg : P.fg,
       sun: light ? mix(P.yellow, P.bg, 0.3) : mix(P.yellow, P.fg, 0.35), duskSun: mix(P.orange, P.red, 0.4),
       sky: {
         // on the light theme a pale, soft blue (the full palette blue is far too strong as a sky)
@@ -290,6 +291,39 @@ class NightDrive extends Game {
     g.rect(x - 23 * s, y - 14 * s, 11 * s, 4 * s, P.fg); g.rect(x + 12 * s, y - 14 * s, 11 * s, 4 * s, P.fg);
     g.rect(x - 6 * s, y - 9 * s, 12 * s, 5 * s, d); g.rect(x - 5 * s, y - 8 * s, 10 * s, 3 * s, P.fg); // plate
     g.rect(x - 24 * s, y - 2 * s, 10 * s, 6 * s, d); g.rect(x + 14 * s, y - 2 * s, 10 * s, 6 * s, d); // tyres
+  }
+  // Is there a roadside post at slot k (distance k * POST)? Some runs of the road have them, some
+  // don't; the same for everyone, so split-screen drivers pass the same posts.
+  postAt(k) {
+    const run = Math.floor(k / RUN), h = ((run * 2654435761) >>> 0) / 4294967296;
+    return h < 0.5;
+  }
+  // Roadside posts on both sides, just outside the kerb, far ones first. A light post with a dark
+  // band and a reflector (red on the right, pale on the left); at night only the reflectors show.
+  drawPosts(g, R, ph, C, P) {
+    const night = ph === 'night' || ph === 'fog', far = ph === 'fog' ? 200 : 900;
+    for (let k = Math.floor((R.dist + far) / POST); k * POST > R.dist - 8; k--) {
+      if (!this.postAt(k)) continue;
+      const z = k * POST - R.dist;
+      if (z < -8) continue;
+      const s = this.scaleAt(z), y = this.yAt(z), cx = this.cx(z, R), off = (270 + 6 + 30) * s;
+      const w = Math.max(1, 7 * s), h = 46 * s;
+      if (h < 2) continue;
+      for (const side of [-1, 1]) {
+        const x = cx + side * off - w / 2, ref = side > 0 ? C.tail : C.beam;
+        if (night) {
+          g.alpha(Math.min(1, 0.4 + 2 * s));
+          g.glow(ref, 5);
+          g.rect(x, y - h * 0.84, Math.max(2, w), Math.max(2, h * 0.12), ref);
+          g.noGlow(); g.alpha(1);
+          continue;
+        }
+        if (w > 2) g.rect(x - 1, y - h - 1, w + 2, h + 2, C.dark);
+        g.rect(x, y - h, w, h, C.post);
+        g.rect(x, y - h * 0.88, w, h * 0.2, C.dark);
+        g.rect(x + w * 0.2, y - h * 0.85, w * 0.6, h * 0.14, ref);
+      }
+    }
   }
   drawRoad(g, R) {
     const P = this.pal, C = this.cols(P);
@@ -337,6 +371,7 @@ class NightDrive extends Game {
       if (stripe && !night) g.rect(cx - 2 * s, y, 4 * s, 2, P.fg);
       else if (stripe && Math.floor((z + R.dist) / 40) % 4 === 0) g.rect(cx - 1.5 * s, y, 3 * s, 2, P.dim); // cat's eyes
     }
+    this.drawPosts(g, R, ph, C, P);
     const sorted = [...R.traffic].sort((a, b) => b.z - a.z);
     for (const c of sorted) {
       if (c.z < -30) continue;
