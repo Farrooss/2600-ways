@@ -9,7 +9,7 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 
 | Branch | Commit | What | Pushed |
 | --- | --- | --- | --- |
-| (none) | | 2026-12-09 (owner's request): the website/README branch `ccr-7e5554a5-u2lnzx`, the options branch `ccr-0a21dc80-9o5ta3` and the 16:10 frame (`claude/16x10-frame`, merged by way of `claude/16x10-on-options`) merged to main, not released yet | |
+| (none) | | 2026-12-09 (owner's request): the website/README branch `ccr-7e5554a5-u2lnzx`, the options branch `ccr-0a21dc80-9o5ta3` and the 16:10 frame (`claude/16x10-frame`, merged by way of `claude/16x10-on-options`) merged to main and released as v0.6.8 | |
 
 `ccr-c2ac651c-2h17mp` and `size-check` also have commits that aren't on main, but they come from before
 main's history was rewritten (no common ancestor). Their work (v0.4.x, Tauri) was released long ago, so
@@ -17,7 +17,7 @@ they aren't listed.
 
 ## State (2026-12-09)
 
-- **Options screen (2026-12-09, owner's request; branch `ccr-0a21dc80-9o5ta3`, merged to main 2026-12-09, unreleased):**
+- **Options screen (2026-12-09, owner's request; branch `ccr-0a21dc80-9o5ta3`, merged to main 2026-12-09, released in v0.6.8):**
   the owner asked for all settings in one place "appropriate for the era" and picked option A of three
   mockups (claude.ai design canvas "2600 Ways — settings in one place: options"; B was a pop-up over the
   game list, C a switch panel). The game list's settings row is gone: the header has an OPTIONS button
@@ -29,7 +29,7 @@ they aren't listed.
   existed with no control) and separate effects/music switches (`audio.musicOn` no longer depends on
   `audio.enabled`). Test hooks: `options()`, `optSel(label)`, `opt`, `settings`; `hubFocus` is
   game/options/quit. tests/flow.mjs has an Options block. docs/guide.md has an Options section with
-  docs/media/options.png (tools/capture.mjs menus). Release notes for 0.6.8 not written yet.
+  docs/media/options.png (tools/capture.mjs menus). Released in v0.6.8 (2026-12-09).
   Then, at the owner's request: Add to Steam is the first line (and chosen) the first time the options are
   opened in the desktop app, and the last line after that (`settings.steamFirst`, cleared when the options
   close or Add to Steam is used); the pause menu's Restart goes back to the mode picker of the same game
