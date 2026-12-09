@@ -193,8 +193,8 @@ the tab; there Esc on *Who is playing?* clears the players, and once more goes t
 - **Browser:** choose **Fullscreen** in the **Options**. Press Esc to leave fullscreen.
 - **Android:** the game always fills the screen in landscape.
 
-The picture keeps its 16:9 shape and scales to any window size, so on screens with another shape
-you'll see thin bars at the edges.
+The picture scales to any window size. On 16:10 screens, like the Steam Deck, it fills the whole screen.
+On screens with another shape you'll see thin bars at the edges.
 
 ---
 

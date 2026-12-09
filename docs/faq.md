@@ -211,8 +211,8 @@ waits for you on its pause menu: choose **Resume** to carry on. Turn **Screensav
 **Options** if you don't want it.
 
 **Why are there bars at the edges of the screen?**
-The game keeps a 16:9 picture so nothing is cut off. On screens with another shape, the rest is filled
-with a dark border.
+The game keeps its picture's shape so nothing is cut off. Widescreen (16:9) and 16:10 screens, like the
+Steam Deck, are filled edge to edge; on screens with another shape, the rest is filled with a dark border.
 
 **The game is slow or stutters.**
 Turn **Glow** off in the **Options**. That helps a lot on older laptops and on Raspberry Pi. Closing
