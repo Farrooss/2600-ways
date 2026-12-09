@@ -7,6 +7,11 @@
     "directory": "out",
     "not_found_handling": "404-page"
   },
-  "routes": [{ "pattern": "tomotiki.app/2600-ways*", "zone_name": "tomotiki.app" }],
+  // robots.txt: the domain's only one (the rest of the apex redirects to tech.tomotiki.app). Works once the
+  // apex Single Redirect rule also skips /robots.txt (dev/WEBSITE.md).
+  "routes": [
+    { "pattern": "tomotiki.app/2600-ways*", "zone_name": "tomotiki.app" },
+    { "pattern": "tomotiki.app/robots.txt", "zone_name": "tomotiki.app" }
+  ],
   "workers_dev": true
 }

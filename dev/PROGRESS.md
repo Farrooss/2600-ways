@@ -9,8 +9,7 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 
 | Branch | Commit | What | Pushed |
 | --- | --- | --- | --- |
-| `claude/night-drive-game-bugs-zezofc` | c8d6c04 | Double-joining gamepads under Steam (desktop app on Linux); Night Drive dark cars at night, dark night on the light theme, five-day trip (DAY 1/5); Maze Dash creepy Lights out tune, Blockers walls look like maze walls | 2026-12-09 |
-| (none) | | Playtest-fix branch `claude/nostalgic-game-bugs-fixes-q9acqc` merged to main 2026-12-09 (owner's request), not released | |
+| (none) | | 2026-12-09 (owner's request): `claude/night-drive-game-bugs-zezofc` and the website SEO branch `ccr-baa1ecae-skagwx` merged to main and released as v0.6.7 | |
 
 `ccr-c2ac651c-2h17mp` and `size-check` also have commits that aren't on main, but they come from before
 main's history was rewritten (no common ancestor). Their work (v0.4.x, Tauri) was released long ago, so
@@ -18,15 +17,15 @@ they aren't listed.
 
 ## State (2026-12-09)
 
-- **Owner's reports, later 2026-12-09 (branch `claude/night-drive-game-bugs-zezofc`, not merged):** see
+- **Owner's reports, later 2026-12-09 (branch `claude/night-drive-game-bugs-zezofc`, released in v0.6.7):** see
   dev/fixed-bugs.md. Gamepads: Steam's virtual pads recognised by name on WebKitGTK, plus `TwinFilter`
   (one controller seen twice can't join twice). Untested on the owner's Steam machine: needs a playtest
   there with a Steam controller + a Bluetooth pad. Night Drive: cars at night are dark with tail lights
   and a plate in the player's colour; light theme nights are dark; co-op is a five-day trip that can be won
   (`lastLevel` hook, HUD DAY 1/5). Maze Dash: Lights out has its own creepy tune (`musicName` hook),
-  Blockers walls look like maze walls (they still blink before they go). Media re-captured for both games. Release notes not written yet.
+  Blockers walls look like maze walls (they still blink before they go). Media re-captured for both games.
 
-- **Playtest fixes, 8 games (2026-12-09, owner's request; branch `claude/nostalgic-game-bugs-fixes-q9acqc`, not merged):**
+- **Playtest fixes, 8 games (2026-12-09, owner's request; branch `claude/nostalgic-game-bugs-fixes-q9acqc`, released in v0.6.7):**
   - Vine Runners: four runners could look like one (all on the vine tip, start/entry spots 14 px apart for
     21 px runners). Several can hang on the vine 28 px apart (`vineRiders`), `entryAt(i)` spaces entries,
     outlines drawn before bodies, a blinking respawn can't sink through a pit. Test `vine-four`.
@@ -47,9 +46,14 @@ they aren't listed.
   - Night Drive: runs of roadside posts outside the kerb (reflectors only at night/fog). Test `drive-posts`.
   - Volt Maze: room goals (clear the room; a power cell every second room), ROOM CLEARED banner and bonus on
     the last robot, per-player scores in the top strip. Test `volt-maze-goals`.
-  - Media for those games re-captured. Release notes not written yet (next version 0.6.7).
+  - Media for those games re-captured. Released in v0.6.7; next version 0.6.8.
 
 ## State (2026-12-08)
+
+- **Website SEO (2026-12-09, owner's request; branch ccr-baa1ecae-skagwx, merged to main 2026-12-09):** canonical links, unique
+  titles and descriptions, JSON-LD, noindex on previews, sitemap lastmod. See dev/WEBSITE.md. The worker now also serves
+  tomotiki.app/robots.txt; the owner still needs to make the apex redirect rule skip /robots.txt, and to add the
+  sitemap to Google Search Console / Bing Webmaster Tools.
 
 - **Official website (2026-12-08, owner's request):** https://tomotiki.app/2600-ways/, built from docs/ by
   tools/site.py: browser play page, guides, downloads, full keyboard and gamepad pictures
@@ -472,6 +476,9 @@ they aren't listed.
 
 ## Not done yet
 
+- **Owner's to-do, website search setup (2026-12-09, owner will do it later):** in Cloudflare, make the apex
+  redirect rule skip `/robots.txt` (exact expression in dev/WEBSITE.md); merge `ccr-baa1ecae-skagwx`; add the site
+  to Google Search Console and Bing Webmaster Tools and submit https://tomotiki.app/2600-ways/sitemap.xml.
 - Steam Deck short link: https://is.gd/2600ways (made 2026-12-05) redirects to
   `releases/latest/download/2600-ways-linux-x64.AppImage`; used in docs/install.md. is.gd links can't be
   edited or deleted, so keep that asset name. Works for everyone since the repo went public (2026-12-06).
