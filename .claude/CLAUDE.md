@@ -40,3 +40,5 @@ Log every bug fix (seen, cause, fix) in `dev/fixed-bugs.md`.
   Never mention website changes (tomotiki.app/2600-ways, `site/`, `tools/site.py`) in release notes. Owner's rule, 2026-12-08.
   App-wide changes (menus, options, controls, screens) come first in release notes, then the changes for
   specific games. Owner's rule, 2026-12-09.
+  Each patched game gets exactly one sentence in the release notes: `**Game Name:** one sentence.`, all of
+  that game's changes in that sentence. Owner's rule, 2026-12-09.
