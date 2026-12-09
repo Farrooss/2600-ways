@@ -24,7 +24,7 @@ they aren't listed.
   there with a Steam controller + a Bluetooth pad. Night Drive: cars at night are dark with tail lights
   and a plate in the player's colour; light theme nights are dark; co-op is a five-day trip that can be won
   (`lastLevel` hook, HUD DAY 1/5). Maze Dash: Lights out has its own creepy tune (`musicName` hook),
-  Blockers walls look like maze walls. Media re-captured for both games. Release notes not written yet.
+  Blockers walls look like maze walls (they still blink before they go). Media re-captured for both games. Release notes not written yet.
 
 - **Playtest fixes, 8 games (2026-12-09, owner's request; branch `claude/nostalgic-game-bugs-fixes-q9acqc`, not merged):**
   - Vine Runners: four runners could look like one (all on the vine tip, start/entry spots 14 px apart for

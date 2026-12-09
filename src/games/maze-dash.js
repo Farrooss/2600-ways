@@ -257,10 +257,11 @@ class MazeDash extends Game {
     // walls: a dark fill in the maze's colour with a bright rim along the corridors
     const wk = this.level % 2 ? P.blue : P.cyan;
     const rim = mix(wk, P.bg, 0.3), fill = mix(wk, P.bg, 0.78), speck = mix(wk, P.bg, 0.6);
-    g.rect(OX, OY, this.tw * TS, this.th * TS, mix(P.bg, P.bg2, 0.55));
+    const floor = mix(P.bg, P.bg2, 0.55);
+    g.rect(OX, OY, this.tw * TS, this.th * TS, floor);
     const T = this.tiles, W = this.tw, H = this.th;
-    // Blockers: a dropped block is drawn exactly like the maze's walls (no colour, no blinking), so
-    // nobody can tell it from a real wall
+    // Blockers: a dropped block is drawn exactly like the maze's walls (no player colour), so nobody
+    // can tell it from a real wall until it blinks in its last 2 seconds
     const blk = new Set(this.blocks.map((b) => b.y * W + b.x));
     const wall = (x, y) => T[y][x] || blk.has(y * W + x);
     const solid = (x, y) => x < 0 || y < 0 || x >= W || y >= H || wall(x, y);
@@ -271,6 +272,11 @@ class MazeDash extends Game {
       if (l || r || u || d) g.rect(sx, sy, TS, TS, rim);
       g.rect(sx + l, sy + u, TS - l - r, TS - u - d, fill);
       if ((x * 7 + y * 13) % 5 === 0) g.rect(sx + 5 + ((x * 3) % 5), sy + 6 + ((y * 5) % 4), 2, 2, speck);
+    }
+    // a block about to go blinks: faded to 40% on every other beat of its last 2 seconds
+    for (const b of this.blocks) {
+      if (!(b.t < 2 && Math.floor(b.t * 8) % 2)) continue;
+      g.alpha(0.6); g.rect(OX + b.x * TS, OY + b.y * TS, TS, TS, floor); g.alpha(1);
     }
     this.drawExit(g);
     // gems: a small pale crystal that glints now and then (not yellow: P4 is yellow)

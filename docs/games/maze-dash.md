@@ -110,7 +110,7 @@ There are 5 kinds of versus game, each a separate choice when you pick the game:
 <img src="../media/versus/maze-dash-blockers.gif" alt="Maze Dash, versus: Blockers" width="400"> <img src="../media/versus/maze-dash-blockers.png" alt="Maze Dash, versus: Blockers: screenshot" width="400">
 
 - The race, with one more button: **A drops a wall on the square behind you**, to cut off whoever is following.
-- Each player has **3 walls per maze** (the ■ marks next to your points). A wall stands for **8 seconds**, then disappears. It looks exactly like the maze's own walls, so nobody can tell a dropped wall from a real one.
+- Each player has **3 walls per maze** (the ■ marks next to your points). A wall stands for **8 seconds**, then disappears. It looks exactly like the maze's own walls, so nobody can tell a dropped wall from a real one until it blinks just before it goes.
 - No hunters. You can't drop a wall on top of another player, so drop it once you have a little lead.
 - Scoring is the same as the Maze race: 60 seconds a race, 3, 2 and 1 points for the first three out, five races, most points wins.
 

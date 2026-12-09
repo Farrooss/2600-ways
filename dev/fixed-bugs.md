@@ -44,6 +44,7 @@ Newest first. Add an entry for every bug fix.
   heartbeat) through the new `musicName` hook.
 - A dropped wall in Blockers was a block in the player's colour that blinked before going; it is now drawn
   exactly like the maze's walls (the wall drawing treats blocks as walls), so nobody can tell it from a real one.
+  At the owner's request it still blinks in its last 2 seconds, as before.
 
 ## 2026-12-09 — owner's playtest (branch `claude/nostalgic-game-bugs-fixes-q9acqc`)
 
