@@ -1,0 +1,84 @@
+# Fixed bugs
+
+A log of bugs found in playtests and how they were fixed: what the player saw, the cause, and the fix.
+Newest first. Add an entry for every bug fix.
+
+## 2026-12-09 — owner's playtest (branch `claude/nostalgic-game-bugs-fixes-q9acqc`)
+
+### Vine Runners: 4 players not all visible on one screen
+- **Seen:** with 4 players, not all runners showed on the screen at once.
+- **Cause:** every runner on the vine was drawn on the exact vine tip, so up to 4 runners overlapped as one.
+  Start and screen-entry spots were 14 px apart for 21 px wide runners, so they bunched up. Each runner's
+  dark outline was drawn over the runner before it.
+- **Fix:** several runners can hang on the vine at once, 28 px apart along it (`vineRiders`, `vineTip(d)`);
+  they slide down as the one below lets go. `entryAt(i)` spaces start and entry spots 20 px apart. Outlines
+  are drawn before all bodies. Test `vine-four` in tests/mechanics.mjs.
+- **Also fixed:** a runner still blinking after a respawn could fall into a pit and sink out of view; it now
+  climbs back out at the screen's entry edge.
+
+### Firefly Hedge: movement felt diagonal, not as smooth as Maze Dash
+- **Seen:** fireflies seemed to move along the paths in a diagonal way; cornering was not as smooth as in Maze Dash.
+- **Cause:** input was reduced to one buffered direction (`p.want`), so a held diagonal used one axis only
+  and a push into a one-way bend did nothing. Squares are 16x21 px and speed was counted in squares, so
+  movers went about 30% faster on screen up/down than left/right, changing speed at every corner.
+- **Fix:** Maze Dash's `wants()`/`playerTurn()` ported: a held diagonal takes either way at each centre,
+  a push into a bend takes the bend, leftover distance carries round the turn. `stepMover` charges vertical
+  moves TY/TX, so every mover has one on-screen speed in all directions. Test `hedge-corner`.
+
+### Fuse Catch: only 2 buckets per player (seen after Play again)
+- **Seen:** sometimes a new game (e.g. after Play again) started with 2 buckets per player instead of 3.
+- **Cause:** nothing carried over between games. Buckets were `ceil(lives / players)`: one shared stock split
+  between all players, so with team-mates or on Arcade each player got 2, and a single miss could drop to 2.
+- **Fix:** `stack() = clamp(lives, 1, 3)`: 3 buckets each while the stock is 3 or more, fewer only below 3.
+  Clearing a wave adds a bucket to the stock (`waveLife()`, up to 9). Test `fuse-buckets`.
+
+### Fuse Catch: every missed bomb was the person's fault
+- **Seen:** in co-op with a computer team-mate, the bombs that reached the floor were always the person's.
+- **Cause:** the bot handed every bomb near a person to them and kept away, even when the person couldn't reach it.
+- **Fix:** the bot predicts whether the person will get there; if not, it waits beside the bomb and dives in
+  for a last-moment save (chance, reaction and aim by difficulty). Test `fuse-rescue`; the hand-off test in
+  tests/bots.mjs now checks catches and bucket overlap.
+
+### Floe Builder: jerky computer players
+- **Cause:** the bot steered at a fixed speed with a 4 px dead zone, re-rolled its aim on the floe every look,
+  and re-picked its target floe on the shore every look.
+- **Fix:** steering in proportion to distance with a wider dead zone once stopped, one aim spot per landing,
+  a kept target on the shore, and walking back along a floe well before the screen edge. Direction
+  reversals per minute roughly halved.
+
+### Floe Builder: game list preview showed both characters jumping together
+- **Cause:** two identical bots on the same state made the same decision in the same frame.
+- **Fix:** each bot waits its own short time (0.14–0.26 s) after a team-mate takes off, plus a tiny random
+  wait per hop for players after the first.
+
+### Floe Builder: extra lives too generous later on
+- **Cause:** points per block, per counted block and per degree kept growing with the level, and so did the ice speed.
+- **Fix:** `PTS_CAP = 5` (points stop scaling after level 5), `SPEED_CAP = 8` (ice speed stays at level 8's).
+  Test `floe-caps`.
+
+### Floe Builder: a fallen player sat still in the water
+- **Fix:** a swimmer is carried at the row's ice speed and direction, plus their own paddling.
+
+### Jungle Strike: players could ignore enemies by running ahead
+- **Cause:** the view followed the players.
+- **Fix:** the screen scrolls up on its own, fast with few enemies on screen and slow with many
+  (`SCROLL_FAST`, `SCROLL_SLOW`, `THREAT_FULL`); players are kept on screen. Also new: a touch of bullet hell
+  (heavy gunners firing rings, spreads on harder difficulties), gun/armor/1UP crates dropped more by tougher
+  enemies plus a rare drifting crate, and a rewritten bot. Test `jungle-strike`.
+- **Also fixed:** the player death burst appeared at an unset position; it now shows where the player was.
+
+### Apex Grand Prix: couldn't see what's coming at full speed
+- **Cause:** the camera kept the lead car at a fixed x = 420 of 640.
+- **Fix:** the lead car sits at mid-screen when slow, moving back to about 38% from the left at full speed.
+
+### Apex Grand Prix: sharp corner into bridges
+- **Fix:** the road narrows into and widens out of each bridge over 200 px; collision follows the drawn
+  rail, and a car that crashed on a rail is put back a little further in. Test `apex-camera-taper`.
+
+### Volt Maze: no score per player, no sign a room was cleared
+- **Fix:** per-player scores in the top strip, a "ROOM CLEARED" banner and bonus paid when the last robot
+  goes (it used to be paid silently on exit), room goals (clear the room; a power cell every second room).
+  Points go to the player who earned them. Test `volt-maze-goals`.
+
+### Night Drive: roadside posts (request, not a bug)
+- Runs of posts along both sides, outside the kerb; reflectors only at night and in fog. Test `drive-posts`.
