@@ -310,7 +310,7 @@ const strikeBot = (i, g, p, t) => {
 };
 step('jungle-strike', 'Move in any direction. The screen scrolls up as the team pushes ahead.', { bot: (i, g, p, t) => ({ x: t % 80 < 40 ? 0.6 : -0.6, y: -1 }), rec: 150 });
 step('jungle-strike', 'A fires the way you are moving. Shoot the soldiers before they shoot you.', { bot: strikeBot, warm: 200, rec: 170 });
-step('jungle-strike', 'B throws a grenade over trees and rocks. Grenades take out gun turrets and break open prisoner cages.', {
+step('jungle-strike', 'B throws a grenade over trees and rocks. Grenades take out gun turrets and break open prisoner cages and supply caches.', {
   setup: (g) => { const p = g.players[0], tr = g.turrets.slice().sort((a, b) => b.wy - a.wy)[0]; if (!tr) return; g.cam = tr.wy - 120; p.x = tr.x; p.wy = tr.wy + 110; p.ax = 0; p.ay = -1; g.unblock(p); g.enemies = []; },
   bot: (i, g, p, t) => ({ b: t === 20 || t === 21 || t === 70 || t === 71, y: t === 10 ? -1 : 0 }), rec: 150,
 });

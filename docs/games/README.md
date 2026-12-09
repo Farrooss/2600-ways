@@ -36,7 +36,7 @@ Twenty games for 1 to 4 people. Every game can be played together in **co-op**; 
 <td width="50%" valign="top"><a href="floe-builder.md"><img src="../media/games/floe-builder.png" alt="Floe Builder"></a><br><b>12. <a href="floe-builder.md">Floe Builder</a></b> · <i>Arctic hopper</i><br>Hop across drifting ice to build an igloo before you freeze.<br><sub>Modes: Co-op · Take turns · computer players</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="jungle-strike.md"><img src="../media/games/jungle-strike.png" alt="Jungle Strike"></a><br><b>13. <a href="jungle-strike.md">Jungle Strike</a></b> · <i>Run-and-gun commando</i><br>Push north through enemy jungle, free prisoners and destroy the fort at the end of each stage.<br><sub>Modes: Co-op · computer players</sub></td>
+<td width="50%" valign="top"><a href="jungle-strike.md"><img src="../media/games/jungle-strike.png" alt="Jungle Strike"></a><br><b>13. <a href="jungle-strike.md">Jungle Strike</a></b> · <i>Run-and-gun commando</i><br>Push north through enemy jungle, free prisoners, raid supply caches and destroy the fort at the end of each stage.<br><sub>Modes: Co-op · computer players</sub></td>
 <td width="50%" valign="top"><a href="brick-rain.md"><img src="../media/games/brick-rain.png" alt="Brick Rain"></a><br><b>14. <a href="brick-rain.md">Brick Rain</a></b> · <i>Falling blocks</i><br>Bricks of four squares rain into the well. Fill whole rows to melt them away. Together, everyone drops their own bricks into one wide well at once.<br><sub>Modes: Co-op · Versus · Take turns · computer players</sub></td>
 </tr>
 <tr>

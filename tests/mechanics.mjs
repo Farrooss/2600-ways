@@ -645,6 +645,33 @@ await check('brick-rain', () => {
   return { cleared, score, bottom, coop, versus: { wells: g.wells.length, p1out: g.players[0].out, p2out: g.players[1].out } };
 });
 
+// Jungle Strike aim assist: a shot about to miss a soldier by a hair leans in and hits close up; at long
+// range it bends only a little, so just the narrowest misses hit. A wider miss flies straight. Also: cages hold a prisoner or supplies.
+await check('jungle-aim', () => {
+  const w = window.__w2600;
+  w.start('jungle-strike', ['k1']);
+  const g = w.game, p = g.players[0];
+  run(g, 60);
+  const shot = (dist, off, frames = 50) => {
+    g.trees = []; g.rocks = []; g.turrets = []; g.cages = []; g.eshots = []; g.spawnT = 99;
+    p.inv = 99; p.x = 320; p.wy = g.cam + 300;
+    const e = { x: 320 + off, wy: p.wy - dist, vx: 0, vy: 0, cool: 99, think: 99, hp: 1, hitT: 0 };
+    g.enemies = [e];
+    g.shots = [{ x: 320, wy: p.wy - 8, vx: 0, vy: -380, life: 0.7, d: 0, owner: p }];
+    run(g, frames);
+    return e.dead ? 'hit' : 'miss';
+  };
+  const bend = (dist, off) => { shot(dist, off, 10); const s = g.shots[0]; return s ? Math.abs(s.vx) > 1 : false; };
+  const got = [shot(100, 0), shot(100, 13), shot(60, 14), shot(100, 18), shot(220, 11.5), shot(220, 14.5), bend(220, 14.5)];
+  // close near misses hit; a wider miss doesn't; far off, a hair's miss still hits, a bigger one only bends
+  const want = ['hit', 'hit', 'hit', 'miss', 'hit', 'miss', true];
+  w.start('jungle-strike', ['k1']);
+  const kinds = new Set();
+  for (let st = 1; st <= 4; st++) { w.game.newStage(st); for (const c of w.game.cages) kinds.add(c.kind); }
+  const ok = JSON.stringify(got) === JSON.stringify(want) && kinds.has('prisoner') && kinds.has('cache');
+  return ok ? 'ok' : JSON.stringify({ got, kinds: [...kinds] });
+});
+
 console.log(JSON.stringify(results, null, 1));
 console.log(errors.length ? 'page errors: ' + errors.join(' | ') : 'no page errors');
 await browser.close();

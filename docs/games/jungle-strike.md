@@ -4,7 +4,7 @@
 
 **Run-and-gun commando** · Game 13 of 20 · 1–4 players · Co-op
 
-> Push north through enemy jungle, free prisoners and destroy the fort at the end of each stage.
+> Push north through enemy jungle, free prisoners, raid supply caches and destroy the fort at the end of each stage.
 
 ## The goal
 
@@ -20,15 +20,15 @@ Fight your way north through each stage and destroy the **fort gun** at the end.
 
 <img src="../media/howto/jungle-strike-2.gif" alt="Step 2: A fires the way you are moving" width="400">
 
-**3. B throws a grenade over trees and rocks. Grenades take out gun turrets and break open prisoner cages.**
+**3. B throws a grenade over trees and rocks. Grenades take out gun turrets and break open prisoner cages and supply caches.**
 
 <img src="../media/howto/jungle-strike-3.gif" alt="Step 3: B throws a grenade over trees and rocks" width="400">
 
 ## The rules in detail
 
-- Move in 8 directions; you fire in the direction you move. A little aim assist bends your shots slightly toward an enemy close to where you aim.
+- Move in 8 directions; you fire in the direction you move. A shot that would only just miss a soldier or bunker leans toward it: up close it hits, from further away it bends only a little.
 - Enemy soldiers and gun turrets shoot at you. Bigger **heavy gunners** take three hits and fire rings of slow bullets. Rocks block the way.
-- Shoot open the **cages** to free prisoners. A freed prisoner runs to the nearest player and gives them a grenade.
+- Shoot open the bamboo **cages** and wooden **supply caches**. Freeing a prisoner gives you a grenade, and the prisoner runs off to safety. A supply cache gives you two grenades, and sometimes holds a power-up crate too.
 - Grenades (B) blow up rocks, bunkers and groups of enemies. You start each stage with 3 and can carry up to 9.
 - The screen scrolls up on its own: quickly while the way is clear, slowly while enemies fill the screen. You can't leave the screen, and its bottom edge pushes you along.
 - Enemies sometimes drop a **power-up** crate (heavy gunners and bunkers more often than soldiers), and now and then one drifts across the screen by itself. Walk into it to take it. **G** upgrades your gun (double, then spread, then rapid spread), **A** gives armor that soaks up one hit (up to 3, shown as a ring and dots over your soldier), and the rare **1UP** is an extra life for the team.
@@ -54,6 +54,7 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 | Heavy gunner | 300 |
 | Gun turret | 400 |
 | Prisoner freed | 500 + a grenade |
+| Supply cache opened | 300 + two grenades |
 | Power-up you can't use (gun or armor full) | 500 |
 | Stage cleared | 3,000 × stage |
 
@@ -77,7 +78,7 @@ Jungle Strike is co-op only: there's no competitive mode.
 
 Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as your team-mates, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It grabs power-ups near it, shoots the nearest soldier, cage or bunker, throws grenades at bunkers, rocks and the fort, and otherwise holds its own lane low on the screen. Before every move it checks the bullets and soldiers around it and steps to the safest spot if it would be hit.
+- It grabs power-ups near it, shoots the nearest soldier, cage, supply cache or bunker, throws grenades at bunkers, rocks and the fort, and otherwise holds its own lane low on the screen. Before every move it checks the bullets and soldiers around it and steps to the safest spot if it would be hit.
 
 ## Difficulty
 
@@ -89,7 +90,7 @@ Short of players? Add **computer players** when joining (press right) or with th
 ## Tips
 
 - Save a couple of grenades for the fort, and for heavy gunners: a grenade takes one out at once.
-- Free every prisoner you pass: the grenades are worth it.
+- Open every cage and cache you pass: the grenades are worth it.
 - Clearing the screen fast keeps the jungle rolling; a crowded screen slows it down.
 
 ## FAQ
