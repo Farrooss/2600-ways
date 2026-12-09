@@ -9,7 +9,7 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 
 | Branch | Commit | What | Pushed |
 | --- | --- | --- | --- |
-| `ccr-0a21dc80-9o5ta3` | (see git log) | Options screen: every setting on one screen (owner's pick, option A of three mockups) | 2026-12-09 |
+| `ccr-0a21dc80-9o5ta3` | e328b90 | Options screen: every setting on one screen (owner's pick, option A of three mockups) | 2026-12-09 |
 
 `ccr-c2ac651c-2h17mp` and `size-check` also have commits that aren't on main, but they come from before
 main's history was rewritten (no common ancestor). Their work (v0.4.x, Tauri) was released long ago, so
