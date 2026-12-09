@@ -51,26 +51,28 @@ for (const id of bots) {
   check(r.every(Boolean), `${id}: a person plus three computers play at every difficulty`);
 }
 
-// Fuse Catch hands off: next to a person (here one standing still) the computer leaves the bombs
-// that fall near them and steps out from under them, instead of catching everything itself.
-// Each game has a random seed and now and then a bomb lands where only the computer can reach it,
-// so three games are judged together (a single game failed about one run in ten).
+// Fuse Catch hands off: next to a person (here one standing still) the computer keeps out of their way
+// instead of crowding them (its buckets seldom overlap theirs), while still catching plenty itself. It
+// may dive in to save a bomb the person is about to miss (tests/mechanics.mjs 'fuse-rescue').
+// Each game has a random seed, so three games are judged together.
 const hand = await page.evaluate(() => {
   const w = window.__w2600;
-  let cpu = 0, near = 0;
+  let cpu = 0, frames = 0, overlap = 0;
   for (let k = 0; k < 3; k++) {
     w.setDiff(2); w.bot = (i) => (i === 0 ? { x: 0, y: 0, a: false, b: false } : null);
     w.start('fuse-catch', ['k1', 'cpu1'], 'coop');
-    const col = w.game.players[1].color;
+    const [h, c] = w.game.players;
     for (let f = 0; f < 60 * 60 && w.scene === 'play'; f++) {
       w.step(1);
-      for (const fx of w.game.fx) if (fx.t === 0 && !fx.blast && fx.color === col) { cpu++; if (Math.abs(fx.x - w.game.players[0].x) < 70) near++; }
+      frames++;
+      if (Math.abs(h.x - c.x) < 44) overlap++;
+      for (const fx of w.game.fx) if (fx.t === 0 && !fx.blast && fx.color === c.color) cpu++;
     }
   }
   w.bot = null;
-  return { cpu, near };
+  return { cpu, overlap: overlap / frames };
 });
-check(hand.cpu > 15 && hand.near <= 5, `fuse-catch: the computer leaves the bombs near a person to them (caught ${hand.cpu} in 3 games, ${hand.near} of them near the person)`);
+check(hand.cpu > 15 && hand.overlap < 0.12, `fuse-catch: the computer stays out of a person's way (caught ${hand.cpu} in 3 games, buckets overlapping ${(hand.overlap * 100).toFixed(1)}% of the time)`);
 
 // Versus: two computers play each versus game to a winner.
 const modes = await page.evaluate(() => window.__w2600.modes);

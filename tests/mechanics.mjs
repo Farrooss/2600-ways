@@ -35,6 +35,67 @@ await check('fuse-rules', () => {
   return ok ? 'ok' : JSON.stringify({ f8, f12, r8, r12, full, half, back, start, lost, before, after, capped });
 });
 
+// Fuse Catch buckets: every player has 3 while the team has 3 or more (also with several players, on
+// Arcade, after "Play again" and in take turns); fewer only below 3. Clearing a wave adds one (up to 9).
+await check('fuse-buckets', () => {
+  const w = window.__w2600;
+  const out = {};
+  w.setDiff(4);
+  for (const devs of [['k1'], ['k1', 'cpu1'], ['k1', 'k2', 'cpu1', 'cpu2']]) {
+    w.start('fuse-catch', devs, 'coop');
+    let g = w.game;
+    const fresh = g.players.every((p) => g.stack(p) === 3);
+    g.lives = 1; g.miss(); w.step(150); // game over
+    const over = w.scene;
+    w.start('fuse-catch', devs, w.match.mode); // what "Play again" does
+    g = w.game;
+    out[devs.length] = fresh && over === 'over' && g.lives >= 3 && g.players.every((p) => g.stack(p) === 3);
+  }
+  w.start('fuse-catch', ['cpu1', 'cpu2'], 'turns'); w.step(120); // the turn screen moves on by itself for a computer
+  out.turns = w.scene === 'play' && w.game.n === 1 && w.game.stack(w.game.players[0]) === 3;
+  w.setDiff(2);
+  w.start('fuse-catch', ['k1', 'k2'], 'coop');
+  const g = w.game, p = g.players[0];
+  const stacks = [5, 4, 3, 2, 1].map((n) => { g.lives = n; return g.stack(p); }).join('');
+  // clearing a wave: +1 bucket (and a spare life once the stacks are full), never above 9
+  const clear = (lives) => { g.lives = lives; g.bombs = []; g.toDrop = 0; g.pauseT = 0; const l = g.level; g.update(1 / 60); return g.level === l + 1 ? g.lives : -1; };
+  const c2 = clear(2), c4 = clear(4), c9 = clear(9);
+  const ok = out[1] && out[2] && out[4] && out.turns && stacks === '33321' && c2 === 3 && c4 === 5 && c9 === 9;
+  return ok ? 'ok' : JSON.stringify({ out, stacks, c2, c4, c9 });
+});
+
+// Fuse Catch with a computer team-mate: it leaves a bomb next to a person to them, but when the person
+// isn't going to get there (standing still) it makes a last-moment save; when the person is heading for
+// the bomb it stays out of the way and lets them catch it.
+await check('fuse-rescue', () => {
+  const w = window.__w2600;
+  w.manual = true;
+  w.setDiff(2);
+  const trial = (moving) => {
+    w.bot = (i) => (i === 0 ? { x: moving ? 1 : 0, y: 0, a: false, b: false } : null);
+    w.start('fuse-catch', ['k1', 'cpu1'], 'coop');
+    const g = w.game, [h, c] = g.players;
+    g.pauseT = 0; g.dropT = 99; g.toDrop = 5;
+    h.x = 200; c.x = 420;
+    const bm = { x: 268, y: 140, wob: 0 };
+    g.bombs = [bm];
+    let by = null;
+    for (let f = 0; f < 240 && !by; f++) {
+      const lives = g.lives;
+      w.step(1);
+      if (g.lives < lives) by = 'floor';
+      else if (bm.caught) by = Math.abs(c.x - bm.x) < Math.abs(h.x - bm.x) ? 'cpu' : 'person';
+      if (moving && h.x >= 262) w.bot = (i) => (i === 0 ? { x: 0, y: 0, a: false, b: false } : null);
+    }
+    return by;
+  };
+  const still = [], moving = [];
+  for (let k = 0; k < 20; k++) { still.push(trial(false)); moving.push(trial(true)); }
+  w.bot = null; w.manual = false;
+  const saves = still.filter((s) => s === 'cpu').length, theirs = moving.filter((s) => s === 'person').length;
+  return saves >= 10 && theirs === 20 ? 'ok' : JSON.stringify({ still, moving });
+});
+
 // Vine Runners: can a player grab the vine and cross a pit?
 await check('vine-cross', () => {
   let crossed = 0, tries = 0;
