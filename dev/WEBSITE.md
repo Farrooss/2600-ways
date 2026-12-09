@@ -23,8 +23,8 @@ It is built from the player docs, so it stays in step with them.
   `tools/site-art/gen_bg.py` regenerates `site/art/bg/`.
 - Hosting: Cloudflare Worker `2600-ways-site` (static assets, `site/wrangler.jsonc`) on the route
   `tomotiki.app/2600-ways*`. The tomotiki.app apex otherwise 301s to tech.tomotiki.app through a Single
-  Redirect rule whose expression must exclude this path
-  (`... and not starts_with(http.request.uri.path, "/2600-ways")`).
+  Redirect rule whose expression must exclude this path and the domain's robots.txt
+  (`... and not starts_with(http.request.uri.path, "/2600-ways") and http.request.uri.path ne "/robots.txt"`).
 - Deploy: `.github/workflows/site.yml` on pushes to docs/site files on main, on every published release and by
   hand. Pushes to `ccr-*` and `claude/*` branches upload a **preview version** instead (live site untouched) at
   `https://<branch>-2600-ways-site.farrooss.workers.dev/2600-ways/` (branch name lowercased, at most 30
@@ -37,9 +37,14 @@ It is built from the player docs, so it stays in step with them.
   ratings must come from real reviews. The sitemap's `lastmod` comes from git (site.yml checks out the full history).
   `SITE_PREVIEW=1` (set by site.yml for branch previews) adds noindex to every page; the bare `play/game.html` and the
   404 page are always noindex. Never use the old console's or real games' names as keywords.
-  Still for the owner: `robots.txt` lives at the tomotiki.app root, outside this worker, so add
-  `Sitemap: https://tomotiki.app/2600-ways/sitemap.xml` there, and add the site in Google Search Console and Bing
-  Webmaster Tools and submit the sitemap.
+  **robots.txt:** crawlers only read `tomotiki.app/robots.txt`, so this worker serves it too (second route in
+  `site/wrangler.jsonc`, written by tools/site.py to `site/out/robots.txt`): allow everything, point to this sitemap.
+  On branch previews it disallows everything. The rest of the apex redirects to tech.tomotiki.app, which has its own
+  robots.txt from the tomotiki engine. For the route to be reached, the apex Single Redirect rule must skip
+  `/robots.txt` as well as `/2600-ways` (redirect rules run before Workers):
+  `... and not starts_with(http.request.uri.path, "/2600-ways") and http.request.uri.path ne "/robots.txt"`.
+  If tomotiki.app ever gets its own hub Worker (tomotiki docs/HOSTING-PLAN.md), move robots.txt there and keep the
+  Sitemap line. Also for the owner: add the site in Google Search Console and Bing Webmaster Tools and submit the sitemap.
 - Website changes are never mentioned in release notes (owner's rule, 2026-12-08).
 - Players' page rules apply here too: no developer instructions on the site, never name the old console brand.
 - Press contact: `PRESS_EMAIL` in `tools/site.py` (press@tomotiki.app), forwarded by Cloudflare Email Routing on the

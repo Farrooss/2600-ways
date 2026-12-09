@@ -792,6 +792,11 @@ def main():
     # The workers.dev preview has nothing at its root: send it to the site.
     (OUT.parent / 'index.html').write_text(f'<!DOCTYPE html><meta name="robots" content="noindex"><link rel="canonical" href="{ORIGIN}{BASE}">'
                                            f'<meta http-equiv="refresh" content="0;url={BASE}"><a href="{BASE}">2600 Ways</a>\n')
+    # tomotiki.app/robots.txt (the worker has a route for it, see dev/WEBSITE.md). Crawlers only read the one at the
+    # root, and the rest of tomotiki.app is a redirect to tech.tomotiki.app, which has its own robots.txt.
+    # Branch previews on workers.dev ask crawlers to stay out entirely.
+    (OUT.parent / 'robots.txt').write_text('User-agent: *\nDisallow: /\n' if PREVIEW else
+                                          f'User-agent: *\nAllow: /\n\nSitemap: {ORIGIN}{BASE}sitemap.xml\n')
     n = sum(1 for _ in OUT.rglob('*') if _.is_file())
     print(f'built {VERSION} ({VDATE}) → {OUT} ({n} files)')
 
