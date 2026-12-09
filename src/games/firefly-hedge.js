@@ -226,9 +226,12 @@ export class HedgeGame extends Game {
       const [dx, dy] = DIRS[m.dir];
       const tx = dx > 0 ? Math.floor(m.gx + 1e-6) + 1 : dx < 0 ? Math.ceil(m.gx - 1e-6) - 1 : m.gx;
       const ty = dy > 0 ? Math.floor(m.gy + 1e-6) + 1 : dy < 0 ? Math.ceil(m.gy - 1e-6) - 1 : m.gy;
+      // squares are taller than wide: going up or down costs TY/TX as much, so every mover keeps
+      // the same speed on screen in all four directions (no speed-up round a corner)
+      const k = dy ? TY / TX : 1;
       const d = Math.abs(tx - m.gx) + Math.abs(ty - m.gy);
-      const mv = Math.min(d, left);
-      m.gx += dx * mv; m.gy += dy * mv; left -= mv;
+      const mv = Math.min(d, left / k);
+      m.gx += dx * mv; m.gy += dy * mv; left -= mv * k;
       if (mv === d) { m.gx = Math.round(m.gx); m.gy = Math.round(m.gy); }
       // through a side tunnel to the other edge
       if (m.gx < -0.5) m.gx += this.tw;
