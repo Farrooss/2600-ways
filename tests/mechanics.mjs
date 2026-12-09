@@ -258,6 +258,58 @@ await check('maze-corner', () => {
   return stops === 0 && minStep > 6.5 / 60 * 0.99 && end.x >= 14.9 && bend ? 'ok' : JSON.stringify({ stops, minStep, end, bend, p: [p.x, p.y] });
 });
 
+// Firefly Hedge: fireflies keep to the middle of the paths like Maze Dash runners. Holding a
+// diagonal flies round corners without stopping and never leaves the path's centre line, and
+// pushing straight into a one-way bend takes the bend.
+await check('hedge-corner', () => {
+  const w = window.__w2600;
+  w.start('firefly-hedge', ['k1']);
+  const g = w.game, p = g.players[0];
+  g.spiders = []; g.freeze = 0;
+  // a hand-made garden: a staircase path going right and up
+  const H = 15, W = 39, T = []; for (let y = 0; y < H; y++) T.push(new Array(W).fill(1));
+  let x = 1, y = 13; T[y][x] = 0;
+  for (let k = 0; k < 6; k++) { for (let i = 0; i < 2; i++) T[y][++x] = 0; for (let i = 0; i < 2; i++) T[--y][x] = 0; }
+  g.tiles = T; g.th = H; g.tw = W; g.tunnelRows = new Set(); g.tunnelCols = new Set(); g.webs = [];
+  const place = () => { p.gx = 1; p.gy = 13; p.dir = null; p.want = null; p.inv = 1e9; g.sync(p); };
+  place();
+  let stops = 0, offLine = 0, minStep = 1e9;
+  run(g, 60 * 2, () => {
+    p.input = inp({ x: 0.75, y: -0.75 });
+    const bx = p.gx, by = p.gy; g.step(1 / 60);
+    if (Math.abs(p.gx - Math.round(p.gx)) > 1e-6 && Math.abs(p.gy - Math.round(p.gy)) > 1e-6) offLine++;
+    const d = Math.abs(p.gx - bx) + Math.abs(p.gy - by);
+    if (p.gx < 12) { minStep = Math.min(minStep, d); if (d < 1e-6) stops++; }
+  });
+  const end = { x: p.gx, y: p.gy };
+  place();
+  run(g, 60, () => { p.input = inp({ x: 1 }); });
+  const bend = p.gy < 12;
+  return stops === 0 && offLine === 0 && minStep > 7 / 60 * 0.99 && end.x >= 12.9 && bend ? 'ok' : JSON.stringify({ stops, offLine, minStep, end, bend });
+});
+
+// Vine Runners: with four players every runner starts inside the view, side by side without
+// covering each other, and four runners on one vine hang apart.
+await check('vine-four', () => {
+  const w = window.__w2600;
+  w.start('vine-runners', ['k1', 'k2', 'k3', 'k4']);
+  const g = w.game, ps = g.players;
+  const apart = (min = 20) => ps.every((a) => ps.every((b) => a === b || Math.hypot(a.x - b.x, a.y - b.y) >= min));
+  const inView = () => ps.every((p) => p.x > 10 && p.x < 630 && p.y > 40 && p.y <= 250);
+  const start = inView() && apart();
+  // run off the right edge: everyone comes in together on the next screen
+  for (let f = 0; f < 60 * 8 && g.screen === 0; f++) { ps.forEach((p) => (p.input = inp({ x: 1 }))); g.step(1 / 60); }
+  const flipped = g.screen > 0 && inView() && apart();
+  g.enter(g.world.findIndex((s, i) => i > 0 && s.kind === 'pit'), 1);
+  ps.forEach((p) => { g.spawn(p); p.inv = 1e9; });
+  run(g, 120, (f) => {
+    ps.forEach((p) => (p.input = inp()));
+    if (f % 20 === 0 && f / 20 < 4) { const p = ps[f / 20], tip = g.vineTip(); Object.assign(p, { x: tip.x, y: tip.y + 16, ground: false, vx: 0, vy: 0, grabCool: 0 }); }
+  });
+  const vine = ps.every((p) => p.vine) && inView() && apart(26);
+  return start && flipped && vine ? 'ok' : JSON.stringify({ start, flipped, vine, ps: ps.map((p) => [Math.round(p.x), Math.round(p.y), !!p.vine]) });
+});
+
 // Floe Builder: jumping down onto a floe that is under you keeps you alive and adds a block
 await check('floe-land', () => {
   window.__w2600.start('floe-builder', ['k1']);

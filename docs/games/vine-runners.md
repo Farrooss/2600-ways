@@ -28,7 +28,7 @@ Find and pick up **every treasure** in the jungle before the timer reaches zero.
 
 - Run off the edge of the screen to flip to the next one. The whole team moves to the new screen together.
 - The bar at the bottom is a map of all 24 screens. Lit squares are screens that still hold a treasure.
-- **Tar pits:** a vine swings above them. Jump into the vine to grab it, ride it across, then press A or down to let go.
+- **Tar pits:** a vine swings above them. Jump into the vine to grab it, ride it across, then press A or down to let go. Several runners can hold on at once: the first hangs at the tip and the others wait their turn higher up, sliding down when the one below lets go.
 - **Crocodile ponds:** hop across on the crocodile heads, but only while their jaws are shut.
 - **Rolling logs:** jump them. A log that hits you stops you for a moment and costs 100 points.
 - **Fires and snakes:** jump over them; touching one costs a life.

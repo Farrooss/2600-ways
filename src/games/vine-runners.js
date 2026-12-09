@@ -19,6 +19,11 @@ const JUMP = ['..HHH..', 'HHHHHHH', '..FFe..', 'F.FFF.F', 'XXXXXXX', '..XXX..', 
 const HANG = ['.F...F.', '.XHHHX.', 'HHHHHHH', '.XFFeX.', '.XFFFX.', '.XXXXX.', '..XXX..', '..X.X..', '..X.X..', '..D.D..'];
 // outline offsets (logical px) for the dark rim drawn behind each runner
 const RIM = [-2, 0, 2, 0, 0, -2, 0, 2];
+// gap between runners where they come in at a screen edge: a runner is 21 px wide, so four of them
+// stand side by side without covering each other (and the fourth stays clear of a treasure at 540)
+const GAP = 20;
+// space between runners hanging on the same vine (a hanging runner is 30 px tall)
+const VINE_STEP = 28;
 
 class VineRunners extends Game {
   constructor(s) {
@@ -39,8 +44,10 @@ class VineRunners extends Game {
     this.enter(0, 1);
     this.players.forEach((p) => this.spawn(p));
   }
+  // where runner i stands when coming in at the current screen's edge
+  entryAt(i) { return this.entryX + i * GAP * this.entryDir; }
   spawn(p) {
-    p.x = this.entryX + p.i * 14 * this.entryDir; p.y = GY; p.vx = 0; p.vy = 0; p.ground = true; p.vine = false; p.stun = 0; p.face = this.entryDir;
+    p.x = this.entryAt(p.i); p.y = GY; p.vx = 0; p.vy = 0; p.ground = true; p.vine = false; p.stun = 0; p.face = this.entryDir;
   }
   enter(idx, dir) {
     this.screen = idx;
@@ -86,12 +93,17 @@ class VineRunners extends Game {
     if (k === 'croc') return [225, 415];
     return null;
   }
-  vineTip() {
+  // the point d px down the vine from where it hangs (the tip by default), and its velocity
+  vineTip(d = this.vine.L) {
     const v = this.vine;
     const th = v.A * Math.sin(this.t * v.w);
     const dth = v.A * v.w * Math.cos(this.t * v.w);
-    return { x: v.px + Math.sin(th) * v.L, y: v.py + Math.cos(th) * v.L, vx: Math.cos(th) * v.L * dth, vy: -Math.sin(th) * v.L * dth };
+    return { x: v.px + Math.sin(th) * d, y: v.py + Math.cos(th) * d, vx: Math.cos(th) * d * dth, vy: -Math.sin(th) * d * dth };
   }
+  // Several runners can hold the vine at once: the first to grab it hangs at the tip, the others
+  // one above the other further up (VINE_STEP apart), so no runner covers another. When the
+  // lowest lets go, the ones above slide down a place.
+  vineRiders() { return this.players.filter((q) => q.vine && !q.dead).sort((a, b) => a.vineAt - b.vineAt || a.i - b.i); }
   crocOpen(c) { return Math.sin(this.t * 1.6 * this.diff.speed + c.phase * 3) > 0.25; }
   update(dt) {
     if (this.over) return;
@@ -108,7 +120,9 @@ class VineRunners extends Game {
       const inp = p.input;
       if (p.stun > 0) p.stun -= dt;
       if (p.vine) {
-        const t = this.vineTip();
+        const want = this.vine.L - this.vineRiders().indexOf(p) * VINE_STEP;
+        p.vineD = p.vineD > want ? Math.max(want, p.vineD - 160 * dt) : Math.min(want, p.vineD + 160 * dt);
+        const t = this.vineTip(p.vineD);
         p.x = t.x; p.y = t.y + 16;
         if (inp.ap || inp.downP) {
           p.vine = false; p.vx = t.vx * 0.9; p.vy = Math.min(t.vy, -80); p.ground = false; p.grabCool = 0.4;
@@ -131,7 +145,10 @@ class VineRunners extends Game {
       // grab the vine
       if (this.vine && !p.ground && !(p.grabCool > 0)) {
         const t = this.vineTip();
-        if (Math.hypot(t.x - p.x, t.y - (p.y - 16)) < 20) { p.vine = true; this.sfx('pick'); continue; }
+        if (Math.hypot(t.x - p.x, t.y - (p.y - 16)) < 20) {
+          p.vine = true; p.vineAt = this.t; p.vineD = this.vine.L - this.vineRiders().indexOf(p) * VINE_STEP;
+          this.sfx('pick'); continue;
+        }
       }
       // landing
       if (p.y >= GY) {
@@ -141,7 +158,13 @@ class VineRunners extends Game {
           for (const c of this.crocs) if (Math.abs(p.x - c.x) < 13) { safe = true; if (this.crocOpen(c)) { safe = false; } }
         }
         if (safe) { p.y = GY; p.vy = 0; p.ground = true; }
-        else if (p.y > GY + 14) { this.sfx('splash'); this.kill(p); continue; }
+        else if (p.y > GY + 14) {
+          // a runner still blinking from a respawn can't lose a life, but mustn't sink out of view
+          // either: it climbs back out at the screen's entry edge
+          this.sfx('splash');
+          if (!this.kill(p)) this.spawn(p);
+          continue;
+        }
       } else if (p.ground && pit && p.x > pit[0] && p.x < pit[1]) p.ground = false;
       // standing on an opening croc
       if (p.ground && this.crocs.length && pit && p.x > pit[0] && p.x < pit[1]) {
@@ -170,7 +193,7 @@ class VineRunners extends Game {
     }
     if (flip) {
       this.enter((this.screen + flip + SCREENS) % SCREENS, flip);
-      for (const p of this.players) if (!p.dead) { p.x = this.entryX + p.i * 14 * flip; p.y = Math.min(p.y, GY); p.vine = false; if (p.y >= GY) p.ground = true; }
+      for (const p of this.players) if (!p.dead) { p.x = this.entryAt(p.i); p.y = Math.min(p.y, GY); p.vine = false; if (p.y >= GY) p.ground = true; }
     }
   }
   // Derived colours, worked out once per palette. Hazards keep clear of every player colour in every
@@ -366,12 +389,15 @@ class VineRunners extends Game {
         g.line(tr.x + 6, by - 14 - s, tr.x + 6, by - 14 + s, P.fg, 1);
       }
     }
-    for (const p of this.players) {
-      if (this.hidden(p)) continue;
+    // every runner's dark rim first, then the runners: where runners stand close together (or jump
+    // through each other) one's rim never cuts into another, so all four stay in sight
+    const shown = this.players.filter((p) => !this.hidden(p)).map((p) => {
       const moving = p.ground && Math.abs(p.vx) > 1;
       const spr = p.vine ? HANG : !p.ground ? JUMP : moving ? RUN[Math.floor(this.t * 10) % RUN.length] : RUNNER;
-      const y = p.y - (p.vine ? 2 : 15), o = { flip: p.face < 0 };
-      for (let k = 0; k < 4; k++) g.sprite(spr, p.x + RIM[k * 2], y + RIM[k * 2 + 1], 3, this.rimMap, o);
+      return { p, spr, y: p.y - (p.vine ? 2 : 15), o: { flip: p.face < 0 } };
+    });
+    for (const { p, spr, y, o } of shown) for (let k = 0; k < 4; k++) g.sprite(spr, p.x + RIM[k * 2], y + RIM[k * 2 + 1], 3, this.rimMap, o);
+    for (const { p, spr, y, o } of shown) {
       g.glow(p.color, 6);
       g.sprite(spr, p.x, y, 3, this.runnerMap(P, p.color), o);
       g.noGlow();

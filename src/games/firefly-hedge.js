@@ -205,16 +205,24 @@ export class HedgeGame extends Game {
   // Thorn gates: the g gates are open for 4 s, then the h gates, and so on. One set is always open.
   gateOpen(k) { return Math.floor(this.gateT / 4) % 2 === k; }
   gateWarn() { return this.gateT % 4 > 3.3; }
-  // Grid movement: turns only on square centres; reversing is allowed at any time.
+  // Grid movement: movers keep to the middle of the paths and turn only on square centres, and the
+  // distance left over after a turn is flown in the new direction in the same frame, so cornering
+  // never costs speed. `want` is a direction, or for a firefly a function (cx, cy) giving the
+  // direction to take from that centre (null to stop); between centres a straight push back the
+  // other way (m.rev for a firefly) turns round at once.
   stepMover(m, want, speed, dt, spider = false) {
     let left = speed * dt;
     for (let guard = 0; left > 1e-9 && guard < 8; guard++) {
       const cx = Math.round(m.gx), cy = Math.round(m.gy);
       if (Math.abs(m.gx - cx) < 1e-6 && Math.abs(m.gy - cy) < 1e-6) {
         m.gx = cx; m.gy = cy;
-        if (want && this.open(cx + DIRS[want][0], cy + DIRS[want][1], spider)) m.dir = want;
+        if (typeof want === 'function') m.dir = want(cx, cy);
+        else if (want && this.open(cx + DIRS[want][0], cy + DIRS[want][1], spider)) m.dir = want;
         if (!m.dir || !this.open(cx + DIRS[m.dir][0], cy + DIRS[m.dir][1], spider)) { m.dir = null; return; }
-      } else if (want && m.dir && want === BACK[m.dir]) m.dir = want;
+      } else {
+        const w = typeof want === 'function' ? m.rev : want;
+        if (w && m.dir && w === BACK[m.dir]) m.dir = w;
+      }
       const [dx, dy] = DIRS[m.dir];
       const tx = dx > 0 ? Math.floor(m.gx + 1e-6) + 1 : dx < 0 ? Math.ceil(m.gx - 1e-6) - 1 : m.gx;
       const ty = dy > 0 ? Math.floor(m.gy + 1e-6) + 1 : dy < 0 ? Math.ceil(m.gy - 1e-6) - 1 : m.gy;
@@ -228,6 +236,32 @@ export class HedgeGame extends Game {
       if (m.gy < -0.5) m.gy += this.th;
       if (m.gy > this.th - 0.5) m.gy -= this.th;
     }
+  }
+  // The direction(s) a stick points: the main one first, and for a diagonal also the second one.
+  wants(i) {
+    const ax = Math.abs(i.x || 0), ay = Math.abs(i.y || 0);
+    if (!ax && !ay) return [];
+    const h = ax ? (i.x < 0 ? 'l' : 'r') : null, v = ay ? (i.y < 0 ? 'u' : 'd') : null;
+    const [main, sec] = ax >= ay ? [h, v] : [v, h];
+    return sec && Math.min(ax, ay) >= 0.45 * Math.max(ax, ay) ? [main, sec] : [main];
+  }
+  // A firefly's turn at a square centre (the same as Maze Dash). With a diagonal held it takes
+  // whichever of the two ways is open, turning off its current line first, so corners are flown
+  // round without a stop. Pushing into a hedge where the path bends one way only takes the bend.
+  // With the stick let go it takes the last way pressed at the first opening (so a turn can be
+  // pressed early), else flies straight on until a hedge stops it.
+  playerTurn(m, wants, cx, cy) {
+    const ok = (k) => this.open(cx + DIRS[k][0], cy + DIRS[k][1]);
+    if (!wants.length) return m.want && ok(m.want) ? m.want : m.dir && ok(m.dir) ? m.dir : null;
+    if (wants.length === 2) {
+      const [a, b] = wants[0] === m.dir ? [wants[1], wants[0]] : wants[1] === m.dir ? [wants[0], wants[1]] : wants;
+      if (ok(a)) return a;
+      if (ok(b)) return b;
+    } else if (ok(wants[0])) return wants[0];
+    if (m.dir && ok(m.dir)) return m.dir;
+    const opp = wants.map((k) => BACK[k]);
+    const ways = Object.keys(DIRS).filter((k) => ok(k) && !opp.includes(k) && !wants.includes(k) && !(m.dir && k === BACK[m.dir]));
+    return ways.length === 1 ? ways[0] : null;
   }
   gap(a, b) { const dx = Math.abs(a.gx - b.gx), dy = Math.abs(a.gy - b.gy); return Math.hypot(Math.min(dx, this.tw - dx), this.tunnelCols.size ? Math.min(dy, this.th - dy) : dy); }
   inTunnel(m) { return this.tunnelRows.has(Math.round(m.gy)) && (m.gx < 4 || m.gx > this.tw - 5); }
@@ -357,12 +391,13 @@ export class HedgeGame extends Game {
     for (const p of this.players) {
       if (p.dead) continue;
       const i = p.input || {};
-      let want = null;
-      if (Math.abs(i.x || 0) > Math.abs(i.y || 0)) want = i.x < 0 ? 'l' : 'r';
-      else if (i.y) want = i.y < 0 ? 'u' : 'd';
-      if (want) p.want = want;
+      const ws = this.wants(i);
+      if (ws.length === 1) p.want = ws[0];
+      p.rev = ws.length === 1 ? ws[0] : null;
       const webbed = this.webs.some((w) => w.x === this.wrapX(Math.round(p.gx)) && w.y === Math.round(p.gy));
-      if (this.freeze <= 0) this.stepMover(p, p.want, (this.variant2 ? 7.6 : 7) * (webbed ? 0.5 : 1), dt);
+      if (this.freeze <= 0) this.stepMover(p, (cx, cy) => this.playerTurn(p, ws, cx, cy), (this.variant2 ? 7.6 : 7) * (webbed ? 0.5 : 1), dt);
+      // after a diagonal, letting go keeps flying the way it was going
+      if (ws.length === 2) p.want = p.dir || p.want;
       this.sync(p);
       this.eat(p);
       if (this.berry && this.gap(p, this.berry) < 0.7) {
@@ -732,7 +767,7 @@ export default {
   title: 'Firefly Hedge',
   genre: 'Maze chase',
   blurb: 'Night in the hedge garden. Gather every drop of dew while spiders hunt you; a moonflower makes them flee. Clear three gardens and part two begins: the garden fights back, with new mazes, thorn gates, sticky webs, a seed-dropping beetle and a story between gardens.',
-  controls: 'Stick/arrows: fly (you turn at the next opening, so press early).  Side tunnels lead round.  Webs slow you; moonlight melts them.  A skips a story scene.',
+  controls: 'Stick/arrows: fly (you turn at the next opening, so press early; hold a diagonal to round corners).  Side tunnels lead round.  Webs slow you; moonlight melts them.  A skips a story scene.',
   turns: true, // two or more players can also take turns, one full game each
   icon: ['gggggggg', 'g.c.o.cg', 'g.gg.g.g', 'gc.yy..g', 'g.gg.g.g', 'g.c.d.cg', 'g..ddd.g', 'gggggggg'],
   bot: hedgeBot,
