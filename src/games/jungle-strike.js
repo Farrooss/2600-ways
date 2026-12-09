@@ -11,6 +11,7 @@ const SCROLL_FAST = 46, SCROLL_SLOW = 8, THREAT_FULL = 8;
 // Power-ups. Gun levels: 0 single, 1 double, 2 three-way spread, 3 spread + faster fire.
 const GUN_MAX = 3, ARMOR_MAX = 3;
 const FIRE_COOL = [0.13, 0.13, 0.13, 0.085];
+const ASSIST = 0.1, ASSIST_CONE = 0.52; // aim assist: a tenth of the turn toward a target within 30 degrees
 // Drop chance per kill, and the odds of an extra life among dropped / drifting power-ups.
 const DROP = { soldier: 0.03, heavy: 0.35, turret: 0.25 };
 const LIFE_DROP = 0.06, LIFE_DRIFT = 0.12;
@@ -92,8 +93,24 @@ class JungleStrike extends Game {
     if (died) p.gun = Math.max(0, p.gun - 1);
     return died;
   }
+  // Aim assist (owner's wish, 2026-12-09: 10%): a shot turns a tenth of the way toward the nearest
+  // soldier, bunker or fort gun on screen that lies within ASSIST_CONE of where you aim.
+  assist(p, ang) {
+    let best = null, bd = 1e9;
+    const consider = (x, wy) => {
+      const y = this.sy(wy); if (y < 22 || y > 360) return;
+      const d = Math.hypot(x - p.x, wy - p.wy); if (d < 8 || d > 320) return;
+      let da = Math.atan2(wy - p.wy, x - p.x) - ang;
+      da = Math.atan2(Math.sin(da), Math.cos(da));
+      if (Math.abs(da) <= ASSIST_CONE && d < bd) { bd = d; best = da; }
+    };
+    for (const e of this.enemies) if (!e.dead) consider(e.x, e.wy);
+    for (const t of this.turrets) if (t.hp > 0) consider(t.x, t.wy);
+    if (this.boss.alive) consider(this.boss.x, this.boss.wy);
+    return best === null ? ang : ang + best * ASSIST;
+  }
   fire(p) {
-    const sp = 380, ang = Math.atan2(p.ay, p.ax), px = -p.ay, py = p.ax;
+    const sp = 380, ang = this.assist(p, Math.atan2(p.ay, p.ax)), px = -p.ay, py = p.ax;
     const one = (a, off = 0) => this.shots.push({ x: p.x + p.ax * 8 + px * off, wy: p.wy + p.ay * 8 + py * off, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.7, owner: p });
     if (p.gun === 0) one(ang);
     else if (p.gun === 1) { one(ang, -3.5); one(ang, 3.5); }

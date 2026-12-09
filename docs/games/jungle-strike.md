@@ -26,7 +26,7 @@ Fight your way north through each stage and destroy the **fort gun** at the end.
 
 ## The rules in detail
 
-- Move in 8 directions; you fire in the direction you move.
+- Move in 8 directions; you fire in the direction you move. A little aim assist bends your shots slightly toward an enemy close to where you aim.
 - Enemy soldiers and gun turrets shoot at you. Bigger **heavy gunners** take three hits and fire rings of slow bullets. Rocks block the way.
 - Shoot open the **cages** to free prisoners. A freed prisoner runs to the nearest player and gives them a grenade.
 - Grenades (B) blow up rocks, bunkers and groups of enemies. You start each stage with 3 and can carry up to 9.
