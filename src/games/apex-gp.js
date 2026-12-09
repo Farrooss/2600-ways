@@ -6,6 +6,7 @@ import { mix, playerGap } from '../gfx.js';
 
 const TOPY = 64, BOTY = 336;
 const CP = 3000;
+const TAPER = 200; // the road narrows into (and widens out of) a bridge over this distance
 const SPLIT_LEN = 18000; // length of the one split-screen race
 const ORD = ['1st', '2nd', '3rd', '4th'];
 
@@ -37,7 +38,7 @@ class ApexGP extends Game {
     this.oil = [];
     this.bridges = [];
     for (let x = 2000; x < this.length - 800; x += this.r.range(1800, 3200)) this.bridges.push({ x, w: this.r.range(300, 600), top: this.r.pick([120, 150]), bot: this.r.pick([250, 280]) });
-    for (let x = 1200; x < this.length; x += this.r.range(500, 1200) / this.diff.density) if (!this.bridgeAt(x)) this.oil.push({ x, y: this.r.range(TOPY + 20, BOTY - 20) });
+    for (let x = 1200; x < this.length; x += this.r.range(500, 1200) / this.diff.density) if (!this.narrowAt(x)) this.oil.push({ x, y: this.r.range(TOPY + 20, BOTY - 20) });
     this.spawnX = 700;
     for (const p of this.players) p.wx = NaN;
     for (const p of this.players) if (!p.out) { p.dead = false; this.spawn(p); }
@@ -56,9 +57,16 @@ class ApexGP extends Game {
     p.v = 0; p.stun = 0; p.spin = 0;
   }
   bridgeAt(x) { return this.bridges.find((b) => x > b.x && x < b.x + b.w); }
+  // A bridge, or the tapered stretch where the road narrows into it or widens out of it.
+  narrowAt(x) { return this.bridges.find((b) => x > b.x - TAPER && x < b.x + b.w + TAPER); }
+  // How far into the narrowing x is: 0 on the open road, 1 on the bridge, a straight taper between.
+  narrowing(b, x) { return clamp(Math.min(x - (b.x - TAPER), b.x + b.w + TAPER - x) / TAPER, 0, 1); }
+  // The road's top and bottom edges (the rails) at world x.
   bounds(x) {
-    const b = this.bridgeAt(x);
-    return b ? [b.top, b.bot] : [TOPY, BOTY];
+    const b = this.narrowAt(x);
+    if (!b) return [TOPY, BOTY];
+    const k = this.narrowing(b, x);
+    return [TOPY + (b.top - TOPY) * k, BOTY + (b.bot - BOTY) * k];
   }
   update(dt) {
     if (this.over) return;
@@ -66,7 +74,7 @@ class ApexGP extends Game {
       this.time -= dt;
       if (this.time <= 0) { this.time = 0; this.end(false); return; }
     }
-    const vmax = 330 * (0.85 + 0.15 * this.diff.speed);
+    const vmax = this.vmax = 330 * (0.85 + 0.15 * this.diff.speed);
     for (const p of this.players) {
       if (p.dead) continue;
       const i = p.input;
@@ -83,8 +91,10 @@ class ApexGP extends Game {
       p.wx += p.v * dt;
       const [t, b] = this.bounds(p.wx + 14);
       if (p.y < t + 8 || p.y > b - 8) {
-        if (this.bridgeAt(p.wx + 14) && p.stun <= 0) this.crash(p);
-        p.y = clamp(p.y, t + 8, b - 8);
+        const rail = this.narrowAt(p.wx + 14);
+        if (rail && p.stun <= 0) this.crash(p);
+        // off the rail: a little way in, so a car stunned against a taper doesn't scrape along it again
+        p.y = rail ? clamp(p.y, t + 14, b - 14) : clamp(p.y, t + 8, b - 8);
       }
       for (const o of this.oil) if (Math.abs(o.x - p.wx) < 20 && Math.abs(o.y - p.y) < 12 && p.stun <= 0) { p.stun = 0.6; p.y += this.r.range(-20, 20); this.sfx('splash'); }
       for (const c of this.traffic) {
@@ -99,8 +109,10 @@ class ApexGP extends Game {
     const alive = this.alive();
     if (this.split) this.splitRace();
     else if (alive.length) {
-      const lead = Math.max(...alive.map((p) => p.wx));
-      this.cam = Math.max(this.cam, lead - 420);
+      const first = alive.reduce((a, p) => (p.wx > a.wx ? p : a)), lead = first.wx;
+      // the leading car never gets past the middle of the screen, and sits further back at speed,
+      // so there's always room to see what's coming
+      this.cam = Math.max(this.cam, lead - this.look(first.v, 640));
       for (const p of alive) if (p.wx < this.cam + 24) { p.wx = this.cam + 24; p.v = Math.max(p.v, 120); }
       const last = Math.min(...alive.map((p) => p.wx));
       if (lead > this.nextCP && this.nextCP < this.length) {
@@ -135,6 +147,9 @@ class ApexGP extends Game {
     if (this.split) { this.extra = ''; return; }
     this.extra = `TIME ${Math.ceil(this.time)}   ${Math.min(100, Math.floor((Math.max(...this.players.map((p) => p.wx)) / this.length) * 100))}%`;
   }
+  // Where a car sits across a view vw world pixels wide: mid-screen when slow, a little further
+  // back at full speed (never past the middle).
+  look(v, vw) { return vw * (0.5 - 0.12 * clamp(v / this.vmax, 0, 1)); }
   crash(p) {
     p.stun = 0.9; p.v *= 0.2;
     this.sfx('hit', 0.5);
@@ -155,8 +170,8 @@ class ApexGP extends Game {
   // finish line gives a place. The race ends when every car has finished or run out of time.
   splitRace() {
     for (const p of this.players) {
-      const look = this.n <= 2 ? 300 : 170;
-      p.cam = Math.max(p.cam, p.wx - look);
+      // views are 1280 (two players) or 640 world pixels wide: the car sits well left of the middle
+      p.cam = Math.max(p.cam, p.wx - (this.n <= 2 ? 300 : 170));
       if (p.out) continue;
       if (p.wx > p.nextCP && p.nextCP < this.length) {
         p.nextCP += CP;
@@ -302,7 +317,18 @@ class ApexGP extends Game {
     for (let x = -(cam % 60); x < VW; x += 60) for (const y of [132, 200, 268]) g.rect(x, y, 26, 2, C.dash);
     for (const b of this.bridges) {
       const x = b.x - cam;
-      if (x > VW + 60 || x + b.w < -20) continue;
+      if (x - TAPER > VW + 60 || x + b.w + TAPER < -20) continue;
+      // the approach and the way off: the verge closes in on a slanted rail (exactly bounds()'s edge)
+      for (const [x0, x1, t0, t1, b0, b1] of [[x - TAPER, x, TOPY, b.top, BOTY, b.bot], [x + b.w + TAPER, x + b.w, TOPY, b.top, BOTY, b.bot]]) {
+        g.poly([x0, TOPY - 5, x1, TOPY - 5, x1, t1, x0, t0], C.grass);
+        g.poly([x0, BOTY + 5, x1, BOTY + 5, x1, b1, x0, b0], C.grass);
+        g.poly([x0, t0 - 4, x1, t1 - 4, x1, t1, x0, t0], P.fg);
+        g.poly([x0, b0, x1, b1, x1, b1 + 4, x0, b0 + 4], P.fg);
+        for (let j = 0; j <= TAPER; j += 20) {
+          const k = j / TAPER, px = x0 + (x1 - x0) * k;
+          g.rect(px - 1, t0 + (t1 - t0) * k - 5, 3, 6, P.dim); g.rect(px - 1, b0 + (b1 - b0) * k - 1, 3, 6, P.dim);
+        }
+      }
       g.rect(x, TOPY - 5, b.w, b.top - TOPY + 5, C.water);
       g.rect(x, b.bot, b.w, BOTY - b.bot + 5, C.water);
       // ripples drifting past

@@ -405,6 +405,45 @@ await check('drive-pass', () => {
   return { passed: g.passed, speed: Math.round(g.speed) };
 });
 
+// Night Drive: roadside posts come and go in runs, and stand outside the kerb.
+await check('drive-posts', () => {
+  window.__w2600.start('night-drive', ['k1']);
+  const g = window.__w2600.game;
+  let on = 0;
+  for (let k = 0; k < 2000; k++) on += g.postAt(k) ? 1 : 0;
+  return on > 400 && on < 1600 ? 'ok' : 'posts in ' + on + ' of 2000 slots';
+});
+
+// Apex Grand Prix: at full speed the leading car stays left of mid-screen (co-op, 3 players), and
+// the road narrows into a bridge over a taper: a car holding a line near the edge hits the slanted
+// rail before the bridge, one that steers in when it sees the taper gets through clean.
+await check('apex-camera-taper', () => {
+  window.__w2600.start('apex-gp', ['k1', 'k2', 'k3']);
+  let g = window.__w2600.game;
+  g.time = 999; g.oil = []; g.spawnX = 1e9; g.traffic = [];
+  let maxX = 0;
+  run(g, 60 * 8, () => { for (const p of g.players) { p.input = inp({ a: true }); p.stun = 0; } maxX = Math.max(maxX, ...g.players.map((p) => p.wx - g.cam)); });
+  const b = g.bridges[0], [t0] = g.bounds(b.x - 220), [tm] = g.bounds(b.x - 100), [t1] = g.bounds(b.x + 5);
+  const taper = t0 === 64 && tm > t0 && tm < t1 && t1 === b.top;
+  const drive = (steer) => {
+    window.__w2600.start('apex-gp', ['k1']);
+    g = window.__w2600.game;
+    g.time = 999; g.oil = []; g.spawnX = 1e9; g.traffic = [];
+    const p = g.players[0], br = g.bridges[0];
+    p.wx = br.x - 700; g.cam = p.wx - 100; p.y = 80; p.v = 300;
+    let crashed = false;
+    run(g, 60 * 3, () => {
+      const [t, bt] = g.bounds(p.wx + 120);
+      p.input = inp({ a: true, y: steer ? Math.max(-1, Math.min(1, ((t + bt) / 2 - p.y) / 10)) : 0 });
+      if (p.stun > 0) crashed = true;
+    });
+    return crashed;
+  };
+  const straight = drive(false), steered = drive(true);
+  const ok = maxX <= 320 && taper && straight && !steered;
+  return ok ? 'ok' : JSON.stringify({ maxX, t0, tm, t1, top: b.top, straight, steered });
+});
+
 // Rink Rally: something gets scored in two minutes of simple chasing
 await check('rink-goals', () => {
   window.__w2600.start('rink-rally', ['k1']);
