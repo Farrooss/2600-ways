@@ -42,7 +42,7 @@ Fly your fireflies along the garden paths and pick up **every drop of dew**. Cle
 
 ## The rules in detail
 
-- Fly with the stick or arrows. Your firefly keeps flying until a hedge stops it, and turns at the next opening in the direction you press, so press early.
+- Fly with the stick or arrows. Your firefly keeps to the middle of the path and flies on until a hedge stops it. It turns at the next opening in the direction you press, so press early. Hold a diagonal to take either way at each opening and fly round corners without stopping; where the path bends only one way, pushing into the hedge takes the bend.
 - Spiders wait in the **web** in the middle and creep out one by one to hunt you. Every so often they rest in their corners for a few seconds.
 - Eat a **moonflower** (there is one in each corner) and the spiders turn pale and flee for a few seconds. Catch them for 200, 400, 800 and then 1,600 points. A caught spider curls up and rolls back to the web.
 - The **side tunnels** lead round to the other edge of the garden. Spiders slow down inside them.
@@ -60,7 +60,7 @@ Fly your fireflies along the garden paths and pick up **every drop of dew**. Cle
 | Action | Control |
 |---|---|
 | Fly | Stick, arrows or WASD (your zone) |
-| Turn | Press the direction before the opening |
+| Turn | Press the direction before the opening (hold a diagonal to take either way without stopping) |
 | Turn back | The opposite direction, any time |
 | Skip a story scene | A |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
