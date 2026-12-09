@@ -25,8 +25,9 @@ It is built from the player docs, so it stays in step with them.
   `tomotiki.app/2600-ways*`. The tomotiki.app apex otherwise 301s to tech.tomotiki.app through a Single
   Redirect rule whose expression must exclude this path and the domain's robots.txt
   (`... and not starts_with(http.request.uri.path, "/2600-ways") and http.request.uri.path ne "/robots.txt"`).
-- Deploy: `.github/workflows/site.yml` on pushes to docs/site files on main, on every published release and by
-  hand. Pushes to `ccr-*` and `claude/*` branches upload a **preview version** instead (live site untouched) at
+- Deploy: `.github/workflows/site.yml` on pushes to docs/site files on main, after every release and by
+  hand. (Our releases are made by the Build workflow's own token, which can't start site.yml's `release` trigger,
+  so build.yml's release job starts site.yml itself with `gh workflow run`.) Pushes to `ccr-*` and `claude/*` branches upload a **preview version** instead (live site untouched) at
   `https://<branch>-2600-ways-site.farrooss.workers.dev/2600-ways/` (branch name lowercased, at most 30
   characters; the run's summary shows the link). Needs the repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (skips otherwise).
   By hand: `uv run tools/site.py && npx wrangler deploy -c site/wrangler.jsonc`.

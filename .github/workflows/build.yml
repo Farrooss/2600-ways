@@ -260,6 +260,9 @@ jobs:
     if: needs.version.outputs.release == 'true'
     needs: [version, test, web, desktop, android]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write  # to start the Website workflow below
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
@@ -276,3 +279,9 @@ jobs:
           body_path: notes.md
           make_latest: true
           files: pkgs/*
+      # A release made with the workflow's own token doesn't start other workflows, so the Website
+      # workflow's "release published" trigger never fires for it: start the website deploy by hand.
+      - name: Update the website to this release
+        run: gh workflow run site.yml --ref main -R ${{ github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}

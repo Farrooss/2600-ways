@@ -20,7 +20,8 @@ bold-led paragraphs: app-wide changes first, then those for specific games (owne
 Keep each change **general**: say what got better, not how it works. No numbers, timings or mechanics
 (not "a 5-second stun" or how enemies pick their path); the game pages in `docs/games/` hold the details.
 
-**After the release:** republish the owner's play page artifact (https://claude.ai/artifact/HRdTq55no6TkLKBTHQnGL4,
+**After the release:** the Build workflow starts the Website workflow, so the site moves to the new release by
+itself; check that the Website run passed. Then republish the owner's play page artifact (https://claude.ai/artifact/HRdTq55no6TkLKBTHQnGL4,
 private) with the release's single-file build `dist/2600-ways.html` (keep its `claude:search` meta after
 `<title>`). Check that the published release has all its files before calling the release done.
 Then delete every branch that is now in main, on GitHub and locally (owner's request, 2026-12-09):

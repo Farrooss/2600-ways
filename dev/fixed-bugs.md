@@ -3,6 +3,15 @@
 A log of bugs found in playtests and how they were fixed: what the player saw, the cause, and the fix.
 Newest first. Add an entry for every bug fix.
 
+## 2026-12-09 (night) — website stuck on the previous release (branch `claude/docs-16x10`)
+
+### The website didn't move to v0.6.8 after the release
+- **Seen:** after v0.6.8 was published, no Website run followed; the site's downloads and Play page stayed on v0.6.7.
+- **Cause:** the Build workflow publishes the release with its own `GITHUB_TOKEN`, and GitHub never starts other
+  workflows from events made with that token, so site.yml's `release: published` trigger can't fire for our releases.
+- **Fix:** the release job ends with `gh workflow run site.yml --ref main` (the job has `actions: write`);
+  workflow_dispatch is the one event that token may start. Docs also brought in step with the 16:10 frame.
+
 ## 2026-12-09 (evening) — 16:10 frame (branch `claude/16x10-frame`)
 
 ### Touch stick drawn away from the finger on screens that aren't 16:9
