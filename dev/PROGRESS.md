@@ -41,7 +41,11 @@ they aren't listed.
   `versusShort` on a game, `MODE_INFO[m].short`; the full rules stay in the pause menu), and with more than
   four modes (only Maze Dash) it is two columns of boxes moved round with all four directions, each with a
   small animated scene of the mode from the game's `pickIcon(g, mode, x, y, w, h, P, t)` (Maze Dash draws a short
-  corridor with its own runners, hunter, sparks, gem and exit, by calling the game's draw methods on a stand-in object). Maze Dash lists the Maze
+  corridor with its own runners, hunter, sparks, gem and exit, by calling the game's draw methods on a stand-in object).
+  Then, owner's request: after a versus or take-turns game the winner screen offers **Next round** first (was
+  "Play again"): same game, mode and players, scores from zero. `series` in main.js counts rounds and rounds won
+  (a draw counts for nobody); the winner screen shows "Round N" and a ROUNDS WON column (only there, never in
+  play, as the owner asked). Going back to the game list ends the series. Test hooks `series`, `overItems`. Maze Dash lists the Maze
   race first and chooses it the first time (`pickFirst: 'versus'`; the last mode used is still remembered).
 
 - **Owner's reports, later 2026-12-09 (branch `claude/night-drive-game-bugs-zezofc`, released in v0.6.7):** see

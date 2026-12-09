@@ -184,6 +184,17 @@ expect(errors.length, 0, 'no page errors');
   const m0 = await pm(); await k('KeyD'); const m1 = await pm(); await k('KeyS'); const m2 = await pm(); await k('KeyA'); const m3 = await pm(); await k('KeyW'); const m4 = await pm();
   expect([m0, m1, m2, m3, m4].join(' '), 'versus coop versus:dark versus:hunters versus', 'picker: Maze race first and chosen; two columns, right/down/left/up move round the boxes');
   await k('KeyG');
+  // Winner screen: "Next round" is chosen first, starts the same match again from zero and counts rounds won.
+  const endRound = (a, b) => op.evaluate(([a, b]) => { const g = window.__w2600.game; g.players[0].score = a; g.players[1].score = b; g.over = true; g.overT = 0; }, [a, b]);
+  await op.evaluate(() => window.__w2600.start('maze-dash', ['k1', 'k2'], 'versus')); await op.waitForTimeout(200);
+  await endRound(5, 2); await op.waitForTimeout(700);
+  expect(await op.evaluate(() => window.__w2600.scene + ' ' + window.__w2600.overItems[0] + ' ' + JSON.stringify(window.__w2600.series)), 'over Next round {"round":1,"wins":{"0":1}}', 'next round: offered first after a versus game, P1 has won one round');
+  await k('KeyF', 300);
+  expect(await op.evaluate(() => window.__w2600.scene + ' ' + window.__w2600.match.mode + ' ' + window.__w2600.game.players.map((q) => q.score).join(',')), 'play versus 0,0', 'next round: same mode, scores back to zero');
+  await endRound(1, 4); await op.waitForTimeout(700);
+  expect(await op.evaluate(() => JSON.stringify(window.__w2600.series)), '{"round":2,"wins":{"0":1,"1":1}}', 'next round: rounds won add up');
+  await k('KeyS'); await k('KeyF', 200);
+  expect(await op.evaluate(() => window.__w2600.scene + ' ' + window.__w2600.series), 'hub null', 'next round: back to the games ends the series');
   // Restart from the pause menu goes back to the choice of mode for the same game.
   await op.evaluate(() => window.__w2600.start('fuse-catch', ['k1', 'k2'])); await op.waitForTimeout(200);
   await k('Escape'); await k('KeyS'); await k('KeyF', 200);

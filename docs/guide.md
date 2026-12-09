@@ -147,7 +147,7 @@ Everyone plays at once, each for themselves (or, in Rink Rally, left team agains
   their own lives (♥).
 - In the score battles, a game ends when only one player is left **and** that player is ahead. A last
   survivor who is behind keeps playing until they take the lead, or lose their last life.
-- At the end you see **who won** and the full standings. **Play again** starts another versus game.
+- At the end you see **who won** and the full standings. **Next round** (chosen first) starts another round with the same players and rules, scores back to zero; the winner screen counts how many rounds each player has won until you go back to the games.
 
 ![The end of a versus game](media/versus-result.png)
 
@@ -273,7 +273,7 @@ tapped.
 
 When a game ends you see **GAME OVER** (or **YOU MADE IT** if you completed it), your score, and
 **NEW BEST!** if you beat your record. After a versus or take-turns game you see the winner and the
-standings instead. Choose **Play again** or **Back to the games**.
+standings instead. Choose **Next round** or **Back to the games**.
 
 ---
 

@@ -167,7 +167,7 @@ keys), plus the gamepad and touch basics.
 | **How do you want to play?** (2+ players, games with a competitive mode) | Up / down: *Co-op*, *Versus*, *Take turns* or *Split screen* (Maze Dash's six choices are boxes in two columns, each with a little picture, Maze race first: use all four directions) · A: play · B or Esc: back to the games |
 | **Whose turn?** (take turns) | The next player hands over and presses A (or Start, or taps) |
 | **Pause** (Esc / Start / top-right corner, or the touch back button) | Up / down: *Resume*, *Restart*, *Options*, *Back to the games* · A: confirm · Esc or B: resume |
-| **Game over** | Up / down: *Play again* or *Back to the games* · A: confirm · B or Esc: back to the games |
+| **Game over** | Up / down: *Play again* (*Next round* after versus or take turns) or *Back to the games* · A: confirm · B or Esc: back to the games |
 | **Quit 2600 Ways?** (desktop and Android apps) | Up / down: *Quit* or *Keep playing* · A or Enter: confirm · Esc or B: keep playing |
 
 While playing, **any** player can pause. The pause menu offers **Resume**, **Restart**, **Options** and

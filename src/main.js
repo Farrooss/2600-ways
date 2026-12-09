@@ -263,7 +263,7 @@ const Hub = {
   row: 1, // 0 = header buttons (OPTIONS, Quit), 1 = grid
   setSel: 0,
   picker: null, // { def, modes, sel } while choosing co-op / versus / turns
-  enter() { this.picker = null; },
+  enter() { this.picker = null; series = null; }, // back in the game list: a new match starts at round 1
   choose(def) {
     this.tapped = null;
     const modes = gameModes(def);
@@ -671,9 +671,20 @@ function drawVersusHud(p) {
   if (game.extra) g.text(game.extra, W - 8, 5, { size: 10, color: p.yellow, align: 'right', bold: true });
 }
 
+// Rounds of a versus or take-turns match: "Next round" on the winner screen starts a fresh game (scores back to
+// zero) with the same game, mode and players, and the winner screen counts the rounds each player has won.
+// Leaving to the game list ends the series.
+let series = null; // { key, round, wins: { playerIndex: n } }
+function countRound(result) {
+  const key = currentDef.id + '|' + match.mode + '|' + inPlay().map((s) => s.device).join(',');
+  if (!series || series.key !== key) series = { key, round: 0, wins: {} };
+  series.round++;
+  const won = result.rows.filter((r) => r.win);
+  if (won.length === 1) series.wins[won[0].p.i] = (series.wins[won[0].p.i] || 0) + 1; // a draw counts for nobody
+}
 const Over = {
   enter() {
-    this.sel = 0;
+    this.sel = 0; // "Next round" / "Play again" is chosen first
     this.isBest = false;
     this.result = null;
     if (isVersus(match.mode) && game.versus) this.result = game.standings();
@@ -683,7 +694,9 @@ const Over = {
       if (match.results.length < inPlay().length) { match.turn++; this.next = true; go(Turn); return; }
       this.result = turnsResult();
     } else this.isBest = recordBest(game.score);
+    if (this.result) countRound(this.result);
   },
+  items() { return [this.result ? 'Next round' : 'Play again', 'Back to the games']; },
   menuY() { return this.result ? 286 : 220; },
   update() {
     const a = input.any();
@@ -705,9 +718,12 @@ const Over = {
       g.glow(r.color, 12);
       g.text(r.title, W / 2, 60, { size: 28, color: r.color, align: 'center', bold: true });
       g.noGlow();
-      g.text(currentDef.title + '  ·  ' + modeName(currentDef, match.mode), W / 2, 98, { size: 12, color: p.dim, align: 'center' });
+      g.text(currentDef.title + '  ·  ' + modeName(currentDef, match.mode) + (series ? '  ·  Round ' + series.round : ''), W / 2, 98, { size: 12, color: p.dim, align: 'center' });
+      const most = series ? Math.max(...Object.values(series.wins), 0) : 0;
+      if (series) g.text('ROUNDS WON', W / 2 + 190, 114, { size: 8, color: p.dim, align: 'center', bold: true });
       r.rows.forEach((row, i) => {
         const y = 128 + i * 24;
+        if (series) { const n = series.wins[row.p.i] || 0; g.text(String(n), W / 2 + 190, y, { size: 13, color: n && n === most ? p.yellow : p.fg, align: 'center', bold: true }); }
         g.text((i + 1) + '.', W / 2 - 130, y, { size: 13, color: p.dim, bold: true });
         g.text('P' + (row.p.i + 1) + (slots[row.p.i] && slots[row.p.i].bot ? ' (CPU)' : ''), W / 2 - 100, y, { size: 13, color: row.p.color, bold: true });
         g.text(row.text, W / 2 + 130, y, { size: 13, color: row.win ? p.yellow : p.fg, align: 'right', bold: row.win });
@@ -719,7 +735,7 @@ const Over = {
       g.text('SCORE ' + game.score, W / 2, 156, { size: 18, color: p.fg, align: 'center', bold: true });
       if (this.isBest) g.text('NEW BEST!', W / 2, 182, { size: 12, color: p.yellow, align: 'center', bold: true });
     }
-    ['Play again', 'Back to the games'].forEach((s, i) => {
+    this.items().forEach((s, i) => {
       const on = i === this.sel;
       g.text((on ? '> ' : '  ') + s, W / 2, this.menuY() + i * 24, { size: 14, color: on ? p.yellow : p.dim, align: 'center', bold: on });
     });
@@ -1381,6 +1397,8 @@ window.__w2600 = {
   options() { if (!slots.length) slots = [{ device: 'k1' }]; Opts.open(scene === Play ? Play : Hub); },
   optSel(label) { Opts.sel = Opts.items().findIndex((it) => it.label && it.label.startsWith(label)); }, // select an options line
   get opt() { const it = Opts.items()[Opts.sel]; return scene === Opts ? { label: it.label, value: it.value, locked: !!it.lock, from: Opts.from === Play ? 'paused' : 'hub' } : null; },
+  get series() { return series ? { round: series.round, wins: { ...series.wins } } : null; },
+  get overItems() { return Over.items(); },
   get settings() { return JSON.parse(JSON.stringify(settings)); },
   get optLabels() { return Opts.items().filter((it) => it.label).map((it) => it.label); },
   get optDemo() { return Opts.pv ? Opts.pv.def.id + ':' + Opts.pv.theme : null; },
