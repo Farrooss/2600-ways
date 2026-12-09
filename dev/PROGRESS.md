@@ -10,7 +10,7 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 | Branch | Commit | What | Pushed |
 | --- | --- | --- | --- |
 | `ccr-68924d86-44w7fr` | 6848e83 | Screensaver also starts in a running game nobody plays (10 idle minutes); the game comes back paused. Options help text, guide, FAQ, dev notes and tests/screensaver.mjs updated; modes/bots tests turn the screensaver off. Owner's request. For the next release's notes (0.6.9) | 2026-12-09 |
-| `ccr-68924d86-44w7fr` | 75fd5e3 | Jungle Strike: 10% aim assist (shots turn a tenth of the way to the nearest target within 30°). Owner's request. Rescued prisoners: redesign proposed to the owner, waiting for their pick | 2026-12-09 |
+| `ccr-68924d86-44w7fr` | 75fd5e3, f7dd0c3 | Jungle Strike (owner's requests): near-miss aim assist (close up a shot that would just miss leans in and hits; further away it bends a quarter of the way); cages are a prisoner (runs off to safety, +1 grenade) or a supply cache (+2 grenades, maybe a power-up) at random; players redrawn as top-down commandos with no ground ring. Docs and media updated | 2026-12-09 |
 | (merged) | | 2026-12-09 (owner's request): the website/README branch `ccr-7e5554a5-u2lnzx`, the options branch `ccr-0a21dc80-9o5ta3` and the 16:10 frame (`claude/16x10-frame`, merged by way of `claude/16x10-on-options`) merged to main and released as v0.6.8 | |
 
 `ccr-c2ac651c-2h17mp` and `size-check` also have commits that aren't on main, but they come from before
