@@ -523,8 +523,8 @@ class JungleStrike extends Game {
     }
   }
   drawFoe(g, e, y, C) {
-    // boxy soldier: square shoulders, wide-brimmed helmet and a rifle held across; the players are
-    // round, so the two read apart by shape as well as colour. A heavy gunner is bigger, with an
+    // boxy soldier facing the camera: square shoulders, wide-brimmed helmet and a rifle held across;
+    // the players have round shoulders and a round helmet, so the two read apart by shape as well as colour. A heavy gunner is bigger, with an
     // ammo pack and a stripe on the chest, and flashes when hit.
     const moving = e.vx || e.vy;
     const es = moving ? (Math.floor(this.t * 8 + e.x) % 2 ? 2 : -2) : 0;
@@ -556,35 +556,53 @@ class JungleStrike extends Game {
     const t = it.kind === 'gun' ? 'G' : it.kind === 'armor' ? 'A' : '1UP';
     g.text(t, it.x, y - (t.length > 1 ? 3.5 : 5), { size: t.length > 1 ? 6 : 10, color: C.shine, align: 'center', bold: true });
   }
-  // A commando seen from above, turned to face where they aim: body, shoulders and arms in the player's
-  // colour, dark boots, backpack and helmet, and the rifle (two barrels with the double gun, three
-  // splayed with the spread gun). Armor shows as light shoulder pads plus one pip per point over the
-  // head. No ring on the ground (owner's wish, 2026-12-09).
+  // A commando seen by the same tilted camera as the enemies (owner's pick, 2026-12-09, option D of
+  // four mockups): back view when aiming up (helmet and backpack), side view when aiming left or right,
+  // front view when aiming down. Body, shoulders and arms in the player's colour; dark boots and
+  // helmet; the rifle points where they aim (two barrels with the double gun, three splayed with the
+  // spread gun) and flashes while firing. Armor: light shoulder pads plus one pip per point over the
+  // head. No ring on the ground.
   drawPlayer(g, p, y, C) {
-    const P = this.pal, col = p.color;
+    const P = this.pal, col = p.color, light = P.mode === 'light';
     const moving = Math.hypot(p.input?.x || 0, p.input?.y || 0) > 0.2;
-    const st = moving ? (Math.floor(this.t * 10) % 2 ? 2.5 : -2.5) : 0;
-    const dark = this.tint(col, C.shade, P.mode === 'light' ? 0.3 : 0.5);
-    const helm = this.tint(col, C.shade, P.mode === 'light' ? 0.5 : 0.65);
-    g.rect(p.x - 7, y + 6, 14, 3, C.shadow);
-    g.save(); g.translate(p.x, y); g.rotate(Math.atan2(p.ay, p.ax) + Math.PI / 2); g.scale(1.15); // local: up is forward
-    g.rect(-4.5, 1 + st, 3.5, 7, dark); g.rect(1, 1 - st, 3.5, 7, dark); // legs and boots, striding
-    g.glow(col, 6);
-    g.rect(-6, -4, 12, 8, col); // body
-    g.circle(-6, -1, 3, col); g.circle(6, -1, 3, col); // shoulders
-    g.noGlow();
-    g.rect(-4, 2, 8, 5, dark); g.rect(-4, 2, 8, 1, helm); // backpack
-    if (p.armor > 0) { g.rect(-8.5, -3, 4, 4, P.fg); g.rect(4.5, -3, 4, 4, P.fg); } // armor: shoulder pads
-    g.rect(-6, -9, 3, 7, col); g.rect(2.5, -10, 3, 8, col); // arms reaching to the rifle
-    const gun = (o, a = 0) => g.line(o, -6, o + Math.sin(a) * 12, -6 - Math.cos(a) * 12, C.gun, p.gun >= 3 ? 2.5 : 2);
-    if (p.gun === 0) g.line(1, -4, 1, -18, C.gun, 3);
-    else if (p.gun === 1) { gun(-0.5); gun(2.5); }
-    else { gun(1, -0.2); gun(1); gun(1, 0.2); }
-    g.circle(0, 0, 4, helm); // helmet
-    g.circle(-1, -1.5, 1.6, dark); // its shine
-    if (p.input?.a && p.cool > 0.07) { g.circle(1, -20, 3, P.fg); g.circle(1, -20, 1.5, P.yellow); }
-    g.restore();
-    for (let j = 0; j < p.armor; j++) g.rect(p.x - p.armor * 2.5 + j * 5 + 0.5, y - 19, 4, 3, P.fg);
+    const st = moving ? (Math.floor(this.t * 10) % 2 ? 2 : -2) : 0;
+    const dark = this.tint(col, C.shade, light ? 0.3 : 0.5), helm = this.tint(col, C.shade, light ? 0.5 : 0.65);
+    const x = p.x, ax = p.ax, ay = p.ay;
+    const view = Math.abs(ax) > 0.8 ? 'side' : ay > 0 ? 'front' : 'back', f = ax < 0 ? -1 : 1;
+    const gx = view === 'side' ? x : x + 2, gy = y - 2; // where the rifle starts
+    const rifle = () => {
+      const nx = -ay, ny = ax, L = 14, w = p.gun >= 3 ? 2.5 : 2;
+      if (p.gun === 0) g.line(gx, gy, gx + ax * L, gy + ay * L, C.gun, 3);
+      else if (p.gun === 1) for (const o of [-1.5, 1.5]) g.line(gx + nx * o, gy + ny * o, gx + ax * L + nx * o, gy + ay * L + ny * o, C.gun, w);
+      else for (const da of [-0.2, 0, 0.2]) { const a = Math.atan2(ay, ax) + da; g.line(gx, gy, gx + Math.cos(a) * L, gy + Math.sin(a) * L, C.gun, w); }
+      if (p.input?.a && p.cool > 0.07) { g.circle(gx + ax * (L + 3), gy + ay * (L + 3), 3, P.fg); g.circle(gx + ax * (L + 3), gy + ay * (L + 3), 1.5, P.yellow); }
+    };
+    g.rect(x - 6, y + 9, 13, 2.5, C.shadow);
+    if (view === 'side') {
+      g.rect(x - 2 + st, y + 3, 3.5, 6, dark); g.rect(x - 2 - st, y + 3, 3.5, 6, dark); // legs
+      g.rect(x - f * 6 - 2, y - 3, 4, 6, dark); // backpack behind
+      g.glow(col, 6); g.rect(x - 3.5, y - 4, 8, 8, col); g.noGlow();
+      g.circle(x + 0.5, y - 8, 4, helm); g.rect(x - 3.5 + f, y - 7, 8, 1.5, dark); // helmet
+      g.circle(x + f * 3, y - 7.5, 1.5, C.skin); // face
+      rifle();
+      g.line(x, y - 2, x + ax * 7, y - 2 + ay * 6, col, 3); // arm
+      if (p.armor > 0) g.rect(x - 2, y - 5, 4, 3, P.fg);
+    } else {
+      const front = view === 'front';
+      g.rect(x - 4.5, y + 3 + Math.max(0, st), 3.5, 6, dark); g.rect(x + 1, y + 3 + Math.max(0, -st), 3.5, 6, dark);
+      if (!front) rifle(); // aiming away: the rifle is behind the body
+      g.glow(col, 6);
+      g.rect(x - 6, y - 4, 12, 8, col); g.circle(x - 5.5, y - 3, 2.5, col); g.circle(x + 5.5, y - 3, 2.5, col);
+      g.noGlow();
+      if (front) g.rect(x - 6, y + 1, 12, 1.5, dark); // belt
+      else { g.rect(x - 3.5, y - 3, 7, 6, dark); g.rect(x - 3.5, y - 3, 7, 1, helm); } // backpack
+      g.circle(x, y - 8, 4, helm); g.rect(x - 4.5, y - 7, 9, 1.5, dark); // helmet
+      if (front) g.rect(x - 2.5, y - 6, 5, 3, C.skin); // face
+      g.line(x + 4.5, y - 2, x + 2 + ax * 7, y - 2 + ay * 6, col, 3); g.line(x - 4.5, y - 2, x + 2 + ax * 5, y - 2 + ay * 4, col, 3); // arms
+      if (front) rifle();
+      if (p.armor > 0) { g.rect(x - 8, y - 5, 3, 3, P.fg); g.rect(x + 5, y - 5, 3, 3, P.fg); }
+    }
+    for (let j = 0; j < p.armor; j++) g.rect(x - p.armor * 2.5 + j * 5 + 0.5, y - 19, 4, 3, P.fg);
   }
   draw(g) {
     const P = this.pal, C = this.cols();
