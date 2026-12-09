@@ -3,6 +3,14 @@
 A log of bugs found in playtests and how they were fixed: what the player saw, the cause, and the fix.
 Newest first. Add an entry for every bug fix.
 
+## 2026-12-09 (evening) — 16:10 frame (branch `claude/16x10-frame`)
+
+### Touch stick drawn away from the finger on screens that aren't 16:9
+- **Seen:** (found while adding the 16:10 frame) with bars at the sides or top, the on-screen stick ring
+  and knob were drawn off from where the finger was.
+- **Cause:** `drawTouch` placed them at the finger's screen fraction × 640/360, ignoring the bars.
+- **Fix:** they are mapped through the same `ox`/`oy`/`scale` as taps (src/main.js).
+
 ## 2026-12-09 (later) — owner's reports (branch `claude/night-drive-game-bugs-zezofc`)
 
 ### Gamepads: one 8BitDo pad joined as two players (Steam machine, desktop app)

@@ -545,8 +545,19 @@ they aren't listed.
   - **Steam Deck mode**, switched on automatically with the same detection as `wants_fullscreen()` in
     `src-tauri/src/steam.rs` (pass a flag to the page): smallest text at least size 10, glow off by default,
     optional 40 fps drawing (game logic stays 60), Deck-style button hints and no keyboard hints.
-  - Bigger job, plan separately: a 640×400 picture on 16:10 screens (Deck 1280×800 = exact 2×) so the
-    top/bottom bars disappear; every game must handle the extra height.
+  - 16:10 screens: see "16:10 frame" below (phase 1 done; phase 2, real 640×400 playfields, open).
+
+## 16:10 frame (owner's request, 2026-12-09, phase 1)
+
+- Screens taller than 16:9 get up to 40 more rows instead of bars (`MAX_EXTRA`, `padT`/`padB` in
+  `resize()`, src/main.js); the Steam Deck's 1280×800 is exactly 2× 640×400. Taller screens (4:3) still
+  get bars for the rest. `(ox, oy)` stays the 640×360 picture's corner, so taps and games are unchanged.
+- Games still play on 640×360. Half the extra rows sit above: the HUD strip (`drawHud`, same for every
+  game) reaches up into them with its text centred (`hudY()`); half below: a `bg2` floor strip. Menus and
+  overlays fill the frame with the theme background (`fillScreen`).
+- The touch stick is now drawn where the finger is (it used screen fractions × 640/360, off with bars).
+- Phase 2, open: let games opt in, one at a time, to a real 640×400 playfield (a flag on the def, `H`
+  per game instead of fixed 334/338/350 coordinates, bots and tests checked at both heights).
 
 ## Ideas for next steps
 
