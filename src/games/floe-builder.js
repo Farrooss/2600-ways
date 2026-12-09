@@ -13,6 +13,9 @@ const SWIM = 1; // seconds you can swim after falling in, to reach a floe before
 const LIFE_EVERY = 1000; // an extra life every this many points
 // the igloo tally at the end of a level: each block, then each degree left, counted into the score
 const TALLY_BLOCK = 0.12, TALLY_DEGREE = 0.06; // seconds per count
+// later levels stop getting richer and faster: points per block or degree stop growing after
+// PTS_CAP, the ice stops speeding up after SPEED_CAP (keeps extra lives from coming too easily)
+const PTS_CAP = 5, SPEED_CAP = 8;
 // the player: a hooded parka (X), fur trim and face (f), eyes (e), mittens and boots (k)
 const BODY = ['.XXXX.', 'XffffX', 'XfefeX', '.XffX.', 'XXXXXX', 'kXXXXk', '.XXXX.'];
 const LEGS = { stand: ['.k..k.', '.k..k.'], jump: ['kk..kk', '......'], walk: [['.k..k.', 'k...k.'], ['.k..k.', '.k..k.'], ['.k..k.', '.k...k']] };
@@ -31,7 +34,7 @@ class FloeBuilder extends Game {
     this.blocks = 0;
     this.need = 16;
     this.temp = 45;
-    const sp = (36 + w * 7) * this.diff.speed;
+    const sp = (36 + Math.min(w, SPEED_CAP) * 7) * this.diff.speed;
     this.rows = ROWS.map((y, i) => ({
       y, dir: i % 2 ? -1 : 1, speed: sp * (1 + (i % 2) * 0.15), off: this.r() * LOOP, visited: false,
       groups: [0, 1, 2].map((k) => (k * LOOP) / 3), size: w > 3 && i % 2 ? 2 : 3,
@@ -85,11 +88,13 @@ class FloeBuilder extends Game {
   landed(p, row) {
     if (!row.visited) {
       row.visited = true;
-      if (this.blocks < this.need) { this.blocks++; this.add(10 * this.level); this.sfx('pick', 1 + this.blocks * 0.03); if (this.blocks === this.need) this.say('IGLOO READY — GO INSIDE!', 2); }
+      if (this.blocks < this.need) { this.blocks++; this.add(10 * this.mult()); this.sfx('pick', 1 + this.blocks * 0.03); if (this.blocks === this.need) this.say('IGLOO READY — GO INSIDE!', 2); }
       if (this.rows.every((r) => r.visited)) this.rows.forEach((r) => (r.visited = false));
     } else this.sfx('hop');
   }
   rowVel(row) { return row.dir * row.speed; }
+  // what one block, degree or landing is worth on this level
+  mult() { return Math.min(this.level, PTS_CAP); }
   // Inside the igloo: count the blocks away one by one, then the degrees left, scoring each.
   tallyStep(dt) {
     const k = this.tally;
@@ -97,10 +102,10 @@ class FloeBuilder extends Game {
     if (k.t > 0) return;
     if (this.blocks > 0) {
       this.blocks--; k.t = TALLY_BLOCK;
-      this.add(20 * this.level); this.sfx('pick', 1 + this.blocks * 0.03);
+      this.add(20 * this.mult()); this.sfx('pick', 1 + this.blocks * 0.03);
     } else if (this.temp >= 1) {
       this.temp = Math.floor(this.temp) - 1; k.t = TALLY_DEGREE;
-      this.add(15 * this.level); this.sfx('hop', 1.2);
+      this.add(15 * this.mult()); this.sfx('hop', 1.2);
     } else if (!k.done) { k.done = true; k.t = 0.8; }
     else { this.tally = null; this.newLevel(this.level + 1); }
     this.extra = `TEMP ${Math.max(0, Math.ceil(this.temp))}°   IGLOO ${this.blocks}/${this.need}`;
@@ -155,9 +160,10 @@ class FloeBuilder extends Game {
         continue;
       }
       if (p.swim) {
-        // swimming: paddle left or right; climb onto a floe if you reach one, sink when time is up
+        // swimming: the current carries you along with the row's ice; paddle left or right, climb
+        // onto a floe if you reach one, sink when time is up
         const row = this.rows[p.row];
-        p.x = clamp(p.x + inp.x * 80 * dt, 8, 632);
+        p.x = clamp(p.x + this.rowVel(row) * dt + inp.x * 80 * dt, 8, 632);
         const fx = this.catchFloe(row, p.x);
         if (fx != null) { p.swim = 0; p.x = fx; p.inv = Math.max(p.inv, 0.3); this.landed(p, row); continue; }
         p.swim -= dt;
@@ -394,32 +400,58 @@ export default {
   icon: ['........', '...cc...', '..cccc..', '.cc..cc.', '........', 'oo..oo..', '........', '..oo..oo'],
   // Bot: hop down to each white row and back up, jumping only when the ice will be under its feet
   // when it lands. Keeps to the middle of its floe, escapes crabs, and walks into the igloo once built.
+  // It moves smoothly: it commits to one floe to walk to, steers gently toward a spot on its floe
+  // (picked once per landing), and waits a short, personal moment before each hop, so two computer
+  // players in the same spot don't hop in step.
   bot(g, p, m) {
-    if (p.jump) return {};
+    if (p.jump) { m.hopAt = null; return {}; }
     if (p.swim) {
       // in the water: paddle to the nearest floe edge
+      m.hopAt = null;
       let best = null;
       for (const [a, b] of g.floeSpans(g.rows[p.row])) for (const e of [a, b]) if (!best || Math.abs(e - p.x) < Math.abs(best - p.x)) best = e;
       return { x: best == null ? 0 : Math.sign(best - p.x) };
     }
+    // a smooth walk toward x: slows down near it and doesn't twitch once there
+    const walk = (tx, fast = 1) => {
+      const d = tx - p.x, dead = m.still ? 7 : 3;
+      if (Math.abs(d) < dead) { m.still = true; return 0; }
+      m.still = false;
+      return clamp(d / 18, -fast, fast);
+    };
+    // hop when ready, but not in step with a teammate: after another player has just taken off it
+    // waits a moment of its own (and players after the first add a tiny random wait to every hop)
+    m.gap = m.gap ?? 0.14 + m.rnd() * 0.12;
+    const hop = (y, x = 0) => {
+      if (m.hopAt == null) m.hopAt = g.t + (p.i ? m.rnd() * 0.06 : 0);
+      const busy = g.players.some((q) => q !== p && q.jump && q.jump.t * 0.38 < m.gap);
+      return g.t >= m.hopAt && !busy ? (m.hopAt = null, { y, tap: true }) : { x };
+    };
     const lands = (ri, x) => {
       if (ri < 0) return true;
       const row = g.rows[ri];
       return [-9, 0, 9].every((o) => g.onFloe({ ...row, off: row.off + g.rowVel(row) * 0.4 }, x + o));
     };
     if (p.row < 0) {
+      m.aimRow = null; // a new spot on the next floe
       if (g.blocks >= g.need) {
+        m.hopAt = null;
         const bear = g.bear && Math.abs(g.bear.x - p.x) < 60 && Math.sign(g.bear.x - p.x) === Math.sign(540 - p.x);
-        return bear ? {} : { x: Math.abs(540 - p.x) < 4 ? 0 : Math.sign(540 - p.x) };
+        return bear ? {} : { x: Math.abs(540 - p.x) < 4 ? 0 : clamp((540 - p.x) / 10, -1, 1) };
       }
-      if (g.bear && Math.abs(g.bear.x - p.x) < 40) return { x: g.bear.x > p.x ? -1 : 1, y: lands(0, p.x) ? 1 : 0, tap: true };
-      if (lands(0, p.x)) return { y: 1, tap: true };
-      // walk to where a floe will be
+      if (g.bear && Math.abs(g.bear.x - p.x) < 40) { m.hopAt = null; return { x: g.bear.x > p.x ? -1 : 1, y: lands(0, p.x) ? 1 : 0, tap: true }; }
+      if (lands(0, p.x)) return hop(1);
+      m.hopAt = null;
+      // walk to where a floe will be, keeping to the same floe from look to look
       const row = g.rows[0], fut = { ...row, off: row.off + g.rowVel(row) * 0.6 };
       const mids = g.floeSpans(fut).map(([a, b]) => (a + b) / 2).filter((x) => x > 20 && x < 620 && (!g.bear || Math.abs(x - g.bear.x) > 50));
-      const tx = mids.sort((a, b) => Math.abs(a - p.x) - Math.abs(b - p.x))[0];
-      return tx == null ? {} : { x: Math.abs(tx - p.x) < 4 ? 0 : Math.sign(tx - p.x) };
+      const was = m.tx != null ? m.tx + g.rowVel(row) * (g.t - m.txT) : null;
+      let tx = was != null ? mids.find((x) => Math.abs(x - was) < 20) : undefined;
+      if (tx == null) tx = mids.sort((a, b) => Math.abs(a - p.x) - Math.abs(b - p.x))[0];
+      m.tx = tx ?? null; m.txT = g.t;
+      return tx == null ? {} : { x: walk(tx) };
     }
+    m.tx = null;
     // which way: toward the nearest white row (or home to the shore once the igloo is built)
     let target = -1;
     if (g.blocks < g.need) {
@@ -428,13 +460,21 @@ export default {
       if (target == null) target = p.row === 3 ? 2 : p.row + 1;
     }
     const to = p.row + Math.sign(target - p.row);
-    const crab = g.critters.find((c) => c.kind === 'crab' && c.row === p.row && Math.abs(c.x - p.x) < 70 && Math.sign(p.x - c.x) === c.d);
-    for (const ri of crab ? [to, p.row - 1, p.row + 1] : [to]) if (ri >= -1 && ri <= 3 && ri !== p.row && lands(ri, p.x)) return ri < p.row ? { y: -1, tap: true } : { y: 1, tap: true };
-    // stay near the middle of the floe
+    // stay near a spot on the floe, chosen once per landing (each player a little to its own side)
+    if (m.aimRow !== p.row) { m.aimRow = p.row; m.backRow = null; m.aim = (p.i % 2 ? 5 : -5) + Bot.miss(m, 6); m.still = false; }
     const row = g.rows[p.row], span = g.floeSpans(row).find(([a, b]) => p.x > a && p.x < b);
-    if (!span) return {};
-    const mid = (span[0] + span[1]) / 2 + Bot.miss(m, 6);
-    return { x: Math.abs(mid - p.x) < 4 ? 0 : Math.sign(mid - p.x) * 0.6 };
+    const v = g.rowVel(row), edge = (v < 0 ? p.x - 6 : 634 - p.x) / Math.max(1, Math.abs(v)); // seconds until carried off screen
+    // near the screen's edge: walk to the back of the floe, against the drift
+    // (once it starts, it keeps at it until it hops: no turning back and forth)
+    if (edge < 2.5) m.backRow = p.row;
+    const back = m.backRow === p.row && span ? (v < 0 ? span[1] - 8 : span[0] + 8) : null;
+    const sx = span ? walk(back ?? clamp((span[0] + span[1]) / 2 + m.aim, span[0] + 8, span[1] - 8), back != null ? 1 : 0.7) : 0;
+    const crab = g.critters.find((c) => c.kind === 'crab' && c.row === p.row && Math.abs(c.x - p.x) < 70 && Math.sign(p.x - c.x) === c.d);
+    // escaping a crab or the screen's edge: hop at once, to any row that has ice
+    if (crab || edge < 1.2) for (const ri of [to, p.row - 1, p.row + 1]) if (ri >= -1 && ri <= 3 && ri !== p.row && lands(ri, p.x)) { m.hopAt = null; return { y: ri < p.row ? -1 : 1, tap: true }; }
+    if (to !== p.row && to >= -1 && to <= 3 && lands(to, p.x)) return hop(to < p.row ? -1 : 1, sx);
+    m.hopAt = null;
+    return { x: sx };
   },
   Game: FloeBuilder,
 };

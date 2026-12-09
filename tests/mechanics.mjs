@@ -306,6 +306,27 @@ await check('floe-tally', () => {
   return counted && g.score === 1000 + 16 * 20 + 20 * 15 && g.lives === lives + 1 ? 'ok' : JSON.stringify({ level: g.level, score: g.score, lives: g.lives, was: lives });
 });
 
+// Floe Builder: points per block stop growing after level 5, the ice stops speeding up after level 8,
+// and a swimmer drifts along with the row's ice
+await check('floe-caps', () => {
+  window.__w2600.start('floe-builder', ['k1']);
+  const g = window.__w2600.game, p = g.players[0];
+  const speed = (w) => { g.newLevel(w); return g.rows[0].speed; };
+  const pts = (w) => { g.newLevel(w); g.rows.forEach((r) => (r.visited = false)); g.blocks = 0; const s0 = g.score; g.landed(p, g.rows[0]); return g.score - s0; };
+  const s7 = speed(7), s8 = speed(8), s12 = speed(12), p4 = pts(4), p5 = pts(5), p9 = pts(9);
+  g.newLevel(2);
+  const row = g.rows[1];
+  // put the swimmer in open water, far from every floe
+  let x = 320;
+  for (let k = 0; k < 64; k++) { const c = 40 + k * 9; if (g.floeSpans(row).every(([a, b]) => c < a - 40 || c > b + 40)) { x = c; break; } }
+  p.row = 1; p.y = row.y; p.jump = null; p.inv = 0; p.x = x; p.swim = 0; g.fallIn(p);
+  const x0 = p.x;
+  run(g, 6, () => { p.input = inp(); });
+  const moved = p.x - x0, want = g.rowVel(row) * 6 / 60;
+  const drift = p.swim > 0 && Math.abs(moved - want) < 0.5;
+  return s8 > s7 && s12 === s8 && p5 > p4 && p9 === p5 && drift ? 'ok' : JSON.stringify({ s7, s8, s12, p4, p5, p9, moved, want, swim: p.swim });
+});
+
 // Four Walls co-op: losing an extra ball costs no life; losing the last ball in play does
 await check('walls-lives', () => {
   window.__w2600.start('four-walls', ['k1']);
