@@ -8,6 +8,8 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(url);
+// Long games with idle test players: keep the screensaver (which now also starts in play) out of the way.
+await page.evaluate(() => { window.__w2600.screensaver = false; });
 await page.waitForTimeout(300);
 const fail = [];
 const check = (ok, msg) => { if (!ok) fail.push(msg); console.log((ok ? 'ok   ' : 'FAIL ') + msg); };

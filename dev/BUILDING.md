@@ -33,7 +33,7 @@ node tests/mechanics.mjs  # targeted rule checks
 node tests/flow.mjs       # real key presses through title → join → hub → mode picker → game → pause
 node tests/modes.mjs      # every game's modes; every versus game ends with 2/3/4 players; take-turns flow; touch back
 node tests/bots.mjs       # computer players: beat idle, join co-op/versus/turns, sit out the adventures
-node tests/screensaver.mjs # idle screensaver: start, rounds, half volume, wake, paused game kept, Test button
+node tests/screensaver.mjs # idle screensaver: start, rounds, half volume, wake, game kept (running or paused), Test button
 node tests/gamepads.mjs   # gamepad mapping and Steam Input (no browser needed)
 cargo test --manifest-path src-tauri/Cargo.toml   # Add to Steam (Rust), after npm run build
 ```
@@ -134,15 +134,15 @@ and its entry in `tools/gen_game_docs.py`, then generate `docs/games/<id>.md`.
 
 ## Screensaver
 
-`Attract` in src/main.js. `tick()` counts idle time (`idleT`) on the title, join screen, game list,
-game-over screen and a paused game, never in play; any key, controller input, touch or mouse
+`Attract` in src/main.js. `tick()` counts idle time (`idleT`) on every screen, a game in play included
+(owner's wish, 2026-12-09: it must start when a game is running but nobody is playing); any key, controller input, touch or mouse
 (`inputActivity()`) resets it. At `IDLE_SECS` (600) `Attract.start()` saves the shell's globals
 (`scene`, `slots`, `game`, `currentDef`, `match`, `brains`), ducks the audio to half (`audio.duck`, which
 leaves the volume setting alone) and plays a shuffled round of games: 2–4 computer players, co-op or a
 random versus rule set (never take turns), `ROUND` s each, `ROUND_PEOPLE_ONLY` s for games without a bot
 (wandering demo players like the game list's preview). No best scores are recorded. Any input after
 everything has been let go (`armed`, so the options screen's **Test the screensaver** press doesn't wake it) restores the
-globals; a paused game comes back paused with Resume selected. It holds no wake lock, on purpose: the
+globals; a game, paused or running when it started, comes back paused with Resume selected. It holds no wake lock, on purpose: the
 device's own screensaver and sleep stay in charge. Setting: `settings.screensaver` (on by default).
 Test hooks: `__w2600.idle(sec)`, `.attract`, `.attractNext()`, `.volumeFactor`, `.hubSetting(label)`.
 

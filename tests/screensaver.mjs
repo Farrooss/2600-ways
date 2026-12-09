@@ -1,4 +1,4 @@
-// Screensaver: starts after 10 idle minutes on a menu screen or a paused game (never in play), plays a
+// Screensaver: starts after 10 idle minutes on any screen (a running or paused game too), plays a
 // different game every 30 s (10 s for the people-only games) with 2-4 computer players in co-op or
 // versus (never take turns) at half volume, and any press brings back the screen that was left.
 import { createRequire } from 'node:module';
@@ -57,10 +57,27 @@ expect(await ev(() => [window.__w2600.scene, window.__w2600.hubFocus, window.__w
 await page.waitForTimeout(300);
 expect(await ev(() => window.__w2600.scene), 'hub', 'the waking press did not start a game');
 
-// Never while a game is played; a paused game is kept and comes back paused, then carries on.
-await ev(() => { window.__w2600.manual = true; window.__w2600.start('fuse-catch', ['k1']); window.__w2600.idle(700); });
-await step(3);
-expect(await ev(() => window.__w2600.scene), 'play', 'no screensaver during a game');
+// A game left running with nobody playing starts it too; the game is kept and comes back paused.
+await ev(() => { window.__w2600.manual = true; window.__w2600.start('fuse-catch', ['k1']); });
+await step(120);
+expect(await ev(() => window.__w2600.scene), 'play', 'a game is running');
+const run0 = await ev(() => { const g = window.__w2600.game; window.__keep = g; return { t: g.t, score: g.score, lives: g.lives }; });
+await ev(() => window.__w2600.idle(700)); await step(2);
+expect(await ev(() => window.__w2600.scene), 'screensaver', 'screensaver from a running game nobody plays');
+await step(300);
+await ev(() => { window.__w2600.manual = false; });
+await press('KeyF', 300);
+const run1 = await ev(() => { const g = window.__w2600.game; return { same: g === window.__keep, t: g.t, score: g.score, lives: g.lives }; });
+expect([await ev(() => window.__w2600.scene), run1.same, run1.t - run0.t < 0.1, run1.score === run0.score, run1.lives === run0.lives],
+  ['paused', true, true, true, true], 'woken: the running game is back, paused, nothing changed');
+await press('KeyF', 400); // Resume
+await ev(() => { window.__w2600.manual = true; });
+expect(await ev(() => window.__w2600.scene), 'play', 'Resume carries on');
+// Someone playing keeps it away.
+for (let k = 0; k < 4; k++) { await ev(() => window.__w2600.idle(200)); await ev(() => { window.__w2600.manual = false; }); await press('ArrowLeft', 80); await ev(() => { window.__w2600.manual = true; }); }
+expect(await ev(() => window.__w2600.scene), 'play', 'no screensaver while someone plays');
+
+// A paused game is kept and comes back paused, then carries on.
 await step(240);
 await ev(() => { window.__w2600.manual = false; });
 await press('Escape', 200);

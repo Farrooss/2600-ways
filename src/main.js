@@ -819,7 +819,7 @@ const Opts = {
         help: 'The tunes: one for the menus and one for each game.' },
       { group: 'MORE' },
       { label: 'Screensaver', value: onOff(settings.screensaver), change: () => { settings.screensaver = !settings.screensaver; idleT = 0; },
-        help: 'After 10 minutes without a press on a menu or a paused game, the computer plays the games for you, quietly. Any button brings you back.' },
+        help: 'After 10 minutes without a press, even in a game, the computer plays the games for you, quietly. Any button brings you back; a game waits, paused.' },
       { label: 'Test the screensaver', act: () => Attract.start(), help: 'Shows the screensaver now, even when it is off. Any button brings you back here.' },
       { label: 'Controls and help', act: () => openHelp(), help: 'Every player\'s keys, the controllers and the touch controls. H or F1 opens it too.' },
       ...(first ? [] : steamIt),
@@ -938,11 +938,11 @@ const Opts = {
 };
 
 // ---------- screensaver ----------
-// After IDLE_SECS with no key, controller, touch or mouse on a menu screen or a paused game (never
-// while a game is being played), computer players play the games at half volume: a different game every ROUND seconds, 2-4
+// After IDLE_SECS with no key, controller, touch or mouse on any screen (menus, a paused game, or a game
+// left running with nobody playing), computer players play the games at half volume: a different game every ROUND seconds, 2-4
 // players, co-op or a versus rule set (never take turns). The people-only adventure games get wandering
 // demo players and a shorter round. Any input brings back the screen that was left, as it was; that
-// press does nothing else. A paused game is kept whole and comes back paused with Resume selected. It keeps no screen awake: the device's own screensaver still takes over.
+// press does nothing else. A game that was left, paused or running, is kept whole and comes back paused with Resume selected. It keeps no screen awake: the device's own screensaver still takes over.
 const IDLE_SECS = 600, ROUND = 30, ROUND_PEOPLE_ONLY = 10;
 let idleT = 0, pointerMoved = false;
 window.addEventListener('mousemove', () => { pointerMoved = true; }, { passive: true });
@@ -955,7 +955,6 @@ function inputActivity() {
   pointerMoved = false;
   return used;
 }
-const idleScene = () => scene === Title || scene === Join || scene === Hub || scene === Opts || scene === Over || (scene === Play && Play.paused);
 
 const Attract = {
   saved: null, order: [], t: 0, len: ROUND, demo: [], armed: false,
@@ -1339,14 +1338,14 @@ function tick(dt) {
   audio.music(ms === Title || ms === Join ? 'title' : ms === Hub ? 'menu'
     : (ms === Play || ms === Turn || ms === Attract) && currentDef && !(game && game.over) ? 'game:' + ((game && game.musicName) || currentDef.id) : null,
     (ms === Play || ms === Attract) && game ? game.musicRate || 1 : 1);
-  // screensaver: any input wakes it (and does nothing else); idle menus start it
+  // screensaver: any input wakes it (and does nothing else); any idle screen starts it, a game in play too
   const active = inputActivity();
   if (scene === Attract) {
     if (active && Attract.armed) { Attract.wake(); input.anyKey = false; return; }
     if (!active) Attract.armed = true;
     sceneT += dt; Attract.update(dt); input.anyKey = false; return;
   }
-  if (active || !settings.screensaver || !idleScene() || Quit.open || Help.open) idleT = 0;
+  if (active || !settings.screensaver || Quit.open || Help.open) idleT = 0;
   else if ((idleT += dt) >= IDLE_SECS) { Attract.start(); input.anyKey = false; return; }
   if (Quit.open) { Quit.update(); input.anyKey = false; return; }
   const hk = input.pressedKey('KeyH') || input.pressedKey('F1'), hEdge = hk && !helpKey;

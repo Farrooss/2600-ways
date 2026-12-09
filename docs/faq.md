@@ -206,8 +206,8 @@ Press **F11** in the desktop app, or choose **Fullscreen** in the **Options**.
 
 **Games started playing by themselves.**
 That's the screensaver: after 10 minutes without a press, the computer plays the games at half volume.
-Press any button, touch the screen or move the mouse to come back to where you were. A paused game
-waits for you on its pause menu: choose **Resume** to carry on. Turn **Screensaver** off in the
+Press any button, touch the screen or move the mouse to come back to where you were. A game you
+left, paused or still running, waits for you on its pause menu: choose **Resume** to carry on. Turn **Screensaver** off in the
 **Options** if you don't want it.
 
 **Why are there bars at the edges of the screen?**
