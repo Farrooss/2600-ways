@@ -38,3 +38,5 @@ Log every bug fix (seen, cause, fix) in `dev/fixed-bugs.md`.
   ("Maze Dash: smoother turning and fairer enemies"). No numbers, timings or mechanics: never write
   things like "5-second stun" or how an enemy's path works. Owner's rule, 2026-12-08.
   Never mention website changes (tomotiki.app/2600-ways, `site/`, `tools/site.py`) in release notes. Owner's rule, 2026-12-08.
+  App-wide changes (menus, options, controls, screens) come first in release notes, then the changes for
+  specific games. Owner's rule, 2026-12-09.

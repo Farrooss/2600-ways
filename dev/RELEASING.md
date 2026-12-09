@@ -16,7 +16,7 @@ doesn't need to be bumped by hand. The release text comes from `.github/release-
 docs/install.md cover those, and GitHub lists the files), and nothing already announced in an earlier
 release. Website changes never go in release notes (owner's rule, 2026-12-08). Write each paragraph (and each list item) on **one line**: GitHub shows every line break in release notes as a break.
 Every release follows the same layout: `## 2600 Ways to Feel Nostalgic — vX.Y.Z`, `### What's new`, then
-bold-led paragraphs. All earlier releases were rewritten to it on 2026-12-05.
+bold-led paragraphs: app-wide changes first, then those for specific games (owner's rule, 2026-12-09). All earlier releases were rewritten to it on 2026-12-05.
 Keep each change **general**: say what got better, not how it works. No numbers, timings or mechanics
 (not "a 5-second stun" or how enemies pick their path); the game pages in `docs/games/` hold the details.
 
