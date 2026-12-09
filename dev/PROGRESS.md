@@ -444,6 +444,9 @@ they aren't listed.
 
 ## Not done yet
 
+- **Owner's to-do, website search setup (2026-12-09, owner will do it later):** in Cloudflare, make the apex
+  redirect rule skip `/robots.txt` (exact expression in dev/WEBSITE.md); merge `ccr-baa1ecae-skagwx`; add the site
+  to Google Search Console and Bing Webmaster Tools and submit https://tomotiki.app/2600-ways/sitemap.xml.
 - Steam Deck short link: https://is.gd/2600ways (made 2026-12-05) redirects to
   `releases/latest/download/2600-ways-linux-x64.AppImage`; used in docs/install.md. is.gd links can't be
   edited or deleted, so keep that asset name. Works for everyone since the repo went public (2026-12-06).
