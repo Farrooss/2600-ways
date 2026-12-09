@@ -29,7 +29,10 @@ Clear rooms of robots and keep going through the doors for as long as you can.
 - Every wall is **electrified**: touching one costs a life.
 - Robots wander and shoot at you. They also fry on walls and blow up when they bump into each other.
 - Hold A to stop and fire in the direction you face.
-- Leave through any open door to enter a new room. The door you came in by is sealed.
+- Each room shows its **goals** above the play area: always **clear the room** of robots, and in every second room also **grab the power cell**.
+- Destroy the last robot and **ROOM CLEARED** flashes up with a bonus. Grab the glowing cell for another bonus.
+- Leave through any open door to enter a new room. The door you came in by is sealed. You can leave before the goals are done; you just miss the bonuses.
+- Every player's own score is shown in their colour above the room.
 - Stay too long in a room and the **grinner** bounces in and chases the nearest player. It cannot be destroyed; a shot only stuns it for a moment. Leave.
 
 ## Controls
@@ -50,7 +53,8 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 | Robot shot | 50 |
 | Robot fried on a wall | 50 |
 | Two robots collide | 100 |
-| Room cleared | 10 × robots in the room × room number |
+| Room cleared (last robot gone) | 10 × robots in the room × room number |
+| Power cell | 100 × room number |
 
 ## Winning and losing
 
@@ -66,6 +70,7 @@ Everyone is on one team, with one score and one pool of lives.
 
 - Spread out so the robots split their fire.
 - Agree on which door to take; the room changes when anyone leaves.
+- Points go to whoever earned them: the shooter, the player a robot was chasing when it fried, and the player who finished the room.
 
 ### Take turns (2–4 players)
 
@@ -75,7 +80,7 @@ For a contest the classic way: **each player plays a full one-player game, one a
 
 Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in take turns, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It sidesteps robot shots, fires at robots lined up with it, stuns the grinner when it comes close, and leaves by the safest door when the room is clear or time is short.
+- It sidesteps robot shots, fires at robots lined up with it, picks up the power cell, stuns the grinner when it comes close, and leaves by the safest door when the room is clear or time is short.
 
 ## Difficulty
 

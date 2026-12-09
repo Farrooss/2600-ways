@@ -381,6 +381,27 @@ await check('mp-start', () => {
   return out;
 });
 
+// Volt Maze: shooting the last robot says ROOM CLEARED and pays the bonus to the shooter; an even
+// room has a power cell that pays when grabbed; nothing more is paid on the way out.
+await check('volt-maze-goals', () => {
+  window.__w2600.start('volt-maze', ['k1', 'k2']);
+  const g = window.__w2600.game, [p, q] = g.players;
+  g.grinT = 99;
+  g.robots = [{ x: p.x + 60, y: p.y, cool: 99, think: 99, vx: 0, vy: 0 }];
+  g.walls = g.walls.filter((w) => !(w.y < p.y + 6 && w.y + w.h > p.y - 6 && w.x > p.x && w.x < p.x + 70));
+  p.fx = 1; p.fy = 0;
+  run(g, 30, (i) => { p.input = inp({ a: true }); q.input = inp(); });
+  const want = 10 * g.startCount * g.level;
+  const cleared = g.cleared && /ROOM CLEARED/.test(g.banner?.text || '') && p.score === 50 + want && q.score === 0 && g.score === p.score;
+  const before = g.score;
+  g.from = 'e'; g.newRoom(2);
+  const hasCell = !!g.cell && /GRAB THE CELL/.test(g.banner.text);
+  const noExitBonus = g.score === before;
+  let cellPaid = false;
+  if (g.cell) { q.x = g.cell.x; q.y = g.cell.y; q.inv = 9; run(g, 1, () => { p.input = inp(); q.input = inp(); }); cellPaid = !g.cell && q.score === 200; }
+  return cleared && hasCell && noExitBonus && cellPaid ? 'ok' : JSON.stringify({ cleared, banner: g.banner?.text, ps: p.score, qs: q.score, want, hasCell, noExitBonus, cellPaid });
+});
+
 // Brick Rain: a full row melts away and scores; co-op wells grow with the players and nobody's brick
 // overlaps another's; in versus a topped-out player is out while the others play on.
 await check('brick-rain', () => {

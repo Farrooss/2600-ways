@@ -78,10 +78,29 @@ class VoltMaze extends Game {
       this.robots.push({ x, y, cool: 1 + this.r() * 2, think: 0, vx: 0, vy: 0 });
     }
     this.startCount = n;
+    // Objectives: every room asks you to clear it of robots (bonus the moment the last one goes);
+    // every second room also holds a power cell to grab. Leaving by any open door is always allowed.
+    this.cleared = false;
+    this.lastBy = null;
+    this.cell = null;
+    if (w % 2 === 0) {
+      let x, y, tries = 0;
+      do { x = this.r.range(X0 + 40, X1 - 40); y = this.r.range(Y0 + 40, Y1 - 40); tries++; }
+      while (tries < 80 && (this.hitWall(x, y, 18) || this.players.some((p) => Math.hypot(p.x - x, p.y - y) < 160)));
+      if (!this.hitWall(x, y, 12)) this.cell = { x, y };
+    }
+    this.say('ROOM ' + w + ': ' + this.goals().join(', '), 1.6);
     this.shots = []; this.rshots = [];
     this.booms = [];
     this.grinner = null;
     this.grinT = Math.max(6, 16 - w) / this.diff.speed;
+  }
+  goals() { return ['CLEAR THE ROOM'].concat(this.cell ? ['GRAB THE CELL'] : []); }
+  // the player a robot was chasing gets the credit when it fries on a wall or another robot
+  nearest(x, y) {
+    let best = null, bd = 1e9;
+    for (const p of this.players) { if (p.out) continue; const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = p; } }
+    return best;
   }
   spawn(p) {
     const s = this.from, k = p.i - (this.n - 1) / 2;
@@ -104,6 +123,12 @@ class VoltMaze extends Game {
       const sp = i.a ? 0 : 100;
       p.x += i.x * sp * dt; p.y += i.y * sp * dt;
       if (this.hitWall(p.x, p.y, 6)) { this.zap(p); continue; }
+      if (this.cell && Math.hypot(p.x - this.cell.x, p.y - this.cell.y) < 14) {
+        const pts = 100 * this.level;
+        this.add(pts, p); this.burst(this.cell.x, this.cell.y, this.pal.fg, 14); this.sfx('power');
+        this.say('CELL +' + pts, 1.2);
+        this.cell = null;
+      }
       p.cool -= dt;
       if (i.a && p.cool <= 0 && this.shots.filter((s) => s.owner === p).length < 2) {
         const m = Math.hypot(p.fx, p.fy) || 1;
@@ -117,7 +142,6 @@ class VoltMaze extends Game {
       if (p.y > Y1 + 4) exit = 's';
     }
     if (exit) {
-      if (!this.robots.length) { this.add(10 * this.startCount * this.level); this.say('ROOM CLEARED', 1); }
       this.from = { w: 'e', e: 'w', n: 's', s: 'n' }[exit];
       this.newRoom(this.level + 1);
       return;
@@ -135,7 +159,7 @@ class VoltMaze extends Game {
       }
       const sp = (18 + this.level * 2) * this.diff.speed;
       r.x += r.vx * sp * dt; r.y += r.vy * sp * dt;
-      if (this.hitWall(r.x, r.y, 8)) { r.dead = true; this.boom(r.x, r.y); this.add(50); this.burst(r.x, r.y, this.C.bot, 10); this.sfx('smallboom'); continue; }
+      if (this.hitWall(r.x, r.y, 8)) { r.dead = true; this.boom(r.x, r.y); this.lastBy = tgt || this.nearest(r.x, r.y); this.add(50, this.lastBy); this.burst(r.x, r.y, this.C.bot, 10); this.sfx('smallboom'); continue; }
       r.cool -= dt;
       const maxR = 1 + Math.floor(this.level / 2) * this.diff.density;
       if (tgt && r.cool <= 0 && this.rshots.length < maxR) {
@@ -151,17 +175,17 @@ class VoltMaze extends Game {
           this.sfx('shoot', 0.6);
         } else r.cool = 0.3;
       }
-      for (const p of alive) if (Math.hypot(p.x - r.x, p.y - r.y) < 12) { this.zap(p); r.dead = true; this.boom(r.x, r.y); }
+      for (const p of alive) if (Math.hypot(p.x - r.x, p.y - r.y) < 12) { this.zap(p); r.dead = true; this.boom(r.x, r.y); this.lastBy = p; }
     }
     // robots bumping into each other blow up
     for (let a = 0; a < this.robots.length; a++) for (let b = a + 1; b < this.robots.length; b++) {
       const A = this.robots[a], B = this.robots[b];
-      if (!A.dead && !B.dead && Math.hypot(A.x - B.x, A.y - B.y) < 12) { A.dead = B.dead = true; this.boom((A.x + B.x) / 2, (A.y + B.y) / 2, 1.5); this.add(100); this.sfx('smallboom'); }
+      if (!A.dead && !B.dead && Math.hypot(A.x - B.x, A.y - B.y) < 12) { A.dead = B.dead = true; this.boom((A.x + B.x) / 2, (A.y + B.y) / 2, 1.5); this.lastBy = this.nearest(A.x, A.y); this.add(100, this.lastBy); this.sfx('smallboom'); }
     }
     for (const s of this.shots) {
       s.x += s.vx * dt; s.y += s.vy * dt;
       if (this.hitWall(s.x, s.y, 1) || s.x < 0 || s.x > 640 || s.y < 22 || s.y > 360) s.dead = true;
-      for (const r of this.robots) if (!s.dead && !r.dead && Math.hypot(s.x - r.x, s.y - r.y) < 10) { s.dead = r.dead = true; this.boom(r.x, r.y); this.add(50); this.burst(r.x, r.y, this.C.bot, 10); this.sfx('hit'); }
+      for (const r of this.robots) if (!s.dead && !r.dead && Math.hypot(s.x - r.x, s.y - r.y) < 10) { s.dead = r.dead = true; this.boom(r.x, r.y); this.add(50, s.owner); this.lastBy = s.owner; this.burst(r.x, r.y, this.C.bot, 10); this.sfx('hit'); }
       for (const rs of this.rshots) if (!s.dead && Math.hypot(s.x - rs.x, s.y - rs.y) < 6) { s.dead = rs.dead = true; this.boom(s.x, s.y, 0.5); }
       if (!s.dead && this.grinner && Math.hypot(s.x - this.grinner.x, s.y - this.grinner.y) < 12) { s.dead = true; this.grinner.stun = 0.5; this.sfx('bounce'); }
     }
@@ -175,6 +199,14 @@ class VoltMaze extends Game {
     this.shots = this.shots.filter((s) => !s.dead);
     this.rshots = this.rshots.filter((s) => !s.dead);
     this.robots = this.robots.filter((r) => !r.dead);
+    if (!this.cleared && !this.robots.length) {
+      // the last robot is gone: the room is cleared, a bonus for whoever finished it
+      this.cleared = true;
+      const pts = 10 * this.startCount * this.level;
+      this.add(pts, this.lastBy || this.nearest(320, 190));
+      this.say('ROOM CLEARED +' + pts, 1.6);
+      this.sfx('extra');
+    }
     // the grinner arrives if you take too long
     this.grinT -= dt;
     if (this.grinT <= 0 && !this.grinner) {
@@ -244,6 +276,15 @@ class VoltMaze extends Game {
       else g.poly([cx, cy - 6, cx - 3 * j, cy - 2, cx + 3 * j, cy + 2, cx, cy + 6], C.spark, true, 1.5);
     }
     g.noGlow();
+    // the power cell: a glowing battery with a bolt on it
+    if (this.cell) {
+      const { x, y } = this.cell, b = Math.sin(t * 4) * 1.5;
+      g.glow(P.fg, 8 + 4 * Math.sin(t * 6));
+      g.rect(x - 5, y - 8 + b, 10, 15, P.fg);
+      g.rect(x - 2, y - 10 + b, 4, 2, P.fg);
+      g.noGlow();
+      g.poly([x + 1, y - 6 + b, x - 3, y + b, x, y + b, x - 1, y + 5 + b, x + 3, y - 1 + b, x, y - 1 + b], P.bg);
+    }
     // robots: boxy walkers with a scanning eye and an antenna
     for (const r of this.robots) {
       const ph = Math.floor(t * 6 + r.x) % 2, step = r.vx || r.vy ? (ph ? 1 : -1) : 0;
@@ -329,6 +370,21 @@ class VoltMaze extends Game {
       if (pi.a && p.cool > 0.17) { g.glow(c, 10); g.circle(gx + p.fx * 4, gy + p.fy * 4, 3, lite); g.noGlow(); }
     }
     g.noGlow();
+    this.drawStatus(g);
+  }
+  // Above the room: each player's own score in their colour (left), and the room's objectives (right).
+  // The open north door's arrows sit in the middle, so both stay clear of it.
+  drawStatus(g) {
+    const P = this.pal;
+    this.players.forEach((p, i) => {
+      const s = 'P' + (p.slot + 1) + ' ' + p.score;
+      g.text(s, X0 + 2 + i * 72, 27, { size: 9, color: p.out ? P.dim : p.color, bold: true });
+    });
+    const parts = [this.cleared ? 'ROOM CLEARED' : 'CLEAR THE ROOM'];
+    if (this.cell) parts.push('GRAB THE CELL');
+    else if (this.level % 2 === 0) parts.push('CELL TAKEN');
+    const done = this.cleared && !this.cell;
+    g.text(done ? 'ALL DONE: TAKE ANY DOOR' : 'GOAL: ' + parts.join('  \u00b7  '), X1 - 2, 27, { size: 9, color: done ? P.dim : P.fg, align: 'right', bold: true });
   }
 }
 
@@ -341,8 +397,9 @@ export default {
   turns: true, // two or more players can also take turns, one full game each
   icon: ['bbbbbbbb', 'b......b', 'b.yy...b', 'b.yy..Xb', '.....XX.', 'b.....Xb', 'b..bbbbb', 'bbbb...b'],
   // Bot: never touches a wall (it paths on a grid that keeps clear of them). Shoots robots that
-  // are lined up (straight or diagonal) with a clear shot, sidesteps robot shots, and leaves through
-  // an open door once the room is clear or the grinner turns up.
+  // are lined up (straight or diagonal) with a clear shot, sidesteps robot shots, picks up the power
+  // cell when the room is clear (or it is close by), and leaves through an open door once the room
+  // is clear or the grinner turns up.
   bot(g, p, m) {
     const C = 10, GW = 64, GH = 34, Y = 22;
     if (m.walls !== g.walls) {
@@ -391,8 +448,18 @@ export default {
       if (Math.hypot(dx, dy) < 110 && (ax < tol || ay < tol || Math.abs(ax - ay) < tol)) return { x: ax < tol ? 0 : Math.sign(dx), y: ay < tol ? 0 : Math.sign(dy), a: true };
     }
     // leave when the room is clear, the grinner is here, or it is about to come
-    const leave = !g.robots.length || gr || g.grinT < 1.5 + 2 * m.skill;
-    if (!leave) {
+    const hurry = gr || g.grinT < 1.5 + 2 * m.skill;
+    // the power cell: fetch it once the room is clear, or on the way when it is close by
+    const cl = g.cell && !hurry ? cell(g.cell.x, g.cell.y) : null;
+    if (cl && open(cl[0], cl[1]) && (!g.robots.length || Math.hypot(g.cell.x - p.x, g.cell.y - p.y) < 120)) {
+      if (m.cellFor !== g.cell) { m.cellFor = g.cell; m.cellD = Bot.bfs(GW, GH, open, cl[0], cl[1]); }
+      const [qx, qy] = cell(p.x, p.y);
+      let near = false; // reachable from here (or from a square next to us, if we stand close to a wall)
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((m.cellD[(qy + dy) * GW + qx + dx] ?? 1e9) < 1e9) near = true;
+      if (near) goal = cl;
+    }
+    const leave = !goal && (!g.robots.length || hurry);
+    if (!leave && !goal) {
       const r = Bot.near(p, g.robots);
       // aim for a square level with the robot, a safe distance away
       const opts = [[r.x, p.y], [p.x, r.y], [r.x - 90, r.y], [r.x + 90, r.y], [r.x, r.y - 90], [r.x, r.y + 90]];
