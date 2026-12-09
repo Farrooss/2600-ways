@@ -342,7 +342,7 @@ const Hub = {
   pickH() { return this.picker.modes.length > 3 ? 34 : 40; },
   drawPicker(p) {
     const pk = this.picker;
-    g.alpha(0.96); g.rect(0, 0, W, H, p.bg); g.alpha(1);
+    g.alpha(0.96); fillScreen(p.bg); g.alpha(1);
     g.text(pk.def.title, W / 2, pk.modes.length > 3 ? 70 : 84, { size: 20, color: p.yellow, align: 'center', bold: true });
     g.text('How do you want to play?  (' + inPlay(pk.def).length + ' players)', W / 2, pk.modes.length > 3 ? 100 : 114, { size: 11, color: p.dim, align: 'center' });
     pk.modes.forEach((m, i) => {
@@ -612,6 +612,7 @@ const Play = {
     game.drawParticles(g);
     g.restore();
     g.noGlow();
+    if (padB) { g.rect(0, H, W, padB, p.bg2); g.rect(0, H, W, 1, p.line); } // floor strip in the frame
     drawHud(p);
     if (game.banner && !this.paused) {
       const s = game.banner.text;
@@ -623,7 +624,7 @@ const Play = {
       g.text(s, W / 2, 158, { size: 16, color: p.yellow, align: 'center', bold: true });
     }
     if (this.paused) {
-      g.alpha(0.8); g.rect(0, 0, W, H, p.bg); g.alpha(1);
+      g.alpha(0.8); fillScreen(p.bg); g.alpha(1);
       g.text('PAUSED', W / 2, 100, { size: 24, color: p.fg, align: 'center', bold: true });
       pauseItems().forEach((s, i) => {
         const on = i === this.pauseSel;
@@ -636,25 +637,27 @@ const Play = {
   },
 };
 
+// HUD text row: centred in the strip, which reaches up into the frame on taller screens.
+const hudY = () => 5 - padT / 2;
 function drawHud(p) {
   g.alpha(0.9);
-  g.rect(0, 0, W, TOP - 2, p.bg2);
+  g.rect(0, -padT, W, TOP - 2 + padT, p.bg2);
   g.alpha(1);
   g.rect(0, TOP - 2, W, 1, p.line);
-  g.text(currentDef.title.toUpperCase(), 8, 5, { size: 10, color: p.purple, bold: true });
+  g.text(currentDef.title.toUpperCase(), 8, hudY(), { size: 10, color: p.purple, bold: true });
   if (game.versus) { drawVersusHud(p); return; }
   if (match.mode === 'turns') {
     const col = p[PLAYER_KEYS[match.turn]];
-    g.text('P' + (match.turn + 1), 160, 5, { size: 10, color: col, bold: true });
+    g.text('P' + (match.turn + 1), 160, hudY(), { size: 10, color: col, bold: true });
   }
-  g.text('SCORE ' + game.score, 200, 5, { size: 10, color: p.fg, bold: true });
+  g.text('SCORE ' + game.score, 200, hudY(), { size: 10, color: p.fg, bold: true });
   let x = 320;
   if (game.showLives) {
-    g.text(game.livesLabel + ' ' + Math.max(0, game.lives), x, 5, { size: 10, color: p.red, bold: true });
+    g.text(game.livesLabel + ' ' + Math.max(0, game.lives), x, hudY(), { size: 10, color: p.red, bold: true });
     x += 90;
   }
-  if (game.levelLabel) g.text(game.levelLabel + ' ' + game.level + (game.lastLevel ? '/' + game.lastLevel : ''), x, 5, { size: 10, color: p.cyan, bold: true });
-  if (game.extra) g.text(game.extra, W - 8, 5, { size: 10, color: p.yellow, align: 'right', bold: true });
+  if (game.levelLabel) g.text(game.levelLabel + ' ' + game.level + (game.lastLevel ? '/' + game.lastLevel : ''), x, hudY(), { size: 10, color: p.cyan, bold: true });
+  if (game.extra) g.text(game.extra, W - 8, hudY(), { size: 10, color: p.yellow, align: 'right', bold: true });
 }
 
 // Versus: one coloured score (and lives) per player instead of the team score.
@@ -666,9 +669,9 @@ function drawVersusHud(p) {
     const x = x0 + i * per;
     const lives = game.showLives && q.lives !== Infinity ? ' ' + (q.out ? 'OUT' : '\u2665' + Math.max(0, q.lives)) : '';
     const label = (game.vsLabel ? game.vsLabel(q) : 'P' + (i + 1) + ' ' + q.score) + lives;
-    g.text(label, x, 5, { size: per < 80 ? 9 : 10, color: q.out ? p.dim : q.color, bold: true });
+    g.text(label, x, hudY(), { size: per < 80 ? 9 : 10, color: q.out ? p.dim : q.color, bold: true });
   });
-  if (game.extra) g.text(game.extra, W - 8, 5, { size: 10, color: p.yellow, align: 'right', bold: true });
+  if (game.extra) g.text(game.extra, W - 8, hudY(), { size: 10, color: p.yellow, align: 'right', bold: true });
 }
 
 const Over = {
@@ -699,7 +702,7 @@ const Over = {
     const p = pal();
     g.clear();
     game.draw(g);
-    g.alpha(this.result ? 0.92 : 0.82); g.rect(0, 0, W, H, p.bg); g.alpha(1);
+    g.alpha(this.result ? 0.92 : 0.82); fillScreen(p.bg); g.alpha(1);
     if (this.result) {
       const r = this.result;
       g.glow(r.color, 12);
@@ -806,7 +809,7 @@ const Attract = {
     Play.paused = false; // the left game may be paused; the screensaver's own game never is
     Play.draw();
     Play.paused = paused;
-    if (this.t < 0.4) { g.alpha(1 - this.t / 0.4); g.rect(0, 0, W, H, p.bg); g.alpha(1); }
+    if (this.t < 0.4) { g.alpha(1 - this.t / 0.4); fillScreen(p.bg); g.alpha(1); }
     const label = currentDef.title + '  ·  ' + modeName(currentDef, match.mode) + '  ·  press any button';
     const w = g.textWidth(label, 9, true) + 20;
     g.alpha(0.75); g.rect(W / 2 - w / 2, H - 22, w, 16, p.bg); g.alpha(1);
@@ -932,7 +935,7 @@ const Quit = {
     if (a.escP || a.bp || a.backP) { audio.play('back'); this.open = false; }
   },
   draw(p) {
-    g.alpha(0.75); g.rect(0, 0, W, H, p.bg); g.alpha(1);
+    g.alpha(0.75); fillScreen(p.bg); g.alpha(1);
     g.rect(W / 2 - 150, 120, 300, 130, p.bg2);
     g.frame(W / 2 - 150, 120, 300, 130, p.purple, 2);
     g.text('Quit 2600 Ways?', W / 2, 138, { size: 18, color: p.fg, align: 'center', bold: true });
@@ -994,7 +997,7 @@ const Help = {
     if (this.t > 0.2 && (a.ap || a.bp || a.startP || a.escP || a.backP || tapped || hEdge)) { audio.play('back'); this.open = false; }
   },
   draw(p) {
-    g.rect(0, 0, W, H, p.bg);
+    fillScreen(p.bg);
     g.text('CONTROLS', W / 2, 8, { size: 16, color: p.yellow, align: 'center', bold: true });
     g.text('Up to four players share one keyboard: each colour is one player. A and B are marked on the keys.', W / 2, 28, { size: 9, color: p.dim, align: 'center' });
     const u = 22.5;
@@ -1053,8 +1056,9 @@ function drawTouch(p) {
   const t = input.touch;
   g.alpha(0.25);
   if (t.active) {
-    g.ring(t.sx * W, t.sy * H, 30, p.fg, 2);
-    g.circle(t.x * W, t.y * H, 12, p.fg);
+    const lx = (v) => (v * window.innerWidth - ox) / scale, ly = (v) => (v * window.innerHeight - oy) / scale;
+    g.ring(lx(t.sx), ly(t.sy), 30, p.fg, 2);
+    g.circle(lx(t.x), ly(t.y), 12, p.fg);
   } else g.ring(90, 290, 30, p.fg, 2);
   g.circle(560, 300, 24, t.a ? p.green : p.fg);
   g.circle(590, 210, 18, t.b ? p.red : p.fg);
@@ -1065,6 +1069,13 @@ function drawTouch(p) {
 
 // ---------- main loop ----------
 let scale = 1, ox = 0, oy = 0, dpr = 1;
+// The frame round the 640×360 picture on screens a little taller than 16:9 (see resize()).
+// Games still play on 640×360: the HUD reaches up into the top rows and a floor strip fills the
+// bottom ones; menus and overlays just cover them in the theme's background.
+const MAX_EXTRA = 40;
+let padT = 0, padB = 0;
+// Cover the whole visible picture, frame rows included (overlays and fades).
+function fillScreen(c) { g.rect(0, -padT, W, H + padT + padB, c); }
 function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = window.innerWidth, h = window.innerHeight;
@@ -1072,9 +1083,14 @@ function resize() {
   canvas.height = Math.floor(h * dpr);
   canvas.style.width = w + 'px';
   canvas.style.height = h + 'px';
-  scale = Math.min(w / W, h / H);
+  // Screens taller than 16:9 (16:10: Steam Deck 1280×800 is exactly 2× 640×400) get up to
+  // MAX_EXTRA more rows instead of bars, half above and half below the 640×360 picture.
+  const extra = clamp(Math.round((W * h) / w - H), 0, MAX_EXTRA);
+  padT = Math.floor(extra / 2);
+  padB = extra - padT;
+  scale = Math.min(w / W, h / (H + extra));
   ox = (w - W * scale) / 2;
-  oy = (h - H * scale) / 2;
+  oy = (h - (H + extra) * scale) / 2 + padT * scale; // (ox, oy) stays the 640×360 picture's corner
 }
 window.addEventListener('resize', resize);
 resize();
@@ -1124,7 +1140,8 @@ function render() {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(dpr * scale, 0, 0, dpr * scale, ox * dpr, oy * dpr);
   ctx.save();
-  g.clip(0, 0, W, H);
+  g.clip(0, -padT, W, H + padT + padB);
+  fillScreen(p.bg);
   scene.draw();
   drawTouch(p);
   if (Help.open) Help.draw(p);
