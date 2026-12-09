@@ -164,7 +164,7 @@ keys), plus the gamepad and touch basics.
 | **Who is playing?** | A: join · B: leave; when you're the only person (or nobody has joined) B does what Esc does · Player 1 presses A again, or Start: continue · Esc: *Quit 2600 Ways?* in the desktop and Android apps; in a browser it clears the players, then goes back to the title |
 | **Game list** | Direction: choose a game · A or Start: play · B: back to *Who is playing?* · Up from the top row: the **OPTIONS** button (right from it reaches **Quit ✕** in the desktop and Android apps) · Esc: back to *Who is playing?* |
 | **Options** | Up / down: choose a line · Left / right: change it · A: open the lines marked › · B or Esc: back |
-| **How do you want to play?** (2+ players, games with a competitive mode) | Up / down: *Co-op*, *Versus*, *Take turns* or *Split screen* · A: play · B or Esc: back to the games |
+| **How do you want to play?** (2+ players, games with a competitive mode) | Up / down: *Co-op*, *Versus*, *Take turns* or *Split screen* (Maze Dash's six choices are boxes in two columns, each with a little picture, Maze race first: use all four directions) · A: play · B or Esc: back to the games |
 | **Whose turn?** (take turns) | The next player hands over and presses A (or Start, or taps) |
 | **Pause** (Esc / Start / top-right corner, or the touch back button) | Up / down: *Resume*, *Restart*, *Options*, *Back to the games* · A: confirm · Esc or B: resume |
 | **Game over** | Up / down: *Play again* or *Back to the games* · A: confirm · B or Esc: back to the games |

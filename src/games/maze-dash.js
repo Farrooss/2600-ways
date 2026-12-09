@@ -392,13 +392,48 @@ export default {
   blurb: 'A new maze every round. Get everybody out through the gap in the right-hand wall before time runs out, grabbing gems on the way.',
   controls: 'Stick/arrows: run (turns happen at junctions).  Grab the gems for points.  Escaped players wait at the exit.',
   versus: 'A friendly race over five mazes, no hunters: first out scores 3, second 2, third 1.',
+  versusShort: 'A friendly race through five mazes.',
   versusName: 'Maze race',
+  pickFirst: 'versus', // the mode picker lists the Maze race first and chooses it the first time
   variants: [
-    { id: 'hunters', name: 'Hunters', line: 'The race with hunters on their rounds: a touch stuns you for a few seconds.' },
-    { id: 'dark', name: 'Lights out', line: 'The race in the dark, no hunters: you only see near you, and the maze flashes into view every 5 seconds.' },
-    { id: 'blockers', name: 'Blockers', line: 'Race without hunters, and press A to drop a wall behind you (3 per maze, gone after 8 s).' },
-    { id: 'catch', name: 'Catch', line: 'No hunters. Catch the runaway sparks (+1 each); the exit opens once all are caught.' },
+    { id: 'hunters', name: 'Hunters', short: 'Race past hunters that stun you.', line: 'The race with hunters on their rounds: a touch stuns you for a few seconds.' },
+    { id: 'dark', name: 'Lights out', short: 'Race in the dark.', line: 'The race in the dark, no hunters: you only see near you, and the maze flashes into view every 5 seconds.' },
+    { id: 'blockers', name: 'Blockers', short: 'Drop walls behind you to block rivals.', line: 'Race without hunters, and press A to drop a wall behind you (3 per maze, gone after 8 s).' },
+    { id: 'catch', name: 'Catch', short: 'Catch the sparks to open the exit.', line: 'No hunters. Catch the runaway sparks (+1 each); the exit opens once all are caught.' },
   ],
+  // A tiny maze for each box of the mode picker, showing what the mode is about.
+  pickIcon(g, mode, x, y, w, h, P) {
+    const M = ['XXXXXXXXX', 'X...X...X', 'X.X.X.X..', 'X.X...X.X', 'X.XXX.X.X', 'X.....X.X', 'XXXXXXXXX'];
+    const ts = Math.min(w / 9, h / 7), ox = x + (w - ts * 9) / 2, oy = y + (h - ts * 7) / 2;
+    const wk = P.cyan, rim = mix(wk, P.bg, 0.3), floor = mix(P.bg, P.bg2, 0.55);
+    const at = (cx, cy) => [ox + (cx + 0.5) * ts, oy + (cy + 0.5) * ts];
+    const tile = (cx, cy) => g.rect(ox + cx * ts, oy + cy * ts, ts, ts, M[cy][cx] === 'X' ? rim : floor);
+    const maze = (keep = () => true) => { for (let cy = 0; cy < 7; cy++) for (let cx = 0; cx < 9; cx++) if (keep(cx, cy)) tile(cx, cy); };
+    const dot = (cx, cy, c) => { const [px, py] = at(cx, cy); g.circle(px, py, ts * 0.42, c); };
+    const exit = () => { const [px, py] = at(8, 2); g.poly([px - ts * 0.3, py - ts * 0.4, px + ts * 0.3, py, px - ts * 0.3, py + ts * 0.4], P.fg); };
+    const v = mode.startsWith('versus:') ? mode.slice(7) : mode;
+    if (v === 'dark') {
+      g.rect(ox, oy, ts * 9, ts * 7, mix(P.bg, '#000000', 0.4));
+      maze((cx, cy) => Math.abs(cx - 3) + Math.abs(cy - 3) <= 2); // only the runner's light shows the maze
+      dot(3, 3, P.blue);
+      return;
+    }
+    maze();
+    if (v === 'coop') { dot(1, 5, P.blue); dot(2, 5, P.red); dot(3, 5, P.green); exit(); return; }
+    exit();
+    if (v === 'versus') { dot(7, 1, P.blue); dot(5, 3, P.red); return; }
+    if (v === 'hunters') {
+      dot(3, 1, P.blue); dot(1, 4, P.red);
+      const [hx, hy] = at(5, 4), hc = mix(P.pink, P.purple, 0.5), r = ts * 0.55;
+      g.poly([hx, hy - r, hx + r * 0.35, hy - r * 0.35, hx + r, hy, hx + r * 0.35, hy + r * 0.35, hx, hy + r, hx - r * 0.35, hy + r * 0.35, hx - r, hy, hx - r * 0.35, hy - r * 0.35], hc);
+      return;
+    }
+    if (v === 'blockers') { g.rect(ox + 3 * ts, oy + 5 * ts, ts, ts, rim); dot(4, 5, P.blue); dot(2, 5, P.red); return; }
+    if (v === 'catch') {
+      dot(1, 1, P.blue);
+      for (const [cx, cy] of [[3, 3], [5, 1], [7, 4]]) { const [px, py] = at(cx, cy), s = ts * 0.45; g.line(px - s, py, px + s, py, P.fg, 1); g.line(px, py - s, px, py + s, P.fg, 1); }
+    }
+  },
   icon: ['XXXXXXXX', 'X...X..X', 'X.X.X.XX', 'X.X...g.', 'X.XXXX.X', 'X.o..r.X', 'X...X..X', 'XXXXXXXX'],
   // Bot: run the shortest way to its goal (the exit; a gem nearby in co-op; the nearest spark in
   // Catch), keeping away from hunters: squares near a hunter count as walls while it plans.

@@ -178,6 +178,12 @@ expect(errors.length, 0, 'no page errors');
   await op.evaluate(() => window.__w2600.optSel('Difficulty')); await k('KeyD');
   expect((await st()).diff + ' ' + (await op.evaluate(() => window.__w2600.opt.locked)), '2 true', 'options: difficulty is locked during a game');
   await k('KeyG'); expect(await op.evaluate(() => window.__w2600.scene), 'paused', 'options: B goes back to the paused game');
+  // Maze Dash's six modes: two columns of boxes, one short sentence each; arrows move round them.
+  await op.evaluate(() => { window.__w2600.start('maze-dash', ['k1', 'k2']); localStorage.clear(); window.__w2600.hub(); window.__w2600.pick('maze-dash'); }); await op.waitForTimeout(200);
+  const pm = async () => (await op.evaluate(() => window.__w2600.picker)).mode;
+  const m0 = await pm(); await k('KeyD'); const m1 = await pm(); await k('KeyS'); const m2 = await pm(); await k('KeyA'); const m3 = await pm(); await k('KeyW'); const m4 = await pm();
+  expect([m0, m1, m2, m3, m4].join(' '), 'versus coop versus:dark versus:hunters versus', 'picker: Maze race first and chosen; two columns, right/down/left/up move round the boxes');
+  await k('KeyG');
   // Restart from the pause menu goes back to the choice of mode for the same game.
   await op.evaluate(() => window.__w2600.start('fuse-catch', ['k1', 'k2'])); await op.waitForTimeout(200);
   await k('Escape'); await k('KeyS'); await k('KeyF', 200);

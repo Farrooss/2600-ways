@@ -37,6 +37,11 @@ they aren't listed.
   not just the current turn); the Theme line's help box plays the games in the chosen colours, a different
   one every 6 s (`DEMO_GAMES`, using the game list's preview code with a `hold` object). Also `startGame`
   now clears `Play.paused`.
+  Then, also asked for by the owner: the mode picker shows one short sentence per mode (`short` on a variant,
+  `versusShort` on a game, `MODE_INFO[m].short`; the full rules stay in the pause menu), and with more than
+  four modes (only Maze Dash) it is two columns of boxes moved round with all four directions, each with a
+  small drawing of the mode from the game's `pickIcon(g, mode, x, y, w, h, P)`. Maze Dash lists the Maze
+  race first and chooses it the first time (`pickFirst: 'versus'`; the last mode used is still remembered).
 
 - **Owner's reports, later 2026-12-09 (branch `claude/night-drive-game-bugs-zezofc`, released in v0.6.7):** see
   dev/fixed-bugs.md. Gamepads: Steam's virtual pads recognised by name on WebKitGTK, plus `TwinFilter`

@@ -63,7 +63,7 @@ function playerList(only = null) {
 
 // Modes a game offers besides co-op: 'versus' (at the same time) or 'turns' (one game each, best score wins).
 const MODE_INFO = {
-  coop: { name: 'Co-op', line: 'Everyone on one team: shared score and lives.' },
+  coop: { name: 'Co-op', line: 'Everyone on one team: shared score and lives.', short: 'One team: shared score and lives.' },
   versus: { name: 'Versus', line: '' },
   turns: { name: 'Take turns', line: 'Each player plays a full game in turn. Highest score wins.' },
 };
@@ -81,6 +81,8 @@ function modeName(def, m) {
   return MODE_INFO[m].name;
 }
 function modeLine(def, m) { const v = variantOf(def, m); return v ? v.line : m === 'versus' ? def.versus : MODE_INFO[m].line; }
+// One short sentence for the mode picker (def.versusShort and a variant's short, else the full rules).
+function modeShort(def, m) { const v = variantOf(def, m); return (v ? v.short : m === 'versus' ? def.versusShort : MODE_INFO[m].short) || modeLine(def, m); }
 
 // Logical screen position of a touch (fractions of the canvas) and the taps since last frame.
 function tapsLogical() {
@@ -266,14 +268,23 @@ const Hub = {
     this.tapped = null;
     const modes = gameModes(def);
     if (inPlay(def).length < 2 || modes.length < 2) { startGame(def, 'coop'); return; }
+    if (def.pickFirst && modes.includes(def.pickFirst)) modes.unshift(...modes.splice(modes.indexOf(def.pickFirst), 1)); // e.g. Maze Dash's race first
     const last = settings.modes[def.id];
     this.picker = { def, modes, sel: Math.max(0, modes.indexOf(last)) };
   },
   updatePicker(a, taps) {
-    const pk = this.picker;
-    if (a.upP) { pk.sel = (pk.sel + pk.modes.length - 1) % pk.modes.length; audio.play('blip'); }
-    if (a.downP) { pk.sel = (pk.sel + 1) % pk.modes.length; audio.play('blip'); }
-    const t = tappedItem(taps, this.pickY(), this.pickH(), pk.modes.length);
+    const pk = this.picker, n = pk.modes.length, cells = this.pickCells();
+    let t = -1;
+    if (cells) {
+      if (a.upP) { pk.sel = pk.sel >= 2 ? pk.sel - 2 : (n - 1 - ((n - 1 - pk.sel) % 2)); audio.play('blip'); } // top row wraps to the bottom
+      if (a.downP) { pk.sel = pk.sel + 2 < n ? pk.sel + 2 : pk.sel % 2; audio.play('blip'); }
+      if (a.leftP || a.rightP) { pk.sel = pk.sel % 2 ? pk.sel - 1 : Math.min(n - 1, pk.sel + 1); audio.play('blip'); }
+      for (const tp of taps) { const i = cells.findIndex((c) => tp.x > c.x && tp.x < c.x + c.w && tp.y > c.y && tp.y < c.y + c.h); if (i >= 0) t = i; }
+    } else {
+      if (a.upP) { pk.sel = (pk.sel + n - 1) % n; audio.play('blip'); }
+      if (a.downP) { pk.sel = (pk.sel + 1) % n; audio.play('blip'); }
+      t = tappedItem(taps, this.pickY(), this.pickH(), n);
+    }
     if (t >= 0) pk.sel = t;
     if (a.ap || a.startP || t >= 0) {
       audio.play('select');
@@ -335,17 +346,39 @@ const Hub = {
   },
   pickY() { return this.picker.modes.length > 3 ? 132 : 150; },
   pickH() { return this.picker.modes.length > 3 ? 34 : 40; },
+  // With more than four modes the picker is two columns of boxes, row by row (left/right and up/down move).
+  pickCells() {
+    const n = this.picker.modes.length;
+    if (n <= 4) return null;
+    const cw = 250, ch = 40, gap = 10, x0 = W / 2 - cw - gap / 2, y0 = 124;
+    return this.picker.modes.map((m, i) => ({ x: x0 + (i % 2) * (cw + gap), y: y0 + Math.floor(i / 2) * (ch + gap), w: cw, h: ch }));
+  },
   drawPicker(p) {
     const pk = this.picker;
     g.alpha(0.96); g.rect(0, 0, W, H, p.bg); g.alpha(1);
     g.text(pk.def.title, W / 2, pk.modes.length > 3 ? 70 : 84, { size: 20, color: p.yellow, align: 'center', bold: true });
     g.text('How do you want to play?  (' + inPlay(pk.def).length + ' players)', W / 2, pk.modes.length > 3 ? 100 : 114, { size: 11, color: p.dim, align: 'center' });
+    const cells = this.pickCells();
+    if (cells) {
+      pk.modes.forEach((m, i) => {
+        const c = cells[i], on = i === pk.sel;
+        g.rect(c.x, c.y, c.w, c.h, p.bg2);
+        g.frame(c.x, c.y, c.w, c.h, on ? p.yellow : p.line, on ? 2 : 1);
+        const ix = pk.def.pickIcon ? 58 : 10; // a picture of the mode on the left, when the game draws one
+        if (pk.def.pickIcon) pk.def.pickIcon(g, m, c.x + 5, c.y + 5, 46, c.h - 10, p);
+        g.text(modeName(pk.def, m).replace('Versus: ', ''), c.x + ix, c.y + 7, { size: 12, color: on ? p.yellow : p.fg, bold: true });
+        g.text(m === 'coop' ? 'TEAM' : m === 'turns' ? 'TURNS' : 'VERSUS', c.x + c.w - 6, c.y + 5, { size: 7, color: m === 'coop' ? p.green : p.cyan, align: 'right', bold: true });
+        g.text(modeShort(pk.def, m), c.x + ix, c.y + 25, { size: 8, color: on ? p.fg : p.dim });
+      });
+      g.text('Arrows: choose   ·   A: play   ·   B: back', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
+      return;
+    }
     pk.modes.forEach((m, i) => {
       const lh = this.pickH(), on = i === pk.sel, y = this.pickY() + i * lh;
       g.rect(W / 2 - 260, y - 5, 520, lh - 4, on ? p.bg2 : p.bg);
       if (on) g.frame(W / 2 - 260, y - 5, 520, lh - 4, p.yellow, 2);
       g.text(modeName(pk.def, m), W / 2, y, { size: lh < 40 ? 12 : 13, color: on ? p.yellow : p.fg, align: 'center', bold: true });
-      g.text(modeLine(pk.def, m), W / 2, y + (lh < 40 ? 14 : 16), { size: 8, color: p.dim, align: 'center' });
+      g.text(modeShort(pk.def, m), W / 2, y + (lh < 40 ? 14 : 16), { size: 8, color: p.dim, align: 'center' });
     });
     g.text('Up/down: choose   ·   A: play   ·   B: back', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
   },
@@ -1338,6 +1371,7 @@ window.__w2600 = {
   modes: Object.fromEntries(GAMES.map((d) => [d.id, gameModes(d)])),
   bots: GAMES.filter((d) => d.bot).map((d) => d.id), // games with computer players
   pick(id) { Hub.sel = GAMES.findIndex((d) => d.id === id); Hub.row = 1; Hub.choose(GAMES[Hub.sel]); },
+  get picker() { return Hub.picker ? { sel: Hub.picker.sel, mode: Hub.picker.modes[Hub.picker.sel] } : null; },
   step(frames = 60) { for (let i = 0; i < frames; i++) tick(STEP); render(); },
   get game() { return game; },
   get scene() { return scene === Attract ? 'screensaver' : scene === Play ? (Play.paused ? 'paused' : 'play') : scene === Over ? 'over' : scene === Turn ? 'turn' : scene === Hub ? (Hub.picker ? 'picker' : 'hub') : scene === Join ? 'join' : scene === Opts ? 'options' : 'title'; },
