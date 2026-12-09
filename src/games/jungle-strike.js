@@ -1,16 +1,27 @@
 // Jungle Strike — a commando squad fights its way up through the jungle. GPL-3.0-or-later.
 import { Game } from '../game.js';
 import { mix, foe } from '../gfx.js';
-import { Bot } from '../bots.js';
 import { clamp, circleRect } from '../util.js';
 
 const STAGE_LEN = 3200;
 const CHUNK = 340;
+// The screen scrolls up on its own: SCROLL_FAST px/s with no enemies about, down to SCROLL_SLOW when
+// the screen is busy (THREAT_FULL "threat" points: a soldier 1, a heavy 2.5, a live bunker 1.5).
+const SCROLL_FAST = 46, SCROLL_SLOW = 8, THREAT_FULL = 8;
+// Power-ups. Gun levels: 0 single, 1 double, 2 three-way spread, 3 spread + faster fire.
+const GUN_MAX = 3, ARMOR_MAX = 3;
+const FIRE_COOL = [0.13, 0.13, 0.13, 0.085];
+// Drop chance per kill, and the odds of an extra life among dropped / drifting power-ups.
+const DROP = { soldier: 0.03, heavy: 0.35, turret: 0.25 };
+const LIFE_DROP = 0.06, LIFE_DRIFT = 0.12;
+const DRIFT_EVERY = [25, 40]; // seconds between power-ups that drift across the screen by themselves
+const ESHOT_CAP = 110; // most enemy bullets at once
 
 class JungleStrike extends Game {
   constructor(s) {
     super(s);
     this.levelLabel = 'STAGE';
+    for (const p of this.players) { p.gun = 0; p.armor = 0; }
     this.newStage(1);
   }
   newStage(w) {
@@ -19,6 +30,10 @@ class JungleStrike extends Game {
     this.trees = []; this.rocks = []; this.turrets = []; this.cages = [];
     this.enemies = []; this.shots = []; this.eshots = []; this.nades = []; this.pows = [];
     this.fx = []; // visual only: grenade blast rings
+    this.items = []; // power-ups: { kind: 'gun'|'armor'|'life', x, wy, t, drift?, vx? }
+    this.scroll = 0; // current auto-scroll speed, px/s
+    this.volley = 0;
+    this.driftT = this.r.range(DRIFT_EVERY[0] * 0.6, DRIFT_EVERY[1] * 0.6);
     this.genTo = 360;
     this.gen(-STAGE_LEN);
     this.spawnT = 2;
@@ -55,96 +70,156 @@ class JungleStrike extends Game {
     return false;
   }
   unblock(p) { for (let k = 0; k < 30 && this.blocked(p.x, p.wy); k++) p.x = clamp(p.x + 20, 20, 620); }
+  // How busy the screen is: soldiers, heavies and live bunkers in view. The auto-scroll slows down
+  // as it rises, so the squad can't outrun a fight.
+  threat() {
+    let n = 0;
+    for (const e of this.enemies) { const y = this.sy(e.wy); if (y > 10 && y < 370) n += e.heavy ? 2.5 : 1; }
+    for (const t of this.turrets) { const y = this.sy(t.wy); if (t.hp > 0 && y > 22 && y < 360) n += 1.5; }
+    return n;
+  }
+  // Armor soaks up a hit; a lost life costs one gun level.
+  kill(p, o = {}) {
+    if (p.dead || this.over || (p.inv > 0 && !o.force)) return false;
+    if (p.armor > 0 && !o.force) {
+      p.armor--; p.inv = 1.2;
+      this.sfx('hit', 0.5);
+      this.burst(p.x, this.sy(p.wy), this.pal.fg, 10);
+      return false;
+    }
+    p.y = this.sy(p.wy);
+    const died = super.kill(p, o);
+    if (died) p.gun = Math.max(0, p.gun - 1);
+    return died;
+  }
+  fire(p) {
+    const sp = 380, ang = Math.atan2(p.ay, p.ax), px = -p.ay, py = p.ax;
+    const one = (a, off = 0) => this.shots.push({ x: p.x + p.ax * 8 + px * off, wy: p.wy + p.ay * 8 + py * off, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.7, owner: p });
+    if (p.gun === 0) one(ang);
+    else if (p.gun === 1) { one(ang, -3.5); one(ang, 3.5); }
+    else { one(ang - 0.2); one(ang); one(ang + 0.2); }
+    p.cool = FIRE_COOL[p.gun];
+    this.sfx('shoot', 1.3);
+  }
+  shoot(x, wy, a, v, life = 2.5) {
+    if (this.eshots.length < ESHOT_CAP) this.eshots.push({ x, wy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life });
+  }
+  ring(x, wy, k, v, a0 = 0) { for (let j = 0; j < k; j++) this.shoot(x, wy, a0 + (j / k) * Math.PI * 2, v, 3); }
+  // a power-up kind: an extra life at the given odds, otherwise a gun upgrade or armor
+  pickKind(lifeOdds) { const r = this.r(); return r < lifeOdds ? 'life' : r < lifeOdds + (1 - lifeOdds) * 0.58 ? 'gun' : 'armor'; }
+  drop(x, wy, chance) { if (this.r() < chance) this.items.push({ kind: this.pickKind(LIFE_DROP), x, wy, t: 0 }); }
+  collect(p, it) {
+    it.done = true;
+    this.sfx('coin', 1.4);
+    if (it.kind === 'gun') {
+      if (p.gun < GUN_MAX) { p.gun++; this.say(['', 'DOUBLE GUN', 'SPREAD GUN', 'RAPID SPREAD'][p.gun], 0.9); } else this.add(500, p);
+    } else if (it.kind === 'armor') {
+      if (p.armor < ARMOR_MAX) { p.armor++; this.say('ARMOR', 0.8); } else this.add(500, p);
+    } else if (this.lives < this.diff.lives + this.n + 4) { this.lives++; this.sfx('extra'); this.say('EXTRA LIFE!', 1.2); } else this.add(1000, p);
+  }
   update(dt) {
     if (this.over) return;
     const alive = this.alive();
-    // scroll up when someone pushes ahead
     const bossStop = this.boss.wy - 40;
-    if (alive.length) {
-      const topY = Math.min(...alive.map((p) => this.sy(p.wy)));
-      if (topY < 150 && this.cam > bossStop) this.cam -= (150 - topY) * Math.min(1, dt * 6);
-    }
-    this.cam = Math.max(this.cam, bossStop);
+    const maxE = Math.round((4 + this.level * 2) * this.diff.density * this.crowd);
+    // the screen scrolls up by itself: fast when the coast is clear, slow while a fight is on
+    const k = clamp(this.threat() / THREAT_FULL, 0, 1);
+    const want = this.cam > bossStop ? SCROLL_FAST - (SCROLL_FAST - SCROLL_SLOW) * k : 0;
+    this.scroll += (want - this.scroll) * Math.min(1, dt * 1.5);
+    this.cam = Math.max(bossStop, this.cam - this.scroll * dt);
     for (const p of this.players) {
       if (p.dead) continue;
       const i = p.input;
       const m = Math.hypot(i.x, i.y);
       if (m > 0.2) { p.ax = i.x / m; p.ay = i.y / m; }
       const sp = 120 * dt;
+      // the bottom edge pushes; someone pushed into a tree or rock can walk out of it
+      if (p.wy > this.cam + 330) p.wy = this.cam + 330;
+      const stuck = this.blocked(p.x, p.wy);
       const nx = clamp(p.x + i.x * sp, 10, 630);
-      let nwy = p.wy + i.y * sp;
-      nwy = clamp(nwy, this.cam + 10, this.cam + 330);
-      if (!this.blocked(nx, p.wy)) p.x = nx;
-      if (!this.blocked(p.x, nwy)) p.wy = nwy;
-      if (p.wy > this.cam + 332) p.wy = this.cam + 332;
+      const nwy = clamp(p.wy + i.y * sp, this.cam + 10, this.cam + 330);
+      if (stuck || !this.blocked(nx, p.wy)) p.x = nx;
+      if (stuck || !this.blocked(p.x, nwy)) p.wy = nwy;
       p.cool -= dt;
-      if (i.a && p.cool <= 0) {
-        this.shots.push({ x: p.x + p.ax * 8, wy: p.wy + p.ay * 8, vx: p.ax * 380, vy: p.ay * 380, life: 0.7, owner: p });
-        p.cool = 0.13;
-        this.sfx('shoot', 1.3);
-      }
+      if (i.a && p.cool <= 0) this.fire(p);
       if (i.bp && p.nades > 0) {
         p.nades--;
         this.nades.push({ x0: p.x, wy0: p.wy, x1: clamp(p.x + p.ax * 110, 10, 630), wy1: p.wy + p.ay * 110, t: 0 });
         this.sfx('jump');
       }
     }
-    // enemy soldiers
+    // enemy soldiers; now and then a heavy gunner (3 hits, fires rings, drops power-ups more often)
+    const D = this.diff;
     this.spawnT -= dt;
-    const maxE = Math.round((4 + this.level * 2) * this.diff.density * this.crowd);
     if (this.spawnT <= 0 && this.enemies.length < maxE && this.cam > bossStop + 50) {
-      this.spawnT = this.r.range(0.6, 1.6) / (this.diff.density * Math.sqrt(this.crowd));
+      this.spawnT = this.r.range(0.6, 1.6) / (D.density * Math.sqrt(this.crowd));
       const side = this.r();
       const e = side < 0.6 ? { x: this.r.range(40, 600), wy: this.cam - 10 } : { x: side < 0.8 ? -8 : 648, wy: this.cam + this.r.range(30, 200) };
-      e.cool = 1 + this.r() * 2; e.vx = 0; e.vy = 0; e.think = 0;
+      e.cool = 1 + this.r() * 2; e.vx = 0; e.vy = 0; e.think = 0; e.hp = 1; e.hitT = 0;
+      if (this.r() < Math.min(0.3, 0.08 + 0.03 * this.level) && this.enemies.filter((o) => o.heavy).length < 1 + this.n / 2) { e.heavy = true; e.hp = 3; e.cool += 1; }
       this.enemies.push(e);
     }
+    // a tougher volley now and then: never on Story and Easy, up to 45% of shots on Arcade
+    const spreadOdds = clamp((D.density - 0.8) * 0.7, 0, 0.45);
     for (const e of this.enemies) {
-      e.think -= dt;
+      e.think -= dt; e.hitT -= dt;
       let tgt = null, bd = 1e9;
       for (const p of alive) { const d = Math.hypot(p.x - e.x, p.wy - e.wy); if (d < bd) { bd = d; tgt = p; } }
       if (e.think <= 0) {
         e.think = 0.5 + this.r();
         if (tgt) {
           const a = Math.atan2(tgt.wy - e.wy, tgt.x - e.x) + this.r.range(-0.8, 0.8);
-          const sp = (bd > 120 ? 55 : this.r() < 0.5 ? 0 : 30) * this.diff.speed;
+          const sp = (bd > 120 ? 55 : this.r() < 0.5 ? 0 : 30) * D.speed * (e.heavy ? 0.6 : 1);
           e.vx = Math.cos(a) * sp; e.vy = Math.sin(a) * sp;
         }
       }
       const nx = e.x + e.vx * dt, nwy = e.wy + e.vy * dt;
       if (!this.blocked(nx, nwy)) { e.x = nx; e.wy = nwy; } else e.think = 0;
       e.cool -= dt;
-      if (e.cool <= 0 && tgt && bd < 300) {
-        e.cool = (2.4 - Math.min(1.2, this.level * 0.15)) / this.diff.density + this.r();
-        const a = Math.atan2(tgt.wy - e.wy, tgt.x - e.x) + this.r.range(-0.3, 0.3) * (1.2 - this.diff.aim);
-        this.eshots.push({ x: e.x, wy: e.wy, vx: Math.cos(a) * 170, vy: Math.sin(a) * 170, life: 2 });
+      if (e.cool <= 0 && tgt && bd < 300 && this.sy(e.wy) > 22) {
+        const a = Math.atan2(tgt.wy - e.wy, tgt.x - e.x) + this.r.range(-0.3, 0.3) * (1.2 - D.aim);
+        if (e.heavy) {
+          // a slow ring (6 bullets on Story, 10 on Arcade), plus an aimed shot on Normal and up
+          e.cool = 3.4 / D.density + this.r();
+          this.ring(e.x, e.wy, Math.round(4 + 4 * D.density), 95 * D.speed, this.r() * 6.3);
+          if (D.density >= 1) this.shoot(e.x, e.wy, a, 160, 2);
+          this.sfx('laser', 0.7);
+        } else {
+          e.cool = (2.4 - Math.min(1.2, this.level * 0.15)) / D.density + this.r();
+          if (this.r() < spreadOdds) for (const da of [-0.22, 0, 0.22]) this.shoot(e.x, e.wy, a + da, 150, 2);
+          else this.shoot(e.x, e.wy, a, 170, 2);
+        }
       }
       if (this.sy(e.wy) > 400) e.dead = true;
-      for (const p of alive) if (Math.hypot(p.x - e.x, p.wy - e.wy) < 12) this.kill(p);
+      for (const p of alive) {
+        if (Math.hypot(p.x - e.x, p.wy - e.wy) >= (e.heavy ? 15 : 12)) continue;
+        const armored = p.armor > 0 && p.inv <= 0;
+        this.kill(p);
+        if (armored && !e.heavy) this.hurtFoe(e, 1, p); // armor flattens a soldier who runs into you
+      }
     }
     for (const t of this.turrets) {
       const y = this.sy(t.wy);
       if (y < 30 || y > 360 || t.hp <= 0) continue;
       t.cool -= dt;
       if (t.cool <= 0 && alive.length) {
-        t.cool = 2.2 / this.diff.density;
+        t.cool = 2.2 / D.density;
         const tgt = this.r.pick(alive);
         const a0 = Math.atan2(tgt.wy - t.wy, tgt.x - t.x);
-        for (const da of [-0.25, 0, 0.25]) this.eshots.push({ x: t.x, wy: t.wy, vx: Math.cos(a0 + da) * 150, vy: Math.sin(a0 + da) * 150, life: 2.5 });
+        const fan = D.density >= 1.3 ? [-0.4, -0.2, 0, 0.2, 0.4] : [-0.25, 0, 0.25];
+        for (const da of fan) this.shoot(t.x, t.wy, a0 + da, 150);
         this.sfx('laser', 0.5);
       }
     }
-    // boss fort gun
+    // boss fort gun: a fan, and on Normal and up every third volley a slow ring as well
     const b = this.boss;
     if (b.alive && this.sy(b.wy) > 0) {
       b.cool -= dt;
       if (b.cool <= 0 && alive.length) {
-        b.cool = 1.6 / this.diff.density;
+        b.cool = 1.6 / D.density;
         const k = 5 + Math.min(4, this.level);
-        for (let j = 0; j < k; j++) {
-          const a = Math.PI / 2 + ((j - (k - 1) / 2) / k) * 1.6 + Math.sin(this.t) * 0.3;
-          this.eshots.push({ x: b.x, wy: b.wy + 20, vx: Math.cos(a) * 140, vy: Math.sin(a) * 140, life: 3 });
-        }
+        for (let j = 0; j < k; j++) this.shoot(b.x, b.wy + 20, Math.PI / 2 + ((j - (k - 1) / 2) / k) * 1.6 + Math.sin(this.t) * 0.3, 140, 3);
+        if (++this.volley % 3 === 0 && D.density >= 1) this.ring(b.x, b.wy + 20, 12, 85 * D.speed, this.t);
         this.sfx('laser', 0.4);
       }
     }
@@ -152,7 +227,7 @@ class JungleStrike extends Game {
     for (const s of this.shots) {
       s.x += s.vx * dt; s.wy += s.vy * dt; s.life -= dt;
       if (this.trees.some((t) => Math.hypot(t.x - s.x, t.wy - s.wy) < t.r - 3) || this.rocks.some((k) => s.x > k.x && s.x < k.x + k.w && s.wy > k.wy && s.wy < k.wy + k.h)) s.life = 0;
-      for (const e of this.enemies) if (s.life > 0 && !e.dead && Math.hypot(e.x - s.x, e.wy - s.wy) < 10) { e.dead = true; s.life = 0; this.add(100); this.burst(e.x, this.sy(e.wy), this.cols().foe, 8); this.sfx('hit'); }
+      for (const e of this.enemies) if (s.life > 0 && !e.dead && Math.hypot(e.x - s.x, e.wy - s.wy) < (e.heavy ? 13 : 10)) { s.life = 0; this.hurtFoe(e, 1, s.owner); }
       for (const t of this.turrets) if (s.life > 0 && t.hp > 0 && Math.abs(t.x - s.x) < 14 && Math.abs(t.wy - s.wy) < 14) { s.life = 0; this.hurtTurret(t, 1); }
       for (const c of this.cages) if (s.life > 0 && c.hp > 0 && Math.abs(c.x - s.x) < 12 && Math.abs(c.wy - s.wy) < 12) { s.life = 0; this.hurtCage(c, 1); }
       if (s.life > 0 && b.alive && Math.abs(b.x - s.x) < 40 && Math.abs(b.wy - s.wy) < 26) { s.life = 0; this.hurtBoss(1); }
@@ -160,7 +235,7 @@ class JungleStrike extends Game {
     for (const s of this.eshots) {
       s.x += s.vx * dt; s.wy += s.vy * dt; s.life -= dt;
       if (this.trees.some((t) => Math.hypot(t.x - s.x, t.wy - s.wy) < t.r - 3)) s.life = 0;
-      for (const p of alive) if (s.life > 0 && Math.hypot(p.x - s.x, p.wy - s.wy) < 7) { s.life = 0; this.kill(p); }
+      for (const p of alive) if (s.life > 0 && p.inv <= 0 && !p.dead && Math.hypot(p.x - s.x, p.wy - s.wy) < 7) { s.life = 0; this.kill(p); }
     }
     for (const n of this.nades) {
       n.t += dt / 0.6;
@@ -171,7 +246,7 @@ class JungleStrike extends Game {
         this.burst(n.x1, this.sy(n.wy1), this.pal.orange, 26, 150);
         this.fx.push({ x: n.x1, wy: n.wy1, t: 0 });
         const R = 40;
-        for (const e of this.enemies) if (Math.hypot(e.x - n.x1, e.wy - n.wy1) < R) { e.dead = true; this.add(100); }
+        for (const e of this.enemies) if (!e.dead && Math.hypot(e.x - n.x1, e.wy - n.wy1) < R) this.hurtFoe(e, 3);
         for (const t of this.turrets) if (t.hp > 0 && Math.hypot(t.x - n.x1, t.wy - n.wy1) < R + 10) this.hurtTurret(t, 4);
         for (const c of this.cages) if (c.hp > 0 && Math.hypot(c.x - n.x1, c.wy - n.wy1) < R) this.hurtCage(c, 2);
         this.rocks = this.rocks.filter((k) => !circleRect({ x: n.x1, y: n.wy1, r: R - 10 }, { x: k.x, y: k.wy, w: k.w, h: k.h }));
@@ -186,22 +261,55 @@ class JungleStrike extends Game {
         if (bd < 12) { w.done = true; this.add(500); tgt.nades = Math.min(9, tgt.nades + 1); this.sfx('coin'); this.say('RESCUED!', 0.8); }
       }
     }
+    // power-ups: dropped ones lie on the ground; now and then one drifts across the screen by itself
+    this.driftT -= dt;
+    if (this.driftT <= 0 && this.cam > bossStop + 100) {
+      this.driftT = this.r.range(DRIFT_EVERY[0], DRIFT_EVERY[1]);
+      const left = this.r() < 0.5;
+      this.items.push({ kind: this.pickKind(LIFE_DRIFT), x: left ? -10 : 650, wy: this.cam + this.r.range(60, 200), t: 0, drift: true, vx: left ? 50 : -50 });
+    }
+    for (const it of this.items) {
+      it.t += dt;
+      if (it.drift) {
+        it.x += it.vx * dt;
+        it.wy -= this.scroll * dt; // keeps its place on the screen while the jungle scrolls
+        it.wy += Math.cos(it.t * 2.2) * 30 * dt;
+        if (it.x < -20 || it.x > 660) it.done = true;
+      } else if (it.home) {
+        // the fort's prize comes to the nearest player before the next stage starts
+        const q = alive.reduce((a, p) => (!a || Math.hypot(p.x - it.x, p.wy - it.wy) < Math.hypot(a.x - it.x, a.wy - it.wy) ? p : a), null);
+        if (q) { const d = Math.hypot(q.x - it.x, q.wy - it.wy) || 1; it.x += ((q.x - it.x) / d) * 260 * dt; it.wy += ((q.wy - it.wy) / d) * 260 * dt; }
+      } else if (it.t > 14 || this.sy(it.wy) > 380) it.done = true;
+      for (const p of alive) if (!it.done && !p.dead && Math.hypot(p.x - it.x, p.wy - it.wy) < 15) this.collect(p, it);
+    }
     this.shots = this.shots.filter((s) => s.life > 0);
     this.eshots = this.eshots.filter((s) => s.life > 0 && this.sy(s.wy) < 380 && this.sy(s.wy) > 0);
     this.enemies = this.enemies.filter((e) => !e.dead);
     this.nades = this.nades.filter((n) => !n.done);
     this.pows = this.pows.filter((w) => !w.done);
+    this.items = this.items.filter((it) => !it.done);
     for (const f of this.fx) f.t += dt;
     this.fx = this.fx.filter((f) => f.t < 0.4);
-    this.extra = 'GRENADES ' + this.players.map((p) => p.nades).join('/');
+    const p0 = this.players[0];
+    this.extra = this.n === 1 ? 'GUN ' + (p0.gun + 1) + '  ARMOR ' + p0.armor + '  GRENADES ' + p0.nades : 'GRENADES ' + this.players.map((p) => p.nades).join('/');
     if (!b.alive) {
       this.clearT = (this.clearT || 0) + dt;
       if (this.clearT > 1.5) { this.clearT = 0; this.add(3000 * this.level); this.newStage(this.level + 1); }
     }
   }
+  hurtFoe(e, d, by) {
+    if (e.dead) return;
+    e.hp -= d; e.hitT = 0.1;
+    if (e.hp > 0) { this.sfx('hit', 0.7); return; }
+    e.dead = true;
+    this.add(e.heavy ? 300 : 100, by);
+    this.burst(e.x, this.sy(e.wy), this.cols().foe, e.heavy ? 16 : 8);
+    this.sfx(e.heavy ? 'boom' : 'hit');
+    this.drop(e.x, e.wy, e.heavy ? DROP.heavy : DROP.soldier);
+  }
   hurtTurret(t, d) {
     t.hp -= d;
-    if (t.hp <= 0) { this.add(400); this.burst(t.x, this.sy(t.wy), this.pal.orange, 20); this.sfx('boom'); } else this.sfx('hit', 0.6);
+    if (t.hp <= 0) { this.add(400); this.burst(t.x, this.sy(t.wy), this.pal.orange, 20); this.sfx('boom'); this.drop(t.x, t.wy + 18, DROP.turret); } else this.sfx('hit', 0.6);
   }
   hurtCage(c, d) {
     c.hp -= d;
@@ -211,7 +319,7 @@ class JungleStrike extends Game {
     const b = this.boss;
     b.hp -= d;
     this.sfx('hit', 0.4);
-    if (b.hp <= 0 && b.alive) { b.alive = false; this.burst(b.x, this.sy(b.wy), this.pal.orange, 60, 220); this.sfx('boom'); this.say('FORT DESTROYED!', 1.5); }
+    if (b.hp <= 0 && b.alive) { b.alive = false; this.items.push({ kind: 'gun', x: b.x - 30, wy: b.wy + 50, t: 0, home: true }, { kind: 'armor', x: b.x + 30, wy: b.wy + 50, t: 0, home: true }); this.burst(b.x, this.sy(b.wy), this.pal.orange, 60, 220); this.sfx('boom'); this.say('FORT DESTROYED!', 1.5); }
   }
   // Colours worked out once per palette. Enemies use foe() (pink, or purple where pink is too close
   // to a player; Kanagawa and Tokyo Night purple are near blue); rocks are grey stone and prisoners
@@ -233,6 +341,7 @@ class JungleStrike extends Game {
       bunker: mix(P.dim, P.bg2, 0.35), bunkerTop: mix(P.dim, shine, 0.15), bag: mix(P.dim, P.yellow, 0.2),
       fort: mix(P.line, P.dim, 0.4), fortHi: mix(P.line, shine, 0.3), fortLo: mix(P.line, shade, 0.4),
       nade: mix(P.dim, P.fg, 0.3), gun: mix(P.fg, P.dim, 0.4), tint: {},
+      crate: mix(P.dim, shade, 0.35), crateLo: mix(P.dim, shade, 0.6),
     };
     return this._c;
   }
@@ -338,19 +447,37 @@ class JungleStrike extends Game {
   }
   drawFoe(g, e, y, C) {
     // boxy soldier: square shoulders, wide-brimmed helmet and a rifle held across; the players are
-    // round, so the two read apart by shape as well as colour
+    // round, so the two read apart by shape as well as colour. A heavy gunner is bigger, with an
+    // ammo pack and a stripe on the chest, and flashes when hit.
     const moving = e.vx || e.vy;
     const es = moving ? (Math.floor(this.t * 8 + e.x) % 2 ? 2 : -2) : 0;
-    g.rect(e.x - 4, y + 9, 10, 3, C.shadow);
-    g.rect(e.x - 4, y + 5 + Math.max(0, es), 3, 4, C.foeDark); g.rect(e.x + 1, y + 5 + Math.max(0, -es), 3, 4, C.foeDark);
-    g.rect(e.x - 6, y - 4, 12, 4, C.foe); // shoulders
-    g.rect(e.x - 4, y, 8, 6, C.foe);
-    g.rect(e.x - 4, y + 2, 8, 1, C.foeDark); // belt
-    g.rect(e.x - 8, y - 7, 16, 2, C.foeDark); // brim
-    g.rect(e.x - 4, y - 10, 8, 3, C.foeDark);
+    const body = e.hitT > 0 ? this.pal.fg : C.foe;
+    g.save(); g.translate(e.x, y);
+    if (e.heavy) g.scale(1.4);
+    g.rect(-4, 9, 10, 3, C.shadow);
+    if (e.heavy) g.rect(-5, -7, 10, 5, C.gun); // ammo pack on the back
+    g.rect(-4, 5 + Math.max(0, es), 3, 4, C.foeDark); g.rect(1, 5 + Math.max(0, -es), 3, 4, C.foeDark);
+    g.rect(-6, -4, 12, 4, body); // shoulders
+    g.rect(-4, 0, 8, 6, body);
+    g.rect(-4, 2, 8, 1, C.foeDark); // belt
+    if (e.heavy) g.rect(-6, -2, 12, 1.5, C.foeDark);
+    g.rect(-8, -7, 16, 2, C.foeDark); // brim
+    g.rect(-4, -10, 8, 3, C.foeDark);
     // rifle pointing where it walks (down toward the squad when standing)
     const m = Math.hypot(e.vx, e.vy) || 1, ax = moving ? e.vx / m : 0, ay = moving ? e.vy / m : 1;
-    g.line(e.x + ax * 3, y + ay * 3, e.x + ax * 11, y + ay * 11, C.gun, 2);
+    g.line(ax * 3, ay * 3, ax * 11, ay * 11, C.gun, e.heavy ? 3 : 2);
+    g.restore();
+  }
+  // power-up crate: a grey box with a letter (G gun, A armor, 1UP extra life) that bobs and glints
+  drawItem(g, it, C) {
+    const P = this.pal, y = this.sy(it.wy) + Math.sin(it.t * 5) * 1.5;
+    if (!it.drift && !it.home && it.t > 11 && Math.floor(this.t * 10) % 2) return; // about to vanish
+    g.rect(it.x - 6, y + 6, 14, 3, C.shadow);
+    g.rect(it.x - 8, y - 8, 16, 15, C.crateLo);
+    g.rect(it.x - 7, y - 7, 14, 13, C.crate);
+    g.alpha(0.6 + 0.4 * Math.sin(it.t * 6)); g.frame(it.x - 9, y - 9, 18, 17, P.fg, 1); g.alpha(1);
+    const t = it.kind === 'gun' ? 'G' : it.kind === 'armor' ? 'A' : '1UP';
+    g.text(t, it.x, y - (t.length > 1 ? 3.5 : 5), { size: t.length > 1 ? 6 : 10, color: C.shine, align: 'center', bold: true });
   }
   drawPlayer(g, p, y, C) {
     const P = this.pal, col = p.color;
@@ -364,9 +491,17 @@ class JungleStrike extends Game {
     g.glow(col, 8);
     g.circle(p.x, y, 7.5, col);
     g.noGlow();
-    // beret, rifle, and a flash while firing
+    // beret, rifle (two barrels with the double gun, three splayed with the spread gun), and a flash
+    // while firing; armor shows as a light ring with one pip per point over the head
     g.circle(p.x - 1.5, y - 3, 3.5, dark);
-    g.line(p.x, y, p.x + p.ax * 12, y + p.ay * 12, P.fg, 3);
+    const nx = -p.ay, ny = p.ax;
+    if (p.gun === 0) g.line(p.x, y, p.x + p.ax * 12, y + p.ay * 12, P.fg, 3);
+    else if (p.gun === 1) for (const o of [-2, 2]) g.line(p.x + nx * o, y + ny * o, p.x + p.ax * 12 + nx * o, y + p.ay * 12 + ny * o, P.fg, 2);
+    else for (const o of [-3, 0, 3]) g.line(p.x, y, p.x + p.ax * 12 + nx * o, y + p.ay * 12 + ny * o, P.fg, p.gun >= 3 ? 2.5 : 2);
+    if (p.armor > 0) {
+      g.alpha(0.75); g.ring(p.x, y, 10, P.fg, 1.5); g.alpha(1);
+      for (let j = 0; j < p.armor; j++) g.rect(p.x - p.armor * 2.5 + j * 5 + 0.5, y - 17, 4, 3, P.fg);
+    }
     if (p.input?.a && p.cool > 0.07) { g.circle(p.x + p.ax * 15, y + p.ay * 15, 3, P.fg); g.circle(p.x + p.ax * 15, y + p.ay * 15, 1.5, P.yellow); }
   }
   draw(g) {
@@ -411,6 +546,7 @@ class JungleStrike extends Game {
       if (y < -30 || y > 390) continue;
       this.drawTree(g, t, y, C);
     }
+    for (const it of this.items) this.drawItem(g, it, C);
     // progress bar, with the fort at the top
     const prog = clamp(-this.cam / STAGE_LEN, 0, 1);
     g.rect(630, 40, 4, 300, P.line);
@@ -424,49 +560,75 @@ export default {
   id: 'jungle-strike',
   title: 'Jungle Strike',
   genre: 'Run-and-gun commando',
-  blurb: 'Your squad pushes north through enemy jungle. Shoot open cages to free prisoners (each gives you a grenade), take out the bunkers, and destroy the fort gun at the end of every stage.',
+  blurb: 'Your squad fights north through enemy jungle as the screen rolls on. Shoot open cages to free prisoners (each gives you a grenade), grab gun upgrades, armor and the odd extra life, and destroy the fort gun at the end of every stage.',
   controls: 'Move in 8 directions (you aim where you move).  A: fire.  B: throw a grenade, which blows up rocks and bunkers.',
   icon: ['..r..r..', '........', '...gg...', '.gggggg.', '...XX...', '..XXXX..', '...XX...', '..X..X..'],
-  // Bot: sidesteps bullets coming its way, shoots the nearest soldier, cage or bunker (aiming by
-  // creeping toward it, since you aim where you move), lobs grenades at bunkers, rocks and the fort,
-  // and otherwise pushes north around trees.
+  // Bot: picks what it wants to do (grab a nearby power-up, shoot the nearest soldier, bunker, cage
+  // or the fort, aiming by creeping toward it since you aim where you move; otherwise hold its lane
+  // in the lower middle of the screen), then checks that move against every bullet and soldier over
+  // the next moment and swaps it for the safest of nine moves if it would be hit.
   bot(g, p, m) {
     const s = m.skill;
-    // 1. bullets that will pass close in the next half second
-    let dodge = null;
-    for (const e of g.eshots) {
-      const rx = p.x - e.x, ry = p.wy - e.wy, v2 = e.vx * e.vx + e.vy * e.vy;
-      const t = (rx * e.vx + ry * e.vy) / v2;
-      if (t < 0 || t > 0.25 + 0.4 * s) continue;
-      const cx = e.x + e.vx * t - p.x, cy = e.wy + e.vy * t - p.wy;
-      if (Math.hypot(cx, cy) < 14) { const l = Math.sqrt(v2); let nx = -e.vy / l, ny = e.vx / l; if (nx * cx + ny * cy > 0) { nx = -nx; ny = -ny; } dodge = { x: nx, y: ny }; break; }
-    }
-    if (dodge && m.rnd() < 0.4 + 0.6 * s) return dodge;
     const d = (o) => Math.hypot(o.x - p.x, o.wy - p.wy);
+    const sy = g.sy(p.wy);
     const face = (o, a) => { const k = d(o) || 1; return { x: ((o.x - p.x) / k) * 0.25, y: ((o.wy - p.wy) / k) * 0.25, a: a && Math.abs((o.x - p.x) / k - p.ax) + Math.abs((o.wy - p.wy) / k - p.ay) < 0.3 }; };
-    const e = g.enemies.filter((o) => !o.dead && d(o) < 230).sort((a, b) => d(a) - d(b))[0];
-    if (e) return d(e) < 45 ? { x: -Math.sign(e.x - p.x), y: -Math.sign(e.wy - p.wy) * 0.5 } : face(e, true);
-    const t = g.turrets.filter((o) => o.hp > 0 && d(o) < 220 && g.sy(o.wy) > 30).sort((a, b) => d(a) - d(b))[0];
-    if (t) {
-      const o = face(t, true);
-      if (p.nades > 0 && d(t) > 80 && d(t) < 130 && o.a) { o.b = true; o.tap = true; o.holdDir = true; }
-      return o;
+    const onScreen = (o) => { const y = g.sy(o.wy); return y > 30 && y < 355 && o.x > 8 && o.x < 632; };
+    const plan = () => {
+      const e = g.enemies.filter((o) => d(o) < 230 && onScreen(o)).sort((a, b) => d(a) - d(b))[0];
+      // a power-up close by, unless a soldier is right on top of us
+      const it = g.items.filter((o) => onScreen(o) && d(o) < 190 && !g.players.some((q) => q !== p && !q.dead && d(o) > Math.hypot(o.x - q.x, o.wy - q.wy) + 30)).sort((a, b) => d(a) - d(b))[0];
+      if (it && (!e || d(e) > 70)) { const k = d(it) || 1; return { x: (it.x - p.x) / k, y: (it.wy - p.wy) / k, a: true }; }
+      if (e) return d(e) < 45 ? { x: -Math.sign(e.x - p.x), y: -Math.sign(e.wy - p.wy) * 0.5, a: true } : face(e, true);
+      const t = g.turrets.filter((o) => o.hp > 0 && d(o) < 220 && g.sy(o.wy) > 30).sort((a, b) => d(a) - d(b))[0];
+      if (t) {
+        const o = face(t, true);
+        if (p.nades > 0 && d(t) > 80 && d(t) < 130 && o.a) { o.b = true; o.tap = true; o.holdDir = true; }
+        return o;
+      }
+      const c = g.cages.filter((o) => o.hp > 0 && d(o) < 200 && onScreen(o)).sort((a, b) => d(a) - d(b))[0];
+      if (c) return face(c, true);
+      const b = g.boss;
+      if (b.alive && g.sy(b.wy) > 10) {
+        const o = Math.abs(p.wy - b.wy) > 150 ? { x: Math.sign(b.x + (p.i - 1.5) * 40 - p.x) * 0.5, y: -1 } : face(b, true);
+        if (p.nades > 0 && d(b) < 120 && o.a) { o.b = true; o.tap = true; o.holdDir = true; }
+        return o;
+      }
+      // rocks ahead: blast them
+      const rock = g.rocks.some((k) => Math.abs(k.x + k.w / 2 - p.x) < k.w / 2 + 12 && k.wy + k.h > p.wy - 40 && k.wy < p.wy);
+      if (rock && p.nades > 1 && p.ay < -0.8) return { x: 0, y: -0.3, b: true, tap: true, holdDir: true };
+      // hold a lane in the lower middle of the screen, facing north and firing ahead
+      const lane = g.n === 1 ? 320 : 140 + (360 * p.i) / (g.n - 1);
+      const dx = clamp((lane - p.x) / 80, -0.6, 0.6), dy = clamp((240 - sy) / 60, -1, 1);
+      if (Math.abs(dx) < 0.1 && Math.abs(dy) < 0.15) return { x: 0, y: -0.3, a: true }; // a nudge north to aim up
+      return { x: dx, y: dy, a: p.ay < -0.5 };
+    };
+    const o = plan();
+    // how much a move would get us hit over the next moment (bullets and soldiers), by short steps
+    const H = 0.25 + 0.35 * s, near = g.eshots.filter((e) => Math.abs(e.x - p.x) < 170 && Math.abs(e.wy - p.wy) < 170);
+    const foes = g.enemies.filter((e) => d(e) < 60);
+    const danger = (mx, my) => {
+      let v = 0, x = p.x, wy = p.wy;
+      for (let t = 0.07; t <= H; t += 0.07) {
+        const nx = clamp(x + mx * 120 * 0.07, 10, 630), nwy = clamp(wy + my * 120 * 0.07, g.cam + 10, g.cam + 330);
+        if (!g.blocked(nx, wy)) x = nx;
+        if (!g.blocked(x, nwy)) wy = nwy;
+        const w = 1 + (H - t) * 2; // sooner hits count more
+        for (const e of near) { const r = Math.hypot(e.x + e.vx * t - x, e.wy + e.vy * t - wy); if (r < 13) v += (13 - r) * w; }
+        for (const e of foes) { const r = Math.hypot(e.x + e.vx * t - x, e.wy + e.vy * t - wy); if (r < 20) v += (20 - r) * 0.5 * w; }
+      }
+      return v;
+    };
+    const here = danger(o.x || 0, o.y || 0);
+    if (here > 0 && m.rnd() < 0.45 + 0.55 * s) {
+      let best = o, bv = here;
+      for (let k = 0; k < 9; k++) {
+        const mx = k === 8 ? 0 : Math.round(Math.cos((k * Math.PI) / 4) * 100) / 100, my = k === 8 ? 0 : Math.round(Math.sin((k * Math.PI) / 4) * 100) / 100;
+        const v = danger(mx, my) + Math.hypot(mx - (o.x || 0), my - (o.y || 0)) * 0.3;
+        if (v < bv) { bv = v; best = { x: mx, y: my, a: true }; }
+      }
+      return best;
     }
-    const c = g.cages.filter((o) => o.hp > 0 && d(o) < 200).sort((a, b) => d(a) - d(b))[0];
-    if (c) return face(c, true);
-    const b = g.boss;
-    if (b.alive && g.sy(b.wy) > 10) {
-      const o = Math.abs(p.wy - b.wy) > 150 ? { x: Math.sign(b.x + (p.i - 1.5) * 40 - p.x) * 0.5, y: -1 } : face(b, true);
-      if (p.nades > 0 && d(b) < 120 && o.a) { o.b = true; o.tap = true; o.holdDir = true; }
-      return o;
-    }
-    // 2. push north, around whatever is in the way; keep near the team
-    const lag = g.sy(p.wy) < 170 ? 0 : -1;
-    if (!g.blocked(p.x, p.wy - 14)) return { x: Math.sin(g.t * 0.7 + p.i) * 0.3, y: lag };
-    if (!m.side || m.rnd() < 0.02) m.side = g.blocked(p.x - 20, p.wy - 14) ? 1 : g.blocked(p.x + 20, p.wy - 14) ? -1 : (m.rnd() < 0.5 ? -1 : 1);
-    const rock = g.rocks.some((k) => Math.abs(k.x + k.w / 2 - p.x) < k.w / 2 + 12 && k.wy + k.h > p.wy - 40 && k.wy < p.wy);
-    if (rock && p.nades > 1 && p.ay < -0.8) return { x: 0, y: -0.3, b: true, tap: true, holdDir: true };
-    return { x: m.side, y: -0.2 };
+    return o;
   },
   Game: JungleStrike,
 };

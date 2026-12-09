@@ -367,6 +367,37 @@ await check('rink-goals', () => {
   return { us: g.us, them: g.them, level: g.level };
 });
 
+// Jungle Strike: the screen scrolls up by itself (slower when it is full of enemies) and keeps the
+// squad on screen; a G crate raises the gun level, armor soaks up a hit, a lost life costs a gun level.
+await check('jungle-strike', () => {
+  window.__w2600.start('jungle-strike', ['k1']);
+  let g = window.__w2600.game;
+  const p = g.players[0];
+  p.inv = 99; g.spawnT = 99; g.driftT = 99;
+  const cam0 = g.cam;
+  let off = 0;
+  run(g, 360, () => { p.input = inp(); if (p.wy < g.cam + 10 || p.wy > g.cam + 330.5) off++; });
+  const clear = g.scroll, moved = cam0 - g.cam;
+  window.__w2600.start('jungle-strike', ['k1']);
+  g = window.__w2600.game;
+  const q = g.players[0];
+  q.inv = 99; g.spawnT = 99; g.turrets = [];
+  for (let i = 0; i < 10; i++) g.enemies.push({ x: 60 + i * 50, wy: g.cam + 60, vx: 0, vy: 0, think: 99, cool: 99, hp: 1, hitT: 0 });
+  run(g, 240, () => { q.input = inp(); g.enemies.forEach((e) => { e.think = 99; e.cool = 99; e.vx = e.vy = 0; e.wy = g.cam + 60; }); });
+  const busy = g.scroll;
+  q.inv = 0; g.enemies = []; g.eshots = [];
+  g.items.push({ kind: 'gun', x: q.x, wy: q.wy, t: 0 });
+  run(g, 1, () => { q.input = inp(); });
+  const gun = q.gun;
+  g.items.push({ kind: 'armor', x: q.x, wy: q.wy, t: 0 });
+  run(g, 1, () => { q.input = inp(); });
+  const armor = q.armor;
+  g.kill(q); const soaked = !q.dead && q.armor === 0;
+  q.inv = 0; g.kill(q); const lost = q.dead && q.gun === 0;
+  const ok = moved > 40 && off === 0 && busy < clear * 0.5 && gun === 1 && armor === 1 && soaked && lost;
+  return ok ? 'ok' : JSON.stringify({ moved, off, clear, busy, gun, armor, soaked, lost });
+});
+
 // Multiplayer starts: nobody begins inside a wall or leaves the start room on their own.
 await check('mp-start', () => {
   const out = {};
