@@ -293,15 +293,15 @@ const Hub = {
   playBtn() { return PREVIEW; },
   // The live preview: the selected game playing itself, silently, in the info panel. Computer
   // players drive it; the people-only games get a wandering demo player instead.
-  stepPreview() {
-    const def = GAMES[this.sel];
-    let v = this.pv;
+  // hold: the object that keeps the demo (the game list, or the options screen's theme preview)
+  stepPreview(def = GAMES[this.sel], hold = this) {
+    let v = hold.pv;
     if (!v || v.def !== def || v.theme !== settings.theme || v.game.over || v.game.t > 45) {
       const P = pal();
       const players = [0, 1].map((i) => ({ slot: i, device: 'demo', bot: true, colorKey: PLAYER_KEYS[i], color: P[PLAYER_KEYS[i]], input: input.get('none') }));
       const game = new def.Game({ players, mode: 'coop', diff: DIFFICULTIES[2], pal: P, seed: (Math.random() * 1e9) >>> 0 });
       game.sfx = () => {};
-      v = this.pv = { def, game, theme: settings.theme, brains: players.map((q, i) => makeBot(def, 3, 77 + i * 7919)), demo: [{}, {}] };
+      v = hold.pv = { def, game, theme: settings.theme, brains: players.map((q, i) => makeBot(def, 3, 77 + i * 7919)), demo: [{}, {}] };
     }
     const gm = v.game;
     gm.players.forEach((q, i) => {
@@ -313,10 +313,10 @@ const Hub = {
     });
     gm.step(1 / 60);
   },
-  drawPreview(p) {
-    const R = PREVIEW, v = this.pv;
+  drawPreview(p, R = PREVIEW, hold = this, def = GAMES[this.sel]) {
+    const v = hold.pv;
     g.rect(R.x, R.y, R.w, R.h, p.bg);
-    if (v && v.def === GAMES[this.sel]) {
+    if (v && v.def === def) {
       const s = R.w / W;
       g.save();
       g.clip(R.x, R.y, R.w, R.h);
@@ -328,7 +328,7 @@ const Hub = {
       g.noGlow(); g.alpha(1);
     }
     g.frame(R.x, R.y, R.w, R.h, p.line);
-    if (input.touchUsed()) {
+    if (hold === this && input.touchUsed()) {
       g.alpha(0.55); g.circle(R.x + R.w / 2, R.y + R.h / 2, 18, p.bg); g.alpha(1);
       g.poly([R.x + R.w / 2 - 6, R.y + R.h / 2 - 10, R.x + R.w / 2 + 10, R.y + R.h / 2, R.x + R.w / 2 - 6, R.y + R.h / 2 + 10], p.fg);
     }
@@ -475,6 +475,7 @@ function startGame(def, mode = match.mode) {
   currentDef = def;
   if (mode !== 'coop' && inPlay(def).length < 2) mode = 'coop';
   match = { mode, turn: 0, results: [] };
+  Play.paused = false; // a new game never starts paused
   if (mode === 'turns') { go(Turn); return; }
   newGame();
   go(Play);
@@ -543,7 +544,8 @@ const Play = {
         const it = pauseItems()[this.pauseSel];
         audio.play('select');
         this.paused = false;
-        if (it === 'Restart') newGame();
+        // Restart goes back to the choice of mode for the same game (straight into it when there's no choice)
+        if (it === 'Restart') { Hub.sel = GAMES.indexOf(currentDef); Hub.row = 1; go(Hub); Hub.choose(currentDef); return; }
         if (it === 'Options') { this.paused = true; Opts.open(Play); }
         if (it === 'Back to the games') go(Hub);
         if (it === 'Quit the game') { this.paused = true; askQuit(); }
@@ -706,17 +708,24 @@ const DIFF_HELP = [
 const isFullscreen = () => !!document.fullscreenElement
   || (!!DESKTOP && Math.abs(window.innerWidth - screen.width) < 2 && Math.abs(window.innerHeight - screen.height) < 2);
 const onOff = (b) => (b ? 'On' : 'Off');
-const OPT = { x: 14, y: 34, w: 354, top: 40, gh: 15, rh: 16, vx: 290 }; // list panel; vx = centre of the value column
+// The games the theme preview cycles through: a mix of looks (maze, river, space, road, jungle, bricks...).
+const DEMO_GAMES = ['maze-dash', 'fuel-river', 'descent-wave', 'night-drive', 'vine-runners', 'four-walls', 'jungle-strike', 'floe-builder']
+  .map((id) => GAMES.find((d) => d.id === id)).filter(Boolean);
+const OPT = { x: 14, y: 34, w: 354, top: 40, gh: 13, rh: 16, vx: 290 }; // list panel; vx = centre of the value column
 const Opts = {
-  sel: 1, from: null,
+  sel: 1, from: null, demoI: 0, demoT: 0, pv: null,
+  // Add to Steam comes first (and chosen) until the options have been seen once or it has been used; then it is last.
+  steamFirst() { return settings.steamFirst !== false && !!DESKTOP && DESKTOP.info.steam.canAdd && !DESKTOP.info.steam.launched; },
   open(from) {
     this.from = from;
-    if (!this.items()[this.sel] || !this.items()[this.sel].label) this.sel = 1;
+    if (this.steamFirst()) this.sel = 0;
+    else if (!this.items()[this.sel] || !this.items()[this.sel].label) this.sel = 1;
     tapsLogical();
     go(this);
   },
   close() {
     audio.play('back');
+    if (this.steamFirst()) settings.steamFirst = false;
     persist();
     if (this.from === Play) { Play.paused = true; Play.pauseSel = pauseItems().indexOf('Options'); go(Play); }
     else { Hub.row = 0; Hub.setSel = 0; go(Hub); }
@@ -726,7 +735,11 @@ const Opts = {
     const lock = this.from === Play ? 'Locked while a game is on. Finish it or go back to the games to change this.' : null;
     const steam = DESKTOP && DESKTOP.info.steam.canAdd && !DESKTOP.info.steam.launched;
     const vol = Math.round(settings.volume * 10);
+    const steamIt = steam ? [{ label: 'Add to Steam', act: () => { settings.steamFirst = false; persist(); addToSteam(); },
+      help: 'Puts the game in your Steam library, with artwork, so Steam Input handles the controllers. Quit Steam first.' }] : [];
+    const first = this.steamFirst();
     return [
+      ...(first ? steamIt : []),
       { group: 'PLAY' },
       { label: 'Players', value: humans().length + (humans().length === 1 ? ' person' : ' people'), lock, act: () => go(Join),
         help: 'Who is playing. Opens the join screen: people join with A (or a tap) and leave with B.' },
@@ -757,15 +770,17 @@ const Opts = {
         help: 'After 10 minutes without a press on a menu or a paused game, the computer plays the games for you, quietly. Any button brings you back.' },
       { label: 'Test the screensaver', act: () => Attract.start(), help: 'Shows the screensaver now, even when it is off. Any button brings you back here.' },
       { label: 'Controls and help', act: () => openHelp(), help: 'Every player\'s keys, the controllers and the touch controls. H or F1 opens it too.' },
-      ...(steam ? [{ label: 'Add to Steam', act: () => addToSteam(),
-        help: 'Puts the game in your Steam library, with artwork, so Steam Input handles the controllers. Quit Steam first.' }] : []),
+      ...(first ? [] : steamIt),
     ];
   },
   rowY(i) { // top of line i
     const its = this.items();
     let y = OPT.top;
-    for (let k = 0; k < i; k++) y += its[k].group ? OPT.gh : OPT.rh;
-    return y + (its[i].group && i ? 4 : 0);
+    for (let k = 0; k <= i; k++) {
+      if (its[k].group && k) y += 4; // a little space above each group's heading but the first
+      if (k < i) y += its[k].group ? OPT.gh : OPT.rh;
+    }
+    return y;
   },
   move(d) {
     const its = this.items();
@@ -777,10 +792,16 @@ const Opts = {
     if (it.change) { it.change(d); audio.play('select'); persist(); return; }
     if (it.act && d > 0) { audio.play('select'); it.act(); }
   },
-  update() {
+  // The theme line shows the games themselves in the chosen colours: a different game every few seconds.
+  demoDef() { return DEMO_GAMES[this.demoI % DEMO_GAMES.length]; },
+  update(dt) {
     const a = input.any(), taps = tapsLogical();
     const its = this.items();
     if (this.sel >= its.length || its[this.sel].group) this.move(1);
+    if ((its[this.sel] || {}).swatch) {
+      if ((this.demoT += dt) > 6) { this.demoT = 0; this.demoI++; }
+      Hub.stepPreview(this.demoDef(), this);
+    }
     if (a.escP || a.bp || a.backP) { this.close(); return; }
     if (a.upP) this.move(-1);
     if (a.downP) this.move(1);
@@ -832,19 +853,22 @@ const Opts = {
     const bx = 382, bw = W - 14 - bx;
     let by = OPT.y;
     const lines = it.help ? wrapLines(it.help, bw - 20, 9) : [];
-    const bh = 34 + lines.length * 12 + (it.swatch ? 40 : 0) + (it.lock ? 30 : 0);
+    const bh = 34 + lines.length * 12 + (it.swatch ? Math.round((bw - 20) * (H - TOP) / W) + 36 : 0) + (it.lock ? 30 : 0);
     g.rect(bx, by, bw, bh, p.bg2);
     g.frame(bx, by, bw, bh, p.line);
     g.text(it.label || '', bx + 10, by + 10, { size: 12, color: p.yellow, bold: true });
     lines.forEach((l, k) => g.text(l, bx + 10, by + 30 + k * 12, { size: 9, color: p.fg }));
     let yy = by + 34 + lines.length * 12;
     if (it.swatch) {
+      const R = { x: bx + 10, y: yy, w: bw - 20, h: Math.round((bw - 20) * (H - TOP) / W) };
+      Hub.drawPreview(p, R, this, this.demoDef());
+      yy += R.h + 6;
       ['blue', 'red', 'green', 'yellow', 'purple', 'cyan', 'orange', 'pink'].forEach((k, n) => {
-        g.rect(bx + 10 + n * 27, yy, 23, 18, p[k]);
-        g.frame(bx + 10 + n * 27, yy, 23, 18, p.line, 1);
+        g.rect(bx + 10 + n * 27, yy, 23, 12, p[k]);
+        g.frame(bx + 10 + n * 27, yy, 23, 12, p.line, 1);
       });
-      g.text((settings.theme % THEMES.length + 1) + ' of ' + THEMES.length, bx + 10, yy + 24, { size: 8, color: p.dim });
-      yy += 40;
+      g.text((settings.theme % THEMES.length + 1) + ' of ' + THEMES.length + '  \u00b7  ' + this.demoDef().title, bx + 10, yy + 17, { size: 8, color: p.dim });
+      yy += 30;
     }
     if (it.lock) wrapText(it.lock, bx + 10, yy, bw - 20, 9, p.orange, 12);
     // a reminder of how it works
@@ -1324,6 +1348,8 @@ window.__w2600 = {
   optSel(label) { Opts.sel = Opts.items().findIndex((it) => it.label && it.label.startsWith(label)); }, // select an options line
   get opt() { const it = Opts.items()[Opts.sel]; return scene === Opts ? { label: it.label, value: it.value, locked: !!it.lock, from: Opts.from === Play ? 'paused' : 'hub' } : null; },
   get settings() { return JSON.parse(JSON.stringify(settings)); },
+  get optLabels() { return Opts.items().filter((it) => it.label).map((it) => it.label); },
+  get optDemo() { return Opts.pv ? Opts.pv.def.id + ':' + Opts.pv.theme : null; },
   get quitOpen() { return Quit.open; },
   get touchUsed() { return input.touchUsed(); },
   get helpOpen() { return Help.open; },

@@ -170,8 +170,9 @@ keys), plus the gamepad and touch basics.
 | **Game over** | Up / down: *Play again* or *Back to the games* · A: confirm · B or Esc: back to the games |
 | **Quit 2600 Ways?** (desktop and Android apps) | Up / down: *Quit* or *Keep playing* · A or Enter: confirm · Esc or B: keep playing |
 
-While playing, **any** player can pause. The pause menu offers **Resume**, **Restart** and
+While playing, **any** player can pause. The pause menu offers **Resume**, **Restart**, **Options** and
 **Back to the games** (and, in the desktop and Android apps, **Quit the game**), and shows the current game's controls.
+**Restart** takes you back to *How do you want to play?* for the same game, so you can pick the same mode or another (a game played alone starts again straight away).
 
 ### Quitting
 

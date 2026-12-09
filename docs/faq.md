@@ -258,7 +258,7 @@ No, scores stay on the device where they were set.
   didn't.
 
 **A game got stuck or behaved strangely.**
-Pause and choose **Restart**. Then please [report it](https://github.com/Farrooss/2600-ways/issues/new/choose):
+Pause and choose **Restart** (or **Back to the games**). Then please [report it](https://github.com/Farrooss/2600-ways/issues/new/choose):
 which game, which difficulty, how many players, and what happened.
 
 **Where do I report a bug or suggest an idea?**

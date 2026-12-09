@@ -58,7 +58,7 @@ You can also open the options from the **pause menu** during a game. Picture and
 | **Players** | Back to *Who is playing?* to add or remove players. |
 | **Computer players** | How many computer players join you (0 to 3, up to four players in all). Left and right take one away or add one. See [Computer players](#computer-players). |
 | **Difficulty** | Story, Easy, Normal, Hard or Arcade. See [Difficulty](#difficulty). |
-| **Theme** | Changes every colour in the game. Nine themes, including a light one. See [Themes](#themes). |
+| **Theme** | Changes every colour in the game. Nine themes, including a light one. While you're on this line, the box on the right plays the games in the chosen colours, a different one every few seconds. See [Themes](#themes). |
 | **Glow** | Soft neon glow around players and effects. Turn it off on slow computers or if you prefer a crisper look. |
 | **Fullscreen** | Switch fullscreen on or off (F11 also works in the desktop app). |
 | **Volume** | How loud everything is, in ten steps. |
@@ -67,7 +67,7 @@ You can also open the options from the **pause menu** during a game. Picture and
 | **Screensaver** | **on** (the default) or **off**. After 10 minutes without a press, the computer plays the games for you at half the volume: a different game every 30 seconds (10 seconds for the adventure games), with 2 to 4 players in co-op or versus. It also starts from a paused game, which waits for you. Press any button, touch the screen or move the mouse to come back where you were. Your device's own screensaver and sleep still work as usual. |
 | **Test the screensaver** | Shows the screensaver now, to see what it looks like. Any button brings you back. |
 | **Controls and help** | Shows every player's keys, the gamepad and touch basics, and the keys that work everywhere. **H** (or F1) opens it too, from the title, the join screen, the game list and the options. |
-| **Add to Steam** | Desktop app only: adds the game to your Steam library, with artwork. Quit Steam first. See [Add to Steam](install.md#add-to-steam). |
+| **Add to Steam** | Desktop app only: adds the game to your Steam library, with artwork. Quit Steam first. The first time you open the options it's at the top, ready to choose; after that it's the last line. See [Add to Steam](install.md#add-to-steam). |
 
 Options are saved as you change them and are remembered next time.
 
@@ -164,7 +164,7 @@ full one-player game, one after another.**
 ![Whose turn is next](media/turns.png)
 
 Each turn is an ordinary one-player game with one-player lives, so the contest is fair, and a good turn
-can set a new best score. Pausing and choosing **Restart** replays only the current player's turn.
+can set a new best score. Pausing and choosing **Restart** goes back to the choice of mode, and a new round of turns starts from the first player.
 
 ### Split screen
 
@@ -256,8 +256,8 @@ what just happened.
 ## Pausing and game over
 
 **Any** player can pause with **Esc**, **Start** or the **top-right corner** of a touchscreen. The pause
-menu shows the current game's controls (and, in versus, its rules) and lets you **Resume**, **Restart**,
-or go **Back to the games**. Esc again resumes.
+menu shows the current game's controls (and, in versus, its rules) and lets you **Resume**, **Restart** (back to the choice of mode for the same game; alone, it starts again at once),
+open the **Options**, or go **Back to the games**. Esc again resumes.
 
 **Quitting** (desktop and Android apps): Esc steps back one screen at a time. In the game list it goes
 to *Who is playing?*; pressed once more it asks to quit: confirm with **Enter**. On a controller, **B** takes the same steps. Or choose **Quit ✕**

@@ -178,7 +178,35 @@ expect(errors.length, 0, 'no page errors');
   await op.evaluate(() => window.__w2600.optSel('Difficulty')); await k('KeyD');
   expect((await st()).diff + ' ' + (await op.evaluate(() => window.__w2600.opt.locked)), '2 true', 'options: difficulty is locked during a game');
   await k('KeyG'); expect(await op.evaluate(() => window.__w2600.scene), 'paused', 'options: B goes back to the paused game');
+  // Restart from the pause menu goes back to the choice of mode for the same game.
+  await op.evaluate(() => window.__w2600.start('fuse-catch', ['k1', 'k2'])); await op.waitForTimeout(200);
+  await k('Escape'); await k('KeyS'); await k('KeyF', 200);
+  expect(await op.evaluate(() => window.__w2600.scene + ' ' + window.__w2600.game.constructor.name), 'picker ' + await op.evaluate(() => window.__w2600.game.constructor.name), 'restart: back to the mode choice of the same game');
+  await k('KeyF', 300); expect(await op.evaluate(() => window.__w2600.scene), 'play', 'restart: A starts it again');
+  // The theme line plays a game in the chosen colours.
+  await op.evaluate(() => { window.__w2600.hub(); window.__w2600.options(); window.__w2600.optSel('Theme'); }); await op.waitForTimeout(300);
+  const d0 = await op.evaluate(() => window.__w2600.optDemo);
+  await k('KeyD', 300);
+  const d1 = await op.evaluate(() => window.__w2600.optDemo);
+  expect(!!d0 && d0.split(':')[0] === d1.split(':')[0] && d0 !== d1, true, 'theme: a game plays in the preview and follows the theme (' + d0 + ' → ' + d1 + ')');
+  await k('KeyA');
   await op.close();
+}
+// Desktop app that can add itself to Steam: Add to Steam comes first the first time, then last.
+{
+  const sp = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  sp.on('pageerror', (e) => errors.push(e.message));
+  await sp.addInitScript(() => { window.w2600Desktop = { info: { platform: 'linux', steam: { launched: false, canAdd: true } }, quit: () => {}, toggleFullscreen: () => {}, addToSteam: async () => ({ status: 'added', message: 'ok' }) }; });
+  await sp.goto(url); await sp.waitForTimeout(300);
+  await sp.evaluate(() => window.__w2600.options()); await sp.waitForTimeout(100);
+  const first = await sp.evaluate(() => [window.__w2600.opt.label, window.__w2600.optLabels[0]]);
+  expect(first.join(' / '), 'Add to Steam / Add to Steam', 'steam: first time, Add to Steam is the first option and chosen');
+  await sp.keyboard.down('Escape'); await sp.waitForTimeout(60); await sp.keyboard.up('Escape'); await sp.waitForTimeout(150);
+  await sp.reload(); await sp.waitForTimeout(300);
+  await sp.evaluate(() => window.__w2600.options()); await sp.waitForTimeout(100);
+  const labels = await sp.evaluate(() => window.__w2600.optLabels);
+  expect(labels[0] + ' / ' + labels[labels.length - 1], 'Players / Add to Steam', 'steam: after that it is the last option');
+  await sp.close();
 }
 await browser.close();
 if (fails.length) process.exit(1);

@@ -30,6 +30,13 @@ they aren't listed.
   `audio.enabled`). Test hooks: `options()`, `optSel(label)`, `opt`, `settings`; `hubFocus` is
   game/options/quit. tests/flow.mjs has an Options block. docs/guide.md has an Options section with
   docs/media/options.png (tools/capture.mjs menus). Release notes for 0.6.8 not written yet.
+  Then, at the owner's request: Add to Steam is the first line (and chosen) the first time the options are
+  opened in the desktop app, and the last line after that (`settings.steamFirst`, cleared when the options
+  close or Add to Steam is used); the pause menu's Restart goes back to the mode picker of the same game
+  (`Hub.choose`; straight into the game when there's no choice; in take turns this restarts the whole round,
+  not just the current turn); the Theme line's help box plays the games in the chosen colours, a different
+  one every 6 s (`DEMO_GAMES`, using the game list's preview code with a `hold` object). Also `startGame`
+  now clears `Play.paused`.
 
 - **Owner's reports, later 2026-12-09 (branch `claude/night-drive-game-bugs-zezofc`, released in v0.6.7):** see
   dev/fixed-bugs.md. Gamepads: Steam's virtual pads recognised by name on WebKitGTK, plus `TwinFilter`
