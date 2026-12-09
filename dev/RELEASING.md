@@ -20,6 +20,10 @@ bold-led paragraphs. All earlier releases were rewritten to it on 2026-12-05.
 Keep each change **general**: say what got better, not how it works. No numbers, timings or mechanics
 (not "a 5-second stun" or how enemies pick their path); the game pages in `docs/games/` hold the details.
 
+**After the release:** republish the owner's play page artifact (https://claude.ai/artifact/HRdTq55no6TkLKBTHQnGL4,
+private) with the release's single-file build `dist/2600-ways.html` (keep its `claude:search` meta after
+`<title>`). Check that the published release has all its files before calling the release done.
+
 ## Android signing key (do once)
 
 Without it, each build is signed with a different throwaway debug key, so players must uninstall
