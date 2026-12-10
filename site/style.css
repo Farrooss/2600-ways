@@ -367,7 +367,7 @@ video { max-width: 100%; }
 }
 
 /* play page: is the keyboard going to the game? (site.js keeps this up to date) */
-.kb-state { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: 0 0 .6rem; font-size: 1rem; color: var(--fg); }
+.kb-state { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: .8rem 0 0; min-height: 2.2rem; font-size: .95rem; color: var(--fg2); }
 .kb-pill { font: 700 .85rem var(--mono); padding: .3rem .7rem; border-radius: 999px; background: var(--panel); border: 1px solid var(--yellow); color: var(--yellow); }
 .kb-state.ready .kb-pill { border-color: var(--green); color: var(--green); }
 .kb-state .kb-ready, .kb-state.ready .kb-wait { display: none; }

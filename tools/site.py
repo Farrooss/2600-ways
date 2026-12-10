@@ -602,7 +602,7 @@ def play_page():
       <a class="btn btn-ghost sm" href="{BASE}play/game">Open in its own tab</a>
     </div>
   </div>
-  <p class="kb-state" id="kb" aria-live="polite"><span class="kb-pill"><span class="kb-wait">⌨ Just start pressing keys</span><span class="kb-ready">⌨ Keyboard: in the game</span></span><span class="kb-wait">The game picks up your keyboard as soon as you press a key, or click it.</span><span class="kb-ready">Your keys go straight to the game.</span></p>
+  <p class="kb-state" id="kb" aria-live="polite"><span class="kb-pill"><span class="kb-wait">⌨ Press any key to play</span><span class="kb-ready">⌨ Keyboard: in the game</span></span><span class="kb-wait">No need to click the game first.</span><span class="kb-ready">Your keys go to the game.</span></p>
   <div class="screen"><iframe id="game" src="{BASE}play/game" title="2600 Ways to Feel Nostalgic" allow="fullscreen; gamepad; autoplay" allowfullscreen></iframe></div>
   <p class="join-line">Everyone presses <kbd>A</kbd> to join: <span class="p1">P1</span> <kbd>F</kbd>/<kbd>Space</kbd>, <span class="p2">P2</span> <kbd>Enter</kbd>, <span class="p3">P3</span> <kbd>U</kbd>, <span class="p4">P4</span> numpad <kbd>0</kbd>, or <kbd>A</kbd> on a gamepad. <kbd>H</kbd> shows the controls.</p>
   <details class="ctl-more"><summary>Show the keyboard and gamepad controls</summary>

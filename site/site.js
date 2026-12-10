@@ -113,8 +113,9 @@
       const w = frame.contentWindow;
       if (!w?.KeyboardEvent) return;  // not loaded yet
       e.preventDefault();  // no page scrolling on Space and the arrows
-      try { w.dispatchEvent(new w.KeyboardEvent(e.type, { key: e.key, code: e.code, repeat: e.repeat, bubbles: true })); } catch (_) { return; }
+      // focus first: moving the focus can blur the game's window, and the game forgets held keys on blur
       if (e.type === 'keydown') give();
+      try { w.dispatchEvent(new w.KeyboardEvent(e.type, { key: e.key, code: e.code, repeat: e.repeat, bubbles: true })); } catch (_) {}
     };
     document.addEventListener('keydown', pass);
     document.addEventListener('keyup', pass);
