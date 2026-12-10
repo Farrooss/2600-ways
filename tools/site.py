@@ -8,7 +8,8 @@
     uv run tools/site.py --local      # uses dist/2600-ways.html and package.json instead (run npm run build first)
 
 Output: site/out/2600-ways/ (served by Cloudflare Workers static assets, see site/wrangler.jsonc and dev/WEBSITE.md).
-Pages: home, play, games + one page per game, download, guide, controls, install, faq, press, join (playtesters and contributors).
+Pages: home, play, games + one page per game, download, guide, controls, install, faq, press, join (playtesters and contributors),
+updates (What's new, from the GitHub releases, with an Atom feed at updates.xml).
 Needs ffmpeg: the game clips are served as small looping videos made from docs/media/games/*.gif.
 """
 import html
@@ -99,6 +100,10 @@ PICKS = [
     ('iron-yard', 'Tank battles'),
 ]
 
+# What players say, shown on the home page only once there is at least one. Real words from real people only, with
+# their permission: (quote, who, link to where they said it or ''). Never write or tidy up a quote yourself.
+QUOTES = []
+
 
 def release_api():
     req = urllib.request.Request('https://api.github.com/repos/Farrooss/2600-ways/releases/latest',
@@ -120,6 +125,29 @@ def get_sizes():
 def mb(n):
     v = n / 1048576
     return f'{v:.1f} MB' if v < 10 else f'{v:.0f} MB'
+
+
+def get_releases():
+    """Published releases, newest first, for What's new and its feed; empty if GitHub can't be reached (--local)."""
+    req = urllib.request.Request('https://api.github.com/repos/Farrooss/2600-ways/releases?per_page=30',
+                                 headers={'Accept': 'application/vnd.github+json', 'User-Agent': '2600-ways-site-build'})
+    tok = os.environ.get('GITHUB_TOKEN')
+    if tok:
+        req.add_header('Authorization', 'Bearer ' + tok)
+    try:
+        rels = json.load(urllib.request.urlopen(req, timeout=30))
+    except Exception:
+        return []
+    return [r for r in rels if not r.get('draft') and not r.get('prerelease')]
+
+
+def release_notes(rel):
+    """A release's notes as HTML for the site: the notes' own title lines dropped, links to the docs made site links."""
+    body = (rel.get('body') or '').replace('\r\n', '\n')
+    body = re.sub(r'^## .*\n+', '', body, count=1)
+    body = re.sub(r"^### What's new\s*\n+", '', body, count=1)
+    body = body.replace(REPO + '/blob/main/', '')  # docs links: rewrite_links turns them into site pages
+    return rewrite_links(md(body), 'release.md')
 
 
 def get_release():
@@ -236,6 +264,7 @@ def page(title, body, current='', desc='', cls='', path=None, data=(), image='me
 {robots}{canon}<meta name="theme-color" content="#1a1b26">
 <link rel="icon" href="{BASE}icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{BASE}icon-192.png">
+<link rel="alternate" type="application/atom+xml" title="2600 Ways: what's new" href="{ORIGIN}{BASE}updates.xml">
 <link rel="stylesheet" href="{BASE}style.css?v={ASSET_V}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{SITE_NAME}">
@@ -268,11 +297,11 @@ def page(title, body, current='', desc='', cls='', path=None, data=(), image='me
     <div>
       <p class="foot-logo"><span>2600</span> ways to feel nostalgic</p>
       <p>Free software under the GPL-3.0. No ads, no accounts, no tracking. The game never connects to the internet.</p>
-      <p class="muted">All games, art and music are original. Latest version: <b>{VERSION}</b> ({VDATE}).</p>
+      <p class="muted">All games, art and music are original. Latest version: <a href="{BASE}updates/"><b>{VERSION}</b></a> ({VDATE}).</p>
     </div>
     <div class="foot-links">
       <a href="{BASE}play/">Play in your browser</a><a href="{BASE}download/">Download</a><a href="{BASE}games/">All 20 games</a>
-      <a href="{BASE}install/">Install guide</a><a href="{BASE}press/">Press kit</a>
+      <a href="{BASE}updates/">What's new</a><a href="{BASE}install/">Install guide</a><a href="{BASE}press/">Press kit</a>
       <a href="{BASE}join/">Become a playtester</a><a href="{REPO}">Source on GitHub</a><a href="{REPO}/issues/new/choose">Report a problem</a>
     </div>
   </div>
@@ -407,7 +436,7 @@ def download_page():
   <div class="sec-h"><h1>Download all 20 games</h1><p class="lead">One free download holds <b>every game</b>, about 5 MB for most systems. You never download games one by one.</p><p>Version <b>{VERSION}</b>, released {VDATE}. Nothing else to install. Your system is shown first.</p>
   <p class="src-line">{ico("code")} Open source: <a href="{REPO}">view the source code</a>. Every file below is built from it by GitHub, in public: <a href="{REPO}/actions/workflows/build.yml">see the builds</a>.</p></div>
   <div class="grid dls">{dl_cards()}</div>
-  <p class="note">New to installing games from the internet? The <a href="{BASE}install/">install guide</a> walks through every system step by step. Checksums: <a href="{DL}SHA256SUMS.txt">SHA256SUMS.txt</a> · <a href="{REPO}/releases">all releases</a></p>
+  <p class="note">New to installing games from the internet? The <a href="{BASE}install/">install guide</a> walks through every system step by step. Checksums: <a href="{DL}SHA256SUMS.txt">SHA256SUMS.txt</a> · <a href="{REPO}/releases">all releases</a> · <a href="{BASE}updates/">what's new, and how to hear about the next version</a></p>
   <div class="card steam"><span class="mi">{ico("gamepad")}</span><div><h3>Play through Steam</h3><p>Choose <b>Add to Steam</b> in the game's settings and it appears in your Steam library with full artwork. Steam Input then handles all four controllers, the Steam Deck included. <a href="{BASE}install/#add-to-steam">How it works</a></p></div></div>
   <div class="card steam"><span class="mi">{ico("globe")}</span><div><h3>Rather not install anything?</h3><p><a href="{BASE}play/">Play in your browser</a> right now. Same games, same controls.</p></div></div>
 </section>''', current='download/', path='download/',
@@ -429,7 +458,7 @@ def home(games):
         <a class="btn btn-dl big-dl" href="{BASE}download/" id="dl-main" data-dl="{dl_data()}"><span class="bl">⬇ Download free</span><span class="bs">all 20 games, one small file</span></a>
         <a class="btn btn-ghost src-btn" href="{REPO}">{ico("code")} View source code</a>
       </div>
-      <p class="note"><b>One download, all 20 games.</b> {VERSION} · Windows · macOS · Linux · Steam Deck · Android · Browser · <a href="{BASE}download/" id="dl-other">all downloads</a></p>
+      <p class="note"><b>One download, all 20 games.</b> <a href="{BASE}updates/">{VERSION}: what's new</a> · Windows · macOS · Linux · Steam Deck · Android · Browser · <a href="{BASE}download/" id="dl-other">all downloads</a></p>
     </div>
     <div class="hero-s">
       <div class="crt"><video class="hero-v" autoplay muted loop playsinline poster="{BASE}media/games/maze-dash.png" src="{BASE}clips/highlights.mp4" aria-label="A quick look at twelve of the games, played by four players"></video></div>
@@ -465,6 +494,7 @@ def home(games):
   <div class="grid games-grid">{picks}</div>
   <div class="cta center"><a class="btn btn-play" href="{BASE}games/">See all 20 games →</a></div>
 </section>
+{quotes_section()}
 
 <section class="wrap sec" id="crew">
   <div class="crew card">
@@ -481,6 +511,18 @@ def home(games):
   </div>
 </section>
 ''', cls='home', path='', data=[collection_ld(games)])
+
+
+def quotes_section():
+    """What players say: nothing at all until QUOTES has a real quote in it."""
+    if not QUOTES:
+        return ''
+    who = lambda w, u: f'<a href="{esc(u)}">{esc(w)}</a>' if u else esc(w)
+    qs = ''.join(f'<blockquote class="card"><p>“{esc(q)}”</p><cite>{who(w, u)}</cite></blockquote>' for q, w, u in QUOTES)
+    return f'''<section class="wrap sec" id="players">
+  <div class="sec-h"><h2>What players say</h2></div>
+  <div class="quotes">{qs}</div>
+</section>'''
 
 
 def trailer_dialog():
@@ -560,8 +602,9 @@ def play_page():
       <a class="btn btn-ghost sm" href="{BASE}play/game">Open in its own tab</a>
     </div>
   </div>
+  <p class="kb-state" id="kb" aria-live="polite"><span class="kb-pill"><span class="kb-wait">⌨ Just start pressing keys</span><span class="kb-ready">⌨ Keyboard: in the game</span></span><span class="kb-wait">The game picks up your keyboard as soon as you press a key, or click it.</span><span class="kb-ready">Your keys go straight to the game.</span></p>
   <div class="screen"><iframe id="game" src="{BASE}play/game" title="2600 Ways to Feel Nostalgic" allow="fullscreen; gamepad; autoplay" allowfullscreen></iframe></div>
-  <p class="tap muted small">Click the game first so it hears your keyboard. Everyone presses <kbd>A</kbd> to join: <span class="p1">P1</span> <kbd>F</kbd>/<kbd>Space</kbd>, <span class="p2">P2</span> <kbd>Enter</kbd>, <span class="p3">P3</span> <kbd>U</kbd>, <span class="p4">P4</span> numpad <kbd>0</kbd>, or <kbd>A</kbd> on a gamepad. <kbd>H</kbd> shows the controls.</p>
+  <p class="join-line">Everyone presses <kbd>A</kbd> to join: <span class="p1">P1</span> <kbd>F</kbd>/<kbd>Space</kbd>, <span class="p2">P2</span> <kbd>Enter</kbd>, <span class="p3">P3</span> <kbd>U</kbd>, <span class="p4">P4</span> numpad <kbd>0</kbd>, or <kbd>A</kbd> on a gamepad. <kbd>H</kbd> shows the controls.</p>
   <details class="ctl-more"><summary>Show the keyboard and gamepad controls</summary>
   <figure class="ctl kb"><img loading="lazy" src="{BASE}media/keyboard.svg" alt="A full keyboard with the four players' keys in their colours"></figure>
   <figure class="ctl pad"><img loading="lazy" src="{BASE}media/gamepad.svg" alt="Which gamepad buttons do what: move, A, B and pause"></figure>
@@ -575,10 +618,57 @@ def play_page():
                 desc='Play 2600 Ways to Feel Nostalgic free in your browser, no download: twenty retro arcade games for 1 to 4 players on one screen.', cls='play-page')
 
 
+def updates_page():
+    """What's new: every release's notes, newest first, and the ways to hear about the next one."""
+    rels = ''.join(f'''<section class="rel" id="{esc(r["tag_name"])}">
+  <h2>{esc(r["tag_name"])}{' <span class="new">LATEST</span>' if i == 0 else ''} <time datetime="{r["published_at"][:10]}">{datetime.strptime(r["published_at"][:10], "%Y-%m-%d").strftime("%-d %B %Y")}</time></h2>
+  <div class="prose">{release_notes(r)}</div>
+</section>''' for i, r in enumerate(RELEASES))
+    if not rels:
+        rels = f'<p class="note">The notes for every version are on <a href="{REPO}/releases">GitHub</a>.</p>'
+    return page("What's new", f'''
+<section class="wrap sec doc">
+  <div class="sec-h"><h1>What's new</h1><p class="lead">Every new version, newest first. Each one is a free update with all 20 games in it: <a href="{BASE}download/">download the latest</a> or <a href="{BASE}play/">play it in your browser</a>, which always has the newest version.</p></div>
+  <div class="follow">
+    <div class="card"><h3>{ico("megaphone")} Follow in a news reader</h3><p>Add <a href="{BASE}updates.xml">this page's feed</a> to any feed reader, and each new version shows up there.</p></div>
+    <div class="card"><h3>{ico("star")} Get an email from GitHub</h3><p>With a GitHub account, open <a href="{REPO}">the project</a>, choose <b>Watch → Custom → Releases</b>, and GitHub emails you about each new version. Nothing else.</p></div>
+  </div>
+  {rels}
+</section>''', current='', path='updates/',
+                desc="What's new in 2600 Ways to Feel Nostalgic: the changes in every version, newest first, and how to hear about the next one.")
+
+
+def updates_feed():
+    """An Atom feed of the releases (updates.xml), so players can follow new versions in any feed reader."""
+    x = lambda t: html.escape(t, quote=False)
+    updated = RELEASES[0]['published_at'] if RELEASES else datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    entries = ''.join(f'''  <entry>
+    <title>{x(SITE_NAME)} {x(r["tag_name"])}</title>
+    <id>{REPO}/releases/tag/{x(r["tag_name"])}</id>
+    <link href="{ORIGIN}{BASE}updates/#{x(r["tag_name"])}"/>
+    <updated>{r["published_at"]}</updated>
+    <content type="html">{x(release_notes(r))}</content>
+  </entry>
+''' for r in RELEASES[:20])
+    return f'''<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>{x(SITE_NAME)}: what's new</title>
+  <subtitle>New versions of the twenty free arcade games</subtitle>
+  <id>{ORIGIN}{BASE}updates/</id>
+  <link rel="self" href="{ORIGIN}{BASE}updates.xml"/>
+  <link href="{ORIGIN}{BASE}updates/"/>
+  <updated>{updated}</updated>
+  <author><name>Farrooss</name></author>
+  <icon>{ORIGIN}{BASE}icon-192.png</icon>
+{entries}</feed>
+'''
+
+
 def games_index(games):
     rd = (DOCS / 'games' / 'README.md').read_text()
     intro = md(rd.split('\n\n')[1])  # first paragraph after the title
-    cards = '\n'.join(game_card(g, i + 1) for i, g in enumerate(games))
+    why = dict(PICKS)
+    cards = '\n'.join(game_card(g, i + 1, why.get(g['id'], '')) for i, g in enumerate(games))
     return page('All 20 games', f'''
 <section class="wrap sec">
   <div class="sec-h"><h1>The games</h1>{rewrite_links(intro, "docs/games/README.md")}</div>
@@ -728,10 +818,11 @@ Games: {', '.join(g['title'] for g in games)}.
 
 
 def main():
-    global VERSION, VDATE, ASSET_V, NO_BOTS, TRAILER_LEN, TRAILER_SECS, TRAILER_DATE, SIZES
+    global VERSION, VDATE, ASSET_V, NO_BOTS, TRAILER_LEN, TRAILER_SECS, TRAILER_DATE, SIZES, RELEASES
     VERSION, VDATE, play_html = get_release()
     rel_date = VDATE
     SIZES = get_sizes()
+    RELEASES = [] if LOCAL else get_releases()
     VDATE = datetime.strptime(VDATE, '%Y-%m-%d').strftime('%-d %B %Y')
     import hashlib
     ASSET_V = hashlib.sha1((SITE / 'style.css').read_bytes() + (SITE / 'site.js').read_bytes()).hexdigest()[:8]
@@ -777,9 +868,11 @@ def main():
     write('join/index.html', join_page())
     write('download/index.html', download_page())
     write('press/index.html', press_page(games))
+    write('updates/index.html', updates_page())
+    write('updates.xml', updates_feed())
     press_zip(games)
     write('404.html', not_found())
-    urls = ['', 'play/', 'games/', 'download/', 'press/', 'join/'] + [f'games/{g["id"]}/' for g in games] + [v[0] + '/' for v in DOC_PAGES.values()]
+    urls = ['', 'play/', 'games/', 'download/', 'press/', 'join/', 'updates/'] + [f'games/{g["id"]}/' for g in games] + [v[0] + '/' for v in DOC_PAGES.values()]
     assert set(urls) == set(PAGES), set(urls) ^ set(PAGES)
     seo_check()
     # lastmod: the page's own source or the site builder, whichever changed last, or the release (every page shows the version).

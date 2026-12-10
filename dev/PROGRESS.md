@@ -9,6 +9,7 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 
 | Branch | Commit | What | Pushed |
 | --- | --- | --- | --- |
+| `claude/website-improvements` | (see branch) | 2026-12-10 (owner's request): website fixes still open from the owner's review: play page takes keys without a click, What's new page + feed, readable quiet text, picks marked on the Games page, QUOTES ready (empty) | 2026-12-10 |
 | (merged) | | 2026-12-10 (owner's request): `claude/eloquent-franklin-nlnywk` (website download button: Android tablets get the APK; detection by User-Agent Client Hints first, the link by the button names the guessed system) fast-forwarded into main, not released (website only; the site deploys from main) | |
 | (merged) | | 2026-12-09 (owner's request): `ccr-68924d86-44w7fr` (screensaver in a game nobody plays; Jungle Strike aim assist, prisoners or supply caches, players seen by the enemies' camera) merged to main and released as v0.6.10. The owner skipped 0.6.9 | |
 
@@ -111,6 +112,8 @@ they aren't listed.
   logos and a zip. Branch previews on Cloudflare (dev/WEBSITE.md). Still open from the owner's review
   (claude-memories reviews/2600-ways-website-review-2026-12-08.md): proof people play it, a way to follow
   updates, play page keyboard focus, a press contact address, a domain of its own.
+  2026-12-10, branch `claude/website-improvements`: keyboard focus, What's new + feed, readable quiet text, QUOTES
+  ready for real player quotes. Still open: real player quotes, a mailing list, a domain of its own (owner's calls).
 
 - **Maze Dash co-op without hunters or darkness (2026-12-08, owner's request, released in v0.6.6):** co-op is a
   friendly run in every maze: no hunters, no lights out. Hunters live only in the versus `hunters` rule

@@ -97,8 +97,33 @@
   dlg?.addEventListener('close', () => $('video', dlg).pause());
   dlg?.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
-  // play page
-  const frame = $('#game');
-  $('#fs')?.addEventListener('click', () => { (frame.requestFullscreen || frame.webkitRequestFullscreen)?.call(frame); frame.focus(); });
-  frame?.addEventListener('load', () => frame.focus());
+  // play page. The game lives in a frame, and browsers only send keys to a frame that has focus: a visitor who
+  // clicked beside the game (or whose browser refused the focus on load) used to press keys and get nothing.
+  // Now a key pressed on the page itself is passed into the game and the game takes the focus, so the very
+  // first key counts; Tab, shortcuts and keys meant for a link or button on the page are left alone.
+  // The line above the game says whether the keyboard is going to the game.
+  const frame = $('#game'), kb = $('#kb');
+  if (frame) {
+    const inGame = () => document.activeElement === frame;
+    const mark = () => kb?.classList.toggle('ready', inGame() && document.hasFocus());
+    const give = () => { try { frame.contentWindow.focus(); } catch (_) {} frame.focus(); mark(); };
+    const pass = (e) => {
+      if (inGame() || e.ctrlKey || e.metaKey || e.altKey || e.key === 'Tab' || e.key === 'Escape') return;
+      if (e.target.closest?.('a, button, summary, input, select, textarea, [contenteditable]')) return;
+      const w = frame.contentWindow;
+      if (!w?.KeyboardEvent) return;  // not loaded yet
+      e.preventDefault();  // no page scrolling on Space and the arrows
+      try { w.dispatchEvent(new w.KeyboardEvent(e.type, { key: e.key, code: e.code, repeat: e.repeat, bubbles: true })); } catch (_) { return; }
+      if (e.type === 'keydown') give();
+    };
+    document.addEventListener('keydown', pass);
+    document.addEventListener('keyup', pass);
+    $('#fs')?.addEventListener('click', () => { (frame.requestFullscreen || frame.webkitRequestFullscreen)?.call(frame); give(); });
+    frame.addEventListener('load', give);
+    window.addEventListener('blur', () => setTimeout(mark));  // focus moved into the game, or to another window
+    window.addEventListener('focus', mark);
+    document.addEventListener('focusin', mark);
+    setInterval(mark, 1000);  // a click inside the frame fires nothing out here in some browsers
+    mark();
+  }
 })();

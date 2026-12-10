@@ -7,7 +7,19 @@ It is built from the player docs, so it stays in step with them.
   iframe), the games + one page per game (from `docs/games/*.md`), download, guide, controls, install, faq (from
   `docs/`), press (press kit + `2600-ways-press-kit.zip`), join (playtesters and contributors) and a 404.
   The home page stays short (about 4 screens on desktop, 7 on a phone): full controls live on Controls, the
-  download cards on Download; the home shows six **PICKS** ("Start here") and links to all 20.
+  download cards on Download; the home shows six **PICKS** ("Start here") and links to all 20 (the picks carry the same label on the Games page).
+- **What's new** (`updates/`, 2026-12-10): the notes of every published release, newest first, from the GitHub API
+  (`get_releases`, `release_notes`: the notes' own title lines dropped, links to docs on GitHub turned into site pages),
+  plus an Atom feed at `updates.xml` (linked from every page's head) and how to get GitHub's release emails. A mailing
+  list would need a sign-up service: the owner's call. With `--local` the page just links to GitHub's releases.
+  Linked from the footer, the hero's version and the Download page, not the top menu (it would crowd it).
+- **QUOTES** in `tools/site.py`: "What players say" on the home page, shown only once it holds a real quote from a real
+  player, with their permission. Never write or tidy up a quote. Download counts are not shown as proof that people play:
+  on 2026-12-10 every release file had about the same count (~17), which looks like bots and builds, not players.
+- **Play page keyboard:** site.js passes a key pressed on the page (not on a link, button or field; not Tab, Esc or a
+  shortcut) into the game frame and gives the frame focus, so the first key counts without a click. The line above the
+  game (`#kb`) says whether the keyboard is going to the game.
+- Quiet text uses `--dim` (#8a93be, at least 4.5:1 on every background and panel), not `--mid` (2.4–2.9:1).
 - Needs ffmpeg: game clips are served as small looping MP4s (`clips/`, made from `docs/media/games/*.gif`
   and `highlights.gif` at build time). site.js plays a clip on hover with a mouse, and on touch screens
   the two cards most in view; nothing plays with reduced motion or data saver.

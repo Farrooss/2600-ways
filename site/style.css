@@ -3,6 +3,7 @@
   --bg: #1a1b26; --bg2: #16161e; --panel: #24283b; --panel2: #1f2335; --line: #414868; --mid: #565f89;
   --fg: #c0caf5; --fg2: #a9b1d6; --purple: #bb9af7; --blue: #7aa2f7; --red: #f7768e; --green: #9ece6a;
   --yellow: #e0af68; --cyan: #7dcfff; --orange: #ff9e64;
+  --dim: #8a93be; /* quiet text: at least 4.5:1 on every background and panel (--mid was 2.4–2.9:1) */
   --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Ubuntu, sans-serif;
   --r: 14px;
@@ -28,7 +29,7 @@ kbd {
 }
 code { font-family: var(--mono); font-size: .9em; background: var(--panel); padding: .1em .35em; border-radius: 5px; }
 .wrap { width: min(1180px, 100% - 2.5rem); margin-inline: auto; }
-.muted { color: var(--mid); } .small { font-size: .88rem; }
+.muted { color: var(--dim); } .small { font-size: .9rem; }
 .c-blue { color: var(--blue); } .c-yellow { color: var(--yellow); } .c-green { color: var(--green); }
 .skip { position: absolute; left: -999px; } .skip:focus { left: 1rem; top: 1rem; z-index: 99; background: var(--panel); padding: .5rem 1rem; }
 
@@ -169,7 +170,7 @@ tbody tr:nth-child(even) { background: rgba(36,40,59,.35); }
 .dl-i { font-size: 1.5rem; } .dl-i img { width: 34px; height: 34px; image-rendering: pixelated; display: block; }
 .dl .btn { justify-content: center; }
 .dl-x { margin: 0; font-size: .88rem; } .dl-x:empty { display: none; }
-.dl-n { margin: 0; font-size: .82rem; color: var(--mid); }
+.dl-n { margin: 0; font-size: .88rem; color: var(--dim); }
 .you { display: none; margin-left: auto; font: 700 .65rem var(--mono); text-transform: uppercase; letter-spacing: .08em; background: var(--green); color: var(--bg); padding: .15rem .45rem; border-radius: 5px; }
 .dl.mine { border-color: var(--green); box-shadow: 0 0 0 1px var(--green), 0 10px 30px -14px rgba(158,206,106,.5); order: -1; }
 .dl.mine .you { display: inline-block; }
@@ -214,7 +215,7 @@ tbody tr:nth-child(even) { background: rgba(36,40,59,.35); }
 
 /* docs */
 .doc { max-width: 960px; }
-.crumbs { font: 600 .85rem var(--mono); color: var(--mid); margin: 0 0 1rem; }
+.crumbs { font: 600 .85rem var(--mono); color: var(--dim); margin: 0 0 1rem; }
 .crumbs a { color: var(--fg2); }
 .prose { color: var(--fg2); }
 .prose h1 { color: #fff; }
@@ -229,7 +230,7 @@ tbody tr:nth-child(even) { background: rgba(36,40,59,.35); }
 .prose li { margin: .25rem 0; }
 .game-hero { display: grid; grid-template-columns: 1fr 1.15fr; gap: 2.5rem; align-items: center; margin-bottom: 1.5rem; }
 @media (max-width: 880px) { .game-hero { grid-template-columns: 1fr; } }
-.game-hero .meta { font-size: .88rem; color: var(--mid); }
+.game-hero .meta { font-size: .88rem; color: var(--dim); }
 .game-hero .genre { margin: 0; }
 .pn { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 3rem 0 1.5rem; }
 .pn a { display: flex; flex-direction: column; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--r); padding: 1rem 1.2rem; text-decoration: none; color: #fff; font-family: var(--mono); }
@@ -311,7 +312,7 @@ tbody tr:nth-child(even) { background: rgba(36,40,59,.35); }
 .facts { position: sticky; top: 90px; margin-top: 2.2rem; }
 .facts h2 { margin-top: 0; font-size: 1.3rem; }
 .facts dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .45rem 1rem; font-size: .93rem; }
-.facts dt { color: var(--mid); font-family: var(--mono); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; padding-top: .15rem; }
+.facts dt { color: var(--dim); font-family: var(--mono); font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; padding-top: .15rem; }
 .facts dd { margin: 0; color: var(--fg); }
 .feat { color: var(--fg2); } .feat li { margin: .3rem 0; }
 .press p { color: var(--fg2); }
@@ -364,3 +365,25 @@ video { max-width: 100%; }
   .stats b { font-size: 1.45rem; text-align: center; }
   .stats span { font-size: 1.12rem; color: var(--fg); }
 }
+
+/* play page: is the keyboard going to the game? (site.js keeps this up to date) */
+.kb-state { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: 0 0 .6rem; font-size: 1rem; color: var(--fg); }
+.kb-pill { font: 700 .85rem var(--mono); padding: .3rem .7rem; border-radius: 999px; background: var(--panel); border: 1px solid var(--yellow); color: var(--yellow); }
+.kb-state.ready .kb-pill { border-color: var(--green); color: var(--green); }
+.kb-state .kb-ready, .kb-state.ready .kb-wait { display: none; }
+.kb-state.ready .kb-ready { display: inline; }
+.join-line { color: var(--fg2); margin: 0 0 1rem; }
+
+/* What's new */
+.follow { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 1.2rem 0 2rem; }
+.follow .card p { margin: .3rem 0 0; }
+.rel { border-top: 1px solid var(--line); padding-top: 1.4rem; margin-top: 1.6rem; scroll-margin-top: 90px; }
+.rel h2 { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; font-size: 1.5rem; }
+.rel h2 time { font: 500 .95rem var(--sans); color: var(--dim); }
+.rel .new { font: 700 .72rem var(--mono); background: var(--green); color: var(--bg); padding: .15rem .5rem; border-radius: 6px; }
+
+/* players' own words (only shown once there are some) */
+.quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+.quotes blockquote { margin: 0; }
+.quotes p { margin: 0 0 .6rem; font-size: 1.05rem; color: var(--fg); }
+.quotes cite { font: 600 .85rem var(--mono); color: var(--dim); font-style: normal; }
