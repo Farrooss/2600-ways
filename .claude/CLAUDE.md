@@ -3,6 +3,7 @@
 A 20-game arcade collection, vanilla JS + Canvas 2D, no runtime dependencies. Read first:
 `dev/PROGRESS.md` (state, open items, next steps; keep it current), `dev/BUILDING.md`, `dev/RELEASING.md`.
 Log every bug fix (seen, cause, fix) in `dev/fixed-bugs.md`.
+For graphics work, follow `dev/GRAPHICS-PLAN.md` (review findings and a phased plan, not built yet).
 
 - The repo's front page (README.md) and `docs/` are for **players**, not developers: no build or
   code instructions there. Developer material goes in `dev/` (and this file).
