@@ -57,5 +57,12 @@ It is built from the player docs, so it stays in step with them.
   touchscreen with a 1280x800 screen (the Steam Deck in Desktop Mode, where Firefox only says Linux); it gets the
   x64 AppImage labelled SteamOS. ARM Linux (aarch64 in the user agent) gets the arm64 card, which is kept apart
   from the Steam Deck so nobody picks the arm64 AppImage by mistake.
-  Android tablets ask for the desktop site and say "X11; Linux x86_64": a Linux touchscreen on an ARM chip
-  (navigator.platform) or a platform hint of Android counts as Android, and the SteamOS screen check needs an x86 chip.
+  Detection follows the usual best practice: User-Agent Client Hints first (`navigator.userAgentData`: the
+  low-entropy platform at once, then `getHighEntropyValues(['platform', 'architecture', 'bitness', 'formFactors'])`,
+  which may correct the first guess a moment later), the user agent string and `navigator.platform` as fallback
+  (Firefox and Safari have no client hints), and a visible override: next to the big button the link reads
+  "not on Android? all downloads" (whatever system was guessed). If the hints are refused, the first guess stays.
+  Android tablets ask for the desktop site and say "X11; Linux x86_64": a platform hint of Android, a Tablet or
+  Mobile form factor, or a Linux touchscreen on an ARM chip (architecture hint, else navigator.platform; Chrome's
+  low-entropy platform hint says just "Linux" there) counts as Android. The SteamOS screen check needs an x86 chip.
+  A Raspberry Pi with a touchscreen is taken for Android (rare; the link next to the button fixes it).

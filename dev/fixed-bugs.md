@@ -11,10 +11,15 @@ Newest first. Add an entry for every bug fix.
 - **Cause:** Chrome, Samsung Internet and Firefox show tablets the desktop site, whose user agent says
   "X11; Linux x86_64" with no "Android" in it; site.js then went by the platform ("Linux aarch64"), which it read
   as an ARM Linux board, and a 1280x800 touchscreen even passed for the Steam Deck.
-- **Fix:** a Linux touchscreen on an ARM chip, or a browser whose platform hint says Android, counts as Android;
-  the Steam Deck check now also needs an x86 chip. Checked with a Playwright script that fakes the user agent,
-  platform, touch and screen for an Android tablet, a phone, a Raspberry Pi, a Steam Deck, Ubuntu and Windows.
-  A Raspberry Pi with a touchscreen now gets Android too (rare; the Download page still lists every file).
+- **Fix:** detection rebuilt on best practice: User-Agent Client Hints first (platform, CPU architecture,
+  form factor), the user agent string as fallback, and the link next to the button names the guessed system
+  ("not on Android? all downloads") so a wrong guess is one tap from the right file. A platform hint of Android,
+  a Tablet form factor, or a Linux touchscreen on an ARM chip counts as Android; the Steam Deck check needs an
+  x86 chip. A first attempt read the chip from the platform hint, which Chrome gives as just "Linux" there, so
+  it would only have worked in Firefox; the CPU now comes from the architecture hint or navigator.platform.
+  Checked with a Playwright script faking 18 systems (tablets in Chrome and Firefox, hints refused, phone,
+  Raspberry Pi, Steam Deck, Linux, Windows on x86 and ARM, Mac, iPad, Chromebook) and on the built site.
+  A Raspberry Pi with a touchscreen now gets Android too (rare; the link next to the button fixes it).
 
 ## 2026-12-09 (night) — website stuck on the previous release (branch `claude/docs-16x10`)
 
