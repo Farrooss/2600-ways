@@ -11,9 +11,13 @@
   let os = null;
   // SteamOS: Steam's own browser says so; Firefox in Desktop Mode only says Linux, so also take a
   // Linux touchscreen with the Steam Deck's 1280x800 screen as SteamOS
-  const deckScreen = navigator.maxTouchPoints > 0 && Math.max(screen.width, screen.height) === 1280 && Math.min(screen.width, screen.height) === 800;
-  if (/SteamOS|Steam Deck|Valve/i.test(ua) || (/Linux/i.test(ua) && !/Android/i.test(ua) && deckScreen)) os = 'deck';
-  else if (/Android/i.test(ua)) os = 'android';
+  // Android tablets: Chrome, Samsung Internet and Firefox ask for the desktop site there and then claim
+  // "X11; Linux x86_64", but the platform still says Android or an ARM chip, and the screen is a touchscreen
+  const touch = navigator.maxTouchPoints > 0, armChip = /aarch64|arm/.test(plat);
+  const androidTab = plat === 'android' || (/Linux/i.test(ua) && touch && armChip);
+  const deckScreen = touch && !armChip && Math.max(screen.width, screen.height) === 1280 && Math.min(screen.width, screen.height) === 800;
+  if (/SteamOS|Steam Deck|Valve/i.test(ua) || (/Linux/i.test(ua) && !/Android/i.test(ua) && !androidTab && deckScreen)) os = 'deck';
+  else if (/Android/i.test(ua) || androidTab) os = 'android';
   else if (/iPhone|iPad|iPod/i.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1)) os = 'web';
   else if (/win/.test(plat) || /Windows/i.test(ua)) os = 'windows';
   else if (/mac/.test(plat) || /Mac OS X/i.test(ua)) os = 'mac';

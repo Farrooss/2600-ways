@@ -3,6 +3,19 @@
 A log of bugs found in playtests and how they were fixed: what the player saw, the cause, and the fix.
 Newest first. Add an entry for every bug fix.
 
+## 2026-12-10 — website download button on Android tablets (branch `claude/eloquent-franklin-nlnywk`)
+
+### The home page offered the Linux ARM download on Android tablets
+- **Seen:** on an Android tablet the big download button on the home page said "Download for ARM Linux" (or SteamOS)
+  instead of Android.
+- **Cause:** Chrome, Samsung Internet and Firefox show tablets the desktop site, whose user agent says
+  "X11; Linux x86_64" with no "Android" in it; site.js then went by the platform ("Linux aarch64"), which it read
+  as an ARM Linux board, and a 1280x800 touchscreen even passed for the Steam Deck.
+- **Fix:** a Linux touchscreen on an ARM chip, or a browser whose platform hint says Android, counts as Android;
+  the Steam Deck check now also needs an x86 chip. Checked with a Playwright script that fakes the user agent,
+  platform, touch and screen for an Android tablet, a phone, a Raspberry Pi, a Steam Deck, Ubuntu and Windows.
+  A Raspberry Pi with a touchscreen now gets Android too (rare; the Download page still lists every file).
+
 ## 2026-12-09 (night) — website stuck on the previous release (branch `claude/docs-16x10`)
 
 ### The website didn't move to v0.6.8 after the release

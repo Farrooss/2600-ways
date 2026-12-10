@@ -57,3 +57,5 @@ It is built from the player docs, so it stays in step with them.
   touchscreen with a 1280x800 screen (the Steam Deck in Desktop Mode, where Firefox only says Linux); it gets the
   x64 AppImage labelled SteamOS. ARM Linux (aarch64 in the user agent) gets the arm64 card, which is kept apart
   from the Steam Deck so nobody picks the arm64 AppImage by mistake.
+  Android tablets ask for the desktop site and say "X11; Linux x86_64": a Linux touchscreen on an ARM chip
+  (navigator.platform) or a platform hint of Android counts as Android, and the SteamOS screen check needs an x86 chip.
