@@ -120,7 +120,12 @@
     document.addEventListener('keydown', pass);
     document.addEventListener('keyup', pass);
     $('#fs')?.addEventListener('click', () => { (frame.requestFullscreen || frame.webkitRequestFullscreen)?.call(frame); give(); });
-    frame.addEventListener('load', give);
+    // The game sizes itself to its window. On a first visit the frame can start at the browser's default
+    // 300x150 before the page's style arrives, and the game then sometimes stayed that small in one corner:
+    // tell it to measure again whenever the frame's size changes.
+    const measure = () => { try { frame.contentWindow.dispatchEvent(new Event('resize')); } catch (_) {} };
+    new ResizeObserver(measure).observe(frame);
+    frame.addEventListener('load', () => { measure(); give(); });
     window.addEventListener('blur', () => setTimeout(mark));  // focus moved into the game, or to another window
     window.addEventListener('focus', mark);
     document.addEventListener('focusin', mark);
