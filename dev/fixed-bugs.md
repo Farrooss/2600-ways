@@ -160,3 +160,12 @@ Newest first. Add an entry for every bug fix.
 
 ### Night Drive: roadside posts (request, not a bug)
 - Runs of posts along both sides, outside the kerb; reflectors only at night and in fog. Test `drive-posts`.
+
+### HUD: lives in player 2's colour (graphics plan phase 1, 2026-12-10)
+- **Seen:** LIVES was red and the extra field (fuel, timers) yellow, the colours of players 2 and 4, so they read as belonging to a player.
+- **Fix:** `drawHud()` / `drawVersusHud()` draw them in `p.fg`; the level label uses cyan only where it can't be mistaken for a player (`hudInfo()`).
+
+### Text under size 8 and a cut-off hub title (graphics plan phase 1, 2026-12-10)
+- **Seen:** Fuel River's FUEL depot label (6), Jungle Strike's 1UP crate (6), Four Walls' power-up marks (7), the mode-picker TEAM/VERSUS tags (7) and the help keyboard (6) were below the size-8 floor; the hub showed "Apex Grand P…".
+- **Fix:** all raised to 8 (the fuel depot and 1UP crate drawn wider to fit); hub cards wrap a title that doesn't fit onto two lines. `Gfx.text` records anything under `TEXT_MIN` and tests/smoke.mjs fails on it (games, game list, mode picker, help).
+

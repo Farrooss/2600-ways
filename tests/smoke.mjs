@@ -1,4 +1,5 @@
-// Smoke test: start every game with 1 and 4 players, mash keys, look for errors.
+// Smoke test: start every game with 1 and 4 players, mash keys, look for errors and for text drawn
+// under the smallest readable size (TEXT_MIN in src/gfx.js).
 // Usage: node tests/smoke.mjs [url] [outdir]
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -32,6 +33,8 @@ for (const id of ids) {
       if (round === 6 && out) await page.screenshot({ path: `${out}/${id}-${devs.length}p.png` });
     }
     info = await page.evaluate(() => { const g = window.__w2600.game; return { score: g.score, lives: g.lives, level: g.level, over: g.over, scene: window.__w2600.scene }; });
+    const small = await page.evaluate(() => window.__w2600.tooSmall);
+    if (small.length) errors.push('text under size 8: ' + small.slice(0, 5).join(', '));
     const bad = errors.length > before;
     if (bad) fail++;
     console.log(`${bad ? 'FAIL' : 'ok  '} ${id} ${devs.length}p ${JSON.stringify(info)}`);
@@ -41,6 +44,16 @@ for (const id of ids) {
 await page.evaluate(() => window.__w2600.hub());
 await page.evaluate(() => window.__w2600.step(5));
 if (out) await page.screenshot({ path: `${out}/hub.png` });
+// menus too: the game list, a mode picker with cards, the controls help
+const most = await page.evaluate(() => Object.entries(window.__w2600.modes).sort((a, b) => b[1].length - a[1].length)[0][0]);
+await page.evaluate((id) => { window.__w2600.pick(id); window.__w2600.step(5); }, most);
+await page.evaluate(() => window.__w2600.hub());
+await page.keyboard.down('KeyH');
+await page.evaluate(() => window.__w2600.step(3));
+await page.keyboard.up('KeyH');
+const menuSmall = await page.evaluate(() => window.__w2600.tooSmall);
+if (menuSmall.length) { fail++; console.log('FAIL menus: text under size 8: ' + menuSmall.slice(0, 5).join(', ')); }
+else console.log('ok   menus: no text under size 8');
 await browser.close();
 console.log(fail ? `${fail} failures` : 'all passed');
 process.exit(fail ? 1 : 0);

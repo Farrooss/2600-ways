@@ -49,6 +49,10 @@ Steam Deck mode.
 ## Action plan
 
 ### Phase 1: quick wins
+Status (2026-12-10, branch `graphics-phase-1`, not merged): the HUD and text-size items are built; the hub
+puts a title that doesn't fit on two lines. The website item is still open: it overlaps the website work
+on its own branch, and the 640x360 hero clips need a browser run of `tools/howto.mjs` to record.
+The level label stays cyan only where `playerGap(cyan) >= FOE_GAP` (not Nord, Rose Pine, Everforest: `fg` there).
 - HUD: neutral colours for LIVES and the extra field (`p.fg` / `p.cyan`, or small icons), never a
   player colour. Edit `drawHud()` and `drawVersusHud()`.
 - Raise every text to size 8 or more (list in finding 7); give hub cards a short title or a two-line

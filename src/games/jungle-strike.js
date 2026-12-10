@@ -549,12 +549,13 @@ class JungleStrike extends Game {
   drawItem(g, it, C) {
     const P = this.pal, y = this.sy(it.wy) + Math.sin(it.t * 5) * 1.5;
     if (!it.drift && !it.home && it.t > 11 && Math.floor(this.t * 10) % 2) return; // about to vanish
-    g.rect(it.x - 6, y + 6, 14, 3, C.shadow);
-    g.rect(it.x - 8, y - 8, 16, 15, C.crateLo);
-    g.rect(it.x - 7, y - 7, 14, 13, C.crate);
-    g.alpha(0.6 + 0.4 * Math.sin(it.t * 6)); g.frame(it.x - 9, y - 9, 18, 17, P.fg, 1); g.alpha(1);
     const t = it.kind === 'gun' ? 'G' : it.kind === 'armor' ? 'A' : '1UP';
-    g.text(t, it.x, y - (t.length > 1 ? 3.5 : 5), { size: t.length > 1 ? 6 : 10, color: C.shine, align: 'center', bold: true });
+    const hw = t.length > 1 ? 10 : 8; // the 1UP crate is wider so its label fits at size 8
+    g.rect(it.x - hw + 2, y + 6, hw * 2 - 2, 3, C.shadow);
+    g.rect(it.x - hw, y - 8, hw * 2, 15, C.crateLo);
+    g.rect(it.x - hw + 1, y - 7, hw * 2 - 2, 13, C.crate);
+    g.alpha(0.6 + 0.4 * Math.sin(it.t * 6)); g.frame(it.x - hw - 1, y - 9, hw * 2 + 2, 17, P.fg, 1); g.alpha(1);
+    g.text(t, it.x, y - (t.length > 1 ? 4.5 : 5), { size: t.length > 1 ? 8 : 10, color: C.shine, align: 'center', bold: true });
   }
   // A commando seen by the same tilted camera as the enemies (owner's pick, 2026-12-09, option D of
   // four mockups): back view when aiming up (helmet and backpack), side view when aiming left or right,

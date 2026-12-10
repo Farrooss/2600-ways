@@ -585,7 +585,7 @@ class FourWalls extends Game {
       if (!on.length) continue;
       const r = this.paddleRect(p), str = on.join(' ');
       const [x, y] = [[p.pos, r.y - 13], [p.pos, r.y + r.h + 4], [r.x + r.w + 6, p.pos - 4], [r.x - 6, p.pos - 4]][p.side];
-      g.text(str, x, y, { size: 7, color: P.dim, align: p.side === 2 ? 'left' : p.side === 3 ? 'right' : 'center' });
+      g.text(str, x, y, { size: 8, color: P.dim, align: p.side === 2 ? 'left' : p.side === 3 ? 'right' : 'center' });
     }
     if (this.balls.some((b) => b.held)) g.text('A: serve', 320, 300, { size: 9, color: P.dim, align: 'center' });
   }

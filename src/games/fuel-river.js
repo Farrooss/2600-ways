@@ -217,11 +217,12 @@ class FuelRiver extends Game {
         g.rect(x0, y + 5, e.w, 2, P.dim);
         for (let k = x0 + 6; k < x0 + e.w - 4; k += 16) { g.rect(k, y - 9, 2, 4, P.dim); g.rect(k, y + 5, 2, 4, P.dim); g.rect(k + 4, y - 1, 7, 2, P.fg); }
       } else if (e.type === 'fuel') {
-        g.rect(x - 10, y - 14, 20, 28, P.fg);
-        g.rect(x - 10, y - 14, 20, 3, foe === P.pink ? P.purple : P.pink);
-        g.rect(x - 10, y + 11, 20, 3, P.pink);
-        g.rect(x - 10, y - 6, 20, 12, P.bg);
-        g.text('FUEL', x, y - 3, { size: 6, color: P.fg, align: 'center', bold: true });
+        // 24 wide so the label fits at the smallest readable size (8)
+        g.rect(x - 12, y - 14, 24, 28, P.fg);
+        g.rect(x - 12, y - 14, 24, 3, foe === P.pink ? P.purple : P.pink);
+        g.rect(x - 12, y + 11, 24, 3, P.pink);
+        g.rect(x - 12, y - 6, 24, 12, P.bg);
+        g.text('FUEL', x, y, { size: 8, color: P.fg, align: 'center', base: 'middle', bold: true });
       } else if (e.type === 'boat') {
         if (e.active) { g.alpha(0.5); g.rect(x - d * 22, y + 4, 8, 1, ripple); g.rect(x - d * 30, y + 2, 6, 1, ripple); g.alpha(1); }
         const hull = mix(P.fg, P.dim, 0.35);

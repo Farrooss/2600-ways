@@ -1,12 +1,16 @@
 // Drawing helpers on a 640x360 logical canvas. GPL-3.0-or-later.
 
 export const FONT = 'ui-monospace, "JetBrains Mono", "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace';
+// Smallest text size that stays readable on the 640x360 screen (dev/lessons-learned.md). Text drawn smaller
+// is collected in Gfx.tooSmall, which the smoke test checks.
+export const TEXT_MIN = 8;
 
 export class Gfx {
   constructor(ctx) {
     this.ctx = ctx;
     this.pal = null;
     this.glowOn = true;
+    this.tooSmall = new Set(); // "size text" of every text drawn under TEXT_MIN (for tests)
   }
   setPalette(p, glow) {
     this.pal = p;
@@ -68,6 +72,7 @@ export class Gfx {
   }
   text(s, x, y, { size = 10, color = this.pal.fg, align = 'left', base = 'top', bold = false } = {}) {
     const c = this.ctx;
+    if (size < TEXT_MIN) this.tooSmall.add(size + ' ' + s);
     c.font = `${bold ? 'bold ' : ''}${size}px ${FONT}`;
     c.textAlign = align;
     c.textBaseline = base;

@@ -1,5 +1,5 @@
 // 2600 Ways to Feel Nostalgic — shell: title, join, hub, settings, pause, game over. GPL-3.0-or-later.
-import { Gfx, mix } from './gfx.js';
+import { Gfx, mix, playerGap, FOE_GAP } from './gfx.js';
 import { input, deviceLabel } from './input.js';
 import { audio } from './audio.js';
 import { THEMES, PLAYER_KEYS } from './themes.js';
@@ -367,7 +367,7 @@ const Hub = {
         const ix = pk.def.pickIcon ? 66 : 10; // a picture of the mode on the left, when the game draws one
         if (pk.def.pickIcon) pk.def.pickIcon(g, m, c.x + 5, c.y + 5, 54, c.h - 10, p, sceneT);
         g.text(modeName(pk.def, m).replace('Versus: ', ''), c.x + ix, c.y + 9, { size: 12, color: on ? p.yellow : p.fg, bold: true });
-        g.text(m === 'coop' ? 'TEAM' : m === 'turns' ? 'TURNS' : 'VERSUS', c.x + c.w - 6, c.y + 5, { size: 7, color: m === 'coop' ? p.green : p.cyan, align: 'right', bold: true });
+        g.text(m === 'coop' ? 'TEAM' : m === 'turns' ? 'TURNS' : 'VERSUS', c.x + c.w - 6, c.y + 5, { size: 8, color: m === 'coop' ? p.green : p.cyan, align: 'right', bold: true });
         g.text(modeShort(pk.def, m), c.x + ix, c.y + 28, { size: 8, color: on ? p.fg : p.dim });
       });
       g.text('Arrows: choose   ·   A: play   ·   B: back', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
@@ -458,7 +458,15 @@ const Hub = {
       if (on) { g.glow(p.yellow, 10); g.frame(bx, by, cw, ch, p.yellow, 2); g.noGlow(); }
       else g.frame(bx, by, cw, ch, p.line, 1);
       g.sprite(gm.icon, bx + cw / 2, by + 22, 3, iconMap(p, i));
-      g.text(gm.title.length > 13 ? gm.title.slice(0, 12) + '…' : gm.title, bx + cw / 2, by + 44, { size: 8, color: on ? p.yellow : p.fg, align: 'center' });
+      // a title too wide for the card goes on two lines (split at the last space that fits), never cut short
+      const tcol = on ? p.yellow : p.fg, words = gm.title.split(' ');
+      let cut = words.length;
+      while (cut > 1 && g.textWidth(words.slice(0, cut).join(' '), 8) > cw - 6) cut--;
+      if (cut === words.length) g.text(gm.title, bx + cw / 2, by + 44, { size: 8, color: tcol, align: 'center' });
+      else {
+        g.text(words.slice(0, cut).join(' '), bx + cw / 2, by + 39, { size: 8, color: tcol, align: 'center' });
+        g.text(words.slice(cut).join(' '), bx + cw / 2, by + 48, { size: 8, color: tcol, align: 'center' });
+      }
     });
     // info panel
     const gm = GAMES[this.sel];
@@ -639,6 +647,9 @@ const Play = {
 
 // HUD text row: centred in the strip, which reaches up into the frame on taller screens.
 const hudY = () => 5 - padT / 2;
+// HUD figures never take a player's colour (red LIVES read as "player 2's"): plain text colour, and cyan for
+// the level where this theme's cyan can't be mistaken for a player (Rose Pine's cyan is its green).
+const hudInfo = (p) => (playerGap(p, p.cyan) >= FOE_GAP ? p.cyan : p.fg);
 function drawHud(p) {
   g.alpha(0.9);
   g.rect(0, -padT, W, TOP - 2 + padT, p.bg2);
@@ -653,11 +664,11 @@ function drawHud(p) {
   g.text('SCORE ' + game.score, 200, hudY(), { size: 10, color: p.fg, bold: true });
   let x = 320;
   if (game.showLives) {
-    g.text(game.livesLabel + ' ' + Math.max(0, game.lives), x, hudY(), { size: 10, color: p.red, bold: true });
+    g.text(game.livesLabel + ' ' + Math.max(0, game.lives), x, hudY(), { size: 10, color: p.fg, bold: true });
     x += 90;
   }
-  if (game.levelLabel) g.text(game.levelLabel + ' ' + game.level + (game.lastLevel ? '/' + game.lastLevel : ''), x, hudY(), { size: 10, color: p.cyan, bold: true });
-  if (game.extra) g.text(game.extra, W - 8, hudY(), { size: 10, color: p.yellow, align: 'right', bold: true });
+  if (game.levelLabel) g.text(game.levelLabel + ' ' + game.level + (game.lastLevel ? '/' + game.lastLevel : ''), x, hudY(), { size: 10, color: hudInfo(p), bold: true });
+  if (game.extra) g.text(game.extra, W - 8, hudY(), { size: 10, color: p.fg, align: 'right', bold: true });
 }
 
 // Versus: one coloured score (and lives) per player instead of the team score.
@@ -671,7 +682,7 @@ function drawVersusHud(p) {
     const label = (game.vsLabel ? game.vsLabel(q) : 'P' + (i + 1) + ' ' + q.score) + lives;
     g.text(label, x, hudY(), { size: per < 80 ? 9 : 10, color: q.out ? p.dim : q.color, bold: true });
   });
-  if (game.extra) g.text(game.extra, W - 8, hudY(), { size: 10, color: p.yellow, align: 'right', bold: true });
+  if (game.extra) g.text(game.extra, W - 8, hudY(), { size: 10, color: p.fg, align: 'right', bold: true });
 }
 
 // Rounds of a versus or take-turns match: "Next round" on the winner screen starts a fresh game (scores back to
@@ -1203,8 +1214,8 @@ function drawKeyboard(p, x0, y0, u) {
       if (label || code) {
         g.rect(x, y, w, h - 2, col || p.bg2);
         if (!col) g.frame(x, y, w, h - 2, p.line);
-        g.text(label, x + w / 2, y + (h - 2) / 2 - (role && role[1] ? 3 : 0), { size: label.length > 3 ? 6 : 8, color: col ? p.bg : p.dim, align: 'center', base: 'middle', bold: !!col });
-        if (role && role[1]) g.text(role[1], x + w / 2, y + h - 7, { size: 6, color: p.bg, align: 'center', base: 'middle', bold: true });
+        g.text(label, x + w / 2, y + (h - 2) / 2 - (role && role[1] ? 3 : 0), { size: 8, color: col ? p.bg : p.dim, align: 'center', base: 'middle', bold: !!col });
+        if (role && role[1]) g.text(role[1], x + w / 2, y + h - 7, { size: 8, color: p.bg, align: 'center', base: 'middle', bold: true });
       }
       x += kw * u;
     }
@@ -1429,6 +1440,7 @@ window.__w2600 = {
   attractNext() { if (scene === Attract) Attract.next(); },
   set screensaver(on) { settings.screensaver = on; },
   setDiff(i) { settings.diff = i; },
+  get tooSmall() { const a = [...g.tooSmall]; g.tooSmall.clear(); return a; }, // texts drawn under TEXT_MIN since last read
   bot: null, // (playerIndex, game, player) => input state, for screenshots and GIFs
   manual: false, // true stops the real-time loop so captures can step frames exactly
 };
