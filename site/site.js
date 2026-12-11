@@ -101,12 +101,10 @@
   // clicked beside the game (or whose browser refused the focus on load) used to press keys and get nothing.
   // Now a key pressed on the page itself is passed into the game and the game takes the focus, so the very
   // first key counts; Tab, shortcuts and keys meant for a link or button on the page are left alone.
-  // The line above the game says whether the keyboard is going to the game.
-  const frame = $('#game'), kb = $('#kb');
+  const frame = $('#game');
   if (frame) {
     const inGame = () => document.activeElement === frame;
-    const mark = () => kb?.classList.toggle('ready', inGame() && document.hasFocus());
-    const give = () => { try { frame.contentWindow.focus(); } catch (_) {} frame.focus(); mark(); };
+    const give = () => { try { frame.contentWindow.focus(); } catch (_) {} frame.focus(); };
     const pass = (e) => {
       if (inGame() || e.ctrlKey || e.metaKey || e.altKey || e.key === 'Tab' || e.key === 'Escape') return;
       if (e.target.closest?.('a, button, summary, input, select, textarea, [contenteditable]')) return;
@@ -126,10 +124,5 @@
     const measure = () => { try { frame.contentWindow.dispatchEvent(new Event('resize')); } catch (_) {} };
     new ResizeObserver(measure).observe(frame);
     frame.addEventListener('load', () => { measure(); give(); });
-    window.addEventListener('blur', () => setTimeout(mark));  // focus moved into the game, or to another window
-    window.addEventListener('focus', mark);
-    document.addEventListener('focusin', mark);
-    setInterval(mark, 1000);  // a click inside the frame fires nothing out here in some browsers
-    mark();
   }
 })();

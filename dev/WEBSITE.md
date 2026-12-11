@@ -17,8 +17,8 @@ It is built from the player docs, so it stays in step with them.
   player, with their permission. Never write or tidy up a quote. Download counts are not shown as proof that people play:
   on 2026-12-10 every release file had about the same count (~17), which looks like bots and builds, not players.
 - **Play page keyboard:** site.js passes a key pressed on the page (not on a link, button or field; not Tab, Esc or a
-  shortcut) into the game frame and gives the frame focus, so the first key counts without a click. The line above the
-  game (`#kb`) says whether the keyboard is going to the game.
+  shortcut) into the game frame and gives the frame focus, so the first key counts without a click. No label says so (owner, 2026-12-11: unnecessary).
+- Site text is kept short (owner, 2026-12-11): cut anything wordy or unnecessary from pages and player docs.
 - Quiet text uses `--dim` (#8a93be, at least 4.5:1 on every background and panel), not `--mid` (2.4–2.9:1).
 - Needs ffmpeg: game clips are served as small looping MP4s (`clips/`, made from `docs/media/games/*.gif`
   and `highlights.gif` at build time). site.js plays a clip on hover with a mouse, and on touch screens

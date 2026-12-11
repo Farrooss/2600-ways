@@ -26,11 +26,10 @@ Score **7 goals** in the right-hand goal before the machine scores 7 in yours.
 
 ## The rules in detail
 
-- Your team guards the left half of the rink. Each player has a striker.
-- The machine plays one skater for each of you.
-- Hit the puck by moving into it. The faster you move, the harder you hit.
-- Press A next to the puck for a power shot straight at the goal.
-- Win a match and the next one is faster.
+- Your team guards the left half. Each player has a striker.
+- The machine plays one skater per player.
+- The faster you move into the puck, the harder the hit. A power shot (A) goes straight at the goal.
+- Each match you win makes the next one faster.
 
 ## Controls
 
@@ -39,9 +38,9 @@ Score **7 goals** in the right-hand goal before the machine scores 7 in yours.
 | Move striker | Stick or arrows (in your half) |
 | Power shot | A next to the puck |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
-| Main menu (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Main menu*) |
+| Main menu (touch) | Top-left arrow twice, or once and then *Main menu* |
 
-Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
+Keyboard zones: WASD, arrows, IJKL or numpad. See the [controls guide](../controls.md).
 
 ## Scoring
 
@@ -52,17 +51,17 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 ## Winning and losing
 
-Matches keep coming. The game ends when the machine wins a match. There are no lives here.
+Matches keep coming. The game ends when the machine wins a match. There are no lives.
 
 ## Modes: co-op and competitive
 
-With two or more players, choosing this game asks **how you want to play**. The choice is remembered for next time. See [Game modes](../guide.md#game-modes).
+With two or more players, you choose **how to play** (remembered for next time). See [Game modes](../guide.md#game-modes).
 
 ### Co-op (1–4 players)
 
-Everyone is on one team, with one score and one pool of lives.
+One team, sharing the score and lives.
 
-- One player defends the goal mouth, the others attack.
+- One player guards the goal mouth, the others attack.
 - Don't crowd the puck: you block each other.
 
 ### Versus (2–4 players): Left against right
@@ -70,20 +69,20 @@ Everyone is on one team, with one score and one pool of lives.
 <img src="../media/versus/rink-rally.gif" alt="Rink Rally in versus mode" width="400">
 
 - **P1 and P3 play on the left**, attacking the right goal. **P2 and P4 play on the right**, attacking the left goal.
-- With three players the machine joins P2 on the right, so it is two against two.
-- Everyone can use the power shot (A next to the puck). First team to **7 goals** wins.
-- The top bar shows how each player is doing, in their own colour. At the end you see who won and the full standings.
+- With three players the machine joins P2 on the right, making it two against two.
+- Everyone has the power shot (A next to the puck). First team to **7 goals** wins.
+- The top bar shows each player's progress in their colour; the end screen shows the standings.
 
 ### Computer players
 
-Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in versus, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+Add **computer players** when joining (press right) or with the **Computer** setting: team-mates in co-op, rivals in versus. Difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
 - The team-mate nearest the puck gets behind it, lined up with the goal, and shoots; the other guards the goal.
 
 ## Difficulty
 
 - Higher levels: faster, sharper machine skaters.
-- More players also means more enemies (about a third more per extra player) and one extra team life per player.
+- Each extra player adds about a third more enemies and one team life.
 
 ## Tips
 
@@ -96,7 +95,7 @@ Short of players? Add **computer players** when joining (press right) or with th
 No, strikers stay in their own half.
 
 **Where is my best score?**  
-On the game's info panel in the game list, one for each difficulty.
+On the game's info panel in the game list, one per difficulty.
 
 ---
 

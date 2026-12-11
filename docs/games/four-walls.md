@@ -4,11 +4,11 @@
 
 **Paddle and bricks** · Game 9 of 20 · 1–4 players · Co-op · Versus
 
-> Guard the walls of the arena with paddles and break into the brick fortress in the middle.
+> Guard the arena walls with paddles and break into the brick fortress in the middle.
 
 ## The goal
 
-Break the bricks of the fortress, then hit the **gem** at its heart.
+Break the fortress bricks, then hit the **gem** at its heart.
 
 ## How to play, step by step
 
@@ -34,18 +34,18 @@ Break the bricks of the fortress, then hit the **gem** at its heart.
 
 ## The rules in detail
 
-- Each player guards one wall with a paddle. Walls without a player bounce the ball back on their own.
-- Alone you guard the bottom wall, and the fortress sits high up so the ball takes longer to come back. Two players guard the left and right walls; with three or four, player 1 has the bottom, player 2 the top, player 3 the left and player 4 the right.
-- Where the ball hits your paddle sets its angle: the edges send it off sharply.
-- The fortress is **hollow**: its walls are three bricks thick (more on later fortresses), with an empty room round the gem. Get a ball inside and it does the work for you.
-- **Faint dots** show where every ball is going. When it is heading for your paddle they go on, in your colour, along the way it will bounce off: move the paddle and watch the line swing, then put it on the bricks.
-- **Crystal bricks** (a white diamond) blow up every brick round them, and set off other crystals nearby.
-- **Two dots** on a brick: it splits the ball (**MULTI-BALL**; on the first two fortresses into three).
-- **A capsule** on a brick: breaking it lets a **power-up** fall toward your wall. Catch it with your paddle: **B** two extra balls, **G** guns, **L** laser (shoots through several bricks), **W** wide paddle, **F** fireball (balls smash straight through bricks), **+** an extra life. Guns and laser fire by themselves for a few seconds; the time left shows next to your paddle.
-- The first two fortresses are full of crystals, multi-ball bricks and power-ups. Later fortresses have fewer.
-- When only a few bricks are left (under a third), the **gem glows**: hit it (or shoot it) and the rest of the fortress comes down with it.
-- A life is lost only when the **last ball in play** gets past a paddle. Extra balls that get away cost nothing.
-- **With 2–4 players** each fortress starts with **one ball**. Another ball joins about every 15 seconds (sooner on harder difficulties), until there is one per player. A lost ball takes the count back down by one, so the team gets a breather. New balls wait a moment on the paddle and start a little slower.
+- Each player guards one wall with a paddle. Unguarded walls bounce the ball back.
+- Alone, you guard the bottom wall and the fortress sits high up, so the ball takes longer to return. Two players guard left and right. With three or four: P1 bottom, P2 top, P3 left, P4 right.
+- Paddle edges send the ball off sharply.
+- The fortress is **hollow**: walls three bricks thick (more on later fortresses), with an empty room round the gem. Get a ball inside and it does the work for you.
+- **Faint dots** show where every ball is going. When one heads for your paddle, the dots continue in your colour along its bounce: move the paddle to swing the line onto the bricks.
+- **Crystal bricks** (white diamond) blow up every brick around them and set off nearby crystals.
+- **Two dots** on a brick: it splits the ball (**MULTI-BALL**; into three on the first two fortresses).
+- **Capsule** bricks drop a **power-up** toward your wall: **B** two extra balls, **G** guns, **L** laser (shoots through several bricks), **W** wide paddle, **F** fireball (balls smash straight through bricks), **+** an extra life. Guns and laser fire by themselves for a few seconds (time left shown by your paddle).
+- The first two fortresses are full of crystals, multi-ball bricks and power-ups; later ones have fewer.
+- When under a third of the bricks are left, the **gem glows**: hit or shoot it and the rest of the fortress falls with it.
+- You lose a life only when the **last ball in play** gets past a paddle. Losing extra balls costs nothing.
+- **With 2–4 players** each fortress starts with **one ball**. Another joins about every 15 seconds (sooner on harder difficulties), up to one per player. A lost ball lowers the count by one. New balls wait a moment on the paddle and start a little slower.
 
 ## Controls
 
@@ -54,9 +54,9 @@ Break the bricks of the fortress, then hit the **gem** at its heart.
 | Move paddle | Left / right (bottom and top walls), up / down (side walls) |
 | Serve | A |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
-| Main menu (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Main menu*) |
+| Main menu (touch) | Top-left arrow twice, or once and then *Main menu* |
 
-Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
+Keyboard zones: WASD, arrows, IJKL or numpad. See the [controls guide](../controls.md).
 
 ## Scoring
 
@@ -68,57 +68,52 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 ## Winning and losing
 
-Fortresses keep coming: play for score. Every fortress cleared gives the team a life, and so does every 2,500 points. The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
+Fortresses keep coming: play for score. The team gets a life for every fortress cleared and every 2,500 points. The game ends when the team runs out of [shared lives](../guide.md#lives-and-respawning).
 
 ## Modes: co-op and competitive
 
-With two or more players, choosing this game asks **how you want to play**. The choice is remembered for next time. See [Game modes](../guide.md#game-modes).
+With two or more players, you choose **how to play** (remembered for next time). See [Game modes](../guide.md#game-modes).
 
 ### Co-op (1–4 players)
 
-Everyone is on one team, with one score and one pool of lives.
+One team, sharing the score and lives.
 
-- Talk about where the ball is heading: the player it's coming at needs to know.
-- With multi-ball, each player watches their own wall only.
-- Losing the last ball costs a shared life, so a weak wall hurts everyone: move the steadiest player there.
+- Call out where the ball is heading: that player needs to know.
+- With multi-ball, watch only your own wall.
+- Losing the last ball costs a shared life, so put the steadiest player on the weakest wall.
 
 ### Versus (2–4 players): Last wall standing
 
 <img src="../media/versus/four-walls.gif" alt="Four Walls in versus mode" width="400">
 
-- Two players face each other on the left and right walls. With three or four, P1 guards the bottom wall, P2 the top, P3 the left and P4 the right. Unguarded walls are solid.
+- Two players face each other on the left and right walls. With three or four: P1 bottom, P2 top, P3 left, P4 right. Unguarded walls are solid.
 - Each wall has **5 shields** (7 on Story and Easy). A ball that gets past your paddle breaks one, whoever hit it last.
-- At zero shields you are out, and your wall turns solid. An extra ball joins about every 20 seconds.
-- The last player with shields wins. Bricks and the gem still score points, but they don't decide the winner.
-- Crystals, multi-ball bricks and power-ups work in versus too (no extra lives). A power-up falls toward whoever broke its brick.
-- The top bar shows how each player is doing, in their own colour. At the end you see who won and the full standings.
+- At zero shields you are out and your wall turns solid. An extra ball joins about every 20 seconds.
+- The last player with shields wins. Bricks and the gem still score, but don't decide the winner.
+- Crystals, multi-ball bricks and power-ups work too (no extra lives). A power-up falls toward whoever broke its brick.
+- The top bar shows each player's progress in their colour; the end screen shows the standings.
 
 ### Computer players
 
-Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in versus, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+Add **computer players** when joining (press right) or with the **Computer** setting: team-mates in co-op, rivals in versus. Difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It works out where the next ball will cross its wall, bounces off the side walls included, meets it with the part of the paddle that sends it at the nearest brick (or the gem once it glows), and lets a ball go only when it can't reach it in time. When no ball needs it, it fetches falling power-ups.
+- It meets each ball where it will cross its wall (side-wall bounces included), sending it at the nearest brick or the glowing gem, and lets a ball go only when it can't reach it. With no ball to play, it fetches power-ups.
 
 ## Difficulty
 
 - **Story, Easy:** paddles are 30% longer.
 - Higher levels and later fortresses: faster ball.
-- More players also means more enemies (about a third more per extra player) and one extra team life per player.
+- Each extra player adds about a third more enemies and one team life.
 
 ## Tips
 
-- Hit the ball with a paddle edge to steer it into a gap in the bricks.
+- Hit with a paddle edge to steer the ball into a gap.
 - Line the bounce dots up with a crystal: one hit clears a whole patch.
-- Get a ball into the empty room inside: it bounces round breaking bricks from the inside.
-- Once the gem glows, aim for it: that ends the fortress at once.
 
 ## FAQ
 
-**Nobody guards my side.**  
-With fewer than 4 players, the empty walls bounce the ball back by themselves.
-
 **Where is my best score?**  
-On the game's info panel in the game list, one for each difficulty.
+On the game's info panel in the game list, one per difficulty.
 
 ---
 

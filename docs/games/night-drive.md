@@ -8,7 +8,7 @@
 
 ## The goal
 
-Overtake enough cars before each day ends, for five days. Each day has a **quota** shown as CARS in the HUD.
+Overtake enough cars each day, for five days. The day's **quota** shows as CARS in the HUD.
 
 ## How to play, step by step
 
@@ -26,8 +26,8 @@ Overtake enough cars before each day ends, for five days. Each day has a **quota
 
 ## The rules in detail
 
-- A day lasts 80 seconds (the bar at the top left). It goes from day to snow to dusk to night to fog.
-- **Snow** makes the road slippery. At **night** you only see tail lights; your own car's number plate glows in your colour. In **fog** you only see cars close to you.
+- A day lasts 80 seconds (bar at top left) and runs from day to snow to dusk to night to fog.
+- **Snow** makes the road slippery. At **night** you see only tail lights; your own number plate glows in your colour. In **fog** you see only nearby cars.
 - Hitting a car slows the whole convoy almost to a stop.
 - Driving on the shoulder slows you down.
 - The convoy shares one speed: anyone can accelerate or brake. Each player steers their own car.
@@ -40,9 +40,9 @@ Overtake enough cars before each day ends, for five days. Each day has a **quota
 | Brake | B or down (anyone) |
 | Steer your car | Left / right |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
-| Main menu (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Main menu*) |
+| Main menu (touch) | Top-left arrow twice, or once and then *Main menu* |
 
-Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
+Keyboard zones: WASD, arrows, IJKL or numpad. See the [controls guide](../controls.md).
 
 ## Scoring
 
@@ -53,53 +53,50 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 ## Winning and losing
 
-The trip lasts five days (DAY 1/5 at the top). Meet the last day's quota and you win. If the quota isn't met when a day ends, the game is over. There are no lives here.
+The trip lasts five days (DAY 1/5 at the top). Meet the last day's quota to win. Miss any day's quota and the game is over. There are no lives.
 
 ## Modes: co-op and competitive
 
-With two or more players, choosing this game asks **how you want to play**. The choice is remembered for next time. See [Game modes](../guide.md#game-modes).
+With two or more players, you choose **how to play** (remembered for next time). See [Game modes](../guide.md#game-modes).
 
 ### Co-op (1–4 players)
 
-Everyone is on one team, with one score and one pool of lives.
+One team, sharing the score and lives.
 
-- Spread across the lanes, but stay out of each other's way: cars bump each other sideways.
+- Spread across the lanes but keep apart: cars bump each other sideways.
 - One crash slows everyone, so call out traffic.
 
 ### Split screen (2–4 players)
 
 <img src="../media/versus/night-drive-split.gif" alt="Night Drive in split screen" width="400">
 
-- The screen splits into **one view per player**: two players one above the other, three or four in four corners. It is **one race on one road**: each view is the race seen from that player's car, with the same traffic and the same bends.
-- There is no convoy: your gas and brake are your own. Rivals show up as cars in their own colour; at night, like every car, they show only tail lights and a number plate in their colour. Run into the back of a rival and you slow down.
+- The screen splits into **one view per player** (two stacked, three or four in corners): **one race on one road**, with the same traffic and bends, seen from each car.
+- No convoy: your gas and brake are your own. Rivals are cars in their colour (at night, only tail lights and a number plate in their colour). Hitting a rival from behind slows you down.
 - The race lasts **three days**. At the end of each day, anyone who passed fewer cars than the quota is out.
 - **Highest score wins** (20 points a car, times the day, plus 1000 times the day for each quota met).
-- The top bar shows how each player is doing, in their own colour. With three players the fourth corner shows the standings. At the end you see who won and the full standings.
+- The top bar shows each player's progress in their colour; with three players the fourth corner shows the standings. The end screen shows the final standings.
 
 ### Computer players
 
-Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in split screen, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+Add **computer players** when joining (press right) or with the **Computer** setting: team-mates in co-op, rivals in split screen. Difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It moves to the clearest part of the road ahead, steers against the bends, and lifts off the gas only when a car ahead can't be dodged.
+- It moves to the clearest part of the road, steers against the bends, and lifts off the gas only when it can't dodge a car ahead.
 
 ## Difficulty
 
 - Quota for day 1: 30 cars on Story, 36 on Normal, 45 on Arcade. It grows by about 10 every day.
 - Higher levels: faster and denser traffic.
-- More players also means more enemies (about a third more per extra player) and one extra team life per player.
+- Each extra player adds about a third more enemies and one team life.
 
 ## Tips
 
 - Keep the gas down: speed is what passes cars.
-- Slow down a little in snow and fog rather than crashing.
+- Ease off a little in snow and fog rather than crash.
 
 ## FAQ
 
-**Who controls the speed?**  
-Everyone. If anyone holds gas, the convoy speeds up; braking slows it.
-
 **Where is my best score?**  
-On the game's info panel in the game list, one for each difficulty.
+On the game's info panel in the game list, one per difficulty.
 
 ---
 

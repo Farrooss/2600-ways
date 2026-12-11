@@ -4,11 +4,11 @@
 
 **Jungle platformer** · Game 1 of 20 · 1–4 players · Co-op
 
-> Run through a 24-screen jungle, swing over tar pits and grab every treasure before the clock runs out.
+> Run a 24-screen jungle, swing over tar pits and grab every treasure before time runs out.
 
 ## The goal
 
-Find and pick up **every treasure** in the jungle before the timer reaches zero. The jungle is 24 screens wide and loops around, so you can run left or right.
+Pick up **every treasure** before the timer hits zero. The jungle is 24 screens wide and loops, so you can go left or right.
 
 ## How to play, step by step
 
@@ -26,12 +26,11 @@ Find and pick up **every treasure** in the jungle before the timer reaches zero.
 
 ## The rules in detail
 
-- Run off the edge of the screen to flip to the next one. The whole team moves to the new screen together.
-- The bar at the bottom is a map of all 24 screens. Lit squares are screens that still hold a treasure.
-- **Tar pits:** a vine swings above them. Jump into the vine to grab it, ride it across, then press A or down to let go. Several runners can hold on at once: the first hangs at the tip and the others wait their turn higher up, sliding down when the one below lets go.
-- **Crocodile ponds:** hop across on the crocodile heads, but only while their jaws are shut.
-- **Rolling logs:** jump them. A log that hits you stops you for a moment and costs 100 points.
-- **Fires and snakes:** jump over them; touching one costs a life.
+- When you run off the screen edge, the whole team moves to the next screen. Lit squares on the map bar still hold a treasure.
+- **Tar pits:** several runners can share a vine. The first hangs at the tip, the others higher up, sliding down as the one below lets go.
+- **Crocodile ponds:** hop across on the heads, only while the jaws are shut.
+- **Rolling logs:** jump them. A hit stops you briefly and costs 100 points.
+- **Fires and snakes:** jump them; touching one costs a life.
 
 ## Controls
 
@@ -42,9 +41,9 @@ Find and pick up **every treasure** in the jungle before the timer reaches zero.
 | Grab a vine | Jump into it |
 | Let go of a vine | A or down |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
-| Main menu (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Main menu*) |
+| Main menu (touch) | Top-left arrow twice, or once and then *Main menu* |
 
-Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
+Keyboard zones: WASD, arrows, IJKL or numpad. See the [controls guide](../controls.md).
 
 ## Scoring
 
@@ -57,47 +56,41 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 ## Winning and losing
 
-You win when the last treasure is picked up. The game ends when the clock reaches zero or the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
+You win when the last treasure is picked up. The game ends when the clock hits zero or the team runs out of [shared lives](../guide.md#lives-and-respawning).
 
 ## Modes: co-op and competitive
 
 ### Co-op (1–4 players)
 
-Everyone is on one team, with one score and one pool of lives.
+One team, sharing the score and lives.
 
-- The screen flips when any player runs off the edge, and the others come along.
-- Split up on tricky screens: one player can wait on safe ground while another tries the vine.
-- A treasure counts for the team, whoever picks it up.
+- On tricky screens, one player waits on safe ground while another tries the vine.
 
-Vine Runners is co-op only: there's no competitive mode.
+Vine Runners is co-op only.
 
 ### Computer players
 
-Vine Runners has no computer players: it is for people only. Computer players you have added sit this game out. See [Computer players](../guide.md#computer-players).
+Vine Runners has no computer players; any you added sit this game out. See [Computer players](../guide.md#computer-players).
 
 ## Difficulty
 
-- **Story, Easy:** about 7½ and 6½ minutes on the clock.
-- **Normal:** 4 minutes. **Hard / Arcade:** about 3½ minutes.
-- Higher levels also make logs roll faster and crocodiles snap more often.
-- More players also means more enemies (about a third more per extra player) and one extra team life per player.
+- **Story, Easy:** about 7½ and 6½ minutes. **Normal:** 4 minutes. **Hard / Arcade:** about 3½ minutes.
+- Higher levels: logs roll faster and crocodiles snap more often.
+- Each extra player adds about a third more enemies and one team life.
 
 ## Tips
 
-- Look at the map bar before you choose a direction: the nearest treasure might be to the left.
-- On a vine, wait until it swings toward where you want to go, then let go.
-- Crocodile jaws open and close on a steady beat. Watch one cycle before you jump.
+- Check the map bar first: the nearest treasure may be to the left.
+- Let go of a vine as it swings toward where you want to go.
+- Crocodile jaws keep a steady beat. Watch one cycle, then jump.
 
 ## FAQ
 
 **I keep falling off the vine.**  
-Jump *into* the vine while it swings toward you, not away. You hold on automatically until you press A or down.
-
-**Which way should I go first?**  
-Either. The jungle loops, so running left from the first screen takes you to the last one.
+Jump *into* it while it swings toward you. You hold on until you press A or down.
 
 **Where is my best score?**  
-On the game's info panel in the game list, one for each difficulty.
+On the game's info panel in the game list, one per difficulty.
 
 ---
 

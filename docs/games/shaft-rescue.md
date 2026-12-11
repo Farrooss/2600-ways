@@ -30,12 +30,10 @@ Reach the **miner** at the bottom of each shaft before your rotor power runs out
 
 ## The rules in detail
 
-- Hold up to run your rotor and rise; let go to drop. Left and right fly sideways.
-- The **glowing walls** are deadly. Never touch them.
-- Your helmet laser (A) burns critters, and slowly burns through wooden walls.
-- Dynamite (B) blasts a wooden wall at once. Drop it and **get away**: the blast hurts you too.
+- Never touch the **glowing walls**: they are deadly.
+- Dynamite has a short fuse, and its blast hurts you too: **get away**.
 - The team shares one power gauge (POWER in the HUD) that drains over time. If it runs out, every player loses a life and the gauge recharges.
-- The camera follows the deepest player; anyone left behind is pulled along.
+- The camera follows the deepest player and pulls stragglers along.
 
 ## Controls
 
@@ -46,9 +44,9 @@ Reach the **miner** at the bottom of each shaft before your rotor power runs out
 | Laser | A |
 | Dynamite | B (6 sticks per shaft) |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
-| Main menu (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Main menu*) |
+| Main menu (touch) | Top-left arrow twice, or once and then *Main menu* |
 
-Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
+Keyboard zones: WASD, arrows, IJKL or numpad. See the [controls guide](../controls.md).
 
 ## Scoring
 
@@ -60,27 +58,27 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 ## Winning and losing
 
-Shafts keep coming: play for score. The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
+Shafts keep coming: play for score. The game ends when the team runs out of [shared lives](../guide.md#lives-and-respawning).
 
 ## Modes: co-op and competitive
 
 ### Co-op (1–4 players)
 
-Everyone is on one team, with one score and one pool of lives.
+One team, sharing the score and lives.
 
-- Every player has their own dynamite. Take turns, so you don't blow each other up.
-- One player clears critters with the laser while another handles walls.
+- Each player has their own dynamite. Take turns so you don't blow each other up.
+- One player lasers critters while another handles walls.
 
-Shaft Rescue is co-op only: there's no competitive mode.
+Shaft Rescue is co-op only.
 
 ### Computer players
 
-Shaft Rescue has no computer players: it is for people only. Computer players you have added sit this game out. See [Computer players](../guide.md#computer-players).
+Shaft Rescue has no computer players; any you added sit this game out. See [Computer players](../guide.md#computer-players).
 
 ## Difficulty
 
-- Higher levels: more critters, moving faster, and power drains a little faster.
-- More players also means more enemies (about a third more per extra player) and one extra team life per player.
+- Higher levels: more and faster critters, and power drains a little faster.
+- Each extra player adds about a third more enemies and one team life.
 
 ## Tips
 
@@ -89,11 +87,8 @@ Shaft Rescue has no computer players: it is for people only. Computer players yo
 
 ## FAQ
 
-**I blew myself up.**  
-Dynamite has a short fuse. Drop it, then fly sideways or up straight away.
-
 **Where is my best score?**  
-On the game's info panel in the game list, one for each difficulty.
+On the game's info panel in the game list, one per difficulty.
 
 ---
 

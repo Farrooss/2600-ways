@@ -8,7 +8,7 @@
 
 ## The goal
 
-Fill all **five docks** at the top of the screen. Then the next, faster level starts.
+Fill all **five docks** at the top to start the next, faster level.
 
 ## How to play, step by step
 
@@ -26,10 +26,8 @@ Fill all **five docks** at the top of the screen. Then the next, faster level st
 
 ## The rules in detail
 
-- Each press moves you one hop.
-- Hop into an empty dock. Hopping into a full dock, or onto the bank between docks, costs a life.
-- The bottom half is a road: don't get run over.
-- The top half is a river: you must stand on logs or rafts. Falling in costs a life.
+- Hop into an empty dock. A full dock, or the bank between docks, costs a life.
+- The bottom half is a road, the top half a river: stay on logs or rafts. Getting run over or falling in costs a life.
 - Some rafts **sink** for a moment; get off before they go under.
 - Each player has their own countdown clock. If yours runs out, you lose a life.
 
@@ -39,9 +37,9 @@ Fill all **five docks** at the top of the screen. Then the next, faster level st
 |---|---|
 | Hop | Stick or arrows (one hop per press) |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
-| Main menu (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Main menu*) |
+| Main menu (touch) | Top-left arrow twice, or once and then *Main menu* |
 
-Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
+Keyboard zones: WASD, arrows, IJKL or numpad. See the [controls guide](../controls.md).
 
 ## Scoring
 
@@ -53,34 +51,34 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 ## Winning and losing
 
-Levels keep coming: play for score. The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
+Levels keep coming: play for score. The game ends when the team runs out of [shared lives](../guide.md#lives-and-respawning).
 
 ## Modes: co-op and competitive
 
-With two or more players, choosing this game asks **how you want to play**. The choice is remembered for next time. See [Game modes](../guide.md#game-modes).
+With two or more players, you choose **how to play** (remembered for next time). See [Game modes](../guide.md#game-modes).
 
 ### Co-op (1–4 players)
 
-Everyone is on one team, with one score and one pool of lives.
+One team, sharing the score and lives.
 
-- Each dock only takes one player, so aim for different docks.
-- Several players on one log is fine.
+- Each dock takes only one player, so aim for different docks.
+- Several players can share a log.
 
 ### Take turns (2–4 players)
 
-For a contest the classic way: **each player plays a full one-player game, one after another**. Between turns the screen shows whose turn is next and the scores so far: hand over the controls and press A. When everyone has played, the highest score wins. Every turn is a normal one-player game with one-player lives, so it's fair, and a good turn can set a new best score.
+**Each player plays a full one-player game in turn**, with one-player lives. Between turns the screen shows who is next and the scores: hand over the controls and press A. Highest score wins, and any turn can set a new best score.
 
 ### Computer players
 
-Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in take turns, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+Add **computer players** when joining (press right) or with the **Computer** setting: team-mates in co-op, rivals in take turns. Difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It hops forward when the square ahead stays safe for a moment, slides toward an empty dock, and steps aside or back when its square is about to be hit.
+- It hops forward when the square ahead stays safe, slides toward an empty dock, and steps aside or back when about to be hit.
 
 ## Difficulty
 
 - **Story, Easy:** each clock starts at 45 seconds instead of 30.
-- Higher levels: faster traffic and logs, and more traffic with more players.
-- More players also means more enemies (about a third more per extra player) and one extra team life per player.
+- Higher levels: faster traffic and logs. More players: more traffic.
+- Each extra player adds about a third more enemies and one team life.
 
 ## Tips
 
@@ -93,7 +91,7 @@ Short of players? Add **computer players** when joining (press right) or with th
 Hop off before the edge: logs don't wait for you.
 
 **Where is my best score?**  
-On the game's info panel in the game list, one for each difficulty.
+On the game's info panel in the game list, one per difficulty.
 
 ---
 

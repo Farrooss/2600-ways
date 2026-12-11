@@ -9,7 +9,7 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 
 | Branch | Commit | What | Pushed |
 | --- | --- | --- | --- |
-| `claude/website-improvements` | (see branch) | 2026-12-10 (owner's request): website fixes still open from the owner's review: play page takes keys without a click, What's new page + feed, readable quiet text, picks marked on the Games page, QUOTES ready (empty) | 2026-12-10 |
+| `claude/website-improvements` | (see branch) | 2026-12-10 (owner's request): website fixes still open from the owner's review: play page takes keys without a click, What's new page + feed, readable quiet text, picks marked on the Games page, QUOTES ready (empty); 2026-12-11: keyboard label dropped, all site text and player docs trimmed | 2026-12-11 |
 | (merged) | | 2026-12-10 (owner's request): `claude/eloquent-franklin-nlnywk` (website download button: Android tablets get the APK; detection by User-Agent Client Hints first, the link by the button names the guessed system) fast-forwarded into main, not released (website only; the site deploys from main) | |
 | (merged) | | 2026-12-09 (owner's request): `ccr-68924d86-44w7fr` (screensaver in a game nobody plays; Jungle Strike aim assist, prisoners or supply caches, players seen by the enemies' camera) merged to main and released as v0.6.10. The owner skipped 0.6.9 | |
 

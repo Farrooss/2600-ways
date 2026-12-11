@@ -26,13 +26,12 @@ Destroy the **hive core** behind its shield with your cannon, hive after hive.
 
 ## The rules in detail
 
-- Fly into the shield to chew away cells. Each eaten cell gives the team **1 energy**. Bumping the core directly gives 2.
-- You can also shoot cells away, for points but no energy.
-- With 5 energy, press B to call the **cannon** to the left edge of the screen. It follows your height. Press B again to fire it across.
-- The cannon shot destroys the core if it reaches it through a hole in the shield. It also hits anyone in its path, so dodge!
-- The core sometimes spits a **swirl** that flies at you. Hitting it with the cannon in mid-flight is worth a lot.
-- A **mine** hunts you everywhere except the shimmering **neutral zone**. Inside the zone you are safe, but you can't shoot.
-- The screen wraps from top to bottom.
+- Fly into the shield to chew away cells. Each eaten cell gives the team **1 energy**; bumping the core gives 2.
+- Shooting cells scores points but gives no energy.
+- With 5 energy (the ENERGY dots in the HUD), B calls the **cannon** to the left edge, where it follows your height.
+- The shot destroys the core if it gets through a hole in the shield. It also hits anyone in its path, so dodge!
+- The core sometimes spits a **swirl** that flies at you. Hitting it with the cannon in flight is worth a lot.
+- A **mine** hunts you everywhere outside the **neutral zone**.
 
 ## Controls
 
@@ -43,9 +42,9 @@ Destroy the **hive core** behind its shield with your cannon, hive after hive.
 | Call cannon (5 energy) | B |
 | Fire cannon | B again |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
-| Main menu (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Main menu*) |
+| Main menu (touch) | Top-left arrow twice, or once and then *Main menu* |
 
-Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
+Keyboard zones: WASD, arrows, IJKL or numpad. See the [controls guide](../controls.md).
 
 ## Scoring
 
@@ -59,47 +58,44 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 ## Winning and losing
 
-Hives keep coming: play for score. The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
+Hives keep coming: play for score. The game ends when the team runs out of [shared lives](../guide.md#lives-and-respawning).
 
 ## Modes: co-op and competitive
 
-With two or more players, choosing this game asks **how you want to play**. The choice is remembered for next time. See [Game modes](../guide.md#game-modes).
+With two or more players, you choose **how to play** (remembered for next time). See [Game modes](../guide.md#game-modes).
 
 ### Co-op (1–4 players)
 
-Everyone is on one team, with one score and one pool of lives.
+One team, sharing the score and lives.
 
-- Energy is shared. Anyone can call the cannon, and whoever called it aims it.
-- Call out before firing: on Normal and harder the cannon shot hits teammates too.
+- Energy is shared. Anyone can call the cannon; whoever called it aims it.
+- Call out before firing: on Normal and harder the shot hits teammates too.
 
 ### Take turns (2–4 players)
 
-For a contest the classic way: **each player plays a full one-player game, one after another**. Between turns the screen shows whose turn is next and the scores so far: hand over the controls and press A. When everyone has played, the highest score wins. Every turn is a normal one-player game with one-player lives, so it's fair, and a good turn can set a new best score.
+**Each player plays a full one-player game in turn**, with one-player lives. Between turns the screen shows who is next and the scores: hand over the controls and press A. Highest score wins, and any turn can set a new best score.
 
 ### Computer players
 
-Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in take turns, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+Add **computer players** when joining (press right) or with the **Computer** setting: team-mates in co-op, rivals in take turns. Difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It chews the shield round the core's row, runs from the mine and the swirl, calls the cannon at 5 energy and fires it when the channel lines up with where the core will be.
+- It chews the shield round the core's row, flees the mine and swirl, calls the cannon at 5 energy and fires when the channel lines up with where the core will be.
 
 ## Difficulty
 
 - **Story, Easy:** the cannon shot never hurts teammates.
 - Higher levels: faster swirl and mine.
-- More players also means more enemies (about a third more per extra player) and one extra team life per player.
+- Each extra player adds about a third more enemies and one team life.
 
 ## Tips
 
-- Chew a tunnel straight toward the core, then line the cannon up with it.
+- Chew a tunnel straight to the core, then line the cannon up with it.
 - Duck into the neutral zone when the mine gets close.
 
 ## FAQ
 
-**B does nothing.**  
-The cannon needs 5 energy (the ENERGY dots in the HUD). Eat more shield cells.
-
 **Where is my best score?**  
-On the game's info panel in the game list, one for each difficulty.
+On the game's info panel in the game list, one per difficulty.
 
 ---
 

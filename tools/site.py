@@ -433,12 +433,12 @@ def dl_data():
 def download_page():
     return page('Download free for Windows, macOS, Linux and Android', f'''
 <section class="wrap sec">
-  <div class="sec-h"><h1>Download all 20 games</h1><p class="lead">One free download holds <b>every game</b>, about 5 MB for most systems. You never download games one by one.</p><p>Version <b>{VERSION}</b>, released {VDATE}. Nothing else to install. Your system is shown first.</p>
-  <p class="src-line">{ico("code")} Open source: <a href="{REPO}">view the source code</a>. Every file below is built from it by GitHub, in public: <a href="{REPO}/actions/workflows/build.yml">see the builds</a>.</p></div>
+  <div class="sec-h"><h1>Download all 20 games</h1><p class="lead">One free download holds <b>all 20 games</b>, about 5 MB on most systems.</p><p>Version <b>{VERSION}</b> ({VDATE}). Your system is shown first.</p>
+  <p class="src-line">{ico("code")} Every file is built in public from the <a href="{REPO}">source code</a>: <a href="{REPO}/actions/workflows/build.yml">see the builds</a>.</p></div>
   <div class="grid dls">{dl_cards()}</div>
-  <p class="note">New to installing games from the internet? The <a href="{BASE}install/">install guide</a> walks through every system step by step. Checksums: <a href="{DL}SHA256SUMS.txt">SHA256SUMS.txt</a> · <a href="{REPO}/releases">all releases</a> · <a href="{BASE}updates/">what's new, and how to hear about the next version</a></p>
-  <div class="card steam"><span class="mi">{ico("gamepad")}</span><div><h3>Play through Steam</h3><p>Choose <b>Add to Steam</b> in the game's settings and it appears in your Steam library with full artwork. Steam Input then handles all four controllers, the Steam Deck included. <a href="{BASE}install/#add-to-steam">How it works</a></p></div></div>
-  <div class="card steam"><span class="mi">{ico("globe")}</span><div><h3>Rather not install anything?</h3><p><a href="{BASE}play/">Play in your browser</a> right now. Same games, same controls.</p></div></div>
+  <p class="note">Need help? See the <a href="{BASE}install/">install guide</a>. Checksums: <a href="{DL}SHA256SUMS.txt">SHA256SUMS.txt</a> · <a href="{REPO}/releases">all releases</a> · <a href="{BASE}updates/">what's new</a></p>
+  <div class="card steam"><span class="mi">{ico("gamepad")}</span><div><h3>Play through Steam</h3><p>Choose <b>Add to Steam</b> in the game's settings. It joins your Steam library with its artwork, and Steam Input handles all four controllers, the Steam Deck included. <a href="{BASE}install/#add-to-steam">How it works</a></p></div></div>
+  <div class="card steam"><span class="mi">{ico("globe")}</span><div><h3>Rather not install?</h3><p><a href="{BASE}play/">Play in your browser</a>: same games, same controls.</p></div></div>
 </section>''', current='download/', path='download/',
                 desc='Download all 20 games of 2600 Ways to Feel Nostalgic free for Windows, macOS, Linux, Steam Deck, Android or as one HTML file.')
 
@@ -452,13 +452,13 @@ def home(games):
     <div class="hero-t">
       <p class="players"><span class="p1">P1</span><span class="p2">P2</span><span class="p3">P3</span><span class="p4">P4</span> <span class="blink">press A to join</span></p>
       <h1><span class="big">2600</span><span class="sub">ways to feel nostalgic</span></h1>
-      <p class="lead">Twenty arcade classics, rebuilt from scratch for <b class="c-blue">1</b>–<b class="c-yellow">4</b> players on one screen. As a team, or against each other.</p>
+      <p class="lead">Twenty arcade classics, rebuilt for <b class="c-blue">1</b>–<b class="c-yellow">4</b> players on one screen, as a team or against each other.</p>
       <div class="cta">
         <a class="btn btn-play" href="{BASE}play/">▶ Play in your browser</a>
         <a class="btn btn-dl big-dl" href="{BASE}download/" id="dl-main" data-dl="{dl_data()}"><span class="bl">⬇ Download free</span><span class="bs">all 20 games, one small file</span></a>
         <a class="btn btn-ghost src-btn" href="{REPO}">{ico("code")} View source code</a>
       </div>
-      <p class="note"><b>One download, all 20 games.</b> <a href="{BASE}updates/">{VERSION}: what's new</a> · Windows · macOS · Linux · Steam Deck · Android · Browser · <a href="{BASE}download/" id="dl-other">all downloads</a></p>
+      <p class="note"><a href="{BASE}updates/">{VERSION}: what's new</a> · Windows · macOS · Linux · Steam Deck · Android · Browser · <a href="{BASE}download/" id="dl-other">all downloads</a></p>
     </div>
     <div class="hero-s">
       <div class="crt"><video class="hero-v" autoplay muted loop playsinline poster="{BASE}media/games/maze-dash.png" src="{BASE}clips/highlights.mp4" aria-label="A quick look at twelve of the games, played by four players"></video></div>
@@ -485,12 +485,12 @@ def home(games):
     <div class="card mode m-turns"><span class="mi">{ico("turns")}</span><h3>Take turns</h3><p>One full game each, passing the controller. Highest score wins.</p><span class="muted small">9 games</span></div>
     <div class="card mode m-split"><span class="mi">{ico("split")}</span><h3>Split screen</h3><p>A view for each driver, up to four, all in the same race.</p><span class="muted small">The 2 driving games</span></div>
   </div>
-  <p class="note solo-line">{ico("bot")} Nobody on the couch? Add <a href="{BASE}guide/#computer-players">computer players</a> as team-mates or rivals in 18 games. Keyboard, gamepads and touch all work: <a href="{BASE}controls/">see the controls</a>.</p>
+  <p class="note solo-line">{ico("bot")} Playing alone? Add <a href="{BASE}guide/#computer-players">computer players</a> as team-mates or rivals in 18 games. Keyboard, gamepads and touch all work: <a href="{BASE}controls/">controls</a>.</p>
 </section>
 
 <div class="divider wrap" aria-hidden="true"></div>
 <section class="wrap sec" id="games">
-  <div class="sec-h"><h2>Start here</h2><p>Six good first picks. All 20 games come in the same one download. <span class="hover-only">Point at a game to watch it play.</span><span class="touch-only">Scroll to watch them play.</span></p></div>
+  <div class="sec-h"><h2>Start here</h2><p>Six good first picks. <span class="hover-only">Point at a game to watch it play.</span><span class="touch-only">Scroll to watch them play.</span></p></div>
   <div class="grid games-grid">{picks}</div>
   <div class="cta center"><a class="btn btn-play" href="{BASE}games/">See all 20 games →</a></div>
 </section>
@@ -501,7 +501,7 @@ def home(games):
     <div class="crew-t">
       <p class="insert blink">INSERT COIN</p>
       <h2>Join the crew</h2>
-      <p>2600 Ways is made in the open and so far balanced by computer players. We need <b>real people</b> to tell us what's fun, what's unfair and what's broken. If you can hold a controller, you can playtest.</p>
+      <p>So far only computer players have tested the balance. We need <b>real people</b> to tell us what's fun, unfair or broken. If you can hold a controller, you can playtest.</p>
       <div class="cta">
         <a class="btn btn-play" href="{BASE}join/#playtest">{ico("joystick")} Become a playtester</a>
         <a class="btn btn-ghost" href="{BASE}join/#contribute">{ico("wrench")} Contribute</a>
@@ -541,7 +541,7 @@ def press_page(games):
     logo_html = ''.join(f'<a class="pk-logo" href="{BASE}{f}" download><img loading="lazy" src="{BASE}{f}" alt=""><span>{n}</span></a>' for f, n in logos)
     return page('Press kit', f'''
 <section class="wrap sec press">
-  <div class="sec-h"><h1>Press kit</h1><p>Everything you need to write about 2600 Ways to Feel Nostalgic. All of it may be used freely in articles, videos and streams. Questions, interviews or review help: <a href="mailto:{PRESS_EMAIL}">{PRESS_EMAIL}</a>.</p></div>
+  <div class="sec-h"><h1>Press kit</h1><p>Everything here is free to use in articles, videos and streams. Questions or interviews: <a href="mailto:{PRESS_EMAIL}">{PRESS_EMAIL}</a>.</p></div>
   <div class="cta"><a class="btn btn-dl" href="{BASE}2600-ways-press-kit.zip" download>⬇ Download the whole kit (.zip)</a><a class="btn btn-ghost" href="{BASE}media/trailer.mp4" download>⬇ Trailer, 1080p MP4</a></div>
 
   <div class="press-grid">
@@ -602,7 +602,6 @@ def play_page():
       <a class="btn btn-ghost sm" href="{BASE}play/game">Open in its own tab</a>
     </div>
   </div>
-  <p class="kb-state" id="kb" aria-live="polite"><span class="kb-pill"><span class="kb-wait">⌨ Press any key to play</span><span class="kb-ready">⌨ Keyboard: in the game</span></span><span class="kb-wait">No need to click the game first.</span><span class="kb-ready">Your keys go to the game.</span></p>
   <div class="screen"><iframe id="game" src="{BASE}play/game" title="2600 Ways to Feel Nostalgic" allow="fullscreen; gamepad; autoplay" allowfullscreen></iframe></div>
   <p class="join-line">Everyone presses <kbd>A</kbd> to join: <span class="p1">P1</span> <kbd>F</kbd>/<kbd>Space</kbd>, <span class="p2">P2</span> <kbd>Enter</kbd>, <span class="p3">P3</span> <kbd>U</kbd>, <span class="p4">P4</span> numpad <kbd>0</kbd>, or <kbd>A</kbd> on a gamepad. <kbd>H</kbd> shows the controls.</p>
   <details class="ctl-more"><summary>Show the keyboard and gamepad controls</summary>
@@ -610,9 +609,9 @@ def play_page():
   <figure class="ctl pad"><img loading="lazy" src="{BASE}media/gamepad.svg" alt="Which gamepad buttons do what: move, A, B and pause"></figure>
   </details>
   <div class="grid three">
-    <div class="card"><h3>Keep it</h3><p>The browser version saves best scores in this browser. For the full app, with fullscreen, Steam and no browser bars, <a href="{BASE}download/">download it</a>: one small free file with all 20 games.</p></div>
-    <div class="card"><h3>Play offline</h3><p>Download <a href="{DL}2600-ways.html">2600-ways.html</a>: one file, double-click to play, no internet needed.</p></div>
-    <div class="card"><h3>Something off?</h3><p>Tell us in a <a href="{BASE}join/#playtest">playtest report</a>. Which game, how many players, what felt wrong.</p></div>
+    <div class="card"><h3>Keep it</h3><p>Best scores are saved in this browser. For Steam and no browser bars, <a href="{BASE}download/">download the app</a>.</p></div>
+    <div class="card"><h3>Play offline</h3><p>Download <a href="{DL}2600-ways.html">2600-ways.html</a> and double-click it. No internet needed.</p></div>
+    <div class="card"><h3>Something off?</h3><p>Send a <a href="{BASE}join/#playtest">playtest report</a>: which game, how many players, what felt wrong.</p></div>
   </div>
 </section>''', current='', path='play/',
                 desc='Play 2600 Ways to Feel Nostalgic free in your browser, no download: twenty retro arcade games for 1 to 4 players on one screen.', cls='play-page')
@@ -628,10 +627,10 @@ def updates_page():
         rels = f'<p class="note">The notes for every version are on <a href="{REPO}/releases">GitHub</a>.</p>'
     return page("What's new", f'''
 <section class="wrap sec doc">
-  <div class="sec-h"><h1>What's new</h1><p class="lead">Every new version, newest first. Each one is a free update with all 20 games in it: <a href="{BASE}download/">download the latest</a> or <a href="{BASE}play/">play it in your browser</a>, which always has the newest version.</p></div>
+  <div class="sec-h"><h1>What's new</h1><p class="lead">Every version, newest first. <a href="{BASE}download/">Download the latest</a>, or <a href="{BASE}play/">play in your browser</a>, which is always up to date.</p></div>
   <div class="follow">
-    <div class="card"><h3>{ico("megaphone")} Follow in a news reader</h3><p>Add <a href="{BASE}updates.xml">this page's feed</a> to any feed reader, and each new version shows up there.</p></div>
-    <div class="card"><h3>{ico("star")} Get an email from GitHub</h3><p>With a GitHub account, open <a href="{REPO}">the project</a>, choose <b>Watch → Custom → Releases</b>, and GitHub emails you about each new version. Nothing else.</p></div>
+    <div class="card"><h3>{ico("megaphone")} Follow in a feed reader</h3><p>Add <a href="{BASE}updates.xml">this feed</a> to any feed reader.</p></div>
+    <div class="card"><h3>{ico("star")} Get an email from GitHub</h3><p>On <a href="{REPO}">the project page</a>, choose <b>Watch → Custom → Releases</b>. Needs a GitHub account.</p></div>
   </div>
   {rels}
 </section>''', current='', path='updates/',
@@ -701,7 +700,7 @@ def game_page(g, i, games):
     <a href="{BASE}games/{prev["id"]}/"><span class="muted small">← previous</span><b>{esc(prev["title"])}</b></a>
     <a href="{BASE}games/{nxt["id"]}/" class="r"><span class="muted small">next →</span><b>{esc(nxt["title"])}</b></a>
   </nav>
-  <div class="card feedback"><p><b>Played {esc(g["title"])}?</b> Tell us how it felt: too hard, too easy, unclear, or just great. <a href="{REPO}/issues/new?template=playtest.yml&amp;game={urllib.parse.quote(g["title"])}">Send a playtest report</a></p></div>
+  <div class="card feedback"><p><b>Played {esc(g["title"])}?</b> Too hard, too easy, unclear or great? <a href="{REPO}/issues/new?template=playtest.yml&amp;game={urllib.parse.quote(g["title"])}">Send a playtest report</a></p></div>
 </section>''', current='games/', path=f'games/{g["id"]}/', desc=game_desc(g),
                 image=f'media/games/{g["id"]}.png', image_alt=f'{g["title"]}, a {g["genre"].lower()}, played by four players',
                 data=[game_ld(g), crumbs_ld([('Games', 'games/'), (g['title'], f'games/{g["id"]}/')])])
@@ -716,7 +715,7 @@ def doc_page(fname):
     return page(title, f'''
 <section class="wrap sec doc">
   <article class="prose">{body}</article>
-  <div class="card feedback"><p><b>Still stuck?</b> <a href="{REPO}/issues/new/choose">Ask or report a problem</a> on GitHub. Want to help make this page better? <a href="{BASE}join/#contribute">Join the crew</a>.</p></div>
+  <div class="card feedback"><p><b>Still stuck?</b> <a href="{REPO}/issues/new/choose">Ask on GitHub</a>.</p></div>
 </section>''', current=slug + '/', path=slug + '/', desc=desc)
 
 
@@ -726,28 +725,28 @@ def join_page():
 <section class="wrap sec join-hero">
   <p class="insert blink">INSERT COIN</p>
   <h1>Join the crew</h1>
-  <p class="lead">2600 Ways is a free, open source game made in the open. Right now its difficulty and fairness are tuned by computer players. We need people: to play it with friends and tell us honestly how it feels, and to help build what comes next.</p>
+  <p class="lead">So far only computer players have tuned the difficulty and fairness. We need people to play with friends, tell us honestly how it feels, and help build what comes next.</p>
   <div class="cta"><a class="btn btn-play" href="#playtest">{ico("joystick")} Playtest</a><a class="btn btn-ghost" href="#contribute">{ico("wrench")} Contribute</a></div>
 </section>
 
 <section class="wrap sec" id="playtest">
-  <div class="sec-art"><div class="sec-h"><h2>{ico("joystick")} Become a playtester</h2><p>No sign-up, no NDA, no experience. Play, then tell us what you felt. A GitHub account is the only thing you need to send a report.</p></div>
+  <div class="sec-art"><div class="sec-h"><h2>{ico("joystick")} Become a playtester</h2><p>No sign-up or experience needed. Play, then tell us how it felt. Sending a report needs a GitHub account.</p></div>
   <img loading="lazy" src="{BASE}art/playtester.svg" alt="A smiling playtester with a gamepad, a thumbs-up and a checklist"></div>
   <h3>What we need tested right now</h3>
   <ul class="grid pt-grid">{tests}</ul>
   <h3>How it works</h3>
   <ol class="steps big-steps">
-    <li><b>Get the game.</b> <a href="{BASE}play/">Play in the browser</a> or <a href="{BASE}download/">download it</a>. The newest version is always on this site.</li>
-    <li><b>Play a session.</b> Alone, with computer players, or ideally with friends on the couch. Ten minutes is plenty.</li>
+    <li><b>Get the game.</b> <a href="{BASE}play/">Play in the browser</a> or <a href="{BASE}download/">download it</a>.</li>
+    <li><b>Play a session.</b> Alone, with computer players, or best of all with friends. Ten minutes is plenty.</li>
     <li><b>Jot down</b> which game, which difficulty, how many players, and the moment it felt <i>great</i>, <i>unfair</i>, <i>confusing</i> or <i>boring</i>.</li>
-    <li><b>Send a report</b> with the playtest form. Short is fine. Screenshots or clips are a bonus.</li>
+    <li><b>Send a report</b> with the playtest form. Short is fine.</li>
   </ol>
   <div class="cta"><a class="btn btn-play" href="{REPO}/issues/new?template=playtest.yml">📝 Send a playtest report</a><a class="btn btn-ghost" href="{REPO}/issues?q=label%3Aplaytest">Read other reports</a></div>
   <div class="card tipbox"><h3>What makes a great report</h3>
   <ul><li><b>Feelings, not fixes.</b> "Arcade Iron Yard felt hopeless after a minute" beats "lower tank damage by 20%".</li>
   <li><b>Who played.</b> Kids, a parent, a first-timer, a retro veteran: different people find different problems.</li>
   <li><b>What you used.</b> Keyboard, which gamepad, touchscreen, Steam Deck, phone, Android handheld.</li>
-  <li><b>The good bits too.</b> Knowing what to keep matters as much as knowing what to change.</li></ul></div>
+  <li><b>The good bits too.</b> Tell us what to keep.</li></ul></div>
 </section>
 
 <section class="wrap sec" id="contribute">
@@ -758,8 +757,8 @@ def join_page():
     <div class="card"><span class="mi">{ico("idea")}</span><h3>Pitch ideas</h3><p>A new mode, a rule tweak, a whole new game in a classic genre. <a href="{REPO}/issues/new?template=game_feedback.yml">Share it</a>.</p></div>
     <div class="card"><span class="mi">{ico("code")}</span><h3>Write code</h3><p>Plain JavaScript and Canvas, no frameworks: one file per game. Fix bugs, sharpen the computer players, add modes. Start with <a href="{REPO}/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p></div>
     <div class="card"><span class="mi">{ico("palette")}</span><h3>Art and sound</h3><p>Sprites are drawn in code from each theme's palette, and the music is composed by code too. Pixel artists and chiptune fans welcome.</p></div>
-    <div class="card"><span class="mi">{ico("book")}</span><h3>Guides</h3><p>Every page on this site comes from the player docs in the repo. Clearer words, better tips, typo fixes: all great first contributions.</p></div>
-    <div class="card"><span class="mi">{ico("megaphone")}</span><h3>Spread the word</h3><p>Play it on stream, bring it to a game night, post a clip, tell your retro-loving friends. Free games live on word of mouth.</p></div>
+    <div class="card"><span class="mi">{ico("book")}</span><h3>Guides</h3><p>This site is built from the player docs in the repo. Clearer words, better tips and typo fixes are great first contributions.</p></div>
+    <div class="card"><span class="mi">{ico("megaphone")}</span><h3>Spread the word</h3><p>Play it on stream, bring it to a game night, post a clip, tell your retro-loving friends.</p></div>
   </div>
   <div class="card rules"><h3>One house rule</h3><p>Every game is an <b>original take on a genre</b>. Never use the names, characters, art, sounds or level layouts of real existing games. Make it feel nostalgic, never copied.</p></div>
   <div class="cta"><a class="btn btn-play" href="{REPO}">★ The project on GitHub</a><a class="btn btn-ghost" href="{REPO}/blob/main/CONTRIBUTING.md">Read CONTRIBUTING.md</a></div>

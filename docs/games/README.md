@@ -1,6 +1,6 @@
 # The games
 
-Twenty games for 1 to 4 people. Every game can be played together in **co-op**; seventeen also have a **competitive** mode: **Versus** (everyone at once), **Take turns** (one full game each, best score wins) or **Split screen** (a view for each player, in the driving games). Click a game for its full guide, with a step-by-step *How to play*.
+Twenty games for 1 to 4 people. Every game can be played together in **co-op**; seventeen also have a **competitive** mode: **Versus** (everyone at once), **Take turns** (one full game each, best score wins) or **Split screen** (a view for each player, in the driving games). Click a game for its guide and a step-by-step *How to play*.
 
 | Mode | Games |
 |---|---|
@@ -12,35 +12,35 @@ Twenty games for 1 to 4 people. Every game can be played together in **co-op**; 
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="vine-runners.md"><img src="../media/games/vine-runners.png" alt="Vine Runners"></a><br><b>1. <a href="vine-runners.md">Vine Runners</a></b> · <i>Jungle platformer</i><br>Run through a 24-screen jungle, swing over tar pits and grab every treasure before the clock runs out.<br><sub>Modes: Co-op</sub></td>
-<td width="50%" valign="top"><a href="firefly-hedge.md"><img src="../media/games/firefly-hedge.png" alt="Firefly Hedge"></a><br><b>2. <a href="firefly-hedge.md">Firefly Hedge</a></b> · <i>Maze chase</i><br>Gather every drop of dew in a night-garden hedge maze while spiders hunt your fireflies. After three gardens, the garden fights back.<br><sub>Modes: Co-op · Take turns · computer players</sub></td>
+<td width="50%" valign="top"><a href="vine-runners.md"><img src="../media/games/vine-runners.png" alt="Vine Runners"></a><br><b>1. <a href="vine-runners.md">Vine Runners</a></b> · <i>Jungle platformer</i><br>Run a 24-screen jungle, swing over tar pits and grab every treasure before time runs out.<br><sub>Modes: Co-op</sub></td>
+<td width="50%" valign="top"><a href="firefly-hedge.md"><img src="../media/games/firefly-hedge.png" alt="Firefly Hedge"></a><br><b>2. <a href="firefly-hedge.md">Firefly Hedge</a></b> · <i>Maze chase</i><br>Gather dew in a night-garden maze while spiders hunt you. After three gardens, the garden fights back.<br><sub>Modes: Co-op · Take turns · computer players</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="fuel-river.md"><img src="../media/games/fuel-river.png" alt="Fuel River"></a><br><b>3. <a href="fuel-river.md">Fuel River</a></b> · <i>Scrolling river shooter</i><br>Fly a squadron up a winding river, blow up bridges and keep the shared fuel tank topped up.<br><sub>Modes: Co-op · Take turns · computer players</sub></td>
+<td width="50%" valign="top"><a href="fuel-river.md"><img src="../media/games/fuel-river.png" alt="Fuel River"></a><br><b>3. <a href="fuel-river.md">Fuel River</a></b> · <i>Scrolling river shooter</i><br>Fly a squadron up a winding river, blow up bridges and keep the shared fuel tank full.<br><sub>Modes: Co-op · Take turns · computer players</sub></td>
 <td width="50%" valign="top"><a href="descent-wave.md"><img src="../media/games/descent-wave.png" alt="Descent Wave"></a><br><b>4. <a href="descent-wave.md">Descent Wave</a></b> · <i>Fixed shooter</i><br>Shoot down a marching formation of drones before it lands.<br><sub>Modes: Co-op · Versus · computer players</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="skyguard.md"><img src="../media/games/skyguard.png" alt="Skyguard"></a><br><b>5. <a href="skyguard.md">Skyguard</a></b> · <i>Missile defence</i><br>Protect six towns from falling warheads with well-placed interceptor bursts.<br><sub>Modes: Co-op · Take turns · computer players</sub></td>
-<td width="50%" valign="top"><a href="drift-field.md"><img src="../media/games/drift-field.png" alt="Drift Field"></a><br><b>6. <a href="drift-field.md">Drift Field</a></b> · <i>Vector space shooter</i><br>Drift through a wrap-around asteroid belt, splitting rocks into smaller and faster pieces.<br><sub>Modes: Co-op · Versus · computer players</sub></td>
+<td width="50%" valign="top"><a href="skyguard.md"><img src="../media/games/skyguard.png" alt="Skyguard"></a><br><b>5. <a href="skyguard.md">Skyguard</a></b> · <i>Missile defence</i><br>Guard six towns from falling warheads with interceptor bursts.<br><sub>Modes: Co-op · Take turns · computer players</sub></td>
+<td width="50%" valign="top"><a href="drift-field.md"><img src="../media/games/drift-field.png" alt="Drift Field"></a><br><b>6. <a href="drift-field.md">Drift Field</a></b> · <i>Vector space shooter</i><br>Drift through a wrap-around asteroid belt, splitting rocks into smaller, faster pieces.<br><sub>Modes: Co-op · Versus · computer players</sub></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="iron-yard.md"><img src="../media/games/iron-yard.png" alt="Iron Yard"></a><br><b>7. <a href="iron-yard.md">Iron Yard</a></b> · <i>Tank arena</i><br>Lead a tank platoon against enemy squads in a walled yard where shells bounce.<br><sub>Modes: Co-op · Versus · computer players</sub></td>
 <td width="50%" valign="top"><a href="fuse-catch.md"><img src="../media/games/fuse-catch.png" alt="Fuse Catch"></a><br><b>8. <a href="fuse-catch.md">Fuse Catch</a></b> · <i>Reflex catcher</i><br>Catch every lit bomb a grinning bomber drops, faster and faster.<br><sub>Modes: Co-op · Take turns · computer players</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="four-walls.md"><img src="../media/games/four-walls.png" alt="Four Walls"></a><br><b>9. <a href="four-walls.md">Four Walls</a></b> · <i>Paddle and bricks</i><br>Guard the walls of the arena with paddles and break into the brick fortress in the middle.<br><sub>Modes: Co-op · Versus · computer players</sub></td>
+<td width="50%" valign="top"><a href="four-walls.md"><img src="../media/games/four-walls.png" alt="Four Walls"></a><br><b>9. <a href="four-walls.md">Four Walls</a></b> · <i>Paddle and bricks</i><br>Guard the arena walls with paddles and break into the brick fortress in the middle.<br><sub>Modes: Co-op · Versus · computer players</sub></td>
 <td width="50%" valign="top"><a href="shaft-rescue.md"><img src="../media/games/shaft-rescue.png" alt="Shaft Rescue"></a><br><b>10. <a href="shaft-rescue.md">Shaft Rescue</a></b> · <i>Cave flyer</i><br>Fly down a collapsing mine shaft on rotor-packs to rescue a trapped miner.<br><sub>Modes: Co-op</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="maze-dash.md"><img src="../media/games/maze-dash.png" alt="Maze Dash"></a><br><b>11. <a href="maze-dash.md">Maze Dash</a></b> · <i>Maze race</i><br>Get the whole team through a new maze every round. No enemies in co-op: it is a friendly run against the clock.<br><sub>Modes: Co-op · Versus (5 kinds) · computer players</sub></td>
+<td width="50%" valign="top"><a href="maze-dash.md"><img src="../media/games/maze-dash.png" alt="Maze Dash"></a><br><b>11. <a href="maze-dash.md">Maze Dash</a></b> · <i>Maze race</i><br>Get the whole team through a new maze every round. Co-op has no enemies, just the clock.<br><sub>Modes: Co-op · Versus (5 kinds) · computer players</sub></td>
 <td width="50%" valign="top"><a href="floe-builder.md"><img src="../media/games/floe-builder.png" alt="Floe Builder"></a><br><b>12. <a href="floe-builder.md">Floe Builder</a></b> · <i>Arctic hopper</i><br>Hop across drifting ice to build an igloo before you freeze.<br><sub>Modes: Co-op · Take turns · computer players</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="jungle-strike.md"><img src="../media/games/jungle-strike.png" alt="Jungle Strike"></a><br><b>13. <a href="jungle-strike.md">Jungle Strike</a></b> · <i>Run-and-gun commando</i><br>Push north through enemy jungle, free prisoners, raid supply caches and destroy the fort at the end of each stage.<br><sub>Modes: Co-op · computer players</sub></td>
-<td width="50%" valign="top"><a href="brick-rain.md"><img src="../media/games/brick-rain.png" alt="Brick Rain"></a><br><b>14. <a href="brick-rain.md">Brick Rain</a></b> · <i>Falling blocks</i><br>Bricks of four squares rain into the well. Fill whole rows to melt them away. Together, everyone drops their own bricks into one wide well at once.<br><sub>Modes: Co-op · Versus · Take turns · computer players</sub></td>
+<td width="50%" valign="top"><a href="jungle-strike.md"><img src="../media/games/jungle-strike.png" alt="Jungle Strike"></a><br><b>13. <a href="jungle-strike.md">Jungle Strike</a></b> · <i>Run-and-gun commando</i><br>Push north through enemy jungle, free prisoners, raid supply caches and destroy each stage's fort.<br><sub>Modes: Co-op · computer players</sub></td>
+<td width="50%" valign="top"><a href="brick-rain.md"><img src="../media/games/brick-rain.png" alt="Brick Rain"></a><br><b>14. <a href="brick-rain.md">Brick Rain</a></b> · <i>Falling blocks</i><br>Fill whole rows with falling four-square bricks. Together, everyone drops bricks into one wide well.<br><sub>Modes: Co-op · Versus · Take turns · computer players</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="apex-gp.md"><img src="../media/games/apex-gp.png" alt="Apex Grand Prix"></a><br><b>15. <a href="apex-gp.md">Apex Grand Prix</a></b> · <i>Overhead racer</i><br>Race flat out along a side-scrolling circuit and beat the clock to every checkpoint.<br><sub>Modes: Co-op · Split screen · computer players</sub></td>
+<td width="50%" valign="top"><a href="apex-gp.md"><img src="../media/games/apex-gp.png" alt="Apex Grand Prix"></a><br><b>15. <a href="apex-gp.md">Apex Grand Prix</a></b> · <i>Overhead racer</i><br>Race a side-scrolling circuit and beat the clock to every checkpoint.<br><sub>Modes: Co-op · Split screen · computer players</sub></td>
 <td width="50%" valign="top"><a href="night-drive.md"><img src="../media/games/night-drive.png" alt="Night Drive"></a><br><b>16. <a href="night-drive.md">Night Drive</a></b> · <i>Endurance racer</i><br>Drive as a convoy from morning, through snow and dusk, into the night.<br><sub>Modes: Co-op · Split screen · computer players</sub></td>
 </tr>
 <tr>

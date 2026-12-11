@@ -8,7 +8,7 @@
 
 ## The goal
 
-Build the igloo on the shore (16 blocks) by landing on ice rows, then walk inside before the temperature drops to zero.
+Build the 16-block igloo on the shore by landing on ice rows, then walk inside before the temperature hits zero.
 
 ## How to play, step by step
 
@@ -26,13 +26,13 @@ Build the igloo on the shore (16 blocks) by landing on ice rows, then walk insid
 
 ## The rules in detail
 
-- Rows of ice floes drift across the water. Jump up or down from row to row. Landing on the very edge of a floe still counts: you are pulled onto it.
-- If you fall in the water you can **swim** for one second (left / right). The current carries you along the same way as that row's ice. Reach a floe in time and you climb out; otherwise you lose a life.
-- Every **white** row you land on adds a block to the igloo and turns blue. When all rows are blue, they turn white again.
-- Hold up or down to keep hopping from row to row.
-- When the igloo is finished, jump back up to the shore and walk into the door. The igloo is then counted: its blocks disappear one by one, each adding to the score, and then every degree left on the thermometer is counted into the score too.
+- Landing on the very edge of a floe still counts: you are pulled onto it.
+- Fall in and you can **swim** for one second (left / right), carried along with that row's ice. Reach a floe in time and you climb out; otherwise you lose a life.
+- When all rows are blue, they turn white again.
+- Hold up or down to keep hopping.
+- Once you walk in, the igloo's blocks count down one by one into the score, then every degree left on the thermometer.
 - The temperature (TEMP) keeps falling. At zero you freeze and lose a life.
-- Geese ride the floes and shove you; crabs bite. Fish are a free snack for points.
+- Geese ride the floes and shove you; crabs bite. Fish are free points.
 - From level 5 a bear patrols the shore.
 
 ## Controls
@@ -43,9 +43,9 @@ Build the igloo on the shore (16 blocks) by landing on ice rows, then walk insid
 | Walk | Left / right |
 | Reverse your row | A (costs one igloo block) |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
-| Main menu (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Main menu*) |
+| Main menu (touch) | Top-left arrow twice, or once and then *Main menu* |
 
-Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
+Keyboard zones: WASD, arrows, IJKL or numpad. See the [controls guide](../controls.md).
 
 ## Scoring
 
@@ -59,50 +59,44 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 ## Winning and losing
 
-Levels keep coming: play for score. The team starts with 3 extra lives and gets **one more life every 1,000 points**, the moment the score passes it (also while the igloo is counted). The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
+Levels keep coming: play for score. The team starts with 3 extra lives and gets **one more every 1,000 points**, at once, even during the igloo count. The game ends when the team runs out of [shared lives](../guide.md#lives-and-respawning).
 
 ## Modes: co-op and competitive
 
-With two or more players, choosing this game asks **how you want to play**. The choice is remembered for next time. See [Game modes](../guide.md#game-modes).
+With two or more players, you choose **how to play** (remembered for next time). See [Game modes](../guide.md#game-modes).
 
 ### Co-op (1–4 players)
 
-Everyone is on one team, with one score and one pool of lives.
+One team, sharing the score and lives.
 
-- The igloo is shared: every player's jumps add blocks.
+- The igloo is shared: everyone's jumps add blocks.
 - Spread over different rows to turn them blue faster.
 
 ### Take turns (2–4 players)
 
-For a contest the classic way: **each player plays a full one-player game, one after another**. Between turns the screen shows whose turn is next and the scores so far: hand over the controls and press A. When everyone has played, the highest score wins. Every turn is a normal one-player game with one-player lives, so it's fair, and a good turn can set a new best score.
+**Each player plays a full one-player game in turn**, with one-player lives. Between turns the screen shows who is next and the scores: hand over the controls and press A. Highest score wins, and any turn can set a new best score.
 
 ### Computer players
 
-Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in take turns, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+Add **computer players** when joining (press right) or with the **Computer** setting: team-mates in co-op, rivals in take turns. Difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It hops to the nearest row of white floes, waits on the shore for a floe to come, keeps clear of the bear and the crabs, and walks into the igloo once it is built.
+- It hops to the nearest white row, waits on the shore for a floe, keeps clear of the bear and crabs, and walks into the finished igloo.
 
 ## Difficulty
 
 - **Story, Easy:** the temperature falls 30% slower.
 - Higher levels: faster floes (up to level 8) and more critters.
-- More players also means more enemies (about a third more per extra player) and one extra team life per player.
+- Each extra player adds about a third more enemies and one team life.
 
 ## Tips
 
-- Reversing a row (A) can save you from drifting off screen, but it costs a block.
-- Grab fish when they pass on your row: easy points.
+- Reversing your row (A) can save you from drifting off screen, but costs a block.
+- Grab fish that pass on your row: easy points.
 
 ## FAQ
 
-**I fell in. Is that a life gone?**  
-Not yet: swim left or right to the nearest floe within a second and you climb out.
-
-**The igloo is done, but nothing happens.**  
-Jump up to the shore and walk into the igloo's door.
-
 **Where is my best score?**  
-On the game's info panel in the game list, one for each difficulty.
+On the game's info panel in the game list, one per difficulty.
 
 ---
 

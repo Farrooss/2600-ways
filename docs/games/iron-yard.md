@@ -8,7 +8,7 @@
 
 ## The goal
 
-Destroy every enemy tank in each squad. Each new squad is bigger.
+Destroy every tank in each enemy squad. Each squad is bigger than the last.
 
 ## How to play, step by step
 
@@ -26,12 +26,10 @@ Destroy every enemy tank in each squad. Each new squad is bigger.
 
 ## The rules in detail
 
-- Drive like a tank: up and down move forward and back, left and right turn.
-- Shells **bounce once** off walls, so you can hit a tank around a corner. So can the enemy.
-- You can have two shells in the air at a time.
+- Shells **bounce once** off walls, so you can hit a tank round a corner. So can the enemy.
 - From squad 5 some enemy tanks are armoured and take two hits.
 - Every **fifth** enemy tank destroyed gives the team **one extra life**, up to 9 lives.
-- Enemy shells hit enemy tanks too. They try not to shoot each other, but it happens: you get no points for those, but they still count towards the squad and your extra lives.
+- Enemy shells can hit enemy tanks. You get no points for those, but they count toward the squad and your extra lives.
 
 ## Controls
 
@@ -41,9 +39,9 @@ Destroy every enemy tank in each squad. Each new squad is bigger.
 | Turn | Left / right |
 | Fire | A |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
-| Main menu (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Main menu*) |
+| Main menu (touch) | Top-left arrow twice, or once and then *Main menu* |
 
-Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
+Keyboard zones: WASD, arrows, IJKL or numpad. See the [controls guide](../controls.md).
 
 ## Scoring
 
@@ -54,51 +52,51 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 ## Winning and losing
 
-Squads keep coming: play for score. The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
+Squads keep coming: play for score. The game ends when the team runs out of [shared lives](../guide.md#lives-and-respawning).
 
 ## Modes: co-op and competitive
 
-With two or more players, choosing this game asks **how you want to play**. The choice is remembered for next time. See [Game modes](../guide.md#game-modes).
+With two or more players, you choose **how to play** (remembered for next time). See [Game modes](../guide.md#game-modes).
 
 ### Co-op (1–4 players)
 
-Everyone is on one team, with one score and one pool of lives.
+One team, sharing the score and lives.
 
-- Advance together: two tanks aiming at one enemy win the duel.
-- Use the walls as cover while a teammate draws fire.
+- Advance together: two tanks on one enemy win the duel.
+- Use walls as cover while a teammate draws fire.
 
 ### Versus (2–4 players): Tank duel
 
 <img src="../media/versus/iron-yard.gif" alt="Iron Yard in versus mode" width="400">
 
-- No enemy squads: it is you against each other, in a random yard. Each player starts in a corner.
-- Every hit on a rival scores **1**. You always come back after being hit, with 2 seconds of safety.
+- No enemy squads: just you against each other in a random yard, each starting in a corner.
+- Each hit on a rival scores **1**. You always come back after a hit, with 2 seconds of safety.
 - Two minutes on the clock (top right). Most hits at the bell wins; **10 hits** ends it early.
-- The top bar shows how each player is doing, in their own colour. At the end you see who won and the full standings.
+- The top bar shows each player's progress in their colour; the end screen shows the standings.
 
 ### Computer players
 
-Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in versus, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+Add **computer players** when joining (press right) or with the **Computer** setting: team-mates in co-op, rivals in versus. Difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It finds its way round walls to the nearest enemy, turns and fires once it has a clear line, drives out of the way of incoming shells, and backs out when it gets stuck.
+- It steers round walls to the nearest enemy, fires once it has a clear line, dodges incoming shells, and backs out when stuck.
 
 ## Difficulty
 
 - Higher levels: more enemy tanks, faster, firing more often and aiming better.
-- More players also means more enemies (about a third more per extra player) and one extra team life per player.
+- Each extra player adds about a third more enemies and one team life.
 
 ## Tips
 
-- A bank shot off a wall reaches a tank hiding behind cover.
-- Keep moving: enemies aim at where you are.
+- Bank a shot off a wall to hit a tank behind cover.
+- Keep moving: enemies aim where you are.
 
 ## FAQ
 
 **My shell came back and hit me?**  
-Yes, it can: shells bounce once and can hit any tank, including yours. Mind your angles.
+It can: a bounced shell hits any tank, yours included.
 
 **Where is my best score?**  
-On the game's info panel in the game list, one for each difficulty.
+On the game's info panel in the game list, one per difficulty.
 
 ---
 

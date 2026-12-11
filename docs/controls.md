@@ -1,7 +1,7 @@
 # Controls
 
-Up to **four players** can play together on one screen, with any mix of keyboards, gamepads and a
-touchscreen. Every player gets the same two buttons, called **A** and **B**, plus a direction.
+Up to **four players** on one screen, with any mix of keyboards, gamepads and a touchscreen. Everyone gets
+two buttons, **A** and **B**, plus a direction.
 
 - [Joining a game](#joining-a-game)
 - [Keyboard](#keyboard)
@@ -16,18 +16,16 @@ touchscreen. Every player gets the same two buttons, called **A** and **B**, plu
 
 ## Joining a game
 
-1. On the title screen, press **A** on whatever you want to play with: Space or F on the keyboard,
-   or the bottom face button on a gamepad. You become **player 1** (blue).
-2. On the **Who is playing?** screen, every other player presses **A** on their own keys or
-   gamepad. They become player 2 (red), 3 (green) and 4 (yellow), in the order they join.
-3. Press **B** to leave again.
-4. To add a **computer player**, press **right**; **left** takes the last one away again. On a
-   touchscreen, tap an empty card to add one and tap a computer's card to remove it. See
-   [Computer players](guide.md#computer-players).
-5. When everyone is in, **player 1** presses **A** once more (or Start on a gamepad) to continue to the game list.
+1. On the title screen, press **A** on whatever you'll play with: Space or F on the keyboard, or a
+   gamepad's bottom face button. You are **player 1** (blue).
+2. On **Who is playing?**, each other player presses **A** on their own keys or gamepad. They become
+   player 2 (red), 3 (green) and 4 (yellow), in the order they join.
+3. **B** leaves again.
+4. **Right** adds a **computer player**; **left** takes the last one away. On a touchscreen, tap an empty
+   card to add one and a computer's card to remove it. See [Computer players](guide.md#computer-players).
+5. When everyone is in, **player 1** presses **A** again (or Start on a gamepad) to go to the game list.
 
-To change the players later, choose **Players** in the game list's **Options**, or press **B**
-in the game list.
+To change players later, choose **Players** in the game list's **Options**, or press **B** in the game list.
 
 ![The join screen with four players](media/join.png)
 
@@ -35,7 +33,7 @@ in the game list.
 
 ## Keyboard
 
-One keyboard has room for **four players**, each with their own zone:
+One keyboard fits **four players**, each with their own zone:
 
 <p align="center"><img src="media/keyboard.svg" alt="A full keyboard with the four players' keys in their colours" width="100%"></p>
 
@@ -46,12 +44,11 @@ One keyboard has room for **four players**, each with their own zone:
 | **Middle** | I J K L | U | O |
 | **Numpad** | 8 4 5 6 (2 also works for down) | 0 | `.` or Enter |
 
-Pause the game with **Esc**.
+Pause with **Esc**.
 
 ### Playing alone on a keyboard
 
-When you're the only player and you joined with the keyboard, **every** zone works for you, so use
-whatever is comfortable:
+If you're the only player and joined with the keyboard, **every** zone works for you:
 
 - **Move:** WASD, arrows, IJKL or the numpad
 - **A:** Space, Z, F, Enter, U or numpad 0
@@ -59,16 +56,16 @@ whatever is comfortable:
 
 ### Four players on one keyboard
 
-Many keyboards can't register more than a few keys at the same moment (this is called *ghosting*).
-If a player's key sometimes doesn't respond while others are pressing keys, that's the keyboard, not
-the game. Gaming keyboards usually handle it; otherwise give one or two players a gamepad.
+Many keyboards can't register more than a few keys at once (*ghosting*). If a key sometimes doesn't
+respond while others are pressed, that's the keyboard, not the game. Gaming keyboards usually cope;
+otherwise give one or two players a gamepad.
 
 ---
 
 ## Gamepads
 
-Up to **four gamepads** work: Xbox, PlayStation, Switch Pro, 8BitDo, the Steam Deck's built-in
-controls, and most other USB or Bluetooth controllers.
+Up to **four gamepads** work: Xbox, PlayStation, Switch Pro, 8BitDo, the Steam Deck's built-in controls,
+and most other USB or Bluetooth controllers.
 
 <p align="center"><img src="media/gamepad.svg" alt="Which gamepad buttons do what: move, A, B and pause" width="720"></p>
 
@@ -79,43 +76,41 @@ controls, and most other USB or Bluetooth controllers.
 | **B** | B, X or Y (also LB, LT) | ○ Circle, □ Square, △ Triangle (also L1, L2) | A, Y or X (also L, ZL) |
 | Pause | Menu / View | Options / Share | + / − |
 
-The game uses positions, not labels: **A is always the bottom face button**, and the other three face
+The game goes by position, not label: **A is always the bottom face button**, and the other three face
 buttons are all B.
 
-If a controller isn't noticed, press any button on it once while the game window is focused. In a
-browser, click the page first. Connect the controller before you start the game if possible.
+If a controller isn't noticed, press any button on it with the game window focused (in a browser, click
+the page first). Connect controllers before starting the game if you can.
 
 ---
 
 ## Steam Input
 
-When the game is started **from Steam** (see [Add to Steam](install.md#add-to-steam)), Steam takes
-care of the controllers:
+When the game is started **from Steam** (see [Add to Steam](install.md#add-to-steam)), Steam handles the
+controllers:
 
 - **Any controller Steam supports works**, including the Steam Deck's built-in controls, Steam
   Controllers and many unusual pads, up to four players.
-- **Remap buttons in Steam:** in your library, open the game's **controller settings** (the
-  controller icon, or Steam Deck **⋯** button → Controller settings). The **Gamepad** layout matches
-  the game: the bottom face button is **A**, the right face button is **B**, Start or Menu pauses.
+- **Remap buttons in Steam:** in your library, open the game's **controller settings** (the controller
+  icon, or Steam Deck **⋯** button → Controller settings). The **Gamepad** layout matches the game: the
+  bottom face button is **A**, the right face button is **B**, Start or Menu pauses.
 - The join screen says **"Steam Input is on"** and lists players as **Steam controller 1, 2…**.
-- Each controller counts once. Without Steam a controller can show up twice; the game ignores the
-  extra copy automatically.
+- Each controller counts once. Without Steam a controller can show up twice; the game ignores the copy.
 
-To turn Steam Input off for this game (for example to let the game read your controllers
-directly), open the game's **Properties → Controller** in Steam and choose **Disable Steam Input**.
-Both ways work.
+To turn Steam Input off for this game (for example so the game reads your controllers directly), open the
+game's **Properties → Controller** in Steam and choose **Disable Steam Input**. Both ways work.
 
 ---
 
 ## Touch
 
-On phones and tablets (and touchscreen laptops), **menus are tapped and games use on-screen controls.**
+On phones, tablets and touchscreen laptops, **menus are tapped and games use on-screen controls.**
 
-**In the menus, just tap.** Tap the title screen to start. On *Who is playing?* tap an empty card to
-join (you are P1), tap more empty cards to add computer players (tap one again to remove it), then tap
-**PLAY**. In the game list, tap a game to see its details and a preview, and tap it again, or tap the
-preview, to start it. Tap a setting at the top to change it. The ◀ button in the top-left corner goes
-back a screen. There is no stick in the menus.
+**Menus:** tap the title screen to start. On *Who is playing?* tap an empty card to join (you
+are P1), tap more empty cards to add computer players (tap one again to remove it), then tap **PLAY**. In
+the game list, tap a game to see its details and a preview, then tap it again, or tap the preview, to start.
+Tap a setting at the top to change it. The ◀ button in the top-left corner goes back a screen. There is no
+stick in the menus.
 
 **During a game** the screen is split into zones:
 
@@ -127,34 +122,30 @@ back a screen. There is no stick in the menus.
 | **Top-left corner** (◀) | Back: opens the pause menu with **Main menu** selected; tap again to leave |
 | **Top-right corner** (II) | Pause |
 
-The stick starts wherever your thumb lands, so you don't need to find a fixed spot. You can hold the
-stick and press A or B at the same time.
+The stick starts wherever your thumb lands. You can hold it and press A or B at the same time.
 
-**Fuse Catch is played by dragging** when you are the only person playing on the touchscreen (computer
-team-mates are fine). Put a finger on your buckets, or just next to them, and slide it left and right:
-the buckets move with your finger. They never jump to where you touch, so keep your finger on them.
-There is no stick or A/B in this game.
+**Fuse Catch is played by dragging** when you're the only person on the touchscreen (computer team-mates
+are fine). Put a finger on or just next to your buckets and slide left and right. The buckets follow your
+finger but never jump to where you touch, so keep your finger on them. No stick or A/B in this game.
 
-Choosing a mode (Co-op, Versus, Take turns, Split screen), the pause menu and the game-over menu are
-tapped too.
+Choosing a mode, the pause menu and the game-over menu are tapped too.
 
 ![Touch controls during a game](media/touch-play.png)
 
 ![The back button opens the pause menu](media/touch-back.png)
 
-The touchscreen is one player. More people can join with gamepads.
+The touchscreen is one player. Others can join with gamepads.
 
-**Touching the screen on a handheld with buttons** (for example while you play with its controller):
-the on-screen stick and buttons play for you too, so you can use either. As soon as you press a
-button or a key again, they go away until the next touch.
+**Touching the screen on a handheld with buttons:** the on-screen stick and buttons work too, so use
+either. They go away when you next press a button or key, until the next touch.
 
 ---
 
 ## Menus
 
 Forgot the keys? Choose **Controls and help** in the **Options**, or press **H** (or F1) on the title, join
-screen or game list. It shows a keyboard with each player's keys in their colour (A and B marked on the
-keys), plus the gamepad and touch basics.
+screen or game list. It shows each player's keys in their colour (A and B marked), plus the gamepad and
+touch basics.
 
 ![The controls screen](media/controls-help.png)
 
@@ -170,18 +161,19 @@ keys), plus the gamepad and touch basics.
 | **Game over** | Up / down: *Play again* (*Next round* after versus or take turns) or *Main menu* · A: confirm · B or Esc: main menu |
 | **Quit 2600 Ways?** (desktop and Android apps) | Up / down: *Quit* or *Keep playing* · A or Enter: confirm · Esc or B: keep playing |
 
-While playing, **any** player can pause. The pause menu offers **Resume**, **Restart**, **Options** and
-**Main menu** (and, in the desktop and Android apps, **Quit the game**), and shows the current game's controls.
-**Restart** takes you back to *How do you want to play?* for the same game, so you can pick the same mode or another (a game played alone starts again straight away).
+**Any** player can pause. The pause menu also shows the game's controls and, in the desktop and Android
+apps, offers **Quit the game**. **Restart** goes back to *How do you want to play?* for the same game (a
+game played alone starts again straight away).
 
 ### Quitting
 
-In the **desktop app** and the **Android app**, **Esc** steps back one screen at a time: game list →
-*Who is playing?* → *Quit 2600 Ways?*. Confirm with **A** or **Enter**; choose *Keep playing* (or press
-Esc or B) and everyone stays joined. In the Android app, the phone's **back gesture** works like Esc,
-so it never closes the game without asking. On a controller, **B** takes the same steps. On the title screen Esc (or B) asks straight away. You can also pick **Quit ✕** at the top right of the game list (with a controller: up to OPTIONS, then right), or
-**Quit the game** in the pause menu. Esc during a game pauses it; Esc again resumes. In a **browser**, close
-the tab; there Esc on *Who is playing?* clears the players, and once more goes to the title screen.
+In the **desktop** and **Android apps**, **Esc** (or **B** on a controller) steps back one screen at a
+time: game list → *Who is playing?* → *Quit 2600 Ways?*. *Keep playing* keeps everyone joined. On Android
+the **back gesture** works like Esc, so it never closes the game without asking. On the title screen, Esc
+(or B) asks straight away. You can also pick **Quit ✕** at the top right of the game list (with a controller: up to OPTIONS,
+then right), or **Quit the game** in the pause menu. During a game, Esc pauses and Esc again resumes. In a
+**browser**, close the tab; there Esc on *Who is playing?* clears the players, and once more goes to the
+title screen.
 
 ![The pause menu](media/pause.png)
 
@@ -193,14 +185,14 @@ the tab; there Esc on *Who is playing?* clears the players, and once more goes t
 - **Browser:** choose **Fullscreen** in the **Options**. Press Esc to leave fullscreen.
 - **Android:** the game always fills the screen in landscape.
 
-The picture scales to any window size. On 16:10 screens, like the Steam Deck, it fills the whole screen.
-On screens with another shape you'll see thin bars at the edges.
+The picture scales to any window. On 16:10 screens, like the Steam Deck, it fills the whole screen; other
+shapes get thin bars at the edges.
 
 ---
 
 ## Controls for every game
 
-Each game's page has the full details. In short:
+The short version. Each game's page has the details.
 
 | # | Game | Direction | A | B |
 |---|---|---|---|---|

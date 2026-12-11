@@ -4,11 +4,11 @@
 
 **Missile defence** · Game 5 of 20 · 1–4 players · Co-op · Take turns
 
-> Protect six towns from falling warheads with well-placed interceptor bursts.
+> Guard six towns from falling warheads with interceptor bursts.
 
 ## The goal
 
-Keep at least one of the **six towns** standing. Warheads fall toward them; stop them with interceptors.
+Keep at least one of the **six towns** standing against the falling warheads.
 
 ## How to play, step by step
 
@@ -26,9 +26,8 @@ Keep at least one of the **six towns** standing. Warheads fall toward them; stop
 
 ## The rules in detail
 
-- Move your crosshair and press A. An interceptor flies from a base to the crosshair and bursts there.
-- The burst destroys any warhead that flies into it, so aim a little **ahead** of the warhead.
-- Each base has limited ammo per wave. If your base is empty, the nearest base with ammo fires for you.
+- A burst destroys warheads that fly into it, so aim a little **ahead**.
+- Each base has limited ammo per wave. If yours is empty, the nearest base with ammo fires for you.
 - From wave 3 some warheads split into several.
 - Every 10,000 points, a destroyed town is rebuilt.
 
@@ -39,9 +38,9 @@ Keep at least one of the **six towns** standing. Warheads fall toward them; stop
 | Move crosshair | Stick or arrows |
 | Fire interceptor | A |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
-| Main menu (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Main menu*) |
+| Main menu (touch) | Top-left arrow twice, or once and then *Main menu* |
 
-Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
+Keyboard zones: WASD, arrows, IJKL or numpad. See the [controls guide](../controls.md).
 
 ## Scoring
 
@@ -53,46 +52,46 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 ## Winning and losing
 
-Waves keep coming: play for score. The game ends when every town is gone. Here the HUD shows **TOWNS** instead of lives.
+Waves keep coming: play for score. The game ends when every town is gone. The HUD shows **TOWNS** instead of lives.
 
 ## Modes: co-op and competitive
 
-With two or more players, choosing this game asks **how you want to play**. The choice is remembered for next time. See [Game modes](../guide.md#game-modes).
+With two or more players, you choose **how to play** (remembered for next time). See [Game modes](../guide.md#game-modes).
 
 ### Co-op (1–4 players)
 
-Everyone is on one team, with one score and one pool of lives.
+One team, sharing the score and lives.
 
 - Each player has a crosshair and a base. Divide the sky: left, middle, right.
-- Bases lend each other ammo, so don't waste shots: a teammate may need them later in the wave.
+- Bases share ammo, so don't waste shots: a teammate may need them later in the wave.
 
 ### Take turns (2–4 players)
 
-For a contest the classic way: **each player plays a full one-player game, one after another**. Between turns the screen shows whose turn is next and the scores so far: hand over the controls and press A. When everyone has played, the highest score wins. Every turn is a normal one-player game with one-player lives, so it's fair, and a good turn can set a new best score.
+**Each player plays a full one-player game in turn**, with one-player lives. Between turns the screen shows who is next and the scores: hand over the controls and press A. Highest score wins, and any turn can set a new best score.
 
 ### Computer players
 
-Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in take turns, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+Add **computer players** when joining (press right) or with the **Computer** setting: team-mates in co-op, rivals in take turns. Difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It picks the missile closest to the ground and puts the crosshair where its shot will meet it, skipping missiles a blast already covers.
+- It aims at the missile closest to the ground, where its shot will meet it, skipping missiles a blast already covers.
 
 ## Difficulty
 
-- Higher levels: more warheads per wave, falling faster. More players also means more warheads.
-- More players also means more enemies (about a third more per extra player) and one extra team life per player.
+- Higher levels: more warheads, falling faster. More players also means more warheads.
+- Each extra player adds about a third more enemies and one team life.
 
 ## Tips
 
-- One well-placed burst can catch several warheads.
-- Save some ammo for the end of the wave, when the last warheads are low.
+- One good burst can catch several warheads.
+- Save some ammo for the low warheads at the end of the wave.
 
 ## FAQ
 
 **My interceptor did nothing.**  
-The burst only lasts a moment. Aim where the warhead will be, not where it is.
+The burst is brief. Aim where the warhead will be, not where it is.
 
 **Where is my best score?**  
-On the game's info panel in the game list, one for each difficulty.
+On the game's info panel in the game list, one per difficulty.
 
 ---
 

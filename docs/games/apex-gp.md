@@ -4,7 +4,7 @@
 
 **Overhead racer** · Game 15 of 20 · 1–4 players · Co-op · Split screen
 
-> Race flat out along a side-scrolling circuit and beat the clock to every checkpoint.
+> Race a side-scrolling circuit and beat the clock to every checkpoint.
 
 ## The goal
 
@@ -28,9 +28,9 @@ Reach each **checkpoint** before the clock runs out, and finish the race. The te
 
 - The road scrolls from left to right. Dodge slower traffic.
 - Hitting a car makes you crash, which costs time.
-- **Oil slicks** spin you around.
-- Narrow **bridges** squeeze the road: line up before you get there.
-- Every checkpoint adds time to the clock. The HUD shows the time left and how far along the race you are.
+- **Oil slicks** spin you round.
+- Narrow **bridges** squeeze the road: line up early.
+- The HUD shows time left and how far along the race you are.
 
 ## Controls
 
@@ -40,9 +40,9 @@ Reach each **checkpoint** before the clock runs out, and finish the race. The te
 | Brake | B or left |
 | Steer | Up / down |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
-| Main menu (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Main menu*) |
+| Main menu (touch) | Top-left arrow twice, or once and then *Main menu* |
 
-Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
+Keyboard zones: WASD, arrows, IJKL or numpad. See the [controls guide](../controls.md).
 
 ## Scoring
 
@@ -53,53 +53,50 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 ## Winning and losing
 
-Races keep coming: play for score. The game ends when the clock runs out. There are no lives here.
+Races keep coming: play for score. The game ends when the clock runs out. There are no lives.
 
 ## Modes: co-op and competitive
 
-With two or more players, choosing this game asks **how you want to play**. The choice is remembered for next time. See [Game modes](../guide.md#game-modes).
+With two or more players, you choose **how to play** (remembered for next time). See [Game modes](../guide.md#game-modes).
 
 ### Co-op (1–4 players)
 
-Everyone is on one team, with one score and one pool of lives.
+One team, sharing the score and lives.
 
-- Your team is only as fast as its slowest car. Help stragglers by clearing the way, not racing off.
-- Cars that fall far behind the leader come back next to them.
+- The team is only as fast as its slowest car. Clear the way for stragglers instead of racing off.
+- Cars that fall far behind come back next to the leader.
 
 ### Split screen (2–4 players)
 
 <img src="../media/versus/apex-gp-split.gif" alt="Apex Grand Prix in split screen" width="400">
 
-- The screen splits into **one view per player**: two players one above the other, three or four in four corners. Each view follows its own car.
-- One long race. Everyone starts on the line with **their own clock**; each checkpoint you pass adds time to yours.
-- If your clock runs out, you are out of the race. Cars don't bump each other: rivals show as see-through cars.
-- **First to the flag wins**; the others are placed in the order they finish. Anyone who ran out of time is ranked by how far they got.
-- The top bar shows how each player is doing, in their own colour. With three players the fourth corner shows the standings. At the end you see who won and the full standings.
+- The screen splits into **one view per player** (two stacked, three or four in corners), each following its own car.
+- One long race. Everyone has **their own clock**; each checkpoint adds time to yours.
+- If your clock runs out, you are out. Cars don't bump: rivals show as see-through cars.
+- **First to the flag wins**; the rest are placed in finishing order. Anyone who ran out of time is ranked by how far they got.
+- The top bar shows each player's progress in their colour; with three players the fourth corner shows the standings. The end screen shows the final standings.
 
 ### Computer players
 
-Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in split screen, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+Add **computer players** when joining (press right) or with the **Computer** setting: team-mates in co-op, rivals in split screen. Difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It keeps the gas down and picks the line through the next stretch with the fewest cars and oil slicks, inside the bridge rails.
+- It keeps the gas down and takes the line with the fewest cars and oil slicks, inside the bridge rails.
 
 ## Difficulty
 
 - **Story, Easy:** each checkpoint adds 20 seconds instead of 14.
 - Higher levels: more traffic and oil.
-- More players also means more enemies (about a third more per extra player) and one extra team life per player.
+- Each extra player adds about a third more enemies and one team life.
 
 ## Tips
 
-- Brake a little before bridges: crashing costs far more time.
-- Stay out of traffic lanes when there's a gap.
+- Brake a little before bridges: a crash costs far more time.
+- Keep out of traffic lanes when there's a gap.
 
 ## FAQ
 
-**Why did the race not end when I crossed the line?**  
-Everyone has to finish. The race ends when the last car crosses.
-
 **Where is my best score?**  
-On the game's info panel in the game list, one for each difficulty.
+On the game's info panel in the game list, one per difficulty.
 
 ---
 

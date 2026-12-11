@@ -8,7 +8,7 @@
 
 ## The goal
 
-Destroy every drone in the formation before any of them reaches the ground, wave after wave.
+Destroy every drone before one reaches the ground, wave after wave.
 
 ## How to play, step by step
 
@@ -26,10 +26,9 @@ Destroy every drone in the formation before any of them reaches the ground, wave
 
 ## The rules in detail
 
-- The formation marches side to side and steps down every time it hits the edge of the screen.
-- The fewer drones are left, the faster the formation moves.
-- Drones drop bombs aimed near you. Hide under the **bunkers**: they block shots, but crumble as they are hit.
-- A saucer sometimes crosses the top of the screen. Hit it for a surprise bonus.
+- The formation marches side to side, steps down at each edge, and speeds up as it thins out.
+- Drones drop bombs aimed near you. **Bunkers** block shots but crumble.
+- A saucer sometimes crosses the top. Hit it for a surprise bonus.
 - Bunkers are rebuilt every three waves.
 
 ## Controls
@@ -39,9 +38,9 @@ Destroy every drone in the formation before any of them reaches the ground, wave
 | Move | Left / right |
 | Fire | A |
 | Pause | Esc · Start / Select on a gamepad · top-right corner on touch |
-| Main menu (touch) | Tap the arrow in the top-left corner, then tap it again (or choose *Main menu*) |
+| Main menu (touch) | Top-left arrow twice, or once and then *Main menu* |
 
-Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [controls guide](../controls.md).
+Keyboard zones: WASD, arrows, IJKL or numpad. See the [controls guide](../controls.md).
 
 ## Scoring
 
@@ -55,52 +54,52 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 ## Winning and losing
 
-Waves keep coming: play for score. The game ends if a drone lands, or when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
+Waves keep coming: play for score. The game ends if a drone lands, or when the team runs out of [shared lives](../guide.md#lives-and-respawning).
 
 ## Modes: co-op and competitive
 
-With two or more players, choosing this game asks **how you want to play**. The choice is remembered for next time. See [Game modes](../guide.md#game-modes).
+With two or more players, you choose **how to play** (remembered for next time). See [Game modes](../guide.md#game-modes).
 
 ### Co-op (1–4 players)
 
-Everyone is on one team, with one score and one pool of lives.
+One team, sharing the score and lives.
 
-- Each player has a cannon. Split the formation into columns: one player per side.
-- Clear the edge columns first: the formation then has further to march before it turns and steps down.
+- Each player has a cannon. Split the formation: one player per side.
+- Clear the edge columns first: the formation then marches further before it steps down.
 
 ### Versus (2–4 players): Score battle
 
 <img src="../media/versus/descent-wave.gif" alt="Descent Wave in versus mode" width="400">
 
-- Everyone shoots at the same formation. Each drone counts for the player who hit it.
-- Each player has **their own lives** (the ♥ number next to your score). Run out and you are out.
-- Highest score wins. The game ends when the drones land, or when only one player is left and is ahead. A last survivor who is behind keeps playing until they take the lead or lose their last life.
-- The top bar shows how each player is doing, in their own colour. At the end you see who won and the full standings.
+- Everyone shoots the same formation. Each drone counts for whoever hit it.
+- Each player has **their own lives** (the ♥ number by your score). Run out and you are out.
+- Highest score wins. The game ends when the drones land, or when only one player is left and is ahead. A last survivor who is behind plays on until they lead or lose their last life.
+- The top bar shows each player's progress in their colour; the end screen shows the standings.
 
 ### Computer players
 
-Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in versus, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
+Add **computer players** when joining (press right) or with the **Computer** setting: team-mates in co-op, rivals in versus. Difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It dodges falling bombs, leads its shots at the lowest invaders and the saucer, and keeps some room from its team-mates.
+- It dodges bombs, leads its shots at the lowest drones and the saucer, and keeps clear of team-mates.
 
 ## Difficulty
 
-- **Story, Easy:** each cannon can have two shots in the air instead of one.
+- **Story, Easy:** two shots in the air per cannon instead of one.
 - Higher levels: faster march, more bombs, better aim.
-- More players also means more enemies (about a third more per extra player) and one extra team life per player.
+- Each extra player adds about a third more enemies and one team life.
 
 ## Tips
 
-- The last few drones move very fast. Stay under them rather than chasing.
-- A bunker you shoot through yourself gives you a slot to fire from while staying covered.
+- The last drones move very fast. Wait under them instead of chasing.
+- Shoot a slot through a bunker to fire from cover.
 
 ## FAQ
 
 **Why can I not fire?**  
-Your previous shot is still in the air. On Normal and harder, each cannon has one shot at a time.
+Your last shot is still in the air. On Normal and harder, each cannon has one shot at a time.
 
 **Where is my best score?**  
-On the game's info panel in the game list, one for each difficulty.
+On the game's info panel in the game list, one per difficulty.
 
 ---
 
