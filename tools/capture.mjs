@@ -64,12 +64,14 @@ window.__botFor = {
   'crossing-rush': (i, g, p) => ({ x: 0, y: B.rnd(i, 10, 22) < 0.6 && B.pulse(22) ? -1 : 0 }),
   'volt-maze': (i, g, p) => { const w = B.wander(i, 40); return { ...w, a: B.rnd(i, 11, 30) < 0.4 }; },
   'rink-rally': (i, g, p) => { const pk = g.puck; return pk ? { ...B.toward(p, pk.x - 10, pk.y, 4), a: Math.hypot(pk.x - p.x, pk.y - p.y) < 30 } : { x: 0, y: 0 }; },
-  'hive-breaker': (i, g, p) => { const w = B.wander(i, 35); return { ...w, a: B.pulse(8), b: g.energy >= 5 ? B.pulse(60) : false }; },
+  // Hive Breaker is played by its own computer players (see REAL below): they chew, call and fire the cannon.
+  'hive-breaker': null,
 };
 const prev = {};
 window.__w2600.bot = (i, g, p) => {
   if (i === 0) B.t++;
   const id = window.__botId;
+  if (window.__botFor[id] === null) return null; // the game's own computer players drive it
   const f = window.__botFor[id] || ((i) => ({ ...B.wander(i), a: B.pulse(10) }));
   let r;
   try { r = f(i, g, p); } catch (e) { r = { ...B.wander(i), a: false }; }
@@ -117,8 +119,11 @@ async function newPage(scale) {
   return page;
 }
 const step = (page, n) => page.evaluate((n) => window.__w2600.step(n), n);
+// Games filmed with their real computer players instead of a scripted bot.
+const REAL = new Set(['hive-breaker']);
 async function startGame(page, id, players = 4) {
-  await page.evaluate(([id, devs]) => { window.__botId = id; window.__w2600.start(id, devs); }, [id, DEVICES.slice(0, players)]);
+  const devs = REAL.has(id) ? ['cpu1', 'cpu2', 'cpu3', 'cpu4'].slice(0, players) : DEVICES.slice(0, players);
+  await page.evaluate(([id, devs]) => { window.__botId = id; window.__w2600.start(id, devs); }, [id, devs]);
 }
 // Keep the game running: if it ends, start it again.
 async function keepAlive(page, id) {

@@ -418,7 +418,15 @@ step('rink-rally', 'Score in the goal on the right. First team to seven wins the
 
 // ---------------- Hive Breaker ----------------
 step('hive-breaker', 'Fly in any direction (the screen wraps top to bottom). Fly into the shield on the right to chew cells and build ENERGY.', {
-  bot: (i, g, p) => { const c = window.H.near(p, g.cells.map((c) => g.cellPos(c)).map((q) => ({ x: q.x + 4, y: q.y + 4 }))); return c ? window.H.to(p, c.x, c.y, 3) : {}; }, rec: 160,
+  // start near the hive and ease into the front of the shield (never right up to the core)
+  setup: (g) => { const p = g.players[0]; p.x = 380; p.y = g.hiveY; g.mine.x = 600; g.mine.y = 40; },
+  bot: (i, g, p) => {
+    const reach = g.corePos().x - 30;
+    const c = window.H.near(p, g.cells.map((c) => g.cellPos(c)).filter((q) => q.x + 4 <= reach).map((q) => ({ x: q.x + 4, y: q.y + 4 })));
+    if (!c) return {};
+    const k = (d) => (Math.abs(d) < 3 ? 0 : Math.max(-1, Math.min(1, d / 28)));
+    return { x: k(c.x - p.x), y: k(c.y - p.y) };
+  }, rec: 160,
 });
 step('hive-breaker', 'A shoots small holes in the shield. In the grey neutral zone you can\'t fire, but the mine can\'t reach you either.', {
   bot: (i, g, p, t) => (t < 90 ? { ...window.H.to(p, 400, g.hiveY, 4), a: true } : window.H.to(p, 230, p.y)), rec: 170,

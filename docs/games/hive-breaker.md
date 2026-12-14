@@ -27,18 +27,19 @@ Destroy the **hive core** behind its shield with your cannon, hive after hive.
 ## The rules in detail
 
 - Fly into the shield to chew away cells. Each eaten cell gives the team **1 energy**. Bumping the core directly gives 2.
-- You can also shoot cells away, for points but no energy.
+- You can also shoot cells away from a distance: every second cell you shoot gives 1 energy too.
 - With 5 energy, press B to call the **cannon** to the left edge of the screen. It follows your height. Press B again to fire it across.
-- The cannon shot destroys the core if it reaches it through a hole in the shield. It also hits anyone in its path, so dodge!
+- The cannon shot destroys the core if it reaches it through a hole in the shield. It flies straight through your team.
 - The core sometimes spits a **swirl** that flies at you. Hitting it with the cannon in mid-flight is worth a lot.
 - A **mine** hunts you everywhere except the shimmering **neutral zone**. Inside the zone you are safe, but you can't shoot.
+- Your jet always faces the hive: push left to fly backwards, still shooting at the shield.
 - The screen wraps from top to bottom.
 
 ## Controls
 
 | Action | Control |
 |---|---|
-| Fly | Stick or arrows (8 directions) |
+| Fly (left = backwards) | Stick or arrows (8 directions) |
 | Shoot | A |
 | Call cannon (5 energy) | B |
 | Fire cannon | B again |
@@ -51,7 +52,7 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 | What | Points |
 |---|---|
-| Shield cell shot | 10 |
+| Shield cell shot | 10 (+1 energy every second cell) |
 | Shield cell eaten | 50 + 1 energy |
 | Bumping the core | 100 + 2 energy |
 | Core destroyed | 1,000 (2,000 while it spins) |
@@ -70,7 +71,7 @@ With two or more players, choosing this game asks **how you want to play**. The 
 Everyone is on one team, with one score and one pool of lives.
 
 - Energy is shared. Anyone can call the cannon, and whoever called it aims it.
-- Call out before firing: on Normal and harder the cannon shot hits teammates too.
+- The cannon shot never hurts teammates.
 
 ### Take turns (2–4 players)
 
@@ -80,11 +81,10 @@ For a contest the classic way: **each player plays a full one-player game, one a
 
 Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in take turns, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It chews the shield round the core's row, runs from the mine and the swirl, calls the cannon at 5 energy and fires it when the channel lines up with where the core will be.
+- It never touches the hive: it waits a little way off and shoots open the core's row, glides away from the mine and the swirl, and fires the cannon when the row lines up with where the core will be.
 
 ## Difficulty
 
-- **Story, Easy:** the cannon shot never hurts teammates.
 - Higher levels: faster swirl and mine.
 - More players also means more enemies (about a third more per extra player) and one extra team life per player.
 
@@ -96,7 +96,7 @@ Short of players? Add **computer players** when joining (press right) or with th
 ## FAQ
 
 **B does nothing.**  
-The cannon needs 5 energy (the ENERGY dots in the HUD). Eat more shield cells.
+The cannon needs 5 energy (the ENERGY dots in the HUD). Eat or shoot more shield cells.
 
 **Where is my best score?**  
 On the game's info panel in the game list, one for each difficulty.

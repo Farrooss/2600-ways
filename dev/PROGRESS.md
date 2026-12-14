@@ -9,12 +9,27 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 
 | Branch | Commit | What | Pushed |
 | --- | --- | --- | --- |
+| `claude/hive-breaker-calm-bots` | (this push) | 2026-12-14 (owner's request, laptop): Hive Breaker jet flies backwards, shot cells give energy, cannon never hurts team-mates, computer players keep away from the hive; media re-made. Owner said push, don't merge | 2026-12-14 |
 | (merged) | | 2026-12-10 (owner's request): `claude/eloquent-franklin-nlnywk` (website download button: Android tablets get the APK; detection by User-Agent Client Hints first, the link by the button names the guessed system) fast-forwarded into main, not released (website only; the site deploys from main) | |
 | (merged) | | 2026-12-09 (owner's request): `ccr-68924d86-44w7fr` (screensaver in a game nobody plays; Jungle Strike aim assist, prisoners or supply caches, players seen by the enemies' camera) merged to main and released as v0.6.10. The owner skipped 0.6.9 | |
 
 `ccr-c2ac651c-2h17mp` and `size-check` also have commits that aren't on main, but they come from before
 main's history was rewritten (no common ancestor). Their work (v0.4.x, Tauri) was released long ago, so
 they aren't listed.
+
+## Hive Breaker: calmer computer players, jet flies backwards (owner's request, 2026-12-14, laptop)
+
+The owner found the computer players crazy and too close to the hive, and the back-and-forth turning
+unnatural. Their choices (asked with concept images, https://claude.ai/artifact/DxZFvbB9MNKiQaA8Y86Z6H):
+keep the original jet but let it **fly backwards** instead of turning (it always faces the hive, shots
+always go right; a turret pod and a backward-firing tail gun were drawn and turned down), and the
+**cannon never hurts team-mates** (they had mistaken a team-mate's cannon for an enemy firing from the left).
+After the owner asked a fourth time not to go close, **shot cells give energy too** (1 per 2 cells;
+chewing stays 1 per cell), so the bot never touches the hive: it shoots from one of two spots (near, or by
+the grey zone, switching when the mine settles near it), keeps a gap from the mine, spreads team-mates
+over rows, and opens the core's row before calling the cannon. This rule change also applies to people:
+check it in a playtest. Details and numbers in dev/fixed-bugs.md. Game page, guide and controls updated; media
+re-made. Before/after clips: https://claude.ai/artifact/YFX6iUDS9gqKhKUszWCiYh. Needs a playtest by hand.
 
 ## State (2026-12-09)
 

@@ -3,6 +3,31 @@
 A log of bugs found in playtests and how they were fixed: what the player saw, the cause, and the fix.
 Newest first. Add an entry for every bug fix.
 
+## 2026-12-14 — Hive Breaker computer players (laptop session)
+
+### The Hive Breaker computer players flew like crazy and crowded the hive
+- **Seen:** the owner: "the computer players play like crazy", then "the bot moves too close to the core",
+  then "TOO CLOSE to the hive, and the going back and forth changing direction is not natural". They also
+  took a team-mate's cannon for "something firing at the player from the left".
+- **Cause:** the bot steered at full stick toward a point 2 px wide, so it overshot on every look (4–13
+  direction changes a second, worse on harder difficulties), and every change of left/right turned the jet
+  round; it picked a new target cell every look, dropped a dodge after one look, chewed deep into the shield
+  (touching the core bounces you), and called the cannon before the core's row was open. The cannon bolt
+  killed team-mates in its row on Normal and harder.
+- **Fix:** the jet always faces the hive and flies backwards to the left (its engine idles while it backs off),
+  so shots always go right. The cannon bolt never hurts team-mates on any difficulty. Energy no longer needs
+  contact: every second cell shot away gives 1 energy (chewing still gives 1 per cell), so the bot never touches
+  the hive. It waits at one of two spots (90 px in front of the shield, or just right of the grey zone) and
+  glides to the other when the mine settles near its own; it keeps a gap from the mine by drifting along its
+  firing line with a side chosen once, breaks away only if the mine gets very close, holds a swirl dodge until
+  the swirl has gone by, spreads team-mates over rows, eases into place (stick in proportion to the distance,
+  plus the hive's drift), and calls the cannon once the core's row is open, leading the hive's drift when it
+  shoots the cells blocking that row. Measured over 45 s with two bots (Story/Normal/Arcade): never closer than
+  80 px to a shield cell (was 2–8 px, and within 30 px a fifth of the time), 0.6–1.3 reversals a second
+  (was 3.7–13), 5–6 hives broken (was 3–4), almost no deaths. Media re-made; tools/capture.mjs films Hive
+  Breaker with its real computer players (`REAL`), and how-to step 1 starts near the hive so it shows chewing.
+  tests/bots.mjs: Hive Breaker passes; Rink Rally and Four Walls each failed once at random (known flaky, untouched).
+
 ## 2026-12-10 — website download button on Android tablets (branch `claude/eloquent-franklin-nlnywk`)
 
 ### The home page offered the Linux ARM download on Android tablets

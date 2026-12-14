@@ -382,20 +382,21 @@ dict(id='hive-breaker', title='Hive Breaker', genre='Shield-chewing shooter',
  tag='Chew through a living shield, charge your cannon and blast the hive core.',
  goal='Destroy the **hive core** behind its shield with your cannon, hive after hive.',
  how=['Fly into the shield to chew away cells. Each eaten cell gives the team **1 energy**. Bumping the core directly gives 2.',
-      'You can also shoot cells away, for points but no energy.',
+      'You can also shoot cells away from a distance: every second cell you shoot gives 1 energy too.',
       'With 5 energy, press B to call the **cannon** to the left edge of the screen. It follows your height. Press B again to fire it across.',
-      'The cannon shot destroys the core if it reaches it through a hole in the shield. It also hits anyone in its path, so dodge!',
+      'The cannon shot destroys the core if it reaches it through a hole in the shield. It flies straight through your team.',
       'The core sometimes spits a **swirl** that flies at you. Hitting it with the cannon in mid-flight is worth a lot.',
       'A **mine** hunts you everywhere except the shimmering **neutral zone**. Inside the zone you are safe, but you can\'t shoot.',
+      'Your jet always faces the hive: push left to fly backwards, still shooting at the shield.',
       'The screen wraps from top to bottom.'],
- controls=[('Fly', 'Stick or arrows (8 directions)'), ('Shoot', 'A'), ('Call cannon (5 energy)', 'B'), ('Fire cannon', 'B again')],
- score=[('Shield cell shot', '10'), ('Shield cell eaten', '50 + 1 energy'), ('Bumping the core', '100 + 2 energy'), ('Core destroyed', '1,000 (2,000 while it spins)'), ('Swirl hit in flight', '6,000')],
+ controls=[('Fly (left = backwards)', 'Stick or arrows (8 directions)'), ('Shoot', 'A'), ('Call cannon (5 energy)', 'B'), ('Fire cannon', 'B again')],
+ score=[('Shield cell shot', '10 (+1 energy every second cell)'), ('Shield cell eaten', '50 + 1 energy'), ('Bumping the core', '100 + 2 energy'), ('Core destroyed', '1,000 (2,000 while it spins)'), ('Swirl hit in flight', '6,000')],
  winlose='Hives keep coming: play for score. The game ends when the team runs out of lives. ' + LIVES,
  coop=['Energy is shared. Anyone can call the cannon, and whoever called it aims it.',
-       'Call out before firing: on Normal and harder the cannon shot hits teammates too.'],
- diff=['**Story, Easy:** the cannon shot never hurts teammates.', 'Higher levels: faster swirl and mine.'],
+       'The cannon shot never hurts teammates.'],
+ diff=['Higher levels: faster swirl and mine.'],
  tips=['Chew a tunnel straight toward the core, then line the cannon up with it.', 'Duck into the neutral zone when the mine gets close.'],
- faq=[('B does nothing.', 'The cannon needs 5 energy (the ENERGY dots in the HUD). Eat more shield cells.')]),
+ faq=[('B does nothing.', 'The cannon needs 5 energy (the ENERGY dots in the HUD). Eat or shoot more shield cells.')]),
 ]
 
 # Competitive modes. Versus = everyone at once; turns = one full solo game each, best score wins.
@@ -491,7 +492,7 @@ BOTS = {
  'crossing-rush': 'It hops forward when the square ahead stays safe for a moment, slides toward an empty dock, and steps aside or back when its square is about to be hit.',
  'volt-maze': 'It sidesteps robot shots, fires at robots lined up with it, picks up the power cell, stuns the grinner when it comes close, and leaves by the safest door when the room is clear or time is short.',
  'rink-rally': 'The team-mate nearest the puck gets behind it, lined up with the goal, and shoots; the other guards the goal.',
- 'hive-breaker': 'It chews the shield round the core\'s row, runs from the mine and the swirl, calls the cannon at 5 energy and fires it when the channel lines up with where the core will be.',
+ 'hive-breaker': 'It never touches the hive: it waits a little way off and shoots open the core\'s row, glides away from the mine and the swirl, and fires the cannon when the row lines up with where the core will be.',
 }
 # Extra detail for a game's co-op section (shown before its co-op tips).
 COOP_DETAIL = {
