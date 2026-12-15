@@ -207,7 +207,7 @@ if (!only || only === 'menus') {
     await step(p, 2);
     await p.screenshot({ path: `${tdir}${i}.png` });
   }
-  execFileSync('montage', [...readdirSync(tdir).sort((a, b) => parseInt(a) - parseInt(b)).map((f) => tdir + f), '-tile', '5x2', '-geometry', '480x270+5+5', '-background', '#16161e', '-colors', '192', media + 'themes.png']);
+  execFileSync('montage', [...readdirSync(tdir).sort((a, b) => parseInt(a) - parseInt(b)).map((f) => tdir + f), '-tile', '5x2', '-geometry', '480x270+5+5', '-background', '#0c0c1e', '-colors', '192', media + 'themes.png']);
 
   // 4) Menu-flow GIF: title, four players join, pick a game, play.
   const fdir = tmp + 'flow/';

@@ -13,14 +13,14 @@ const img = (id) => 'data:image/png;base64,' + readFileSync(`${media}games/${id}
 
 const css = `
   * { margin: 0; box-sizing: border-box; }
-  body { background: #1a1b26; font-family: 'DejaVu Sans Mono', 'JetBrains Mono', monospace; color: #c0caf5; overflow: hidden; }
-  .stars { position: absolute; inset: 0; background-image: radial-gradient(#3b4261 1px, transparent 1px); background-size: 34px 34px; opacity: .6; }
-  .logo { font-weight: 800; color: #bb9af7; text-shadow: 0 0 24px #bb9af7aa, 0 0 6px #bb9af7; letter-spacing: 4px; }
+  body { background: #0c0c1e; font-family: 'DejaVu Sans Mono', 'JetBrains Mono', monospace; color: #ffffff; overflow: hidden; }
+  .stars { position: absolute; inset: 0; background-image: radial-gradient(#3a3a80 1px, transparent 1px); background-size: 34px 34px; opacity: .6; }
+  .logo { font-weight: 800; color: #ffe23b; text-shadow: 0 0 24px #ffe23baa, 0 0 6px #ffe23b; letter-spacing: 4px; }
   .sub { font-weight: 700; letter-spacing: 3px; }
-  .tag { color: #565f89; }
-  .shot { border-radius: 10px; border: 2px solid #3b4261; box-shadow: 0 12px 30px #0008; width: 100%; display: block; }
-  .pills span { display: inline-block; padding: 6px 14px; margin: 0 6px 8px 0; border-radius: 99px; background: #24283b; color: #c0caf5; border: 1px solid #3b4261; font-size: 18px; }
-  .p1 { color: #7aa2f7 } .p2 { color: #f7768e } .p3 { color: #9ece6a } .p4 { color: #e0af68 }
+  .tag { color: #8c8cd8; }
+  .shot { border-radius: 10px; border: 2px solid #3a3a80; box-shadow: 0 12px 30px #0008; width: 100%; display: block; }
+  .pills span { display: inline-block; padding: 6px 14px; margin: 0 6px 8px 0; border-radius: 99px; background: #1a1a3c; color: #ffffff; border: 1px solid #3a3a80; font-size: 18px; }
+  .p1 { color: #4a7dff } .p2 { color: #ff3b3b } .p3 { color: #3bdc5a } .p4 { color: #ffe23b }
 `;
 
 const banner = `<style>${css}
@@ -71,12 +71,12 @@ const wide = `<style>${css}
 const hero = `<style>${css}
   body { width: 1920px; height: 620px; position: relative; }
   .grid { position: absolute; left: -40px; right: -40px; top: -60px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; transform: rotate(-4deg); opacity: .9; }
-  .fade { position: absolute; inset: 0; background: linear-gradient(90deg, #1a1b26f0 0%, #1a1b2690 45%, #1a1b2620 100%); }
+  .fade { position: absolute; inset: 0; background: linear-gradient(90deg, #0c0c1ef0 0%, #0c0c1e90 45%, #0c0c1e20 100%); }
 </style><div class="grid">${shots(['fuel-river', 'four-walls', 'night-drive', 'brick-rain', 'skyguard', 'rink-rally', 'drift-field', 'apex-gp', 'crossing-rush', 'shaft-rescue', 'jungle-strike', 'descent-wave', 'maze-dash', 'vine-runners', 'hive-breaker'])}</div><div class="fade"></div>`;
 const logo = `<style>${css}
   body { width: 1280px; height: 480px; background: transparent; text-align: center; }
   .logo { font-size: 260px; line-height: 1; padding-top: 30px; }
-  .sub { font-size: 56px; margin-top: 14px; color: #c0caf5; text-shadow: 0 4px 16px #000c; }
+  .sub { font-size: 56px; margin-top: 14px; color: #ffffff; text-shadow: 0 4px 16px #000c; }
 </style><div class="logo">2600</div><div class="sub">WAYS TO FEEL NOSTALGIC</div>`;
 const icon = `<style>${css}
   body { width: 256px; height: 256px; background: transparent; }

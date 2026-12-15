@@ -2,8 +2,6 @@
 
 ### What's new
 
-**The screensaver also starts in a game nobody is playing.** Leave a game running and walk away, and the screensaver takes over as it does on the menus; when you come back, your game waits for you, paused.
-
-**Jungle Strike:** your squad now faces the way it aims, cages hold either a prisoner or a supply cache, and a light aim assist helps near misses hit.
+**Ten new-look colour themes.** Every theme now has its own background, text and scene colours, from the new default Arcade Night to Synthwave, Phosphor and the light Snow. Tokyo Night is still there, at the end of the list.
 
 **Hive Breaker:** your jet now flies backwards instead of turning round, shooting the shield builds energy too, the cannon never hurts teammates, and computer players keep their distance and fly calmly.

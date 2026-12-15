@@ -63,25 +63,25 @@ const AUDIO_HOOK = `(() => {
 const OVERLAY_CSS = `
   #tr { position: fixed; inset: 0; pointer-events: none; font-family: 'DejaVu Sans Mono', 'JetBrains Mono', monospace; z-index: 9; }
   #tr .lt { position: absolute; left: 22px; bottom: 20px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
-  #tr .h { background: rgba(26,27,38,.88); color: #fff; font-size: 21px; font-weight: 800; line-height: 1.1; padding: 7px 12px; border-radius: 6px; border-left: 4px solid #bb9af7; }
-  #tr .g { background: rgba(26,27,38,.82); color: #e0af68; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 4px 9px; border-radius: 4px; }
-  #tr .g.s { color: #c0caf5; }
-  #tr .card { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; background: rgba(26,27,38,.6); }
-  #tr .card b { color: #fff; font-size: 38px; font-weight: 800; text-shadow: 0 0 18px #bb9af7aa; }
-  #tr .card span { color: #c0caf5; font-size: 16px; letter-spacing: 3px; text-transform: uppercase; margin-top: 8px; }
-  #tr .end { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 6px; background: #1a1b26;
-    background-image: radial-gradient(#3b4261 1px, transparent 1px); background-size: 20px 20px; }
-  #tr .end .n { color: #bb9af7; font-size: 96px; font-weight: 900; line-height: .9; text-shadow: 0 0 22px #bb9af7aa; letter-spacing: -3px; }
+  #tr .h { background: rgba(12,12,30,.88); color: #fff; font-size: 21px; font-weight: 800; line-height: 1.1; padding: 7px 12px; border-radius: 6px; border-left: 4px solid #ffe23b; }
+  #tr .g { background: rgba(12,12,30,.82); color: #ffe23b; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 4px 9px; border-radius: 4px; }
+  #tr .g.s { color: #ffffff; }
+  #tr .card { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; background: rgba(12,12,30,.6); }
+  #tr .card b { color: #fff; font-size: 38px; font-weight: 800; text-shadow: 0 0 18px #ffe23baa; }
+  #tr .card span { color: #ffffff; font-size: 16px; letter-spacing: 3px; text-transform: uppercase; margin-top: 8px; }
+  #tr .end { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 6px; background: #0c0c1e;
+    background-image: radial-gradient(#3a3a80 1px, transparent 1px); background-size: 20px 20px; }
+  #tr .end .n { color: #ffe23b; font-size: 96px; font-weight: 900; line-height: .9; text-shadow: 0 0 22px #ffe23baa; letter-spacing: -3px; }
   #tr .end .s { color: #fff; font-size: 17px; font-weight: 800; letter-spacing: 4px; text-transform: uppercase; }
-  #tr .end .p { margin-top: 14px; color: #a9b1d6; font-size: 12px; letter-spacing: 1px; }
-  #tr .end .u { margin-top: 10px; color: #1a1b26; background: #9ece6a; font-size: 16px; font-weight: 800; padding: 6px 14px; border-radius: 6px; justify-self: center; }
+  #tr .end .p { margin-top: 14px; color: #c8c8f0; font-size: 12px; letter-spacing: 1px; }
+  #tr .end .u { margin-top: 10px; color: #0c0c1e; background: #3bdc5a; font-size: 16px; font-weight: 800; padding: 6px 14px; border-radius: 6px; justify-self: center; }
   #tr .pl { display: flex; gap: 5px; justify-content: center; margin-bottom: 10px; }
-  #tr .pl i { font-style: normal; font-size: 10px; font-weight: 800; color: #1a1b26; padding: 2px 6px; border-radius: 3px; }
+  #tr .pl i { font-style: normal; font-size: 10px; font-weight: 800; color: #0c0c1e; padding: 2px 6px; border-radius: 3px; }
 `;
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function overlay(shot) {
-  if (shot.end) return `<div class="end"><div class="pl"><i style="background:#7aa2f7">P1</i><i style="background:#f7768e">P2</i><i style="background:#9ece6a">P3</i><i style="background:#e0af68">P4</i></div>
+  if (shot.end) return `<div class="end"><div class="pl"><i style="background:#4a7dff">P1</i><i style="background:#ff3b3b">P2</i><i style="background:#3bdc5a">P3</i><i style="background:#ffe23b">P4</i></div>
     <div class="n">2600</div><div class="s">ways to feel nostalgic</div>
     <div class="p">Free · Windows · macOS · Linux · Steam Deck · Android · Browser</div><div class="u">tomotiki.app/2600-ways</div></div>`;
   if (shot.title) return '';
