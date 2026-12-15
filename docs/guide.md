@@ -58,7 +58,7 @@ You can also open the options from the **pause menu** during a game. Picture and
 | **Players** | Back to *Who is playing?* to add or remove players. |
 | **Computer players** | How many computer players join you (0 to 3, up to four players in all). Left and right take one away or add one. See [Computer players](#computer-players). |
 | **Difficulty** | Story, Easy, Normal, Hard or Arcade. See [Difficulty](#difficulty). |
-| **Theme** | Changes every colour in the game. Nine themes, including a light one. While you're on this line, the box on the right plays the games in the chosen colours, a different one every few seconds. See [Themes](#themes). |
+| **Theme** | Changes every colour in the game. Ten themes, including three light ones. While you're on this line, the box on the right plays the games in the chosen colours, a different one every few seconds. See [Themes](#themes). |
 | **Glow** | Soft neon glow around players and effects. Turn it off on slow computers or if you prefer a crisper look. |
 | **Fullscreen** | Switch fullscreen on or off (F11 also works in the desktop app). |
 | **Volume** | How loud everything is, in ten steps. |

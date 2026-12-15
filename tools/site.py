@@ -444,7 +444,7 @@ def home(games):
   <div><b>1–4</b><span>players, one screen</span></div>
   <div><b>4</b><span>ways to play together</span></div>
   <div><b>5</b><span>difficulty levels</span></div>
-  <div><b>9</b><span>colour themes</span></div>
+  <div><b>10</b><span>colour themes</span></div>
   <div><b>0</b><span>ads, accounts, trackers</span></div>
 </section>
 
@@ -516,7 +516,7 @@ def press_page(games):
         <li>1 to 4 players on one screen: keyboard, gamepads and touch, in any mix</li>
         <li>Co-op in every game, versus in {vs}, take turns in {tt}, split-screen racing in 2</li>
         <li>Computer players as team-mates or rivals, sharper on harder difficulties</li>
-        <li>5 difficulty levels and 9 colour themes</li>
+        <li>5 difficulty levels and 10 colour themes</li>
         <li>Add to Steam from the settings, with full Steam Input and Steam Deck support</li>
         <li>A step-by-step illustrated guide for every game</li>
       </ul>
