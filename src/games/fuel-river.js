@@ -160,10 +160,10 @@ class FuelRiver extends Game {
     const P = this.pal, t = this.t, light = P.mode === 'light';
     // Colours: players keep their own; enemies use foe() (pink or purple, whichever can't be
     // mistaken for a player in this theme).
-    const land = mix(P.green, P.bg, light ? 0.55 : 0.5);
+    const land = P.land || mix(P.green, P.bg, light ? 0.55 : 0.5);
     const tree = mix(P.green, P.bg, light ? 0.2 : 0.72);
     const shore = mix(P.green, P.fg, light ? 0.15 : 0.3);
-    const water = mix(P.blue, P.bg, light ? 0.86 : 0.82); // deep water so every player colour (blue too) stands out
+    const water = P.water || mix(P.blue, P.bg, light ? 0.86 : 0.82); // deep water so every player colour (blue too) stands out
     const ripple = mix(water, P.fg, light ? 0.12 : 0.16);
     const foe = foeCol(P, ['pink', 'purple']);
     g.rect(0, 22, 640, 338, land);

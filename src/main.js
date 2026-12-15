@@ -133,7 +133,7 @@ const Title = {
     g.clear();
     drawStars(p);
     g.glow(p.purple, 14);
-    g.text('2600', W / 2, 70, { size: 72, color: p.purple, align: 'center', bold: true });
+    g.text('2600', W / 2, 70, { size: 72, color: p.title || p.purple, align: 'center', bold: true });
     g.noGlow();
     g.text('WAYS TO FEEL NOSTALGIC', W / 2, 152, { size: 20, color: p.fg, align: 'center', bold: true });
     g.text('20 arcade classics for 1-4 players: co-op, versus and take turns', W / 2, 184, { size: 11, color: p.dim, align: 'center' });
@@ -438,7 +438,7 @@ const Hub = {
     g.clear();
     // header: the title, who plays and how hard, OPTIONS (every setting) and, in the apps, Quit
     const hx = input.touchUsed() ? 36 : 10; // room for the touch back button
-    g.text('2600', hx, 11, { size: 18, color: p.purple, bold: true });
+    g.text('2600', hx, 11, { size: 18, color: p.title || p.purple, bold: true });
     g.text('WAYS TO FEEL NOSTALGIC', hx + 54, 16, { size: 11, color: p.fg, bold: true });
     const hb = this.headButtons();
     hb.forEach((r, i) => {
@@ -644,7 +644,7 @@ function drawHud(p) {
   g.rect(0, -padT, W, TOP - 2 + padT, p.bg2);
   g.alpha(1);
   g.rect(0, TOP - 2, W, 1, p.line);
-  g.text(currentDef.title.toUpperCase(), 8, hudY(), { size: 10, color: p.purple, bold: true });
+  g.text(currentDef.title.toUpperCase(), 8, hudY(), { size: 10, color: p.title || p.purple, bold: true });
   if (game.versus) { drawVersusHud(p); return; }
   if (match.mode === 'turns') {
     const col = p[PLAYER_KEYS[match.turn]];
@@ -874,7 +874,7 @@ const Opts = {
     const p = pal();
     g.clear();
     const hx = input.touchUsed() ? 36 : 10;
-    g.text('2600', hx, 11, { size: 18, color: p.purple, bold: true });
+    g.text('2600', hx, 11, { size: 18, color: p.title || p.purple, bold: true });
     g.text('WAYS TO FEEL NOSTALGIC', hx + 54, 16, { size: 11, color: p.dim, bold: true });
     g.text('OPTIONS', W - 12, 10, { size: 18, color: p.yellow, align: 'right', bold: true });
     if (this.from === Play && currentDef) g.text('Game paused: ' + currentDef.title, W - 112, 16, { size: 9, color: p.dim, align: 'right' });

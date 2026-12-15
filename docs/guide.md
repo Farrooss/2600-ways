@@ -290,12 +290,12 @@ Best scores are stored separately for each device and, in the browser version, f
 
 ## Themes
 
-Nine colour themes change the whole game: menus, every game's art and every player colour.
+Ten colour themes change the whole game: menus, every game's art and every player colour.
 
-![All nine themes](media/themes.png)
+![All ten themes](media/themes.png)
 
-**Tokyo Night** (default), **Catppuccin**, **Gruvbox**, **Nord**, **Rose Pine**, **Everforest**,
-**Kanagawa**, **Matrix**, and **Latte**, a light theme for bright rooms.
+**Arcade Night** (default), **Synthwave**, **Amber Terminal**, **Deep Sea**, **Royal Blue**, **Phosphor**
+and **Tokyo Night** are dark. **Desert Day**, **Paper Comic** and **Snow** are light themes for bright rooms.
 
 Change the theme in the **Options**. The screen changes as you go, and you can even change it during a game from the pause menu.
 

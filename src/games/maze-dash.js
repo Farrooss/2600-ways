@@ -255,7 +255,7 @@ class MazeDash extends Game {
   draw(g) {
     const P = this.pal;
     // walls: a dark fill in the maze's colour with a bright rim along the corridors
-    const wk = this.level % 2 ? P.blue : P.cyan;
+    const wk = P.wall || (this.level % 2 ? P.blue : P.cyan);
     const rim = mix(wk, P.bg, 0.3), fill = mix(wk, P.bg, 0.78), speck = mix(wk, P.bg, 0.6);
     const floor = mix(P.bg, P.bg2, 0.55);
     g.rect(OX, OY, this.tw * TS, this.th * TS, floor);

@@ -219,7 +219,7 @@ Turn **Glow** off in the **Options**. That helps a lot on older laptops and on R
 other browser tabs helps too.
 
 **Is there a light mode?**
-Yes: choose the **Latte** theme.
+Yes: choose **Snow**, **Paper Comic** or **Desert Day**.
 
 **Is it colour-blind friendly?**
 Players are told apart mainly by colour. Each theme uses different shades, so if two players look

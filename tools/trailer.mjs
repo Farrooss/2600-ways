@@ -18,7 +18,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const url = process.env.URL || 'http://localhost:8123/';
 const media = root + 'docs/media/';
 const tmp = root + '.trailer/';
-const FPS = 30, RATE = 48000, THEMES = 9;
+const FPS = 30, RATE = 48000, THEMES = 10;
 const CPU = ['cpu1', 'cpu2', 'cpu3', 'cpu4'];
 const TITLES = Object.fromEntries(JSON.parse(readFileSync(root + 'docs/.games.json', 'utf8')).map((g) => [g.id, g.title]));
 
@@ -40,7 +40,7 @@ const SHOTS = [
   { id: 'apex-gp', mode: 'versus:split', secs: 3, head: 'Split-screen racing', warm: 300 },
   { id: 'night-drive', mode: 'versus:split', secs: 2.6, head: 'Split-screen racing', warm: 420 },
   { id: 'fuse-catch', players: 2, secs: 2.4, head: 'Computer players when the couch is empty', warm: 360 },
-  { id: 'drift-field', secs: 3, text: 'Five difficulties', sub: 'nine colour themes', theme: 'cycle', warm: 200 },
+  { id: 'drift-field', secs: 3, text: 'Five difficulties', sub: 'ten colour themes', theme: 'cycle', warm: 200 },
   { id: 'crossing-rush', secs: 2.2, head: 'Free. No ads. No accounts.', warm: 300 },
   { id: 'volt-maze', secs: 2.2, head: 'Free. No ads. No accounts.', warm: 200 },
   { end: true, secs: 4.5 },

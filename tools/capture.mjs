@@ -195,14 +195,14 @@ if (!only || only === 'menus') {
   // 3) Themes: the hub in every theme, as one grid.
   const tdir = tmp + 'themes/';
   rmSync(tdir, { recursive: true, force: true }); mkdirSync(tdir);
-  const nThemes = 9;
+  const nThemes = 10;
   await p.evaluate(() => window.__w2600.hub());
   for (let i = 0; i < nThemes; i++) {
     await p.evaluate((i) => window.__w2600.setTheme(i), i);
     await step(p, 2);
     await p.screenshot({ path: `${tdir}${i}.png` });
   }
-  execFileSync('montage', [...readdirSync(tdir).sort((a, b) => parseInt(a) - parseInt(b)).map((f) => tdir + f), '-tile', '3x3', '-geometry', '480x270+5+5', '-background', '#16161e', '-colors', '192', media + 'themes.png']);
+  execFileSync('montage', [...readdirSync(tdir).sort((a, b) => parseInt(a) - parseInt(b)).map((f) => tdir + f), '-tile', '5x2', '-geometry', '480x270+5+5', '-background', '#16161e', '-colors', '192', media + 'themes.png']);
 
   // 4) Menu-flow GIF: title, four players join, pick a game, play.
   const fdir = tmp + 'flow/';

@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>Twenty arcade classics, rebuilt from scratch for 1 to 4 players on one screen: as a team, or against each other.</b><br>
-  Five difficulty levels · nine colour themes · keyboard, gamepad and touch · no ads, no accounts, no internet needed<br>
+  Five difficulty levels · ten colour themes · keyboard, gamepad and touch · no ads, no accounts, no internet needed<br>
   🌐 <a href="https://tomotiki.app/2600-ways/"><b>Official website</b></a> · ▶ <a href="https://tomotiki.app/2600-ways/play/"><b>Play in your browser</b></a> · 🕹️ <a href="https://tomotiki.app/2600-ways/join/"><b>Become a playtester</b></a>
 </p>
 
@@ -136,11 +136,11 @@ Every game keeps a separate best score for each difficulty.
 
 ## Make it yours
 
-Nine colour themes, from the default **Tokyo Night** to **Matrix** green and the light **Latte**,
+Ten colour themes, from the default **Arcade Night** to green **Phosphor** and the light **Snow**,
 recolour every menu, game and player.
 
 <p align="center">
-  <img src="docs/media/themes.png" alt="The game list in all nine colour themes" width="720">
+  <img src="docs/media/themes.png" alt="The game list in all ten colour themes" width="720">
 </p>
 
 ## Help

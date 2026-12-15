@@ -135,8 +135,8 @@ export function colorDist(a, b) {
   return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]);
 }
 
-// Players are always blue, red, green and yellow. Some themes repeat colours (Rose Pine green == cyan,
-// orange == yellow; Nord blue is close to cyan), so an enemy colour must be checked per theme.
+// Players are always blue, red, green and yellow. Some theme colours sit close to a player colour (in
+// Tokyo Night purple is near blue), so an enemy colour must be checked per theme.
 // FOE_GAP is the smallest distance to every player colour that still reads as "not a player".
 export const FOE_GAP = 24;
 const PLAYER_COLS = ['blue', 'red', 'green', 'yellow'];
