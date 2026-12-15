@@ -56,7 +56,8 @@ class HiveBreaker extends Game {
     for (const p of this.players) {
       if (p.dead) continue;
       const i = p.input;
-      if (i.x) p.face = Math.sign(i.x);
+      // the jet always faces the hive: pushing left flies it backwards instead of turning it round
+      p.back = i.x < -0.2;
       p.x = clamp(p.x + i.x * 170 * dt, 10, 600);
       p.y = TOPY + wrap(p.y - TOPY + i.y * 170 * dt, FH);
       // eat shield cells by flying into them
@@ -73,7 +74,7 @@ class HiveBreaker extends Game {
       }
       p.cool -= dt;
       if (i.a && p.cool <= 0 && !this.inZone(p)) {
-        this.shots.push({ x: p.x, y: p.y, vx: p.face * 360, owner: p, life: 1.2 });
+        this.shots.push({ x: p.x, y: p.y, vx: 360, owner: p, life: 1.2 });
         p.cool = 0.18;
         this.sfx('shoot', 1.5);
       }
@@ -129,7 +130,6 @@ class HiveBreaker extends Game {
         }
         if (!done && s.state === 'fly' && Math.hypot(s.x - c.x, s.y - c.y) < 16) { this.add(6000); this.clearHive('SWIRL DOWN!'); return; }
         if (!done && Math.abs(core.x - c.x) < 14 && Math.abs(core.y - c.y) < 14) { this.add(s.state === 'spin' ? 2000 : 1000); this.clearHive('CORE DESTROYED!'); return; }
-        if (!this.diff.assist) for (const p of alive) if (p !== c.owner && Math.abs(p.x - c.x) < 10 && Math.abs(p.y - c.y) < 10) this.kill(p);
         if (done || c.x > 660) this.cannon = null;
       }
     }
@@ -138,7 +138,12 @@ class HiveBreaker extends Game {
       for (const cell of this.cells) {
         if (!cell.alive || sh.life <= 0) continue;
         const pos = this.cellPos(cell);
-        if (Math.abs(pos.x + 4 - sh.x) < 6 && Math.abs(pos.y + 4 - sh.y) < 6) { cell.alive = false; sh.life = 0; this.add(10); this.sfx('tick'); }
+        if (Math.abs(pos.x + 4 - sh.x) < 6 && Math.abs(pos.y + 4 - sh.y) < 6) {
+          cell.alive = false; sh.life = 0; this.add(10); this.sfx('tick');
+          // every second cell shot away also gives 1 energy (chewing is faster: 1 per cell)
+          this.shotCells = (this.shotCells || 0) + 1;
+          if (this.shotCells % 2 === 0) this.energy = Math.min(10, this.energy + 1);
+        }
       }
     }
     this.shots = this.shots.filter((sh) => sh.life > 0 && sh.x < 640 && sh.x > 0);
@@ -268,9 +273,10 @@ class HiveBreaker extends Game {
     // players: winged darts with a cockpit and a flickering engine
     for (const p of this.players) {
       if (this.hidden(p)) continue;
-      const f = Math.floor(t * 16) % 2, d = p.face, sc = C.ship[p.i];
-      g.alpha(0.8);
-      g.poly([p.x - d * 3, p.y - 2, p.x - d * (7 + (f ? 5 : 2)), p.y, p.x - d * 3, p.y + 2], sc.flame);
+      const f = Math.floor(t * 16) % 2, d = 1, sc = C.ship[p.i];
+      // the engine idles to a short flicker while the jet backs off
+      g.alpha(p.back ? 0.45 : 0.8);
+      g.poly([p.x - d * 3, p.y - 2, p.x - d * (p.back ? 5 + f : 7 + (f ? 5 : 2)), p.y, p.x - d * 3, p.y + 2], sc.flame);
       g.alpha(1);
       g.glow(p.color, 8);
       g.poly([p.x + d * 9, p.y, p.x - d * 6, p.y - (f ? 9 : 4), p.x - d * 2, p.y, p.x - d * 6, p.y + (f ? 9 : 4)], p.color);
@@ -286,57 +292,96 @@ export default {
   title: 'Hive Breaker',
   genre: 'Shield-chewing shooter',
   blurb: 'A hive core hides behind a living shield. Chew or shoot holes in the shield to build energy, then call your cannon and fire it at the core. Beware the swirl it spits and the mine that hunts you. Inside the shimmering zone the mine cannot touch you, but you cannot shoot either.',
-  controls: 'Fly in 8 directions (the screen wraps top to bottom).  A: shoot.  B with 5 energy: call the cannon; B again: fire it.  Dodge the cannon shot!',
+  controls: 'Fly in 8 directions; the jet always faces the hive and flies backwards to the left (the screen wraps top to bottom).  A: shoot.  B with 5 energy: call the cannon; B again: fire it.',
   turns: true, // two or more players can also take turns, one full game each
   icon: ['....rrX.', '...rrrX.', '..rrrXy.', 'o.rrrXyy', '..rrrXy.', '...rrrX.', '....rrX.', '........'],
-  // Bot: chews the shield around the core's row to build energy and open a channel, keeps clear of
-  // the mine (the grey zone is safe from it), the swirl and a team-mate's cannon line, calls the
-  // cannon at 5 energy and fires it when the channel lines up with where the core will be.
+  // Bot: never touches the hive. It waits a little way in front of the shield and shoots (shot cells
+  // give energy too): the first computer player at the cells blocking the core's row, the others along
+  // their own rows. It calls the cannon once that row is open and fires it when the row lines up with
+  // where the core will be. It moves calmly: it eases into place (stick in proportion to the distance,
+  // plus the hive's drift); it keeps a gap from the mine by drifting along its firing line, and when the
+  // swirl comes it picks a side and holds it until the swirl has gone by, instead of dodging back and forth.
   bot(g, p, m) {
-    const s = m.skill, core = g.corePos(), out = {};
-    // where the hive (and core) will be after t seconds
+    const s = m.skill, core = g.corePos();
+    const clamp1 = (v) => Math.max(-1, Math.min(1, v));
+    const drift = (g.hiveDir * (24 + g.level * 2)) / 170; // stick that keeps pace with the hive
+    const steer = (tx, ty, follow = false) => {
+      const dx = tx - p.x, dy = ty - p.y;
+      return { x: Math.abs(dx) < 3 ? 0 : clamp1(dx / 32), y: clamp1((Math.abs(dy) < 2 ? 0 : dy / 32) + (follow ? drift : 0)) };
+    };
     const hiveAt = (t) => { let y = g.hiveY, d = g.hiveDir; const v = 24 + g.level * 2; for (let k = 0; k < 20; k++) { const step = Math.min(t, 0.05); t -= step; y += d * v * step; if (y > 270 || y < 110) d = -d; if (t <= 0) break; } return y; };
-    const relRows = (y, hy) => g.cells.filter((c) => Math.abs(g.cellPos(c).y + 4 - (g.hiveY - hy) - y) < 7);
-    // 1. dangers
+    const front = g.cells.length ? Math.min(...g.cells.map((cc) => g.cellPos(cc).x)) : core.x - 40;
+    // two spots to wait and shoot from, both well clear of the hive: near (90 px in front of the shield)
+    // and far (just right of the grey zone). It glides to the other one when the mine settles near its own.
+    const spots = [Math.max(NZ1 + 30, front - 90), NZ1 + 22];
+    if (m.spot == null) m.spot = 0;
+    {
+      const mn = g.mine, here = spots[m.spot], there = spots[1 - m.spot];
+      if (Math.abs(mn.x - here) < 70 && Math.abs(mn.y - p.y) < 130 && Math.abs(mn.x - there) > Math.abs(mn.x - here) + 40) m.spot = 1 - m.spot;
+    }
+    const standX = spots[m.spot];
+    const lo = TOPY + 14, hi = 360 - 14;
+    const mates = g.alive().filter((q) => q.bot), rank = mates.indexOf(p);
+    const caller = rank === 0;
+    // 1. the swirl: once it flies at us, slide to one side (chosen once) until it has gone by
     const sw = g.swirl;
     if (sw.state === 'fly') {
-      const rx = p.x - sw.x, ry = p.y - sw.y, v2 = sw.vx * sw.vx + sw.vy * sw.vy, t = (rx * sw.vx + ry * sw.vy) / v2;
-      if (t > 0 && t < 0.6 + 0.6 * s && Math.hypot(sw.x + sw.vx * t - p.x, sw.y + sw.vy * t - p.y) < 30) return { x: 0, y: p.y > sw.y + sw.vy * t ? 1 : -1 };
-    }
+      if (m.swirlSide == null) {
+        const rx = p.x - sw.x, ry = p.y - sw.y, v2 = sw.vx * sw.vx + sw.vy * sw.vy, t = (rx * sw.vx + ry * sw.vy) / v2;
+        if (t > 0 && t < 0.7 + 0.6 * s && Math.hypot(sw.x + sw.vx * t - p.x, sw.y + sw.vy * t - p.y) < 34) {
+          const mnear = Math.hypot(g.mine.x - p.x, g.mine.y - p.y) < 120;
+          const side = mnear ? (p.y >= g.mine.y ? 1 : -1) : p.y > sw.y + sw.vy * t ? 1 : -1;
+          m.swirlSide = p.y + side * 40 > hi ? -1 : p.y + side * 40 < lo ? 1 : side;
+        }
+      }
+      if (m.swirlSide != null && sw.x > p.x - 20) return { x: 0, y: m.swirlSide };
+    } else m.swirlSide = null;
+    // 2. the mine: it is slow, so the bot keeps a gap by drifting along its firing line (see `gap` below,
+    // through the top or bottom edge if need be: the screen wraps). Only if it still gets very close does
+    // it break away: straight away from it, never toward the hive, held until it is clear.
     const mn = g.mine, md = Math.hypot(mn.x - p.x, mn.y - p.y);
+    if (!m.esc && md < 26 + 14 * s && !g.inZone(p)) {
+      let ex = (p.x - mn.x) / (md || 1), ey = (p.y - mn.y) / (md || 1);
+      if (ex > 0 && p.x > front - 120) ex = -ex;
+      const k = Math.hypot(ex, ey) || 1;
+      m.esc = { x: ex / k, y: ey / k };
+    }
+    if (m.esc && (md > 80 || g.inZone(p))) m.esc = null;
+    if (m.esc) return { x: m.esc.x, y: m.esc.y };
+    // the side of the mine we keep to, chosen when it comes near and kept until it is far
+    const near = !g.inZone(p) && Math.abs(mn.x - p.x) < 50 && Math.abs(mn.y - p.y) < 90;
+    if (near && m.side == null) m.side = p.y >= mn.y ? 1 : -1;
+    if (!near && md > 120) m.side = null;
+    const gap = (o) => { // move along the firing line, away from the mine, until there are 100 px between
+      if (m.side == null) return o;
+      const dy = Math.abs(p.y - mn.y);
+      if (dy < 90) o.y = m.side * Math.max(0.5, Math.min(1, (90 - dy) / 40));
+      return o;
+    };
+    const laneCells = g.cells.filter((cc) => { const q = g.cellPos(cc); return q.x < core.x && Math.abs(q.y + 4 - g.hiveY) < 7; });
     const c = g.cannon;
-    if (c && c.owner !== p && !g.diff.assist && Math.abs(c.y - p.y) < 18 && p.x > c.x - 10) return { x: 0, y: p.y >= c.y ? 1 : -1 };
-    // the mine: run into the grey zone when it is on our side of us, else straight away from it
-    if (g.inZone(p) && md < 60) return { x: mn.x > p.x ? -1 : 1, y: Math.sign(p.y - mn.y) || 1 };
-    if (!g.inZone(p) && md < 40 + 40 * s) {
-      const zx = 230 - p.x;
-      if (Math.abs(zx) < 160 && Math.sign(zx) !== Math.sign(mn.x - p.x)) return { x: Math.sign(zx), y: Math.sign(p.y - mn.y) * 0.5 };
-      return { x: Math.sign(p.x - mn.x) || 1, y: Math.sign(p.y - mn.y) || 1 };
-    }
-    // 2. my cannon: hold the line where the core will be when the shot arrives, fire when clear
+    // 3. my cannon: follow the row where the core will be when the bolt gets there, fire when it is open
     if (c && c.owner === p && !c.fired) {
-      const ty = hiveAt((core.x - 8) / 520);
-      const clear = !relRows(p.y, ty).some((cell) => g.cellPos(cell).x < core.x);
-      const dy = ty - p.y;
-      out.x = p.x < 180 || (!clear && p.face < 0) ? 1 : p.x > 200 ? -1 : 0;
-      out.y = Math.abs(dy) < 2 ? 0 : Math.max(-1, Math.min(1, dy / 8));
-      if (Math.abs(dy) < 3 + 3 * (1 - s) && clear) { out.b = true; out.tap = true; out.holdDir = true; }
-      else if (!clear && !g.inZone(p) && Math.abs(dy) < 6 && p.face > 0) out.a = true;
-      return out;
-    }
-    if (!c && g.energy >= 5 && md > 60 && (p.i === Math.min(...g.alive().map((q) => q.i)) || m.rnd() < 0.3)) return { b: true, tap: true };
-    // 3. run from the mine: into the grey zone, or away
-    // 4. chew the cell nearest the core row (front first); team-mates spread over the rows
-    const want = g.hiveY + (p.i - 1.5) * 10;
-    const cell = g.cells.map((cc) => ({ cc, q: g.cellPos(cc) })).sort((a, b) => (Math.abs(a.q.y + 4 - want) + a.q.x * 0.3) - (Math.abs(b.q.y + 4 - want) + b.q.x * 0.3))[0];
-    if (cell) {
-      const ty = cell.q.y + 4 + g.hiveDir * 6, tx = cell.q.x + 4;
-      const o = Bot.to(p, tx, ty, 2);
-      if (!g.inZone(p) && Math.abs(ty - p.y) < 4 && p.x < tx - 60) o.a = true;
+      if (m.held == null) m.held = g.t;
+      const cy = hiveAt((core.x - 8) / 520);
+      const open = !g.cells.some((cc) => { const q = g.cellPos(cc); return q.x < core.x && Math.abs(q.y + 4 - (g.hiveY - cy) - p.y) < 7; });
+      const o = gap(steer(standX, cy, true));
+      if ( Math.abs(cy - p.y) < 3 + 3 * (1 - s) && (open || g.t - m.held > 6 - 3 * s)) { o.b = true; o.tap = true; o.holdDir = true; }
+      else if (!open && !g.inZone(p) && Math.abs(cy - p.y) < 5) o.a = true; // shoot the row open
       return o;
     }
-    // no cells left: touch the core for energy while it rests
-    return sw.state === 'core' ? Bot.to(p, core.x, core.y, 2) : Bot.to(p, 230, core.y, 4);
+    m.held = null;
+    if (!c && caller && g.energy >= 5 && !laneCells.length && md > 60) return { b: true, tap: true };
+    // 4. wait in front of the shield and shoot: the caller at the front-most cell blocking the core's row
+    // (leading the hive's drift over the shot's flight), the others along their own rows, a ship and a half apart
+    let row = g.hiveY + (rank - (mates.length - 1) / 2) * 22;
+    const follow = true;
+    const block = caller && laneCells.sort((a, b) => g.cellPos(a).x - g.cellPos(b).x)[0];
+    if (block) { const q = g.cellPos(block); row = q.y + 4 + (hiveAt((q.x + 4 - p.x) / 360) - g.hiveY); }
+    const o = gap(steer(standX, row, follow));
+    const lined = g.cells.some((cc) => { const q = g.cellPos(cc); return Math.abs(q.y + 4 - p.y) < 5; });
+    if (!g.inZone(p) && lined && (!block || Math.abs(row - p.y) < 3)) o.a = true;
+    return o;
   },
   Game: HiveBreaker,
 };

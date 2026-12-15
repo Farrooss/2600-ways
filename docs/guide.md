@@ -86,8 +86,8 @@ There are five levels. They change the same things in every game:
 | **Assists** | Yes | Yes | — | — | — |
 
 **Assists** are small, game-specific helps on Story and Easy, such as longer paddles in Four Walls,
-more time in Vine Runners and Crossing Rush, safe hyperspace in Drift Field, and a cannon that can't
-hit teammates in Hive Breaker. Each game's page lists its own.
+more time in Vine Runners and Crossing Rush, and safe hyperspace in Drift Field. Each game's page
+lists its own.
 
 - **Story** is for younger players, newcomers, or a relaxed evening.
 - **Normal** is the game as designed.
