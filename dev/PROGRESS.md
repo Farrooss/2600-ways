@@ -9,13 +9,24 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 
 | Branch | Commit | What | Pushed |
 | --- | --- | --- | --- |
-| `claude/hive-breaker-calm-bots` | (this push) | 2026-12-14 (owner's request, laptop): Hive Breaker jet flies backwards, shot cells give energy, cannon never hurts team-mates, computer players keep away from the hive; media re-made. Owner said push, don't merge | 2026-12-14 |
+| (merged) | | 2026-12-15 (owner's request): `theme-overhaul` (nine new themes, old Tokyo Night kept as the 10th; land, water, wall and title colours) and `claude/hive-breaker-calm-bots` merged to main with all media re-made in the new themes, released as v0.7.0 | |
 | (merged) | | 2026-12-10 (owner's request): `claude/eloquent-franklin-nlnywk` (website download button: Android tablets get the APK; detection by User-Agent Client Hints first, the link by the button names the guessed system) fast-forwarded into main, not released (website only; the site deploys from main) | |
 | (merged) | | 2026-12-09 (owner's request): `ccr-68924d86-44w7fr` (screensaver in a game nobody plays; Jungle Strike aim assist, prisoners or supply caches, players seen by the enemies' camera) merged to main and released as v0.6.10. The owner skipped 0.6.9 | |
 
 `ccr-c2ac651c-2h17mp` and `size-check` also have commits that aren't on main, but they come from before
 main's history was rewritten (no common ancestor). Their work (v0.4.x, Tauri) was released long ago, so
 they aren't listed.
+
+## Theme overhaul (owner's request, 2026-12-15)
+
+The owner found the old themes washed out and too alike, then turned down a recolour (`theme-colours`, not merged:
+"like a colored glass in front of the screen"). The overhaul gives each theme its own background, text colour and
+scene colours: Arcade Night (default), Synthwave, Amber Terminal, Deep Sea, Royal Blue, Desert Day, Paper Comic,
+Phosphor, Snow, and the old Tokyo Night as the 10th (the owner asked to keep it). Themes may set `land`, `water`,
+`wall` and `title`; Fuel River, Maze Dash, the logo and the HUD use them, other games still mix with the background.
+Saved settings are an index, so a saved Tokyo Night (0) now opens Arcade Night. All media were re-made in a real
+browser by a temporary workflow on the `media-refresh` branch (not merged), since this cloud session can't install
+Playwright's browser; the banner, trailer overlays and theme grid now use Arcade Night's colours.
 
 ## Hive Breaker: calmer computer players, jet flies backwards (owner's request, 2026-12-14, laptop)
 
