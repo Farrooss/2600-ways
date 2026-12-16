@@ -506,6 +506,39 @@ await check('drive-posts', () => {
   return on > 400 && on < 1600 ? 'ok' : 'posts in ' + on + ' of 2000 slots';
 });
 
+// Night Drive: a crash is the cars touching on screen. A car just short of yours (or just beside it)
+// is a near miss, one that touches is a crash (a car you have already passed doesn't count): road cars in co-op, by day and at night, and rival
+// cars in split screen.
+await check('drive-fair-crash', () => {
+  const w = window.__w2600;
+  const co = (night, plat, lat, z) => {
+    w.start('night-drive', ['k1']);
+    const g = w.game, R = g.roads[0], p = g.players[0];
+    g.dayT = night ? 60 : 0; R.curve = 0; R.curveTarget = 0; R.curveT = 99; R.speed = 0;
+    p.lat = plat; p.bump = 0;
+    R.traffic = [{ z, lat, v: 0, col: 'purple', drift: 0 }];
+    g.r = () => 0.99; // no new traffic
+    run(g, 1, () => { p.input = inp(); });
+    return p.bump > 0;
+  };
+  const split = (dz, lat) => {
+    w.start('night-drive', ['k1', 'k2'], 'versus:split');
+    const g = w.game, [a, b] = g.players;
+    g.dayT = 0; g.cars = []; g.bends = [{ d: 0, c: 0 }, { d: 1e9, c: 0 }]; g.r = () => 0.99;
+    a.dist = 100; b.dist = 100 + dz; a.lat = 0; b.lat = lat; a.speed = b.speed = 0; a.bump = b.bump = 0;
+    run(g, 1, () => { a.input = inp(); b.input = inp(); });
+    return a.bump > 0;
+  };
+  const r = {
+    aheadGap: co(false, 0, 0, 14), aheadTouch: co(false, 0, 0, 5),
+    besideGap: co(false, 0.5, 0.31, 5), besideTouch: co(false, 0.5, 0.33, -3),
+    nightGap: co(true, 0, 0, 10), nightTouch: co(true, 0, 0, 2),
+    rivalGap: split(12, 0), rivalTouch: split(4, 0), rivalBeside: split(4, 0.3), passedCar: co(false, 0, 0.3, -12),
+  };
+  const ok = !r.aheadGap && r.aheadTouch && !r.besideGap && r.besideTouch && !r.nightGap && r.nightTouch && !r.rivalGap && r.rivalTouch && !r.rivalBeside && !r.passedCar;
+  return ok ? 'ok' : JSON.stringify(r);
+});
+
 // Apex Grand Prix: at full speed the leading car stays left of mid-screen (co-op, 3 players), and
 // the road narrows into a bridge over a taper: a car holding a line near the edge hits the slanted
 // rail before the bridge, one that steers in when it sees the taper gets through clean.

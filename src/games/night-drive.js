@@ -18,6 +18,25 @@ const trafficBody = (P) => {
 // Split screen: a car is dropped once it is well behind every racing car, or far ahead of all of them.
 const p0 = (racing, c) => racing.every((p) => c.d < p.dist - 60) || racing.every((p) => c.d > p.dist + 1300);
 
+// Crashes are checked against the shapes the cars are drawn with, so two cars crash only when they
+// touch on screen. A shape is a list of [x0, y0, x1, y1] boxes in the 640x360 scene, which every
+// screen size just scales. These follow drawPlayerCar() and drawRoadCar(): keep them
+// in step when the drawings change.
+// A player's car (scale s, standing at x, y): body with outline and tyres, cabin, rear wing. At
+// night it is drawn without the outline.
+const playerShape = (x, y, s, night) => night
+  ? [[x - 26 * s, y - 18 * s, x + 26 * s, y + 2 * s], [x - 18 * s, y - 28 * s, x + 18 * s, y - 17 * s], [x - 28 * s, y - 33 * s, x + 28 * s, y - 31 * s]]
+  : [[x - 28 * s, y - 20 * s, x + 28 * s, y + 5 * s], [x - 18 * s, y - 28 * s, x + 18 * s, y - 17 * s], [x - 29 * s, y - 34 * s, x + 29 * s, y - 30 * s]];
+// A road car (car width w, height h at x, y): body with outline and two tyres by day, only its two
+// tail lights at night.
+const roadCarShape = (x, y, w, h, night) => {
+  if (night) return [[x - w / 2, y - h / 2, x - w / 4, y - h * 0.2], [x + w / 4, y - h / 2, x + w / 2, y - h * 0.2]];
+  const bw = w * 0.84, top = y - h * 1.55, o = w > 8 ? 1 : 0;
+  return [[x - bw / 2 - o, top - o, x + bw / 2 + o, y + o], [x - w * 0.4, y - h * 0.2, x - w * 0.2, y + h * 0.05], [x + w * 0.2, y - h * 0.2, x + w * 0.4, y + h * 0.05]];
+};
+// Do two shapes overlap anywhere, by more than a sliver (half a pixel) each way?
+const touching = (A, B) => A.some((a) => B.some((b) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 0.5 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 0.5));
+
 class NightDrive extends Game {
   constructor(s) {
     super(s);
@@ -76,6 +95,20 @@ class NightDrive extends Game {
   yAt(z) { return HOR + (BASE - HOR) * (D / (z + D)); }
   scaleAt(z) { return D / (z + D); }
   cx(z, R = this.roads[0]) { const s = this.scaleAt(z); return 320 + R.curve * (1 - s) * (1 - s) * 300; }
+  // Where a car is drawn: its own car at the bottom of a view, and a car (road car or a rival in
+  // split screen) at distance z ahead on road R, as drawRoad() places them.
+  ownShape(p, night) { return playerShape(320 + p.lat * 270, BASE + 10, 1, night); }
+  shapeAt(z, lat, R, night, rival) {
+    const zc = Math.max(-20, z), s = this.scaleAt(zc), y = this.yAt(zc), x = this.cx(z, R) + lat * 270 * s;
+    return rival ? playerShape(x, y + 2 * s, s, night) : roadCarShape(x, y, 52 * s, 26 * s, night);
+  }
+  // Does car p touch a car at distance z ahead (lane lat) on road R? Cars far ahead can't, so
+  // only near ones are measured. A car more than a few steps behind p (z <= -6, its back below
+  // p's back on screen) is one p has already passed: it only overlaps p's car on screen because
+  // nearer cars are drawn bigger, so it doesn't count.
+  hits(p, z, lat, R, night, rival = false) {
+    return z > -6 && z < 60 && touching(this.ownShape(p, night), this.shapeAt(z, lat, R, night, rival));
+  }
   update(dt) {
     if (this.over) return;
     this.dayT += dt;
@@ -121,7 +154,7 @@ class NightDrive extends Game {
     return a.c + (b.c - a.c) * e;
   }
   race(dt) {
-    const ph = this.phase(), vmax = 300, grip = ph === 'snow' ? 0.55 : 1;
+    const ph = this.phase(), vmax = 300, grip = ph === 'snow' ? 0.55 : 1, night = ph === 'night' || ph === 'fog';
     const racing = this.players.filter((p) => !p.out);
     for (const p of this.players) {
       if (p.out) { p.speed = Math.max(0, p.speed - 120 * dt); p.dist += p.speed * dt; continue; }
@@ -137,11 +170,13 @@ class NightDrive extends Game {
       p.lat = clamp(p.lat, -1.05, 1.05);
       if (Math.abs(p.lat) > 0.95) p.speed *= 1 - 1.5 * dt; // on the shoulder
     }
-    // rival cars: the one behind runs into the one ahead
+    // each racing car's view of the road this frame (only its bend matters for where cars are drawn)
+    const view = new Map(racing.map((p) => [p, { curve: this.curveAt(p.dist) }]));
+    // rival cars: the one behind runs into the one ahead, when they touch in its view
     for (const a of racing) for (const b of racing) {
       if (a === b) continue;
       const z = b.dist - a.dist;
-      if (z > 0 && z < 14 && Math.abs(b.lat - a.lat) < 0.2 && a.bump <= 0) {
+      if (z > 0 && a.bump <= 0 && this.hits(a, z, b.lat, view.get(a), night, true)) {
         a.bump = 0.6; a.speed *= 0.4; this.sfx('hit', 0.7);
       }
     }
@@ -162,7 +197,7 @@ class NightDrive extends Game {
         const z = c.d - p.dist;
         if (z < -30 && !c.behind.has(p)) { c.behind.add(p); p.passed++; this.add(20 * this.level, p); this.sfx('blip', 1.4); }
         if (z > 30 && c.behind.has(p)) { c.behind.delete(p); p.passed = Math.max(0, p.passed - 1); this.add(-20 * this.level, p); }
-        if (z > -6 && z < 16 && Math.abs(c.lat - p.lat) < 0.2 && p.bump <= 0) {
+        if (p.bump <= 0 && this.hits(p, z, c.lat, view.get(p), night)) {
           p.bump = 0.6; p.speed *= 0.25; c.d = p.dist + 26;
           this.sfx('hit', 0.6);
         }
@@ -181,7 +216,7 @@ class NightDrive extends Game {
       traffic: traffic.filter((c) => c.z > -40 && c.z < 1000) };
   }
   drive(R, dt) {
-    const ph = this.phase();
+    const ph = this.phase(), night = ph === 'night' || ph === 'fog';
     const alive = R.players;
     const gas = alive.some((p) => p.input.a || p.input.y < -0.5);
     const brake = alive.some((p) => p.input.b || p.input.y > 0.5);
@@ -218,7 +253,7 @@ class NightDrive extends Game {
       if (c.z < -30) { c.gone = true; R.passed++; this.add(20 * this.level); this.sfx('blip', 1.4); }
       if (c.z > 1000) { c.gone = true; R.passed = Math.max(0, R.passed - 1); }
       for (const p of alive) {
-        if (c.z > -6 && c.z < 16 && Math.abs(c.lat - p.lat) < 0.2 && p.bump <= 0) {
+        if (p.bump <= 0 && this.hits(p, c.z, c.lat, R, night)) {
           p.bump = 0.6;
           R.speed *= 0.25;
           c.z = 26;
@@ -316,6 +351,36 @@ class NightDrive extends Game {
     g.rect(x - 6 * s, y - 9 * s, 12 * s, 5 * s, d); g.rect(x - 5 * s, y - 8 * s, 10 * s, 3 * s, P.fg); // plate
     g.rect(x - 24 * s, y - 2 * s, 10 * s, 6 * s, d); g.rect(x + 14 * s, y - 2 * s, 10 * s, 6 * s, d); // tyres
   }
+  // A car ahead on road R (c.z away): a rival in split screen, or a road car. Its shape for crashes
+  // is shapeAt().
+  drawRoadCar(g, c, R, night, C, P) {
+    const s = this.scaleAt(Math.max(-20, c.z)), y = this.yAt(Math.max(-20, c.z)), x = this.cx(c.z, R) + c.lat * 270 * s;
+    const w = 52 * s, h = 26 * s;
+    if (c.rival) {
+      // a rival in split screen: a player's car in their own colour (at night only lights and plate)
+      this.drawPlayerCar(g, x, y + 2 * s, s, c.color, C, P, 8, night);
+    } else if (night) {
+      g.glow(C.tail, 6);
+      g.rect(x - w / 2, y - h / 2, w * 0.25, h * 0.3, C.tail);
+      g.rect(x + w / 4, y - h / 2, w * 0.25, h * 0.3, C.tail);
+      g.noGlow();
+    } else {
+      // a road car from behind: a tall, narrow hatchback (players drive low, wide racers with a
+      // wing): roof and big rear window, tail-light strips on the corners, dark bumper and tyres
+      const col = C.car[c.col], bw = w * 0.84, top = y - h * 1.55;
+      if (w > 8) g.rect(x - bw / 2 - 1, top - 1, bw + 2, y - top + 2, C.dark);
+      g.rect(x - w * 0.4, y - h * 0.2, w * 0.2, h * 0.25, C.dark);
+      g.rect(x + w * 0.2, y - h * 0.2, w * 0.2, h * 0.25, C.dark);
+      g.rect(x - bw / 2, top, bw, y - top - h * 0.15, col);
+      g.rect(x - bw / 2, top, bw, h * 0.18, C.roof[c.col]);
+      if (w > 8) {
+        g.rect(x - bw * 0.36, top + h * 0.28, bw * 0.72, h * 0.5, C.glass[c.col]);
+        g.rect(x - bw / 2, top + h * 0.3, bw * 0.1, h * 0.55, C.tail); g.rect(x + bw * 0.4, top + h * 0.3, bw * 0.1, h * 0.55, C.tail);
+        g.rect(x - bw / 2, y - h * 0.38, bw, h * 0.22, C.dark);
+        g.rect(x - bw * 0.12, y - h * 0.62, bw * 0.24, h * 0.14, C.roof[c.col]);
+      }
+    }
+  }
   // Is there a roadside post at slot k (distance k * POST)? Some runs of the road have them, some
   // don't; the same for everyone, so split-screen drivers pass the same posts.
   postAt(k) {
@@ -400,32 +465,7 @@ class NightDrive extends Game {
     for (const c of sorted) {
       if (c.z < -30) continue;
       if (ph === 'fog' && c.z > 160 && !c.rival) continue;
-      const s = this.scaleAt(Math.max(-20, c.z)), y = this.yAt(Math.max(-20, c.z)), x = this.cx(c.z, R) + c.lat * 270 * s;
-      const w = 52 * s, h = 26 * s;
-      if (c.rival) {
-        // a rival in split screen: a player's car in their own colour (at night only lights and plate)
-        this.drawPlayerCar(g, x, y + 2 * s, s, c.color, C, P, 8, night);
-      } else if (night) {
-        g.glow(C.tail, 6);
-        g.rect(x - w / 2, y - h / 2, w * 0.25, h * 0.3, C.tail);
-        g.rect(x + w / 4, y - h / 2, w * 0.25, h * 0.3, C.tail);
-        g.noGlow();
-      } else {
-        // a road car from behind: a tall, narrow hatchback (players drive low, wide racers with a
-        // wing): roof and big rear window, tail-light strips on the corners, dark bumper and tyres
-        const col = C.car[c.col], bw = w * 0.84, top = y - h * 1.55;
-        if (w > 8) g.rect(x - bw / 2 - 1, top - 1, bw + 2, y - top + 2, C.dark);
-        g.rect(x - w * 0.4, y - h * 0.2, w * 0.2, h * 0.25, C.dark);
-        g.rect(x + w * 0.2, y - h * 0.2, w * 0.2, h * 0.25, C.dark);
-        g.rect(x - bw / 2, top, bw, y - top - h * 0.15, col);
-        g.rect(x - bw / 2, top, bw, h * 0.18, C.roof[c.col]);
-        if (w > 8) {
-          g.rect(x - bw * 0.36, top + h * 0.28, bw * 0.72, h * 0.5, C.glass[c.col]);
-          g.rect(x - bw / 2, top + h * 0.3, bw * 0.1, h * 0.55, C.tail); g.rect(x + bw * 0.4, top + h * 0.3, bw * 0.1, h * 0.55, C.tail);
-          g.rect(x - bw / 2, y - h * 0.38, bw, h * 0.22, C.dark);
-          g.rect(x - bw * 0.12, y - h * 0.62, bw * 0.24, h * 0.14, C.roof[c.col]);
-        }
-      }
+      this.drawRoadCar(g, c, R, night, C, P);
     }
     if (ph === 'fog') {
       // a fog bank, thickest just past the horizon and thinning out above and below it
