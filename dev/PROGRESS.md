@@ -9,6 +9,7 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 
 | Branch | Commit | What | Pushed |
 | --- | --- | --- | --- |
+| (merged) | | 2026-12-18 (owner's request): `fdroid` (android/ is now a committed plain Gradle project that F-Droid can build from source: Capacitor core from Maven Central, no Node step, no permissions; fastlane store text and pictures; recipe dev/fdroid/io.github.farrooss.w2600.yml; check workflow fdroid-check.yml) merged to main and released as v0.7.1. Still open: the owner sends the fdroiddata merge request from their GitLab account | |
 | (merged) | | 2026-12-15 (owner's request): `theme-overhaul` (nine new themes, old Tokyo Night kept as the 10th; land, water, wall and title colours) and `claude/hive-breaker-calm-bots` merged to main with all media re-made in the new themes, released as v0.7.0 | |
 | (merged) | | 2026-12-10 (owner's request): `claude/eloquent-franklin-nlnywk` (website download button: Android tablets get the APK; detection by User-Agent Client Hints first, the link by the button names the guessed system) fast-forwarded into main, not released (website only; the site deploys from main) | |
 | (merged) | | 2026-12-09 (owner's request): `ccr-68924d86-44w7fr` (screensaver in a game nobody plays; Jungle Strike aim assist, prisoners or supply caches, players seen by the enemies' camera) merged to main and released as v0.6.10. The owner skipped 0.6.9 | |
@@ -540,6 +541,8 @@ re-made. Before/after clips: https://claude.ai/artifact/YFX6iUDS9gqKhKUszWCiYh. 
   Machine (SteamOS) with a Steam Controller: Add to Steam and Steam Input work. Not yet tried on a Steam Deck.
 
 ## Not done yet
+
+- **F-Droid (2026-12-18):** v0.7.1 is ready for F-Droid. Left: the owner forks gitlab.com/fdroid/fdroiddata, adds `metadata/io.github.farrooss.w2600.yml` (copy of dev/fdroid/), commits "New App: io.github.farrooss.w2600" and opens the merge request. For later releases: `npm version x.y.z` (sets versionCode = major*1000000 + minor*1000 + patch), add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, then `git push --follow-tags`; F-Droid picks up `v*` tags by itself once listed. F-Droid signs with its own key, so a GitHub APK must be uninstalled first.
 
 - **Owner's to-do, website search setup (2026-12-09, owner will do it later):** in Cloudflare, make the apex
   redirect rule skip `/robots.txt` (exact expression in dev/WEBSITE.md); merge `ccr-baa1ecae-skagwx`; add the site
