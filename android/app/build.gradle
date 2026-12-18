@@ -14,8 +14,8 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Set by scripts/sync-version.mjs from package.json (npm version runs it):
         // versionCode is major * 1000000 + minor * 1000 + patch.
-        versionCode 7000
-        versionName "0.7.0"
+        versionCode 7001
+        versionName "0.7.1"
         aaptOptions {
             // Keep the default list of skipped files, but do pack files and folders that start with "_".
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
