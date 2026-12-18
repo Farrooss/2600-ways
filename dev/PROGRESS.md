@@ -542,7 +542,7 @@ re-made. Before/after clips: https://claude.ai/artifact/YFX6iUDS9gqKhKUszWCiYh. 
 
 ## Not done yet
 
-- **F-Droid (2026-12-18):** v0.7.1 is ready for F-Droid. Left: the owner forks gitlab.com/fdroid/fdroiddata, adds `metadata/io.github.farrooss.w2600.yml` (copy of dev/fdroid/), commits "New App: io.github.farrooss.w2600" and opens the merge request. For later releases: `npm version x.y.z` (sets versionCode = major*1000000 + minor*1000 + patch), add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, then `git push --follow-tags`; F-Droid picks up `v*` tags by itself once listed. F-Droid signs with its own key, so a GitHub APK must be uninstalled first.
+- **F-Droid (2026-12-18):** v0.7.1 is ready for F-Droid. **On hold until 2027-06-06 (owner's choice):** F-Droid's inclusion policy asks for 6 months of public, maintained history and the repo went public 2026-12-06. The recipe's `commit:` is now the full hash, as fdroiddata requires (no tags). At send time, update the recipe to the latest release. Left: the owner forks gitlab.com/fdroid/fdroiddata, adds `metadata/io.github.farrooss.w2600.yml` (copy of dev/fdroid/), commits "New App: io.github.farrooss.w2600" and opens the merge request. For later releases: `npm version x.y.z` (sets versionCode = major*1000000 + minor*1000 + patch), add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, then `git push --follow-tags`; F-Droid picks up `v*` tags by itself once listed. F-Droid signs with its own key, so a GitHub APK must be uninstalled first.
 
 - **Owner's to-do, website search setup (2026-12-09, owner will do it later):** in Cloudflare, make the apex
   redirect rule skip `/robots.txt` (exact expression in dev/WEBSITE.md); merge `ccr-baa1ecae-skagwx`; add the site
