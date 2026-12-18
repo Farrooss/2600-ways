@@ -9,6 +9,8 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 
 | Branch | Commit | What | Pushed |
 | --- | --- | --- | --- |
+| `night-drive-fair-crashes` | 685db35 | Night Drive: crash only when the cars touch on screen, with test `drive-fair-crash` in tests/mechanics.mjs. Merges cleanly into main (checked 2026-12-18). Owner said keep it (2026-12-18) | 2026-12-16 |
+| `graphics-phase-1` | 096a75a, 984a962 | dev/GRAPHICS-PLAN.md phase 1: HUD lives and extra field in neutral colours, no text under size 8, two-line hub titles; controls screen with gamepad-style A/B buttons and direction pads. Not on main in any form; conflicts with main now, needs a rebase. Owner said keep it (2026-12-18) | 2026-12-10 |
 | (merged) | | 2026-12-18 (owner's request): `fdroid` (android/ is now a committed plain Gradle project that F-Droid can build from source: Capacitor core from Maven Central, no Node step, no permissions; fastlane store text and pictures; recipe dev/fdroid/io.github.farrooss.w2600.yml; check workflow fdroid-check.yml) merged to main and released as v0.7.1. Still open: the owner sends the fdroiddata merge request from their GitLab account | |
 | (merged) | | 2026-12-15 (owner's request): `theme-overhaul` (nine new themes, old Tokyo Night kept as the 10th; land, water, wall and title colours) and `claude/hive-breaker-calm-bots` merged to main with all media re-made in the new themes, released as v0.7.0 | |
 | (merged) | | 2026-12-10 (owner's request): `claude/eloquent-franklin-nlnywk` (website download button: Android tablets get the APK; detection by User-Agent Client Hints first, the link by the button names the guessed system) fast-forwarded into main, not released (website only; the site deploys from main) | |
