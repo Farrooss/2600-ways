@@ -16,7 +16,7 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
-// The Android app's activity, copied over Capacitor's generated one by the Build workflow.
+// The Android app's activity.
 // Full screen: no status bar or navigation bar (a swipe from the edge shows them for a moment,
 // then they hide again), and the game also draws beside a camera notch. The W2600 plugin lets the
 // page close the app after "Quit 2600 Ways?" (src/main.js), and the system back gesture goes to the

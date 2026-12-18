@@ -10,17 +10,22 @@ npm run serve           # play the source at http://localhost:8123/ (ES modules,
 npm run build           # dist/: index.html + game.js, 2600-ways.html (single file), sw.js, icons
 npm run desktop         # run the desktop app (Tauri; needs Rust, see dev/TAURI.md)
 npm run dist:desktop    # package for the current OS into src-tauri/target/release/bundle/
-npm run android         # Android project (npx cap add android first; needs JDK 21 and the Android SDK)
+npm run android         # Android debug APK from android/ (needs JDK 21 and the Android SDK, no Node step)
 ```
 
-Node 24 is required by Capacitor 9.
+The Android app lives in `android/`, a plain Gradle project that F-Droid can build from source. It
+uses Capacitor's Android library from Maven Central (`com.capacitorjs:core`), and its `copyWeb` task
+packs the game's own files (index.html, src/, css/, icons/) into the app, so no Node or bundler runs
+for Android. It is fixed landscape (`screenOrientation="landscape"`) and full screen: `MainActivity.java`
+hides the status and navigation bars (a swipe from an edge shows them briefly) and draws beside a
+notch, and `assets/capacitor.config.json` sets `SystemBars` to `hidden` with `insetsHandling: "disable"`
+(otherwise Capacitor pads the web view away from the bars). The app asks for no permissions.
 
-The Android app is fixed landscape (`screenOrientation="landscape"`, no rotating by sensor) and full
-screen: the Build workflow copies `android-src/MainActivity.java` over Capacitor's generated activity
-(hides the status and navigation bars, swipe from an edge shows them briefly, draws beside a notch),
-and `capacitor.config.json` sets `SystemBars` to `hidden` with `insetsHandling: "disable"` (otherwise
-Capacitor pads the web view away from the bars, which shows as black bars). For a local Android
-project, do the same two steps the workflow's "Create the Android project" step does.
+Release with `npm version 1.2.3` and push the commit and its tag (`git push --follow-tags`).
+`npm version` also runs `scripts/sync-version.mjs`, which writes the Android version into
+`android/app/build.gradle`; F-Droid reads it from the tagged commit. Add a short
+`fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` before tagging (versionCode is
+major × 1000000 + minor × 1000 + patch). The app's store text and pictures are in `fastlane/`.
 
 ## Tests
 

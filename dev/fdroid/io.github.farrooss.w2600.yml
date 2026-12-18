@@ -1,0 +1,27 @@
+Categories:
+  - Action Game
+  - Party Game
+License: GPL-3.0-or-later
+AuthorName: Farrooss
+WebSite: https://tomotiki.app/2600-ways/
+SourceCode: https://github.com/Farrooss/2600-ways
+IssueTracker: https://github.com/Farrooss/2600-ways/issues
+Changelog: https://github.com/Farrooss/2600-ways/releases
+
+AutoName: 2600 Ways
+
+RepoType: git
+Repo: https://github.com/Farrooss/2600-ways.git
+
+Builds:
+  - versionName: 0.7.1
+    versionCode: 7001
+    commit: v0.7.1
+    subdir: android/app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+CurrentVersion: 0.7.1
+CurrentVersionCode: 7001

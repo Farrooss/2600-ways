@@ -1123,7 +1123,7 @@ function toggleFullscreen() {
 // Quitting. The desktop app and the Android app can close themselves: Esc or B on the title or on the
 // join screen, the game list's Quit button and the pause menu's "Quit the game" ask first. A web page
 // can't close its tab, so there Esc just goes back a screen.
-// The Android app (Capacitor) closes through its own small native plugin (android-src/MainActivity.java).
+// The Android app (Capacitor) closes through its own small native plugin (android/app/src/main/java/io/github/farrooss/w2600/MainActivity.java).
 const ANDROID = typeof window !== 'undefined' && !!window.Capacitor && typeof window.Capacitor.getPlatform === 'function'
   && window.Capacitor.getPlatform() === 'android' && typeof window.Capacitor.nativePromise === 'function';
 const CAN_QUIT = () => !!(DESKTOP && DESKTOP.quit) || ANDROID;
