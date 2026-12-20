@@ -1,0 +1,24 @@
+# Temporary: runs the browser tests on the fun-balance branch (removed again before review).
+name: Branch tests
+on:
+  push:
+    branches: [fun-balance]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - name: Browser tests
+        run: |
+          (cd dist && python3 -m http.server 8123 &) ; sleep 1
+          s=0
+          for t in smoke mechanics flow modes bots screensaver; do echo "=== $t"; node tests/$t.mjs http://localhost:8123/ || s=1; done
+          exit $s
+      - name: Controller and Steam unit tests
+        if: always()
+        run: node tests/gamepads.mjs
