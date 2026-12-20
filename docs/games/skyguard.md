@@ -29,8 +29,8 @@ Keep at least one of the **six towns** standing. Warheads fall toward them; stop
 - Move your crosshair and press A. An interceptor flies from a base to the crosshair and bursts there.
 - The burst destroys any warhead that flies into it, so aim a little **ahead** of the warhead.
 - Each base has limited ammo per wave. If your base is empty, the nearest base with ammo fires for you.
-- From wave 3 some warheads split into several.
-- Every 10,000 points, a destroyed town is rebuilt.
+- From wave 4 some warheads split into several, a few more each wave.
+- After every second wave, and every 5,000 points, a destroyed town is rebuilt.
 
 ## Controls
 
@@ -49,7 +49,7 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 |---|---|
 | Warhead destroyed | 25 |
 | End of wave | 100 per standing town + 5 per unused interceptor |
-| Every 10,000 points | A bonus town |
+| Every 5,000 points | A bonus town |
 
 ## Winning and losing
 
@@ -78,7 +78,9 @@ Short of players? Add **computer players** when joining (press right) or with th
 
 ## Difficulty
 
+- The first waves come in slowly, to learn the aim; each wave is a little faster and bigger.
 - Higher levels: more warheads per wave, falling faster. More players also means more warheads.
+- Playing alone you get three bases, so there is ammo on both sides and in the middle.
 - More players also means more enemies (about a third more per extra player) and one extra team life per player.
 
 ## Tips

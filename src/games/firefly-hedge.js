@@ -183,7 +183,7 @@ export class HedgeGame extends Game {
     this.clearT = 0;
     this.freeze = 1.6; // everybody holds still for a moment at the start of a garden
     this.dewSfx = 0;
-    for (const p of this.players) if (!p.out) { p.dead = false; this.spawn(p); p.inv = 1; }
+    for (const p of this.players) if (!p.out) { p.dead = false; this.spawn(p); p.inv = 2; }
     const gates = this.tiles.some((r) => r.includes(5));
     this.say('GARDEN ' + level + (this.variant2 ? (this.tunnelCols.size ? ' — TOP AND BOTTOM MEET' : gates ? ' — THORN GATES' : '') : ''), 1.8);
   }
@@ -293,7 +293,8 @@ export class HedgeGame extends Game {
     }
     if (this.freeze > 0) return;
     const lvl = Math.min(1.25, 1 + 0.04 * (this.level - 1)) * (this.variant2 ? 1.05 : 1);
-    let speed = 5.6 * this.diff.speed * lvl;
+    const ds = this.diff.speed > 1 ? 1 + (this.diff.speed - 1) * 0.6 : this.diff.speed; // Hard and Arcade spiders stay a touch slower than you
+    let speed = 5.6 * ds * lvl;
     if (s.state === 'scared') speed *= 0.55;
     if (s.state === 'home') speed = 12;
     if (this.inTunnel(s) && s.state !== 'home') speed *= 0.6;

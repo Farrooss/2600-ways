@@ -85,6 +85,7 @@ Short of players? Add **computer players** when joining (press right) or with th
 ## Difficulty
 
 - Higher levels: more enemy tanks, faster, firing more often and aiming better.
+- From squad 3 some tanks are armoured and take two hits; later squads have more of them and reload faster.
 - More players also means more enemies (about a third more per extra player) and one extra team life per player.
 
 ## Tips

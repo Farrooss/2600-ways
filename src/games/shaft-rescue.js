@@ -56,7 +56,7 @@ class ShaftRescue extends Game {
     this.cam = 0;
     this.power = 1;
     this.dyn = [];
-    for (const p of this.players) { p.bombs = 6; if (!p.out) { p.dead = false; this.spawn(p, true); p.inv = 1; } }
+    for (const p of this.players) { p.bombs = 6; if (!p.out) { p.dead = false; this.spawn(p, true); p.inv = 2; } }
     this.say('SHAFT ' + w + ' — FIND THE MINER', 1.8);
   }
   spawn(p, fresh = false) {
@@ -133,7 +133,10 @@ class ShaftRescue extends Game {
         const bonus = Math.round(this.power * 1000 * this.level) + this.players.reduce((s, q) => s + q.bombs * 50, 0) + 1000;
         this.add(bonus);
         this.sfx('win');
+        // a quick rescue, with over half the power left, earns an extra life (up to two more than you started with)
+        const quick = this.power > 0.5 && this.lives < this.diff.lives + this.n + 1;
         this.newLevel(this.level + 1);
+        if (quick) { this.lives++; this.say('SHAFT ' + this.level + '  ·  QUICK RESCUE, EXTRA LIFE', 1.8); this.sfx('extra'); }
         return;
       }
     }

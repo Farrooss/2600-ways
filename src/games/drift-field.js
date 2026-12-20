@@ -18,19 +18,29 @@ class DriftField extends Game {
     this.levelLabel = 'FIELD';
     // Versus: a score battle where shots also hit rival ships (+300). Own lives; highest score wins.
     this.versusEnd = 'score';
-    this.players.forEach((p) => { this.spawn(p); p.cool = 0; p.hyper = 0; });
+    this.players.forEach((p) => { this.spawn(p); p.cool = 0; p.hyper = 0; p.inv = 2; });
     this.shots = [];
     this.rocks = [];
     this.saucer = null;
     this.saucerT = 18;
+    this.nextLife = 10000; // co-op: an extra ship every 10,000 points
     this.newField(1);
   }
   spawn(p) {
     p.x = this.spread(p.i, 220, 420); p.y = 190; p.vx = 0; p.vy = 0; p.a = -Math.PI / 2;
+    // coming back: appear in the clearest part of the field, away from rocks and the saucer
+    if (this.rocks && this.rocks.length) {
+      const room = (x, y) => Math.min(...this.rocks.map((r) => Math.hypot(r.x - x, r.y - y) - r.r), this.saucer ? Math.hypot(this.saucer.x - x, this.saucer.y - y) : 1e9);
+      let best = room(p.x, p.y);
+      for (let k = 0; k < 16; k++) {
+        const x = 60 + this.r() * 520, y = TOPY + 40 + this.r() * (FH - 80), d = room(x, y);
+        if (d > best + 20) { best = d; p.x = x; p.y = y; }
+      }
+    }
   }
   newField(w) {
     this.level = w;
-    const n = Math.round((3 + w) * Math.max(0.7, this.diff.density) * (0.8 + 0.2 * this.crowd));
+    const n = Math.round((3 + w) * Math.max(0.7, this.diff.density ** 0.6) * (0.8 + 0.2 * this.crowd)); // harder settings add rocks more gently
     for (let i = 0; i < n; i++) {
       let x, y;
       do { x = this.r() * 640; y = TOPY + this.r() * FH; } while (this.players.some((p) => Math.hypot(p.x - x, p.y - y) < 120));
@@ -39,7 +49,7 @@ class DriftField extends Game {
     this.say('FIELD ' + w, 1.2);
   }
   addRock(x, y, size) {
-    const a = this.r() * Math.PI * 2, sp = (20 + this.r() * 40 + (3 - size) * 22) * this.diff.speed * (1 + this.level * 0.04);
+    const a = this.r() * Math.PI * 2, sp = (20 + this.r() * 40 + (3 - size) * 16) * (1 + (this.diff.speed - 1) * 0.7) * (1 + Math.min(this.level, 10) * 0.04);
     const pts = [];
     const k = 9 + Math.floor(this.r() * 4);
     for (let i = 0; i < k; i++) pts.push(0.72 + this.r() * 0.35);
@@ -142,6 +152,7 @@ class DriftField extends Game {
       }
     }
     if (!this.rocks.length) { this.add(this.level * 250); this.newField(this.level + 1); }
+    if (!this.versus && this.score >= this.nextLife) { this.nextLife += 10000; this.lives++; this.say('EXTRA SHIP!', 1.2); this.sfx('extra'); }
   }
   breakRock(r, born, by) {
     r.dead = true;

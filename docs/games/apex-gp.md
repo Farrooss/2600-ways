@@ -84,7 +84,8 @@ Short of players? Add **computer players** when joining (press right) or with th
 
 ## Difficulty
 
-- **Story, Easy:** each checkpoint adds 20 seconds instead of 14.
+- Each checkpoint adds 14 seconds in race 1, and a second less every race after that, down to 8.
+- **Story, Easy:** each checkpoint adds 6 seconds more.
 - Higher levels: more traffic and oil.
 - More players also means more enemies (about a third more per extra player) and one extra team life per player.
 

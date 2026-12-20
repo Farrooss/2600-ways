@@ -32,7 +32,8 @@ Fly as far up the river as you can. Shoot what is in your way, blow up each **br
 
 - The river scrolls toward you. Touching a riverbank destroys your jet.
 - Boats, helicopters and jets cross the river. Shoot them or fly around them; a collision costs a life.
-- Fly over a red **FUEL** depot to refill the tank. Shooting a depot destroys it.
+- Fly over a red **FUEL** depot to refill the tank. Shooting a depot destroys it. Blowing up a bridge also tops the tank up a little.
+- Every fifth bridge gives the team an **extra plane**.
 - The whole team shares **one fuel tank**. The gauge is at the bottom of the screen. When it is empty, every jet goes down.
 - Speed is shared and follows the squad's average: the more players hold up, the faster everyone goes; holding down slows the squad.
 
@@ -95,6 +96,7 @@ Short of players? Add **computer players** when joining (press right) or with th
 - Watch the gauge, not just the enemies. Most runs end in an empty tank.
 - Where the river splits around an island, choose your side early.
 - Slow down before narrow sections.
+- Every life starts with a short shield (your jet blinks), so you have a moment to find your line.
 
 ## FAQ
 

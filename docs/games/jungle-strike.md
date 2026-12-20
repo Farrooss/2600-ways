@@ -31,7 +31,8 @@ Fight your way north through each stage and destroy the **fort gun** at the end.
 - Shoot open the bamboo **cages** and wooden **supply caches**. Freeing a prisoner gives you a grenade, and the prisoner runs off to safety. A supply cache gives you two grenades, and sometimes holds a power-up crate too.
 - Grenades (B) blow up rocks, bunkers and groups of enemies. You start each stage with 3 and can carry up to 9.
 - The screen scrolls up on its own: quickly while the way is clear, slowly while enemies fill the screen. You can't leave the screen, and its bottom edge pushes you along.
-- Enemies sometimes drop a **power-up** crate (heavy gunners and bunkers more often than soldiers), and now and then one drifts across the screen by itself. Walk into it to take it. **G** upgrades your gun (double, then spread, then rapid spread), **A** gives armor that soaks up one hit (up to 3, shown as a ring and dots over your soldier), and the rare **1UP** is an extra life for the team.
+- Enemies sometimes drop a **power-up** crate (heavy gunners and bunkers more often than soldiers), and now and then one drifts across the screen by itself. Walk into it to take it. **G** upgrades your gun (double, then spread, then rapid spread), **A** gives armor that soaks up one hit (up to 3, shown as a ring and dots over your soldier), and the rare **1UP** is an extra life for the team. Everyone starts the game with one armor plate.
+- At the fort a few soldiers still trickle in, so don't wait around.
 - Losing a life takes your gun down one level.
 
 ## Controls
@@ -82,8 +83,8 @@ Short of players? Add **computer players** when joining (press right) or with th
 
 ## Difficulty
 
-- **Story, Easy:** soldiers fire single shots; heavy gunners fire small, slow rings.
-- **Normal and up:** soldiers sometimes fire a three-shot spread, heavy gunners add an aimed shot, and the fort adds a ring now and then. Hard and Arcade bunkers fire wider fans.
+- **Story, Easy:** soldiers fire single shots; heavy gunners fire small, slow rings. More players means enemies reload a little faster.
+- **Hard and Arcade:** soldiers sometimes fire a three-shot spread. **Normal and up:** heavy gunners add an aimed shot, and the fort adds a ring now and then. Hard and Arcade bunkers fire wider fans.
 - Higher levels: more soldiers and heavy gunners, firing more often and aiming better.
 - More players also means more enemies (about a third more per extra player) and one extra team life per player.
 

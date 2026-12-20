@@ -68,14 +68,14 @@ class VoltMaze extends Game {
     }
     this.walls = W;
     // players enter from the sealed side
-    for (const p of this.players) if (!p.out) { p.dead = false; this.spawn(p); p.inv = 1; }
+    for (const p of this.players) if (!p.out) { p.dead = false; this.spawn(p); p.inv = 2; }
     this.robots = [];
-    const n = Math.min(14, Math.round((4 + w) * this.diff.density * (0.7 + 0.3 * this.crowd)));
+    const n = Math.min(14, Math.round((4 + w) * (this.diff.density > 1 ? this.diff.density ** 0.7 : this.diff.density) * (0.7 + 0.3 * this.crowd)));
     for (let k = 0; k < n; k++) {
       let x, y, tries = 0;
       do { x = this.r.range(X0 + 30, X1 - 30); y = this.r.range(Y0 + 30, Y1 - 30); tries++; }
       while (tries < 50 && (this.hitWall(x, y, 10) || this.players.some((p) => Math.hypot(p.x - x, p.y - y) < 140)));
-      this.robots.push({ x, y, cool: 1 + this.r() * 2, think: 0, vx: 0, vy: 0 });
+      this.robots.push({ x, y, cool: 2 + this.r() * 2, think: 0, vx: 0, vy: 0 }); // a moment to look round the room before the first shot
     }
     this.startCount = n;
     // Objectives: every room asks you to clear it of robots (bonus the moment the last one goes);
@@ -122,7 +122,11 @@ class VoltMaze extends Game {
       // standing still while holding fire, like the classic: fire stops you
       const sp = i.a ? 0 : 100;
       p.x += i.x * sp * dt; p.y += i.y * sp * dt;
-      if (this.hitWall(p.x, p.y, 6)) { this.zap(p); continue; }
+      if (this.hitWall(p.x, p.y, 6)) {
+        // Story and Easy: the walls only throw you back with a spark; harder settings fry you
+        if (this.diff.assist) { p.x -= i.x * sp * dt * 3; p.y -= i.y * sp * dt * 3; if (this.hitWall(p.x, p.y, 6)) this.zap(p); else if (!(p.sparkT > this.t)) { p.sparkT = this.t + 0.4; this.sfx('hit', 0.5); this.burst(p.x, p.y, this.C.bot, 4, 50); } continue; }
+        this.zap(p); continue;
+      }
       if (this.cell && Math.hypot(p.x - this.cell.x, p.y - this.cell.y) < 14) {
         const pts = 100 * this.level;
         this.add(pts, p); this.burst(this.cell.x, this.cell.y, this.pal.fg, 14); this.sfx('power');
@@ -170,7 +174,7 @@ class VoltMaze extends Game {
         if (aligned && this.r() < 0.6) {
           const [ux, uy] = DIR8[((oct % 8) + 8) % 8];
           const m = Math.hypot(ux, uy);
-          this.rshots.push({ x: r.x, y: r.y, vx: (ux / m) * (150 + this.level * 8), vy: (uy / m) * (150 + this.level * 8) });
+          this.rshots.push({ x: r.x, y: r.y, vx: (ux / m) * (150 + Math.min(this.level, 10) * 8), vy: (uy / m) * (150 + Math.min(this.level, 10) * 8) });
           r.cool = 1.5 + this.r() * 1.5;
           this.sfx('shoot', 0.6);
         } else r.cool = 0.3;

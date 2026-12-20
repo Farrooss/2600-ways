@@ -60,7 +60,7 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 ## Winning and losing
 
-Shafts keep coming: play for score. The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
+Shafts keep coming: play for score. A **quick rescue**, with more than half the power left, earns an extra life (up to two more than you started with). The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
 
 ## Modes: co-op and competitive
 

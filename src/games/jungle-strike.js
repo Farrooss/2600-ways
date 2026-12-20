@@ -25,7 +25,7 @@ class JungleStrike extends Game {
   constructor(s) {
     super(s);
     this.levelLabel = 'STAGE';
-    for (const p of this.players) { p.gun = 0; p.armor = 0; }
+    for (const p of this.players) { p.gun = 0; p.armor = 1; } // everyone starts with one armor plate
     this.newStage(1);
   }
   newStage(w) {
@@ -42,7 +42,7 @@ class JungleStrike extends Game {
     this.gen(-STAGE_LEN);
     this.spawnT = 2;
     this.boss = { x: 320, wy: -STAGE_LEN - 140, hp: 30 + 12 * w, max: 30 + 12 * w, cool: 2, alive: true };
-    for (const p of this.players) { p.nades = 3; if (!p.out) { p.dead = false; this.spawn(p, true); p.inv = 1.5; } }
+    for (const p of this.players) { p.nades = 3; if (!p.out) { p.dead = false; this.spawn(p, true); p.inv = 2; } }
     this.say('STAGE ' + w + ' — REACH THE FORT', 1.8);
   }
   gen(toWy) {
@@ -135,6 +135,8 @@ class JungleStrike extends Game {
     if (this.eshots.length < ESHOT_CAP) this.eshots.push({ x, wy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life });
   }
   ring(x, wy, k, v, a0 = 0) { for (let j = 0; j < k; j++) this.shoot(x, wy, a0 + (j / k) * Math.PI * 2, v, 3); }
+  // how fast enemies reload: a bit faster on harder settings and with more players (each one shoots at the nearest)
+  fireK() { const d = this.diff.density; return (d > 1 ? d ** 0.8 : d) * Math.sqrt(this.crowd); }
   // a power-up kind: an extra life at the given odds, otherwise a gun upgrade or armor
   pickKind(lifeOdds) { const r = this.r(); return r < lifeOdds ? 'life' : r < lifeOdds + (1 - lifeOdds) * 0.58 ? 'gun' : 'armor'; }
   drop(x, wy, chance) { if (this.r() < chance) this.items.push({ kind: this.pickKind(LIFE_DROP), x, wy, t: 0 }); }
@@ -151,7 +153,7 @@ class JungleStrike extends Game {
     if (this.over) return;
     const alive = this.alive();
     const bossStop = this.boss.wy - 40;
-    const maxE = Math.round((4 + this.level * 2) * this.diff.density * this.crowd);
+    const maxE = Math.round((4 + this.level * 2) * (this.diff.density > 1 ? this.diff.density ** 0.75 : this.diff.density) * this.crowd);
     // the screen scrolls up by itself: fast when the coast is clear, slow while a fight is on
     const k = clamp(this.threat() / THREAT_FULL, 0, 1);
     const want = this.cam > bossStop ? SCROLL_FAST - (SCROLL_FAST - SCROLL_SLOW) * k : 0;
@@ -181,16 +183,18 @@ class JungleStrike extends Game {
     // enemy soldiers; now and then a heavy gunner (3 hits, fires rings, drops power-ups more often)
     const D = this.diff;
     this.spawnT -= dt;
-    if (this.spawnT <= 0 && this.enemies.length < maxE && this.cam > bossStop + 50) {
-      this.spawnT = this.r.range(0.6, 1.6) / (D.density * Math.sqrt(this.crowd));
+    // at the fort a few soldiers still trickle in, so nobody can wait it out behind a tree
+    const atFort = this.cam <= bossStop + 50;
+    if (this.spawnT <= 0 && this.enemies.length < (atFort ? Math.ceil(maxE / 3) : maxE)) {
+      this.spawnT = this.r.range(0.6, 1.6) / (D.density * Math.sqrt(this.crowd)) * (atFort ? 2.5 : 1);
       const side = this.r();
       const e = side < 0.6 ? { x: this.r.range(40, 600), wy: this.cam - 10 } : { x: side < 0.8 ? -8 : 648, wy: this.cam + this.r.range(30, 200) };
       e.cool = 1 + this.r() * 2; e.vx = 0; e.vy = 0; e.think = 0; e.hp = 1; e.hitT = 0;
       if (this.r() < Math.min(0.3, 0.08 + 0.03 * this.level) && this.enemies.filter((o) => o.heavy).length < 1 + this.n / 2) { e.heavy = true; e.hp = 3; e.cool += 1; }
       this.enemies.push(e);
     }
-    // a tougher volley now and then: never on Story and Easy, up to 45% of shots on Arcade
-    const spreadOdds = clamp((D.density - 0.8) * 0.7, 0, 0.45);
+    // a tougher volley now and then: never on Story, Easy or Normal, up to 30% of shots on Arcade
+    const spreadOdds = clamp((D.density - 1) * 0.5, 0, 0.3);
     for (const e of this.enemies) {
       e.think -= dt; e.hitT -= dt;
       let tgt = null, bd = 1e9;
@@ -207,15 +211,15 @@ class JungleStrike extends Game {
       if (!this.blocked(nx, nwy)) { e.x = nx; e.wy = nwy; } else e.think = 0;
       e.cool -= dt;
       if (e.cool <= 0 && tgt && bd < 300 && this.sy(e.wy) > 22) {
-        const a = Math.atan2(tgt.wy - e.wy, tgt.x - e.x) + this.r.range(-0.3, 0.3) * (1.2 - D.aim);
+        const a = Math.atan2(tgt.wy - e.wy, tgt.x - e.x) + this.r.range(-0.3, 0.3) * (1.3 - D.aim);
         if (e.heavy) {
           // a slow ring (6 bullets on Story, 10 on Arcade), plus an aimed shot on Normal and up
-          e.cool = 3.4 / D.density + this.r();
+          e.cool = 3.4 / this.fireK() + this.r();
           this.ring(e.x, e.wy, Math.round(4 + 4 * D.density), 95 * D.speed, this.r() * 6.3);
           if (D.density >= 1) this.shoot(e.x, e.wy, a, 160, 2);
           this.sfx('laser', 0.7);
         } else {
-          e.cool = (2.4 - Math.min(1.2, this.level * 0.15)) / D.density + this.r();
+          e.cool = (2.4 - Math.min(1.2, this.level * 0.15)) / this.fireK() + this.r();
           if (this.r() < spreadOdds) for (const da of [-0.22, 0, 0.22]) this.shoot(e.x, e.wy, a + da, 150, 2);
           else this.shoot(e.x, e.wy, a, 170, 2);
         }

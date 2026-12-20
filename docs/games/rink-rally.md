@@ -31,6 +31,7 @@ Score **7 goals** in the right-hand goal before the machine scores 7 in yours.
 - Hit the puck by moving into it. The faster you move, the harder you hit.
 - Press A next to the puck for a power shot straight at the goal.
 - Win a match and the next one is faster.
+- A puck left sitting still for 3 seconds slides off toward the middle line.
 
 ## Controls
 

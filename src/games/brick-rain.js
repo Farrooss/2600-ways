@@ -55,7 +55,8 @@ class BrickRain extends Game {
     } else {
       this.wells = [new Well(10 + 6 * (this.n - 1), this.players)];
       // a top-out wipes the well and uses a rescue; Story 2, Easy 1, harder none
-      this.lives = Math.max(0, Math.round(this.diff.lives / 3) - 1);
+      // (a shared well of two or more players gets one more rescue)
+      this.lives = Math.max(0, Math.round(this.diff.lives / 3) - 1) + (this.n > 1 ? 1 : 0);
       this.showLives = this.lives > 0;
     }
     for (const w of this.wells) w.owners.forEach((p, k) => {
@@ -89,7 +90,9 @@ class BrickRain extends Game {
   }
   gravity(p) {
     const L = this.versus ? p.level : this.level;
-    return Math.max(1 / 60, Math.pow(Math.max(0.05, 0.8 - (L - 1) * 0.007), L - 1) / this.diff.speed);
+    // a shared co-op well falls a little slower, as more players crowd it
+    const team = this.versus ? 1 : 1 + 0.15 * (this.n - 1);
+    return Math.max(1 / 60, Math.pow(Math.max(0.05, 0.8 - (L - 1) * 0.007), L - 1) / this.diff.speed * team);
   }
 
   spawn(p) {

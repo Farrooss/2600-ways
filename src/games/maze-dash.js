@@ -52,7 +52,8 @@ class MazeDash extends Game {
       const ns = this.n + 1;
       for (let k = 0; k < ns; k++) this.sparks.push({ x: 1 + 2 * this.r.int(6, 18), y: 1 + 2 * this.r.int(0, 9), dir: null, speed: 4.4 * this.diff.speed * (this.diff.assist ? 0.8 : 1) });
     }
-    this.timeLeft = this.variant === 'catch' ? 80 : this.versus ? 60 : 60 + 10 * this.n;
+    // co-op: a little less time each maze, and less on harder settings
+    this.timeLeft = this.variant === 'catch' ? 80 : this.versus ? 60 : Math.round((60 - Math.min(30, 3 * (w - 1))) / Math.sqrt(this.diff.speed)) + 10 * this.n;
     this.place = 0;
     this.gems = [];
     if (!this.versus) for (let i = 0; i < 6; i++) this.gems.push({ x: 1 + 2 * this.r.int(2, 17), y: 1 + 2 * this.r.int(0, 9) });

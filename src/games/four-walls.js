@@ -9,7 +9,7 @@ const PL = 70; // paddle length
 const BX = 16, BY = 11; // brick grid: the fortress is wider than tall, so the top and bottom walls get as
 // much room to react as the side walls
 const FEW = 0.3; // with this share of the bricks (at least 6) left the gem is open: hitting it brings the rest down
-const LIFE_EVERY = 2500; // co-op: an extra life every this many points (and one for every fortress)
+const LIFE_EVERY = 10000; // co-op: the first extra life at this many points, each next one 10,000 points further apart (and one for every fortress)
 const HOLLOW = 2; // rings left empty round the gem: the fortress is a hollow keep, its walls at least 3 bricks thick
 const MAX_BALLS = 16;
 const IN = [[0, -1], [0, 1], [1, 0], [-1, 0]]; // from each wall toward the middle
@@ -99,12 +99,12 @@ class FourWalls extends Game {
     this.serve(p);
   }
   // Slow enough to follow with four paddles; a little faster each fortress.
-  speed() { return (150 + Math.min(this.level, 8) * 8) * this.diff.speed; }
-  // Co-op points also earn lives: one more every LIFE_EVERY points.
+  speed() { return (150 + Math.min(this.level, 12) * 7) * this.diff.speed; }
+  // Co-op points also earn lives: at 10,000, 30,000, 60,000... (each one a step further than the last).
   add(pts, p) {
     super.add(pts, p);
     if (this.versus) return;
-    while (this.score >= this.nextLife) { this.nextLife += LIFE_EVERY; this.gainLife(); }
+    while (this.score >= this.nextLife) { this.lifeStep = (this.lifeStep || 0) + LIFE_EVERY; this.nextLife += this.lifeStep + LIFE_EVERY; this.gainLife(); }
   }
   gainLife() { this.lives++; this.say('EXTRA LIFE!', 1.2); this.sfx('coin'); }
   padLen(p) { return PL * (this.diff.assist ? 1.3 : 1) * (p.wideT > 0 ? 1.5 : 1); }
@@ -632,7 +632,10 @@ export default {
         off = clamp(Math.atan2(across, out) / 1.05, -0.8, 0.8);
         if (Math.max(0, Math.abs(next.at - off * half - p.pos) - 4) / 380 > next.t) off = 0;
       }
-      if (m.aim == null || m.aimAt !== Math.round(next.at / 20)) { m.aimAt = Math.round(next.at / 20); m.aim = Bot.miss(m, 0.5); }
+      if (m.aim == null || m.aimAt !== Math.round(next.at / 20)) {
+        m.aimAt = Math.round(next.at / 20); m.aim = Bot.miss(m, 0.5);
+        if (m.rnd() < 0.1 * (1 - m.skill)) m.aim = (m.rnd() < 0.5 ? -1 : 1) * 1.7; // now and then it misreads the ball, like a person
+      }
       want = next.at - (off + m.aim) * half + Bot.miss(m, 6);
     }
     // a power-up coming to our wall: fetch it when no ball needs us first

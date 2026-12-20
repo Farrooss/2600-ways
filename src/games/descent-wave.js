@@ -25,7 +25,7 @@ class DescentWave extends Game {
     this.levelLabel = 'WAVE';
     // Versus: a score battle. Everyone has their own lives; highest score wins.
     this.versusEnd = 'score';
-    this.players.forEach((p) => { this.spawn(p); p.cool = 0; });
+    this.players.forEach((p) => { this.spawn(p); p.cool = 0; p.inv = 2; }); // a short shield at the start
     this.shots = [];
     this.bombs = [];
     this.pops = []; // hit flashes (drawing only)
@@ -87,12 +87,12 @@ class DescentWave extends Game {
       for (const a of live) { minX = Math.min(minX, a.x); maxX = Math.max(maxX, a.x); }
       if ((this.dir > 0 && maxX > 616) || (this.dir < 0 && minX < 24)) {
         this.dir *= -1;
-        for (const a of live) a.y += 10;
+        for (const a of live) a.y += 8;
       } else for (const a of live) a.x += 6 * this.dir;
       this.sfx('tick');
     }
     // alien fire from the bottom of a random column, aimed near a player
-    const fireRate = (0.6 + this.level * 0.15) * this.diff.density * this.crowd;
+    const fireRate = (0.6 + Math.min(this.level, 10) * 0.15) * this.diff.density ** 0.7 * this.crowd ** 0.7;
     if (this.r() < fireRate * dt && live.length) {
       const targets = this.alive();
       const tgt = targets.length ? this.r.pick(targets) : null;
@@ -165,7 +165,7 @@ class DescentWave extends Game {
       this.add(500 * this.level);
       this.shots = []; this.bombs = [];
       this.newWave(this.level + 1);
-      if (this.level % 3 === 1) this.makeShields();
+      if (this.level % 3 === 1) { this.makeShields(); if (!this.versus) { this.lives++; this.say('WAVE ' + this.level + '  ·  NEW SHIELDS + EXTRA SHIP', 1.6); this.sfx('extra'); } }
     }
   }
   hitShield(x, y) {

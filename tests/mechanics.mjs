@@ -601,7 +601,7 @@ await check('jungle-strike', () => {
   for (let i = 0; i < 10; i++) g.enemies.push({ x: 60 + i * 50, wy: g.cam + 60, vx: 0, vy: 0, think: 99, cool: 99, hp: 1, hitT: 0 });
   run(g, 240, () => { q.input = inp(); g.enemies.forEach((e) => { e.think = 99; e.cool = 99; e.vx = e.vy = 0; e.wy = g.cam + 60; }); });
   const busy = g.scroll;
-  q.inv = 0; g.enemies = []; g.eshots = [];
+  q.inv = 0; q.armor = 0; g.enemies = []; g.eshots = []; // (everyone starts with one armor plate; take it off for this check)
   g.items.push({ kind: 'gun', x: q.x, wy: q.wy, t: 0 });
   run(g, 1, () => { q.input = inp(); });
   const gun = q.gun;

@@ -95,7 +95,7 @@ Short of players? Add **computer players** when joining (press right) or with th
 ## FAQ
 
 **I touched a wall and died.**  
-Every wall is electrified. Give them a wide berth.
+Every wall is electrified. Give them a wide berth. On Story and Easy a wall only throws you back with a spark.
 
 **Where is my best score?**  
 On the game's info panel in the game list, one for each difficulty.

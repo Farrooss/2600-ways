@@ -30,7 +30,7 @@ Destroy every drone in the formation before any of them reaches the ground, wave
 - The fewer drones are left, the faster the formation moves.
 - Drones drop bombs aimed near you. Hide under the **bunkers**: they block shots, but crumble as they are hit.
 - A saucer sometimes crosses the top of the screen. Hit it for a surprise bonus.
-- Bunkers are rebuilt every three waves.
+- Bunkers are rebuilt every three waves, and the team gets an **extra ship** with them.
 
 ## Controls
 

@@ -79,7 +79,9 @@ class NightDrive extends Game {
   newDay(d) {
     this.level = d;
     this.dayT = 0;
-    this.quota = Math.round((26 + d * 10) * (0.6 + 0.4 * this.diff.density));
+    // a solo driver needs a good run to make it; a convoy shares one speed, so it needs fewer
+    this.quota = this.split ? Math.round((26 + d * 10) * (0.6 + 0.4 * this.diff.density))
+      : Math.round((50 + d * 12) * (0.6 + 0.4 * this.diff.density) * (this.n > 1 ? 0.5 : 1));
     for (const R of this.roads) { R.passed = 0; R.quotaDone = false; }
     for (const p of this.players) { p.passed = 0; p.quotaDone = false; }
     this.say('DAY ' + d + ' — PASS ' + this.quota + ' CARS', 2);

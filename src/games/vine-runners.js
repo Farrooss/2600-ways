@@ -29,6 +29,14 @@ class VineRunners extends Game {
   constructor(s) {
     super(s);
     this.levelLabel = 'SCREEN';
+    this.jungle = 0;
+    this.newJungle();
+  }
+  // A run of 24 screens. Picking up every treasure takes you on to a new jungle with a shorter clock,
+  // quicker logs and snappier crocodiles; the run ends when a clock runs out.
+  newJungle() {
+    this.jungle++;
+    this.pace = 1 + 0.12 * (this.jungle - 1);
     this.world = [];
     const wr = rng(this.r.int(1, 1e9));
     for (let i = 0; i < SCREENS; i++) {
@@ -39,10 +47,11 @@ class VineRunners extends Game {
     if (!this.world.some((w) => w.treasure)) this.world[3].treasure = { x: 540, got: false, kind: 'gem' };
     this.total = this.world.filter((w) => w.treasure).length;
     this.got = 0;
-    this.time = (this.diff.assist ? 360 : 240) / Math.sqrt(this.diff.speed);
+    this.time = (this.diff.assist ? 360 : 240) / Math.sqrt(this.diff.speed) * Math.max(0.6, 1 - 0.1 * (this.jungle - 1));
     this.screen = 0;
     this.enter(0, 1);
-    this.players.forEach((p) => this.spawn(p));
+    this.players.forEach((p) => { if (!p.out) { p.dead = false; this.spawn(p); } });
+    if (this.jungle > 1) { this.say('JUNGLE ' + this.jungle + '  ·  A NEW RUN, A SHORTER CLOCK', 2.2); this.sfx('power'); }
   }
   // where runner i stands when coming in at the current screen's edge
   entryAt(i) { return this.entryX + i * GAP * this.entryDir; }
@@ -104,15 +113,15 @@ class VineRunners extends Game {
   // one above the other further up (VINE_STEP apart), so no runner covers another. When the
   // lowest lets go, the ones above slide down a place.
   vineRiders() { return this.players.filter((q) => q.vine && !q.dead).sort((a, b) => a.vineAt - b.vineAt || a.i - b.i); }
-  crocOpen(c) { return Math.sin(this.t * 1.6 * this.diff.speed + c.phase * 3) > 0.25; }
+  crocOpen(c) { return Math.sin(this.t * 1.6 * this.diff.speed * this.pace + c.phase * 3) > 0.25; }
   update(dt) {
     if (this.over) return;
     this.time -= dt;
-    if (this.time <= 0) { this.time = 0; this.end(this.got === this.total); return; }
+    if (this.time <= 0) { this.time = 0; this.end(this.jungle > 1); return; } // a finished jungle counts as a win
     const m = Math.floor(this.time / 60), sec = Math.floor(this.time % 60);
     this.extra = `TREASURE ${this.got}/${this.total}   ${m}:${String(sec).padStart(2, '0')}`;
     const pit = this.pitRange();
-    for (const L of this.logs) if (L.roll) { L.x -= 55 * this.diff.speed * dt; if (L.x < -10) L.x = 650; }
+    for (const L of this.logs) if (L.roll) { L.x -= 55 * this.diff.speed * this.pace * dt; if (L.x < -10) L.x = 650; }
     let flip = 0;
     if (this.settle > 0) this.settle -= dt;
     for (const p of this.players) {
@@ -183,7 +192,7 @@ class VineRunners extends Game {
       if (tr && !tr.got && Math.abs(p.x - tr.x) < 14 && p.y > GY - 20) {
         tr.got = true; this.got++; this.add(tr.kind === 'gem' ? 5000 : tr.kind === 'ring' ? 3000 : 2000);
         this.sfx('coin'); this.burst(tr.x, GY - 8, this.pal.yellow, 20);
-        if (this.got === this.total) { this.add(Math.floor(this.time) * 50); this.end(true); return; }
+        if (this.got === this.total) { this.add(Math.floor(this.time) * 50); this.newJungle(); return; }
       }
       // both edges stay shut just after a room change
       const minX = this.settle > 0 ? 8 : -Infinity, maxX = this.settle > 0 ? 632 : Infinity;
@@ -416,7 +425,7 @@ export default {
   id: 'vine-runners',
   title: 'Vine Runners',
   genre: 'Jungle platformer',
-  blurb: 'Run through 24 jungle screens before the clock runs out and pick up every treasure. Swing over tar pits on vines and hop across crocodile heads, but only while their jaws are shut.',
+  blurb: 'Run through 24 jungle screens before the clock runs out and pick up every treasure to go on to a new jungle. Swing over tar pits on vines and hop across crocodile heads, but only while their jaws are shut.',
   controls: 'Left/right: run.  A or up: jump.  Jump into a vine to grab it; A or down lets go.  The bar at the bottom shows treasure screens.',
   icon: ['XXXXXXXX', '...o....', '...o....', '....o...', '....o.y.', '.....yyy', '........', 'XX....XX'],
   Game: VineRunners,

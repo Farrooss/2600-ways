@@ -10,7 +10,7 @@ const LOOP = 760;
 const FW = 26; // one floe block
 const EDGE = 8; // a landing this close past a floe's edge still counts: you're pulled onto it
 const SWIM = 1; // seconds you can swim after falling in, to reach a floe before you sink
-const LIFE_EVERY = 1000; // an extra life every this many points
+const LIFE_EVERY = 5000; // an extra life every this many points (up to a few more than you start with)
 // the igloo tally at the end of a level: each block, then each degree left, counted into the score
 const TALLY_BLOCK = 0.12, TALLY_DEGREE = 0.06; // seconds per count
 // later levels stop getting richer and faster: points per block or degree stop growing after
@@ -25,7 +25,8 @@ for (const [k, v] of Object.entries({ stand: LEGS.stand, jump: LEGS.jump, w0: LE
 class FloeBuilder extends Game {
   constructor(s) {
     super(s);
-    this.lives += 3; // a forgiving game: more lives to start with
+    this.lives += 1; // a forgiving game: one more life to start with
+    this.maxLives = this.lives + 3;
     this.nextLife = LIFE_EVERY;
     this.newLevel(1);
   }
@@ -66,12 +67,13 @@ class FloeBuilder extends Game {
     const s = this.floeSpans(row).find(([a, b]) => x > a - EDGE && x < b + EDGE);
     return s ? clamp(x, s[0] + 4, s[1] - 4) : null;
   }
-  // Points also earn lives: one more every LIFE_EVERY points.
+  // Points also earn lives: one more every LIFE_EVERY points, up to maxLives.
   add(pts, p) {
     super.add(pts, p);
     if (this.versus) return;
     while (this.score >= this.nextLife) {
       this.nextLife += LIFE_EVERY;
+      if (this.lives >= this.maxLives) { this.add(500, p); continue; } // a full house of lives pays points instead
       this.lives++;
       this.say('EXTRA LIFE!', 1.2);
       this.sfx('coin');

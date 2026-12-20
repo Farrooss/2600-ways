@@ -20,7 +20,7 @@ class FuelRiver extends Game {
     this.sections = 0;
     this.genSection(true);
     this.genSection();
-    this.players.forEach((p) => { this.spawn(p); p.cool = 0; });
+    this.players.forEach((p) => { this.spawn(p); p.cool = 0; p.inv = 2.5; }); // a short shield at the start, like after a respawn
   }
   rowAt(wy) {
     const i = Math.floor(wy / RH);
@@ -61,12 +61,12 @@ class FuelRiver extends Game {
     const br = this.rows[bi];
     this.ents.push({ type: 'bridge', wy: bi * RH, x: 320, w: br.r - br.l + 60, section: k + 1 });
     // enemies and depots
-    const count = Math.round((6 + Math.min(k, 8)) * this.diff.density * (0.7 + 0.3 * this.crowd));
+    const count = Math.round((6 + Math.min(k, 8)) * this.diff.density ** 0.75 * (0.7 + 0.3 * this.crowd));
     for (let i = 0; i < count; i++) {
       const ri = start + 10 + Math.floor(r() * (SEC - 20));
       if (first && ri < 40) continue;
       const row = this.rows[ri];
-      const type = r() < 0.22 ? 'fuel' : r.pick(['boat', 'boat', 'heli', 'heli', k > 1 ? 'jet' : 'heli']);
+      const type = r() < 0.22 ? 'fuel' : r.pick(['boat', 'boat', 'heli', 'heli', k > 2 ? 'jet' : 'heli']);
       let x = r.range(row.l + 16, row.r - 16);
       if (row.il != null && x > row.il - 10 && x < row.ir + 10) x = r() < 0.5 ? row.l + 20 : row.r - 20;
       this.ents.push({ type, wy: ri * RH, x, dir: r.sign(), active: false });
@@ -79,9 +79,9 @@ class FuelRiver extends Game {
     let thr = 0;
     for (const p of alive) thr += -p.input.y;
     thr = alive.length ? thr / alive.length : 0;
-    const speed = (75 + thr * 40) * this.diff.speed * (1 + Math.min(this.level, 10) * 0.03);
+    const speed = (75 + thr * 40) * this.diff.speed * (1 + Math.min(this.level, 10) * 0.02);
     this.scroll += speed * dt;
-    this.fuel -= dt * 0.045 * this.diff.speed * (1 + thr * 0.3);
+    this.fuel -= dt * 0.038 * this.diff.speed * (1 + thr * 0.3);
     this.extra = 'FUEL ' + '█'.repeat(Math.max(0, Math.round(this.fuel * 10))).padEnd(10, '·');
     if (this.fuel <= 0.25 && Math.floor(this.t * 3) % 2 === 0) this.sfx('warn');
     if (this.fuel <= 0) {
@@ -115,8 +115,8 @@ class FuelRiver extends Game {
       if (y < -40 || y > 400) { if (y > 400) e.gone = true; continue; }
       if (!e.active && y > 60 && e.type !== 'fuel' && e.type !== 'bridge') e.active = this.r() < 0.6 || e.type === 'jet';
       if (e.active) {
-        const sp = e.type === 'jet' ? 180 : e.type === 'heli' ? 55 : 40;
-        e.x += e.dir * sp * this.diff.speed * dt;
+        const sp = e.type === 'jet' ? 150 : e.type === 'heli' ? 55 : 40;
+        e.x += e.dir * sp * (1 + (this.diff.speed - 1) * 0.5) * dt; // harder settings speed the river up more than the enemies
         if (e.type === 'jet') { if (e.x > 660) e.x = -20; if (e.x < -20) e.x = 660; }
         else {
           const row = this.rowAt(e.wy);
@@ -147,7 +147,7 @@ class FuelRiver extends Game {
           this.add(pts);
           this.burst(s.x, this.sy(e.wy), e.type === 'fuel' ? this.pal.red : this.pal.orange, e.type === 'bridge' ? 30 : 14);
           this.sfx(e.type === 'bridge' ? 'boom' : 'hit');
-          if (e.type === 'bridge') { this.level = e.section + 1; this.say('BRIDGE ' + e.section + ' DOWN', 1.2); }
+          if (e.type === 'bridge') { this.level = e.section + 1; this.fuel = Math.min(1, this.fuel + 0.3); if (e.section % 5 === 0) { this.lives++; this.say('BRIDGE ' + e.section + ' DOWN · EXTRA PLANE', 1.6); this.sfx('extra'); } else this.say('BRIDGE ' + e.section + ' DOWN · FUEL UP', 1.2); }
         }
       }
     }
@@ -315,7 +315,7 @@ export default {
     if (lo > hi) [lo, hi] = span(0, 40, 12);
     if (lo > hi) { const c = (lo + hi) / 2; lo = c; hi = c; }
     const scroll = 75 * g.diff.speed;
-    const speedOf = (e) => (e.type === 'jet' ? 180 : e.type === 'heli' ? 55 : 40) * g.diff.speed;
+    const speedOf = (e) => (e.type === 'jet' ? 150 : e.type === 'heli' ? 55 : 40) * (1 + (g.diff.speed - 1) * 0.5);
     const at = (e, t) => (e.active ? e.x + e.dir * speedOf(e) * t : e.x);
     const ahead = g.ents.filter((e) => !e.gone && e.wy > p.wy - 10 && e.wy < p.wy + 240);
     const foes = ahead.filter((e) => e.type !== 'fuel' && e.type !== 'bridge');

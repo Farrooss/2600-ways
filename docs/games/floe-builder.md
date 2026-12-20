@@ -59,7 +59,7 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 ## Winning and losing
 
-Levels keep coming: play for score. The team starts with 3 extra lives and gets **one more life every 1,000 points**, the moment the score passes it (also while the igloo is counted). The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
+Levels keep coming: play for score. The team starts with 1 extra life and gets **one more life every 5,000 points**, the moment the score passes it (also while the igloo is counted), up to three more than it started with; after that the step pays 500 points instead. The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
 
 ## Modes: co-op and competitive
 

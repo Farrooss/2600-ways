@@ -9,9 +9,9 @@ const GRAB = 40; // how far off the buckets a finger may land and still grab the
 const HANDOFF = 60; // a computer team-mate leaves a bomb this close to a person's buckets to them
 const RESCUE = 0.4; // ...but snatches it in its last this-many seconds if the person won't get there
 const TOP_WAVE = 8; // bombs stop speeding up after this wave (the count still grows)
-const BONUS = 1000; // a lost bucket comes back every this many points
+const BONUS = 1000; // a lost bucket comes back at this many points (each next one a little further away)
 const STACK = 3; // buckets on the field per player; spare lives beyond this are kept in reserve
-const MAX_LIVES = 9; // wave-clear lives stop here
+const MAX_LIVES = 6; // wave-clear lives stop here
 const SPEED = 380; // buckets' top speed with keys, pads or the stick
 
 class FuseCatch extends Game {
@@ -38,15 +38,16 @@ class FuseCatch extends Game {
     this.dropT = 1.2;
     const v = Math.min(w, TOP_WAVE); // speed and drop rate top out at wave 8
     this.fall = (90 + v * 22) * this.diff.speed;
-    this.rate = Math.max(0.16, (0.85 - v * 0.07) / (this.diff.density * (0.8 + 0.2 * this.crowd)));
+    this.rate = Math.max(0.16, (0.85 - v * 0.07) / (this.diff.density ** 0.6 * (0.8 + 0.2 * this.crowd))); // harder settings drop faster, but gently
     this.bomber.speed = (110 + v * 30) * this.diff.speed;
     this.musicRate = 1 + 0.04 * (v - 1); // the tune quickens with the bombs, up to 1.28x
     this.say('WAVE ' + w, 1.5);
   }
-  // every 1,000 points a lost bucket comes back (never more than the team started with)
+  // at 1,000 points a lost bucket comes back, then at 2,500, 4,500... (never more than the team started with)
   bonus() {
     while (this.score >= this.nextBonus) {
-      this.nextBonus += BONUS;
+      this.bonusN = (this.bonusN || 0) + 1;
+      this.nextBonus += BONUS + 500 * this.bonusN; // each next one is 500 points further away
       if (this.lives >= this.maxLives) continue;
       this.lives++;
       this.sfx('extra');
@@ -339,6 +340,10 @@ export default {
       return { x: Math.abs(rx - p.x) < 4 ? 0 : Math.sign(rx - p.x) };
     }
     let tx = (mine ? mine.x : g.bomber.x) + Bot.miss(m, 26);
+    // now and then it misjudges a bomb by a bucket's width, like a person (decided once per bomb)
+    const slips = m.slips || (m.slips = new WeakMap());
+    if (mine && !slips.has(mine)) slips.set(mine, m.rnd() < 0.08 * (1 - m.skill) ? (m.rnd() < 0.5 ? -1 : 1) : 0);
+    if (mine && slips.get(mine)) tx = mine.x + slips.get(mine) * (BW + 6);
     // The lowest handed-off bomb falling before its own target that is over (or about to be over) its buckets,
     // or that the person isn't heading for: it waits beside that one, out of the person's way (on the far
     // side from them when it's standing by), ready to step in.

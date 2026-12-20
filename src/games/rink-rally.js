@@ -40,9 +40,17 @@ class RinkRally extends Game {
   vsLabel(p) { return 'P' + (p.i + 1) + (p.team ? ' RIGHT' : ' LEFT'); }
   standings() {
     const rows = [...this.players].sort((a, b) => b.score - a.score || a.i - b.i);
-    const r = this.resultFrom(rows, (p) => p.score, (p) => p.score + ' goals');
-    if (this.n > 2 && r.title !== 'DRAW') r.title = (rows[0].team ? 'RIGHT' : 'LEFT') + ' TEAM WINS';
-    return r;
+    // teams (three or four players): team-mates share a score, so compare the two teams
+    if (this.n > 2) {
+      const lead = this.us === this.them ? null : this.us > this.them ? 0 : 1;
+      const top = lead == null ? null : rows.find((p) => p.team === lead);
+      return {
+        title: lead == null ? 'DRAW' : (lead ? 'RIGHT' : 'LEFT') + ' TEAM WINS',
+        color: top ? top.color : this.pal.fg,
+        rows: rows.map((p) => ({ p, text: p.score + ' goals', win: lead != null && p.team === lead })),
+      };
+    }
+    return this.resultFrom(rows, (p) => p.score, (p) => p.score + ' goals');
   }
   faceoff(toward) {
     this.puck = { x: MID + toward * -60, y: 190 + (Math.random() - 0.5) * 40, vx: 0, vy: 0 };
@@ -120,6 +128,9 @@ class RinkRally extends Game {
       for (const a of this.ai) this.collide(a, pk);
     }
     pk.vx *= 1 - 0.25 * dt; pk.vy *= 1 - 0.25 * dt;
+    // a puck left sitting still for 3 seconds slides off toward the middle line, so play never stalls
+    this.stillT = Math.hypot(pk.vx, pk.vy) < 15 ? (this.stillT || 0) + dt : 0;
+    if (this.stillT > 3) { this.stillT = 0; pk.vx = (pk.x < MID ? 1 : -1) * 140; pk.vy = this.r.range(-60, 60); this.sfx('tick'); }
     this.trail.copyWithin(2, 0, 14); this.trail[0] = pk.x; this.trail[1] = pk.y; this.trailN = Math.min(8, this.trailN + 1);
     const gx = pk.x < X0 - 6 ? -1 : pk.x > X1 + 6 ? 1 : 0;
     if (gx) { this.goalFx.side = gx; this.goalFx.t = 0.8; this.trailN = 0; }

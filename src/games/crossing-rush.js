@@ -11,6 +11,7 @@ const DOCKS = [64, 192, 320, 448, 576];
 class CrossingRush extends Game {
   constructor(s) {
     super(s);
+    this.lives += this.n - 1; // a bigger team gets two lives per extra player, not one: every hopper crosses the same traffic
     this.newLevel(1);
   }
   newLevel(w) {
@@ -30,7 +31,7 @@ class CrossingRush extends Game {
       mk(10, 'fast', 1, 120, 120, 2), mk(11, 'car', 1, 60, 45, 3),
     ];
     // more traffic with more players and higher difficulty
-    for (const l of this.lanes) if (l.row >= 7 && this.diff.density * this.crowd > 1.3) l.items.push({ x: this.r.range(0, l.loop), len: l.items[0].len });
+    for (const l of this.lanes) if (l.row >= 7 && this.diff.density * this.crowd > 1.6) l.items.push({ x: this.r.range(0, l.loop), len: l.items[0].len });
     for (const p of this.players) if (!p.out) { p.dead = false; this.spawn(p); }
     this.say('LEVEL ' + w, 1.2);
   }
@@ -65,6 +66,8 @@ class CrossingRush extends Game {
         if (!d || d.full) { this.kill(p); continue; }
         d.full = p.color;
         this.add(200 + Math.ceil(p.clock) * 10);
+        // a filled dock winds every team-mate's clock back up
+        for (const q of this.players) if (q !== p && !q.dead) q.clock = Math.max(q.clock, this.diff.assist ? 45 : 30);
         this.sfx('coin');
         if (this.docks.every((k) => k.full)) { this.add(1000 * this.level); this.sfx('win'); this.newLevel(this.level + 1); return; }
         this.spawn(p);

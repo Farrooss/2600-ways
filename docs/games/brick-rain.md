@@ -60,7 +60,7 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 ## Winning and losing
 
-The game ends when the bricks pile up to the top and a new brick has no room. On **Story** the well is cleared twice before that (once on **Easy**): the team keeps its score and level.
+The game ends when the bricks pile up to the top and a new brick has no room. On **Story** the well is cleared twice before that (once on **Easy**), and a shared well of two or more players gets one more clear: the team keeps its score and level.
 
 ## Modes: co-op and competitive
 
@@ -98,6 +98,7 @@ Short of players? Add **computer players** when joining (press right) or with th
 ## Difficulty
 
 - Easier difficulties make the bricks fall more slowly. Each level is faster than the one before.
+- A shared co-op well falls a little slower for every extra player.
 - More players also means more enemies (about a third more per extra player) and one extra team life per player.
 
 ## Tips

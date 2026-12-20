@@ -11,7 +11,7 @@ class Skyguard extends Game {
     super(s);
     this.livesLabel = 'TOWNS';
     this.levelLabel = 'WAVE';
-    const nb = Math.max(2, this.n + 1);
+    const nb = Math.max(3, this.n + 1); // a solo player gets a middle base too
     this.bases = [];
     for (let i = 0; i < nb; i++) this.bases.push({ x: 40 + (560 * i) / (nb - 1), ammo: 0, alive: true });
     this.cities = [];
@@ -22,7 +22,7 @@ class Skyguard extends Game {
     this.missiles = [];
     this.interceptors = [];
     this.blasts = [];
-    this.bonusAt = 10000;
+    this.bonusAt = 5000;
     // scenery (fixed): stars and a far ridge
     this.stars = [];
     for (let i = 0; i < 40; i++) this.stars.push({ x: this.r() * 640, y: 26 + this.r() * 220, k: this.r() * 6 });
@@ -35,9 +35,9 @@ class Skyguard extends Game {
   newWave(w) {
     this.level = w;
     for (const b of this.bases) { b.alive = true; b.ammo = 10 + Math.round(4 * this.diff.density); }
-    this.toSpawn = Math.round((8 + w * 3) * this.diff.density * this.crowd);
+    this.toSpawn = Math.round((6 + w * 2) * this.diff.density * this.crowd);
     this.spawnT = 1.5;
-    this.waveSpeed = (24 + w * 5) * this.diff.speed;
+    this.waveSpeed = (18 + w * 4) * this.diff.speed; // the first waves come in slower, to learn the aim
     this.ending = 0;
     this.say('WAVE ' + w + '  ·  DEFEND THE TOWNS', 2);
   }
@@ -49,7 +49,7 @@ class Skyguard extends Game {
     if (!t.length) return;
     const tx = this.r.pick(t) + this.r.range(-6, 6);
     const ang = Math.atan2(GROUND - y0, tx - x0);
-    this.missiles.push({ x0, y0, x: x0, y: y0, vx: Math.cos(ang), vy: Math.sin(ang), split: this.level > 2 && this.r() < 0.18 });
+    this.missiles.push({ x0, y0, x: x0, y: y0, vx: Math.cos(ang), vy: Math.sin(ang), split: this.level > 3 && this.r() < Math.min(0.22, 0.04 * this.level) }); // splitting warheads from wave 4, more each wave
   }
   update(dt) {
     if (this.over) return;
@@ -95,7 +95,7 @@ class Skyguard extends Game {
     }
     for (const b of this.blasts) {
       b.t += dt;
-      b.r = b.t < 0.5 ? b.t * 60 : Math.max(0, 30 - (b.t - 0.5) * 50);
+      b.r = b.t < 0.5 ? b.t * 68 : Math.max(0, 34 - (b.t - 0.5) * 56);
       if (b.t > 1.1) b.dead = true;
       if (!b.enemy) for (const m of this.missiles) {
         if (!m.dead && dist(m.x, m.y, b.x, b.y) < b.r) {
@@ -109,7 +109,7 @@ class Skyguard extends Game {
     this.interceptors = this.interceptors.filter((m) => !m.dead);
     this.blasts = this.blasts.filter((m) => !m.dead);
     if (this.score >= this.bonusAt) {
-      this.bonusAt += 10000;
+      this.bonusAt += 5000;
       const c = this.cities.find((c) => !c.alive);
       if (c) { c.alive = true; this.say('BONUS TOWN!'); this.sfx('power'); }
     }
@@ -122,6 +122,9 @@ class Skyguard extends Game {
         this.add(towns * 100 + ammo * 5);
         this.sfx('win');
         this.newWave(this.level + 1);
+        // every second wave held rebuilds one lost town
+        const lost = this.cities.find((c) => !c.alive);
+        if (lost && this.level % 2 === 1) { lost.alive = true; this.say('WAVE ' + this.level + '  ·  A TOWN IS REBUILT', 2); this.sfx('power'); }
       }
     }
   }
@@ -238,7 +241,7 @@ export default {
   controls: 'Stick/arrows: move crosshair.  A: fire an interceptor to the crosshair.',
   turns: true, // two or more players can also take turns, one full game each
   icon: ['r......r', '.r....r.', '..r..r..', '...yy...', '..yyyy..', '...yy...', '........', 'c.cc.c.c'],
-  // Bot: pick the warhead closest to the ground that nobody is already covering, put the crosshair
+  // Bot: pick a low warhead near its crosshair that nobody is already covering, put the crosshair
   // where it will be when the interceptor's blast opens, and fire.
   bot(g, p, m) {
     const sp = g.waveSpeed, base = g.bases.filter((b) => b.alive && b.ammo > 0).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
@@ -253,12 +256,12 @@ export default {
     // stay on one target until it's gone or covered
     let ms = m.tgt && g.missiles.includes(m.tgt) && !covered(lead(m.tgt)) ? { ms: m.tgt, pt: lead(m.tgt) } : null;
     if (!ms) {
-      ms = g.missiles.map((x) => ({ ms: x, pt: lead(x) })).filter((o) => !covered(o.pt)).sort((a, b) => b.ms.y - a.ms.y)[0];
+      ms = g.missiles.map((x) => ({ ms: x, pt: lead(x) })).filter((o) => !covered(o.pt)).sort((a, b) => (b.ms.y - 0.6 * Math.hypot(b.pt.x - p.x, b.pt.y - p.y)) - (a.ms.y - 0.6 * Math.hypot(a.pt.x - p.x, a.pt.y - p.y)))[0]; // low ones first, but not across the whole sky
       if (!ms) { const n = g.players.length; return Bot.to(p, ((p.i + 0.5) * 640) / n, 170, 12); } // nothing to do: wait over its own part of the sky
       m.tgt = ms.ms; m.off = { x: Bot.miss(m, 30), y: Bot.miss(m, 30) };
     }
     const tx = ms.pt.x + m.off.x, ty = ms.pt.y + m.off.y, d = Math.hypot(tx - p.x, ty - p.y);
-    return { x: Math.abs(tx - p.x) < 3 ? 0 : Math.sign(tx - p.x) * Math.min(1, Math.abs(tx - p.x) / 20), y: Math.abs(ty - p.y) < 3 ? 0 : Math.sign(ty - p.y) * Math.min(1, Math.abs(ty - p.y) / 20), a: d < 12, tap: true, holdDir: true };
+    return { x: Math.abs(tx - p.x) < 3 ? 0 : Math.sign(tx - p.x) * Math.min(1, Math.abs(tx - p.x) / 20), y: Math.abs(ty - p.y) < 3 ? 0 : Math.sign(ty - p.y) * Math.min(1, Math.abs(ty - p.y) / 20), a: d < 16, tap: true, holdDir: true };
   },
   Game: Skyguard,
 };

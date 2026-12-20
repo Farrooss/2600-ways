@@ -84,7 +84,8 @@ Short of players? Add **computer players** when joining (press right) or with th
 
 ## Difficulty
 
-- Quota for day 1: 30 cars on Story, 36 on Normal, 45 on Arcade. It grows by about 10 every day.
+- Quota for day 1, driving alone: 51 cars on Story, 62 on Normal, 77 on Arcade. It grows by about 12 every day.
+- A convoy of two or more cars shares one speed, so it needs half as many.
 - Higher levels: faster and denser traffic.
 - More players also means more enemies (about a third more per extra player) and one extra team life per player.
 

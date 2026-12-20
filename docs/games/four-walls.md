@@ -68,7 +68,7 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 ## Winning and losing
 
-Fortresses keep coming: play for score. Every fortress cleared gives the team a life, and so does every 2,500 points. The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
+Fortresses keep coming: play for score. Every fortress cleared gives the team a life, and so do 10,000, 30,000, 60,000 points and so on (each step further than the last). The game ends when the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
 
 ## Modes: co-op and competitive
 
@@ -102,7 +102,7 @@ Short of players? Add **computer players** when joining (press right) or with th
 ## Difficulty
 
 - **Story, Easy:** paddles are 30% longer.
-- Higher levels and later fortresses: faster ball.
+- Higher levels and later fortresses: faster ball (it keeps speeding up until fortress 12).
 - More players also means more enemies (about a third more per extra player) and one extra team life per player.
 
 ## Tips

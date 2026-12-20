@@ -3,6 +3,24 @@
 A log of bugs found in playtests and how they were fixed: what the player saw, the cause, and the fix.
 Newest first. Add an entry for every bug fix.
 
+## 2026-12-20 — Fun and balance pass (branch `fun-balance`)
+
+### Rink Rally: four-player versus always ended in a DRAW
+- **Seen:** gameplay review (dev/GAMEPLAY-REVIEW.md): with four players in versus the result was always DRAW.
+- **Cause:** team-mates share their team's score, so the top two rows always tied and `resultFrom()` called it a draw
+  before `standings()` could name the team.
+- **Fix:** with three or four players `standings()` compares the two team scores itself (draw only when they are equal).
+
+### Rink Rally: after a goal the puck could sit still and nothing happened
+- **Seen:** gameplay review: after a goal the puck waits on your side until you touch it; an idle team never lost.
+- **Cause:** the machine only plays its own half, and nothing moved a resting puck.
+- **Fix:** a puck that has been almost still for 3 s slides off toward the middle line (`stillT`).
+
+### Jungle Strike: a player could stall the fort forever
+- **Seen:** gameplay review: at the fort no soldiers came and there is no clock; the computer sat behind a tree for 15+ minutes.
+- **Cause:** soldiers only spawned while the screen was still scrolling.
+- **Fix:** at the fort soldiers still trickle in (a third of the usual number, 2.5 times slower).
+
 ## 2026-12-14 — Hive Breaker computer players (laptop session)
 
 ### The Hive Breaker computer players flew like crazy and crowded the hive

@@ -62,7 +62,7 @@ class IronYard extends Game {
   makeEnemy(i, n) {
     // a column of up to 9 tanks on the right; bigger squads fill more columns towards the middle
     const per = 9, col = Math.floor(i / per), inCol = Math.min(per, n - col * per), row = i % per;
-    const e = { x: 600 - col * 32, y: 60 + (row * 280) / Math.max(1, inCol - 1), a: Math.PI, cool: 1 + this.r() * 2, think: 0, listens: this.r() < 0.35 + 0.45 * this.diff.aim, hp: this.level > 4 && this.r() < 0.3 ? 2 : 1 };
+    const e = { x: 600 - col * 32, y: 60 + (row * 280) / Math.max(1, inCol - 1), a: Math.PI, cool: 1 + this.r() * 2, think: 0, listens: this.r() < 0.35 + 0.45 * this.diff.aim, hp: this.level > 2 && this.r() < Math.min(0.5, 0.1 * this.level) ? 2 : 1 }; // armoured tanks from squad 3, more each squad
     if (n === 1) e.y = 190;
     this.unstick(e);
     return e;
@@ -263,7 +263,7 @@ class IronYard extends Game {
         this.fire(e, null);
         e.fired = true;
         e.sway = this.aimError();
-        e.cool = (3.6 - Math.min(1.4, this.level * 0.12)) / Math.sqrt(this.diff.density) + this.r() * 1.2;
+        e.cool = (3.6 - Math.min(1.8, this.level * 0.15)) / Math.sqrt(this.diff.density) + this.r() * 1.2;
       }
     }
     for (const s of this.shells) {

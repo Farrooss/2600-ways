@@ -65,6 +65,8 @@ Everyone is on one team, with one score and one pool of lives.
 
 - Each dock only takes one player, so aim for different docks.
 - Several players on one log is fine.
+- Filling a dock winds every team-mate's clock back up to full.
+- A bigger team gets two lives for every extra player.
 
 ### Take turns (2–4 players)
 

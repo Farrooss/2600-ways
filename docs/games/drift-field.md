@@ -90,6 +90,7 @@ Short of players? Add **computer players** when joining (press right) or with th
 
 - **Story, Easy:** hyperspace is always safe.
 - Higher levels: more and faster rocks, and the saucer aims better.
+- Every 10,000 points the team gets an **extra ship**. After losing a ship you come back in the clearest part of the field.
 - More players also means more enemies (about a third more per extra player) and one extra team life per player.
 
 ## Tips

@@ -9,6 +9,7 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 
 | Branch | Commit | What | Pushed |
 | --- | --- | --- | --- |
+| `fun-balance` | (see git log) | 2026-12-20 (owner's request): small fun and balance tweaks to all 20 games, so none ends in under 30 s and none is too easy or too hard; see "Fun and balance pass" below. Not merged, not released: the owner tests first | 2026-12-20 |
 | `graphics-phase-1` | 096a75a, 984a962 | dev/GRAPHICS-PLAN.md phase 1: HUD lives and extra field in neutral colours, no text under size 8, two-line hub titles; controls screen with gamepad-style A/B buttons and direction pads. Not on main in any form; conflicts with main now, needs a rebase. Owner said keep it (2026-12-18) | 2026-12-10 |
 | (merged) | | 2026-12-19 (owner's request): `night-drive-fair-crashes` (Night Drive: crash only when the cars touch on screen; test `drive-fair-crash`) merged to main, not released. Tests: smoke, mechanics, flow, modes pass; bots only fails the known Four Walls check | |
 | (merged) | | 2026-12-18 (owner's request): `fdroid` (android/ is now a committed plain Gradle project that F-Droid can build from source: Capacitor core from Maven Central, no Node step, no permissions; fastlane store text and pictures; recipe dev/fdroid/io.github.farrooss.w2600.yml; check workflow fdroid-check.yml) merged to main and released as v0.7.1. Still open: the owner sends the fdroiddata merge request from their GitLab account | |
@@ -19,6 +20,45 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 `ccr-c2ac651c-2h17mp` and `size-check` also have commits that aren't on main, but they come from before
 main's history was rewritten (no common ancestor). Their work (v0.4.x, Tauri) was released long ago, so
 they aren't listed.
+
+## Fun and balance pass (owner's request, 2026-12-20, branch `fun-balance`)
+
+The owner asked for minor tweaks to all 20 games to make them more fun: "No game should end in less than 30
+seconds when playing", and "not too easy not too hard". Built from dev/GAMEPLAY-REVIEW.md, checked with a headless
+simulator (one Story-skill and one Normal-skill computer player, an idle player, and four computers, at every
+difficulty; 5 seeds, capped at 20 minutes). Targets: a weak player lasts 30 s or more on every setting, an average
+player's game on Normal ends after a few minutes instead of never.
+- **Fuel River:** a start shield, slower fuel drain, each bridge tops up the tank, an extra plane every 5 bridges,
+  fewer enemies on Hard/Arcade (density^0.75), jets from section 4 and a bit slower.
+- **Skyguard:** three bases solo, slower first waves, fewer warheads per wave, splitters from wave 4, a slightly
+  bigger blast, a town rebuilt every second wave and every 5,000 points; the computer picks targets near its crosshair.
+- **Drift Field:** start shield, respawn in the clearest spot, gentler rock count and speed on Hard/Arcade, an
+  extra ship every 10,000 points (co-op).
+- **Descent Wave:** start shield, the formation steps down 8 px instead of 10, gentler bomb rate (density and
+  player count), an extra ship whenever the bunkers are rebuilt (co-op).
+- **Firefly Hedge:** start shield 2 s; Hard/Arcade spiders a bit slower than the fireflies.
+- **Iron Yard:** owner's life rule untouched (a life every 5 kills, cap 9); armoured tanks from squad 3 and faster
+  reloads in later squads. The Normal-skill computer still never runs out (it dodges better than people).
+- **Four Walls:** score lives at 10,000, 30,000, 60,000... (was every 2,500); the ball speeds up until fortress 12;
+  the computer misreads a ball now and then.
+- **Floe Builder:** one extra starting life (was 3), a life every 5,000 points (was 1,000), at most 3 above the start.
+- **Apex Grand Prix:** checkpoint time shrinks by a second each race (14 down to 8).
+- **Maze Dash:** co-op mazes give a little less time each maze and on harder settings.
+- **Fuse Catch:** bucket bonuses at 1,000, 2,500, 4,500...; wave-clear buckets stop at 6 (was 9); gentler drop rate
+  on Hard/Arcade; the computer misjudges a bomb now and then.
+- **Jungle Strike:** everyone starts with one armor plate, soldiers' fire scales with player count, fewer spread
+  volleys (Hard/Arcade only), fort soldiers keep trickling in, start shield 2 s.
+- **Brick Rain:** a shared co-op well falls slower per extra player and gets one more rescue.
+- **Night Drive:** solo quota raised (it always won before), convoy quota halved; split screen unchanged.
+- **Crossing Rush:** two lives per extra player, a filled dock winds team-mates' clocks back up.
+- **Volt Maze:** start shield 2 s, robots wait before their first shot, gentler robot count on Hard/Arcade; on Story
+  and Easy walls only throw you back.
+- **Rink Rally:** four-player versus result fixed, resting puck slides off after 3 s.
+- **Vine Runners:** all treasure found takes you to a new jungle with a shorter clock and quicker hazards.
+- **Shaft Rescue:** start shield 2 s; a quick rescue (over half the power left) earns a life.
+- **Hive Breaker:** start shield 2 s; mine and swirl stop speeding up after hive 10 and 8.
+Still weak spots (bot-judged): Volt Maze's Story-skill computer runs into walls and lasts about 30 s on Normal;
+Fuel River and Jungle Strike on Arcade last about 30 s for it. Needs a playtest with people.
 
 ## Theme overhaul (owner's request, 2026-12-15)
 

@@ -117,7 +117,7 @@ class ApexGP extends Game {
       const last = Math.min(...alive.map((p) => p.wx));
       if (lead > this.nextCP && this.nextCP < this.length) {
         this.nextCP += CP;
-        this.time += 14 + (this.diff.assist ? 6 : 0);
+        this.time += 14 - Math.min(6, this.level - 1) + (this.diff.assist ? 6 : 0); // each race's checkpoints give a little less time
         this.say('CHECKPOINT +TIME', 1);
         this.sfx('power');
       }

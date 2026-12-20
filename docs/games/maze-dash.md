@@ -131,7 +131,7 @@ Short of players? Add **computer players** when joining (press right) or with th
 
 ## Difficulty
 
-- Later mazes have more dead ends.
+- Later mazes have more dead ends, and in co-op each maze gives a little less time. Harder settings give less time too.
 - **Versus, Hunters:** higher levels bring more hunters, moving faster. **Lights out, Story and Easy:** a bigger circle of light.
 - More players also means more enemies (about a third more per extra player) and one extra team life per player.
 

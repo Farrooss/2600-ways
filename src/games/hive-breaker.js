@@ -34,7 +34,7 @@ class HiveBreaker extends Game {
     this.energy = 0;
     this.cannon = null;
     this.shots = [];
-    for (const p of this.players) if (!p.out) { p.dead = false; this.spawn(p); p.inv = 1; }
+    for (const p of this.players) if (!p.out) { p.dead = false; this.spawn(p); p.inv = 2; }
     this.say('HIVE ' + w, 1.2);
   }
   spawn(p) { p.x = 60; p.y = this.spread(p.i, 100, 280); p.face = 1; p.cool = 0; }
@@ -93,7 +93,7 @@ class HiveBreaker extends Game {
     if (prey.length) {
       let t = prey[0], bd = 1e9;
       for (const p of prey) { const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < bd) { bd = d; t = p; } }
-      const sp = (36 + this.level * 4) * this.diff.speed;
+      const sp = (36 + Math.min(this.level, 10) * 4) * this.diff.speed;
       m.x += ((t.x - m.x) / (bd || 1)) * sp * dt; m.y += ((t.y - m.y) / (bd || 1)) * sp * dt;
     }
     // swirl
@@ -107,7 +107,7 @@ class HiveBreaker extends Game {
       if (s.t <= 0 && alive.length) {
         const t = this.r.pick(alive);
         const a = Math.atan2(t.y - core.y, t.x - core.x);
-        const sp = (200 + this.level * 20) * this.diff.speed;
+        const sp = (200 + Math.min(this.level, 8) * 20) * this.diff.speed;
         s.state = 'fly'; s.vx = Math.cos(a) * sp; s.vy = Math.sin(a) * sp;
       }
     } else if (s.state === 'fly') {

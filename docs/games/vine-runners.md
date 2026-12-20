@@ -8,7 +8,7 @@
 
 ## The goal
 
-Find and pick up **every treasure** in the jungle before the timer reaches zero. The jungle is 24 screens wide and loops around, so you can run left or right.
+Find and pick up **every treasure** in the jungle before the timer reaches zero. The jungle is 24 screens wide and loops around, so you can run left or right. Find them all and you go on to a **new jungle**, with a shorter clock.
 
 ## How to play, step by step
 
@@ -57,7 +57,7 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 
 ## Winning and losing
 
-You win when the last treasure is picked up. The game ends when the clock reaches zero or the team runs out of lives. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
+Picking up the last treasure takes the team on to a new jungle: new screens, a shorter clock, quicker logs and snappier crocodiles. The game ends when a clock reaches zero or the team runs out of lives; finishing at least one jungle counts as a win. The team shares one pool of lives (see [Lives](../guide.md#lives-and-respawning)).
 
 ## Modes: co-op and competitive
 
