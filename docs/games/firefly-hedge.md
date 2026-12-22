@@ -103,7 +103,7 @@ For a contest the classic way: **each player plays a full one-player game, one a
 
 Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in take turns, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It flies to the nearest dew it can reach safely, keeps clear of hunting spiders, heads for a moonflower when a spider gets close, and chases scared spiders while the moonlight lasts.
+- It flies to the nearest dew it can reach safely, keeps clear of hunting spiders, heads for a moonflower when a spider gets close, leaves dew near a team-mate to them, and chases scared spiders while the moonlight lasts.
 
 ## Difficulty
 

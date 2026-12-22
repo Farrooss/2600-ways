@@ -80,7 +80,7 @@ For a contest the classic way: **each player plays a full one-player game, one a
 
 Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in take turns, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It hops to the nearest row of white floes, waits on the shore for a floe to come, keeps clear of the bear and the crabs, and walks into the igloo once it is built.
+- It hops to the nearest row of white floes that no team-mate is heading for, waits on the shore for a floe to come, keeps clear of the bear and the crabs, and walks into the igloo once it is built.
 
 ## Difficulty
 

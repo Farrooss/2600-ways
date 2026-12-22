@@ -26,7 +26,7 @@ Score **7 goals** in the right-hand goal before the machine scores 7 in yours.
 
 ## The rules in detail
 
-- Your team guards the left half of the rink. Each player has a striker.
+- Your team guards the left half of the rink. Each player has a striker. Strikers are solid: team-mates push each other aside.
 - The machine plays one skater for each of you.
 - Hit the puck by moving into it. The faster you move, the harder you hit.
 - Press A next to the puck for a power shot straight at the goal.
@@ -78,7 +78,7 @@ Everyone is on one team, with one score and one pool of lives.
 
 Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in versus, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- The team-mate nearest the puck gets behind it, lined up with the goal, and shoots; the other guards the goal.
+- The team-mate nearest the puck gets behind it, lined up with the goal, and shoots; one guards the goal and the others wait for the puck on either side.
 
 ## Difficulty
 

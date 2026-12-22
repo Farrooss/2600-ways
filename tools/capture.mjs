@@ -29,7 +29,7 @@ window.__bots = {
 };
 const B = window.__bots;
 window.__botFor = {
-// Runners go through the jungle one behind the other: each stops and starts by its own beat, keeps a body's length
+  // Runners go through the jungle one behind the other: each stops and starts by its own beat, keeps a body's length
   // from the next, and jumps what's in its way.
   'vine-runners': (i, g, p) => {
     const t = B.t, others = g.players.filter((q) => q !== p && !q.dead);

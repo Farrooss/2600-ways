@@ -81,7 +81,7 @@ For a contest the classic way: **each player plays a full one-player game, one a
 
 Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in take turns, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It never touches the hive: it waits a little way off and shoots open the core's row, glides away from the mine and the swirl, and fires the cannon when the row lines up with where the core will be.
+- It never touches the hive: it waits a little way off, each one in its own row, and shoots open the core's row, glides away from the mine and the swirl, and fires the cannon when the row lines up with where the core will be.
 
 ## Difficulty
 

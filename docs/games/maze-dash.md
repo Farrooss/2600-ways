@@ -127,7 +127,7 @@ There are 5 kinds of versus game, each a separate choice when you pick the game:
 
 Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in versus, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It takes the shortest way to the exit (a gem nearby in co-op, the nearest spark in Catch), keeps its distance from hunters in the Hunters race, and in Blockers drops a wall on a rival right behind it.
+- It takes a short way to the exit (a gem nearby in co-op, the nearest spark in Catch, one no other computer player is after), keeps its distance from hunters in the Hunters race, and in Blockers drops a wall on a rival right behind it.
 
 ## Difficulty
 

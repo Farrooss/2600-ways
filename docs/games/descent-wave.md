@@ -81,7 +81,7 @@ Everyone is on one team, with one score and one pool of lives.
 
 Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in versus, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It dodges falling bombs, leads its shots at the lowest invaders and the saucer, and keeps some room from its team-mates.
+- It dodges falling bombs, leads its shots at the lowest invaders and the saucer, and picks a drone no team-mate is after.
 
 ## Difficulty
 
