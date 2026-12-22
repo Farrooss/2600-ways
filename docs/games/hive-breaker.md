@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/hive-breaker.gif" alt="Hive Breaker being played by four players" width="640"></p>
 
-**Shield-chewing shooter** · Game 20 of 21 · 1–4 players · Co-op · Take turns
+**Shield-chewing shooter** · Game 19 of 20 · 1–4 players · Co-op · Take turns
 
 > Chew through a living shield, charge your cannon and blast the hive core.
 

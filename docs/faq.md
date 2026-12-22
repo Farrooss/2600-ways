@@ -178,7 +178,7 @@ in versus and take turns, and they get better as you raise the difficulty. See
 [Computer players](guide.md#computer-players).
 
 **Why don't the computer players join Vine Runners?**
-The two adventure games (Vine Runners and Shaft Rescue) are about exploring and rescues, so they have
+The two adventure games (Vine Runners, and Shaft Rescue in the archive) are about exploring and rescues, so they have
 no computer players. Any you have added sit those games out.
 
 **What happens when I die?**

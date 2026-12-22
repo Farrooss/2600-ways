@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/squid-dive.gif" alt="Squid Dive being played by four players" width="640"></p>
 
-**Slide maze** · Game 21 of 21 · 1–4 players · Co-op · Versus · Take turns
+**Slide maze** · Game 20 of 20 · 1–4 players · Co-op · Versus · Take turns
 
 > Jet down a reef trench, rock to rock, ahead of a slow fishing net. A relaxed one to play together.
 
@@ -121,4 +121,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-← [Hive Breaker](hive-breaker.md) · [All games](README.md)
+← [Hive Breaker](hive-breaker.md) · [All games](README.md) · [Shaft Rescue](shaft-rescue.md) →

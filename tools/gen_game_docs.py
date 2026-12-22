@@ -426,6 +426,12 @@ dict(id='squid-dive', title='Squid Dive', genre='Slide maze',
       ('How do I play on a phone?', 'Swipe the way you want to jet. Keep your finger down and swipe again for the next jet.')]),
 ]
 
+# Archived games: older games that are no longer updated. They stay in the game (under ARCHIVE in
+# the game list) and get pages, but come last and are marked archived. Keep in step with src/games/index.js.
+ARCHIVED = {'shaft-rescue'}
+G = [g for g in G if g['id'] not in ARCHIVED] + [g for g in G if g['id'] in ARCHIVED]
+ACTIVE = [g for g in G if g['id'] not in ARCHIVED]
+
 # Competitive modes. Versus = everyone at once; turns = one full solo game each, best score wins.
 VERSUS = {
  'squid-dive': ('Trench race', [
@@ -562,7 +568,12 @@ for n, g in enumerate(G):
     L = []
     L.append(f"# {g['title']}\n")
     L.append(f"<p align=\"center\"><img src=\"../media/games/{g['id']}.gif\" alt=\"{g['title']} being played by four players\" width=\"640\"></p>\n")
-    L.append(f"**{g['genre']}** · Game {n + 1} of {len(G)} · 1–4 players · " + " · ".join(modes_of(g)) + "\n")
+    if g['id'] in ARCHIVED:
+        L.append(f"> **Archived game.** {g['title']} is an older game that is no longer updated. It is still there to play: "
+                 "choose **ARCHIVE** at the top of the game list.\n")
+        L.append(f"**{g['genre']}** · Archived · 1–4 players · " + " · ".join(modes_of(g)) + "\n")
+    else:
+        L.append(f"**{g['genre']}** · Game {n + 1} of {len(ACTIVE)} · 1–4 players · " + " · ".join(modes_of(g)) + "\n")
     L.append(f"> {g['tag']}\n")
     L.append("## The goal\n")
     L.append(g['goal'] + "\n")
@@ -653,18 +664,19 @@ for n, g in enumerate(G):
     open(os.path.join(OUT, g['id'] + '.md'), 'w').write("\n".join(L))
 
 # Index page with a picture grid.
-I = ["# The games\n", "Twenty games for 1 to 4 people. Every game can be played together in **co-op**; seventeen also have a "
+COMP = sum(1 for g in ACTIVE if modes_of(g)[1:])
+I = ["# The games\n", f"{len(ACTIVE)} games for 1 to 4 people. Every game can be played together in **co-op**; {COMP} also have a "
      "**competitive** mode: **Versus** (everyone at once), **Take turns** (one full game each, best score wins) "
      "or **Split screen** (a view for each player, in the driving games). "
      "Click a game for its full guide, with a step-by-step *How to play*.\n",
      "| Mode | Games |\n|---|---|",
-     "| Co-op (1–4 players) | All 20 |",
-     "| Versus (2–4 players, at the same time) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in G if g['id'] in VERSUS) + " |",
-     "| Take turns (2–4 players, one after another) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in G if g['id'] in TURNS) + " |",
-     "| Split screen (2–4 players, a view each) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in G if g['id'] in SPLIT) + " |",
-     "| With computer players (team-mates or rivals) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in G if g['id'] in BOTS) + " |",
+     f"| Co-op (1–4 players) | All {len(ACTIVE)} |",
+     "| Versus (2–4 players, at the same time) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in ACTIVE if g['id'] in VERSUS) + " |",
+     "| Take turns (2–4 players, one after another) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in ACTIVE if g['id'] in TURNS) + " |",
+     "| Split screen (2–4 players, a view each) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in ACTIVE if g['id'] in SPLIT) + " |",
+     "| With computer players (team-mates or rivals) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in ACTIVE if g['id'] in BOTS) + " |",
      ""]
-rows = [G[i:i + 2] for i in range(0, len(G), 2)]
+rows = [ACTIVE[i:i + 2] for i in range(0, len(ACTIVE), 2)]
 I.append("<table>")
 for r in rows:
     I.append("<tr>")
@@ -673,10 +685,21 @@ for r in rows:
         I.append(f"<td width=\"50%\" valign=\"top\"><a href=\"{g['id']}.md\"><img src=\"../media/games/{g['id']}.png\" alt=\"{g['title']}\"></a><br><b>{n}. <a href=\"{g['id']}.md\">{g['title']}</a></b> · <i>{g['genre']}</i><br>{g['tag']}<br><sub>Modes: {' · '.join(modes_of(g))}{' · computer players' if g['id'] in BOTS else ''}</sub></td>")
     I.append("</tr>")
 I.append("</table>\n")
+ARCH = [g for g in G if g['id'] in ARCHIVED]
+if ARCH:
+    I.append("## Archived games\n")
+    I.append("Older games that are no longer updated. They are still in the game: choose **ARCHIVE** at the top of the game list.\n")
+    I.append("<table>")
+    for r in [ARCH[i:i + 2] for i in range(0, len(ARCH), 2)]:
+        I.append("<tr>")
+        for g in r:
+            I.append(f"<td width=\"50%\" valign=\"top\"><a href=\"{g['id']}.md\"><img src=\"../media/games/{g['id']}.png\" alt=\"{g['title']}\"></a><br><b><a href=\"{g['id']}.md\">{g['title']}</a></b> · <i>{g['genre']}</i> · archived<br>{g['tag']}<br><sub>Modes: {' · '.join(modes_of(g))}{' · computer players' if g['id'] in BOTS else ''}</sub></td>")
+        I.append("</tr>")
+    I.append("</table>\n")
 I.append("Back to the [main page](../../README.md) · [How to play](../guide.md) · [Controls](../controls.md) · [FAQ](../faq.md)\n")
 open(os.path.join(OUT, 'README.md'), 'w').write("\n".join(I))
 
 # Machine-readable list for the main README.
 import json
-json.dump([{**{k: g[k] for k in ('id', 'title', 'genre', 'tag')}, 'modes': modes_of(g)} for g in G], open(os.path.join(OUT, '..', '.games.json'), 'w'))
+json.dump([{**{k: g[k] for k in ('id', 'title', 'genre', 'tag')}, 'modes': modes_of(g), **({'archived': True} if g['id'] in ARCHIVED else {})} for g in G], open(os.path.join(OUT, '..', '.games.json'), 'w'))
 print('wrote', len(G), 'game pages')

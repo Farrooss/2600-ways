@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/brick-rain.gif" alt="Brick Rain being played by four players" width="640"></p>
 
-**Falling blocks** · Game 14 of 21 · 1–4 players · Co-op · Versus · Take turns
+**Falling blocks** · Game 13 of 20 · 1–4 players · Co-op · Versus · Take turns
 
 > Bricks of four squares rain into the well. Fill whole rows to melt them away. Together, everyone drops their own bricks into one wide well at once.
 

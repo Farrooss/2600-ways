@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/rink-rally.gif" alt="Rink Rally being played by four players" width="640"></p>
 
-**Air hockey** · Game 19 of 21 · 1–4 players · Co-op · Versus
+**Air hockey** · Game 18 of 20 · 1–4 players · Co-op · Versus
 
 > Your team against the machine on an air-hockey rink. First to seven wins.
 

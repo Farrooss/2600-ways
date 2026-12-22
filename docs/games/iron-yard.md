@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/iron-yard.gif" alt="Iron Yard being played by four players" width="640"></p>
 
-**Tank arena** · Game 7 of 21 · 1–4 players · Co-op · Versus
+**Tank arena** · Game 7 of 20 · 1–4 players · Co-op · Versus
 
 > Lead a tank platoon against enemy squads in a walled yard where shells bounce.
 

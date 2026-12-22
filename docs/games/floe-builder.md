@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/floe-builder.gif" alt="Floe Builder being played by four players" width="640"></p>
 
-**Arctic hopper** · Game 12 of 21 · 1–4 players · Co-op · Take turns
+**Arctic hopper** · Game 11 of 20 · 1–4 players · Co-op · Take turns
 
 > Hop across drifting ice to build an igloo before you freeze.
 

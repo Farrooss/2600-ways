@@ -757,6 +757,18 @@ await check('squid-dive', () => {
   return ok ? 'ok' : JSON.stringify({ stopped, swiped, bubbled, freed, swept, netted, charged, held, d, p: [p.x, p.y], last, lives, now: g.lives });
 });
 
+// The archive: archived games leave the main game list but stay playable from ARCHIVE.
+await check('archive', () => {
+  const w = window.__w2600;
+  w.hub(); w.hubArchive(false);
+  const main = w.hubList, arch = w.archived;
+  w.hubArchive(true); const shown = w.hubList;
+  w.pick(arch[0]); const plays = w.scene === 'play' || w.scene === 'hub';
+  w.hub(); w.hubArchive(false);
+  const ok = main.length === 20 && arch.length >= 1 && !main.includes(arch[0]) && JSON.stringify(shown) === JSON.stringify(arch) && plays && w.games.length === main.length + arch.length;
+  return ok ? 'ok' : JSON.stringify({ main: main.length, arch, shown, plays, all: w.games.length });
+});
+
 console.log(JSON.stringify(results, null, 1));
 console.log(errors.length ? 'page errors: ' + errors.join(' | ') : 'no page errors');
 await browser.close();

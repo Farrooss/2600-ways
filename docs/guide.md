@@ -127,7 +127,7 @@ All players are on the same team.
   markers are drawn in that colour so you can tell who is who.
 
 Some games share more than lives: one fuel tank (Fuel River), one convoy speed (Night Drive), one igloo
-(Floe Builder), one energy meter (Hive Breaker), one power gauge (Shaft Rescue). The game pages explain
+(Floe Builder), one energy meter (Hive Breaker), one power gauge (Shaft Rescue, in the archive). The game pages explain
 how.
 
 ### Versus
@@ -204,7 +204,7 @@ against you, in every mode.
   one computer is a proper match.
 - **Take turns:** a computer's turn starts by itself after a moment (press **A** to start it at once),
   so you can watch it play. Its score counts in the standings, but never as a best score.
-- **The two adventure games** (Vine Runners and Shaft Rescue) have no computer players: their
+- **The two adventure games** (Vine Runners, and Shaft Rescue in the archive) have no computer players: their
   treasure hunts and rescues are for people. If you have added computer
   players they sit those games out, and the game list says so.
 

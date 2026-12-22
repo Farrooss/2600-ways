@@ -213,17 +213,17 @@ Each game's page has the full details. In short:
 | 7 | [Iron Yard](games/iron-yard.md) | Up/down drive, left/right turn | Fire | — |
 | 8 | [Fuse Catch](games/fuse-catch.md) | Move buckets (touch: drag them) | — | — |
 | 9 | [Four Walls](games/four-walls.md) | Move paddle along your wall | Serve | — |
-| 10 | [Shaft Rescue](games/shaft-rescue.md) | Move, hold up to fly | Laser | Dynamite |
-| 11 | [Maze Dash](games/maze-dash.md) | Run | Drop a wall (Versus: Blockers only) | — |
-| 12 | [Floe Builder](games/floe-builder.md) | Up/down jump rows, left/right walk | Reverse your row | — |
-| 13 | [Jungle Strike](games/jungle-strike.md) | Move and aim, 8 directions | Fire | Grenade |
-| 14 | [Brick Rain](games/brick-rain.md) | Slide left/right, down falls faster, up drops | Turn | Turn the other way |
-| 15 | [Apex Grand Prix](games/apex-gp.md) | Up/down steer, right gas, left brake | Gas | Brake |
-| 16 | [Night Drive](games/night-drive.md) | Steer, up gas, down brake | Gas | Brake |
-| 17 | [Crossing Rush](games/crossing-rush.md) | One hop per press | — | — |
-| 18 | [Volt Maze](games/volt-maze.md) | Move, 8 directions | Hold to fire | — |
-| 19 | [Rink Rally](games/rink-rally.md) | Move striker | Power shot | — |
-| 20 | [Hive Breaker](games/hive-breaker.md) | Fly, 8 directions (left flies backwards) | Shoot | Call / fire the cannon |
-| 21 | [Squid Dive](games/squid-dive.md) | Jet until you hit rock (touch: swipe) | — | — |
+| 10 | [Maze Dash](games/maze-dash.md) | Run | Drop a wall (Versus: Blockers only) | — |
+| 11 | [Floe Builder](games/floe-builder.md) | Up/down jump rows, left/right walk | Reverse your row | — |
+| 12 | [Jungle Strike](games/jungle-strike.md) | Move and aim, 8 directions | Fire | Grenade |
+| 13 | [Brick Rain](games/brick-rain.md) | Slide left/right, down falls faster, up drops | Turn | Turn the other way |
+| 14 | [Apex Grand Prix](games/apex-gp.md) | Up/down steer, right gas, left brake | Gas | Brake |
+| 15 | [Night Drive](games/night-drive.md) | Steer, up gas, down brake | Gas | Brake |
+| 16 | [Crossing Rush](games/crossing-rush.md) | One hop per press | — | — |
+| 17 | [Volt Maze](games/volt-maze.md) | Move, 8 directions | Hold to fire | — |
+| 18 | [Rink Rally](games/rink-rally.md) | Move striker | Power shot | — |
+| 19 | [Hive Breaker](games/hive-breaker.md) | Fly, 8 directions (left flies backwards) | Shoot | Call / fire the cannon |
+| 20 | [Squid Dive](games/squid-dive.md) | Jet until you hit rock (touch: swipe) | — | — |
+| Archived | [Shaft Rescue](games/shaft-rescue.md) | Move, hold up to fly | Laser | Dynamite |
 
 [← Back to the main page](../README.md) · [How to play](guide.md) · [FAQ](faq.md)

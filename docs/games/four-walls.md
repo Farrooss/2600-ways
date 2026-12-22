@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/four-walls.gif" alt="Four Walls being played by four players" width="640"></p>
 
-**Paddle and bricks** · Game 9 of 21 · 1–4 players · Co-op · Versus
+**Paddle and bricks** · Game 9 of 20 · 1–4 players · Co-op · Versus
 
 > Guard the walls of the arena with paddles and break into the brick fortress in the middle.
 
@@ -122,4 +122,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-← [Fuse Catch](fuse-catch.md) · [All games](README.md) · [Shaft Rescue](shaft-rescue.md) →
+← [Fuse Catch](fuse-catch.md) · [All games](README.md) · [Maze Dash](maze-dash.md) →

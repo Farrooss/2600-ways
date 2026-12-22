@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/fuel-river.gif" alt="Fuel River being played by four players" width="640"></p>
 
-**Scrolling river shooter** · Game 3 of 21 · 1–4 players · Co-op · Take turns
+**Scrolling river shooter** · Game 3 of 20 · 1–4 players · Co-op · Take turns
 
 > Fly a squadron up a winding river, blow up bridges and keep the shared fuel tank topped up.
 

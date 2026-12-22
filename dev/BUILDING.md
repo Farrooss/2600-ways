@@ -110,6 +110,10 @@ Gamepads (`src/gamepads.js`): under Steam only Steam's virtual pads are used. Th
 `isSteamVirtual` also matches that name. `TwinFilter` (used by input.js) is the last guard: two pads whose
 buttons go down together are one controller seen twice; the copy can't join and is hidden.
 
+**Archive:** `ARCHIVED_IDS` in `src/games/index.js` moves a game out of the main list (and the title screen
+and screensaver) into the ARCHIVE screen of the game list, where it still plays. Add the same id to
+`ARCHIVED` in `tools/gen_game_docs.py` so its page comes last and says it is archived.
+
 To add a game, add a file to `src/games/` that exports `{ id, title, genre, blurb, controls, icon, Game }`,
 register it in `src/games/index.js`, add a bot in `tools/capture.mjs`, how-to steps in `tools/howto.mjs`,
 and its entry in `tools/gen_game_docs.py`, then generate `docs/games/<id>.md`.
