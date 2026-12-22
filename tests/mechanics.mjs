@@ -756,8 +756,11 @@ await check('squid-dive', () => {
   // pearls are 1 point and shells 5; every 400 points the team gets an extra life
   const lv = h.lives; h.score = 399; h.nextLife = 400; h.add(1);
   const extra = h.lives === lv + 1 && h.nextLife === 800;
-  const ok = stopped && swiped && bubbled && freed && swept && netted && charged && held && extra;
-  return ok ? 'ok' : JSON.stringify({ stopped, swiped, bubbled, freed, swept, netted, charged, held, extra, d, p: [p.x, p.y], last, lives, now: g.lives });
+  // stored holds and the pearl count start again in each new trench, and every reachable square has a pearl
+  h.holds = 2; h.charge = 30; h.anchorT = 3; h.newTrench(2);
+  const reset = h.holds === 0 && h.charge === 0 && h.anchorT === 0 && h.reach && [...h.reach].every((k) => { const y = Math.floor(k / 23); return y <= 3 || y >= h.len || h.pearls.has(k) || h.shells.some((o) => o.y * 23 + o.x === k) || h.anchors.some((o) => o.y * 23 + o.x === k) || h.spikes.some((o) => o.y * 23 + o.x === k); });
+  const ok = stopped && swiped && bubbled && freed && swept && netted && charged && held && extra && reset;
+  return ok ? 'ok' : JSON.stringify({ stopped, swiped, bubbled, freed, swept, netted, charged, held, extra, reset, d, p: [p.x, p.y], last, lives, now: g.lives });
 });
 
 // The archive: archived games leave the main game list but stay playable from ARCHIVE.

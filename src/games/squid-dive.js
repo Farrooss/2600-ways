@@ -248,21 +248,26 @@ class SquidDive extends Game {
     const tr = makeTrench(this.r, len, level, this.versus);
     Object.assign(this, { T: tr.T, cur: tr.cur, len, nodes: tr.nodes, segs: tr.segs, MH: tr.T.length });
     this.graph = null; // the bots' map of stops, made on first use
+    this.reach = tr.reach;
     // the net waits a moment, then sweeps down after the team
     this.netY = -2.5;
     this.netWait = 0; // the net starts lowering at once
     this.anchorT = 0;
     this.rush = false; this.musicName = null; this.musicRate = 1;
-    // pearls charge net holds: every 40 pearls the team picks up (and every anchor) store one
-    // hold, up to 3; a stored hold slows the net by itself when it comes close to the team
-    if (level === 1) { this.holds = 0; this.charge = 0; this.netSeen = false; }
+    // pearls charge net holds: every 50 pearls the team picks up (and every anchor) store one
+    // hold, up to 3; a stored hold slows the net by itself when it comes close to the team.
+    // Holds and the pearl count start again from nothing in every trench.
+    this.holds = 0; this.charge = 0;
+    if (level === 1) this.netSeen = false;
     this.cam = -1;
     this.place = 0;
     this.raceT = null;
     this.raceClock = 0;
     // pearls along the path, shells in the bays, an anchor (slows the net) now and then
     this.pearls = new Set();
-    if (!this.versus) for (const s of tr.segs) if (s.cave) { for (let yy = s.y0; yy < s.y0 + s.h; yy++) for (let xx = s.x0; xx < s.x0 + s.w; xx++) if (!this.cur.has(yy * MW + xx)) this.pearls.add(yy * MW + xx); }
+    // a pearl on every square a jet can cross (outside the start chamber and the grotto)
+    if (!this.versus && tr.reach) { for (const k of tr.reach) { const y = Math.floor(k / MW); if (y > 3 && y < len) this.pearls.add(k); } }
+    else if (!this.versus) for (const s of tr.segs) if (s.cave) { for (let yy = s.y0; yy < s.y0 + s.h; yy++) for (let xx = s.x0; xx < s.x0 + s.w; xx++) if (!this.cur.has(yy * MW + xx)) this.pearls.add(yy * MW + xx); }
     else for (let k = 1; k <= s.n; k++) {
       const x = s.x + DIRS[s.d][0] * k, y = s.y + DIRS[s.d][1] * k;
       if (y > 3 && y < len && !this.cur.has(y * MW + x)) this.pearls.add(y * MW + x);
@@ -350,7 +355,7 @@ class SquidDive extends Game {
     else {
       // it lowers faster the deeper the team gets: twice its starting speed by the grotto
       // Story and Easy stay gentle; from Normal up the net presses harder
-      const base = this.diff.assist ? 0.5 : 0.75;
+      const base = (this.diff.assist ? 0.5 : 0.75) * 1.05;
       let v = base * this.diff.speed * 1.05 ** Math.min(40, this.level - 1) * (1 + this.depthFrac());
       // never far behind: when the whole team is a long way ahead, it hurries to catch up
       if (act.length) { const gap = Math.min(...act.map((q) => q.y)) - this.netY; if (gap > 14) v *= 1 + (gap - 14) * 0.15; }
