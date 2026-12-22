@@ -104,8 +104,8 @@ Every game can be played **together** (co-op). Seventeen games can also be playe
 | Mode | Players | How it works | Games |
 |---|---|---|---|
 | **Co-op** | 1–4 | One team, one score, one pool of lives. | All 20 |
-| **Versus** | 2–4 | Everyone plays **at the same time**, against each other. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain |
-| **Take turns** | 2–4 | **One full game each**, one after another. Highest score wins. | Firefly Hedge, Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain |
+| **Versus** | 2–4 | Everyone plays **at the same time**, against each other. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain, Squid Dive |
+| **Take turns** | 2–4 | **One full game each**, one after another. Highest score wins. | Firefly Hedge, Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain, Squid Dive |
 | **Split screen** | 2–4 | The screen splits into **a view for each player**; everyone races on their own. | Apex Grand Prix, Night Drive |
 
 When two or more players have joined and you pick a game with a competitive mode, the game asks
@@ -141,6 +141,7 @@ Everyone plays at once, each for themselves (or, in Rink Rally, left team agains
 | [Maze Dash](games/maze-dash.md) | **Maze race.** Five mazes, no hunters, no darkness. First out scores 3, second 2, third 1. Four more kinds of race are separate choices: **Hunters** (hunters on their rounds stun you), **Lights out** (the maze is dark and flashes into view every 5 seconds), **Blockers** (A drops a wall behind you) and **Catch** (catch the runaway sparks before the exit opens). |
 | [Rink Rally](games/rink-rally.md) | **Left against right.** P1 and P3 play left, P2 and P4 right (with three players the machine joins P2). First team to 7 goals. |
 | [Descent Wave](games/descent-wave.md) | **Score battle.** Same formation, own lives. Highest score wins. |
+| [Squid Dive](games/squid-dive.md) | **Trench race.** Three trenches with the net behind you. First into the grotto scores 3, second 2, third 1; the others then have 15 seconds. A sting only costs time. |
 | [Drift Field](games/drift-field.md) | **Score battle with friendly fire.** Your shots hit rivals too (+300). Own lives. Highest score wins. |
 
 - The top bar shows **each player in their own colour**: their score (or hits, shields or team) and

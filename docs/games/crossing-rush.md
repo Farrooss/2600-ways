@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/crossing-rush.gif" alt="Crossing Rush being played by four players" width="640"></p>
 
-**Lane crosser** · Game 17 of 20 · 1–4 players · Co-op · Take turns
+**Lane crosser** · Game 17 of 21 · 1–4 players · Co-op · Take turns
 
 > Hop across a busy road and a river, and park in all five docks.
 

@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/fuse-catch.gif" alt="Fuse Catch being played by four players" width="640"></p>
 
-**Reflex catcher** · Game 8 of 20 · 1–4 players · Co-op · Take turns
+**Reflex catcher** · Game 8 of 21 · 1–4 players · Co-op · Take turns
 
 > Catch every lit bomb a grinning bomber drops, faster and faster.
 

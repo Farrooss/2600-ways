@@ -224,5 +224,6 @@ Each game's page has the full details. In short:
 | 18 | [Volt Maze](games/volt-maze.md) | Move, 8 directions | Hold to fire | — |
 | 19 | [Rink Rally](games/rink-rally.md) | Move striker | Power shot | — |
 | 20 | [Hive Breaker](games/hive-breaker.md) | Fly, 8 directions (left flies backwards) | Shoot | Call / fire the cannon |
+| 21 | [Squid Dive](games/squid-dive.md) | Jet until you hit rock (touch: swipe) | — | — |
 
 [← Back to the main page](../README.md) · [How to play](guide.md) · [FAQ](faq.md)

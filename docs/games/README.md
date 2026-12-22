@@ -5,10 +5,10 @@ Twenty games for 1 to 4 people. Every game can be played together in **co-op**; 
 | Mode | Games |
 |---|---|
 | Co-op (1–4 players) | All 20 |
-| Versus (2–4 players, at the same time) | [Descent Wave](descent-wave.md), [Drift Field](drift-field.md), [Iron Yard](iron-yard.md), [Four Walls](four-walls.md), [Maze Dash](maze-dash.md), [Brick Rain](brick-rain.md), [Rink Rally](rink-rally.md) |
-| Take turns (2–4 players, one after another) | [Firefly Hedge](firefly-hedge.md), [Fuel River](fuel-river.md), [Skyguard](skyguard.md), [Fuse Catch](fuse-catch.md), [Floe Builder](floe-builder.md), [Brick Rain](brick-rain.md), [Crossing Rush](crossing-rush.md), [Volt Maze](volt-maze.md), [Hive Breaker](hive-breaker.md) |
+| Versus (2–4 players, at the same time) | [Descent Wave](descent-wave.md), [Drift Field](drift-field.md), [Iron Yard](iron-yard.md), [Four Walls](four-walls.md), [Maze Dash](maze-dash.md), [Brick Rain](brick-rain.md), [Rink Rally](rink-rally.md), [Squid Dive](squid-dive.md) |
+| Take turns (2–4 players, one after another) | [Firefly Hedge](firefly-hedge.md), [Fuel River](fuel-river.md), [Skyguard](skyguard.md), [Fuse Catch](fuse-catch.md), [Floe Builder](floe-builder.md), [Brick Rain](brick-rain.md), [Crossing Rush](crossing-rush.md), [Volt Maze](volt-maze.md), [Hive Breaker](hive-breaker.md), [Squid Dive](squid-dive.md) |
 | Split screen (2–4 players, a view each) | [Apex Grand Prix](apex-gp.md), [Night Drive](night-drive.md) |
-| With computer players (team-mates or rivals) | [Firefly Hedge](firefly-hedge.md), [Fuel River](fuel-river.md), [Descent Wave](descent-wave.md), [Skyguard](skyguard.md), [Drift Field](drift-field.md), [Iron Yard](iron-yard.md), [Fuse Catch](fuse-catch.md), [Four Walls](four-walls.md), [Maze Dash](maze-dash.md), [Floe Builder](floe-builder.md), [Jungle Strike](jungle-strike.md), [Brick Rain](brick-rain.md), [Apex Grand Prix](apex-gp.md), [Night Drive](night-drive.md), [Crossing Rush](crossing-rush.md), [Volt Maze](volt-maze.md), [Rink Rally](rink-rally.md), [Hive Breaker](hive-breaker.md) |
+| With computer players (team-mates or rivals) | [Firefly Hedge](firefly-hedge.md), [Fuel River](fuel-river.md), [Descent Wave](descent-wave.md), [Skyguard](skyguard.md), [Drift Field](drift-field.md), [Iron Yard](iron-yard.md), [Fuse Catch](fuse-catch.md), [Four Walls](four-walls.md), [Maze Dash](maze-dash.md), [Floe Builder](floe-builder.md), [Jungle Strike](jungle-strike.md), [Brick Rain](brick-rain.md), [Apex Grand Prix](apex-gp.md), [Night Drive](night-drive.md), [Crossing Rush](crossing-rush.md), [Volt Maze](volt-maze.md), [Rink Rally](rink-rally.md), [Hive Breaker](hive-breaker.md), [Squid Dive](squid-dive.md) |
 
 <table>
 <tr>
@@ -50,6 +50,9 @@ Twenty games for 1 to 4 people. Every game can be played together in **co-op**; 
 <tr>
 <td width="50%" valign="top"><a href="rink-rally.md"><img src="../media/games/rink-rally.png" alt="Rink Rally"></a><br><b>19. <a href="rink-rally.md">Rink Rally</a></b> · <i>Air hockey</i><br>Your team against the machine on an air-hockey rink. First to seven wins.<br><sub>Modes: Co-op · Versus · computer players</sub></td>
 <td width="50%" valign="top"><a href="hive-breaker.md"><img src="../media/games/hive-breaker.png" alt="Hive Breaker"></a><br><b>20. <a href="hive-breaker.md">Hive Breaker</a></b> · <i>Shield-chewing shooter</i><br>Chew through a living shield, charge your cannon and blast the hive core.<br><sub>Modes: Co-op · Take turns · computer players</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="squid-dive.md"><img src="../media/games/squid-dive.png" alt="Squid Dive"></a><br><b>21. <a href="squid-dive.md">Squid Dive</a></b> · <i>Slide maze</i><br>Jet down a reef trench, rock to rock, ahead of a fishing net. A squid only stops when it hits something.<br><sub>Modes: Co-op · Versus · Take turns · computer players</sub></td>
 </tr>
 </table>
 

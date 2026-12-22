@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/descent-wave.gif" alt="Descent Wave being played by four players" width="640"></p>
 
-**Fixed shooter** · Game 4 of 20 · 1–4 players · Co-op · Versus
+**Fixed shooter** · Game 4 of 21 · 1–4 players · Co-op · Versus
 
 > Shoot down a marching formation of drones before it lands.
 

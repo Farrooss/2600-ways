@@ -744,7 +744,7 @@ function safeJet(g, x, y, d) {
   return true;
 }
 
-export default {
+const def = {
   id: 'squid-dive',
   title: 'Squid Dive',
   genre: 'Slide maze',
@@ -796,3 +796,5 @@ export default {
   },
   Game: SquidDive,
 };
+SquidDive.bot = def.bot; // (the how-to clips drive players with it)
+export default def;

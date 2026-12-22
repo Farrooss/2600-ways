@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/shaft-rescue.gif" alt="Shaft Rescue being played by four players" width="640"></p>
 
-**Cave flyer** · Game 10 of 20 · 1–4 players · Co-op
+**Cave flyer** · Game 10 of 21 · 1–4 players · Co-op
 
 > Fly down a collapsing mine shaft on rotor-packs to rescue a trapped miner.
 

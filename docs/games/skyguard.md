@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/skyguard.gif" alt="Skyguard being played by four players" width="640"></p>
 
-**Missile defence** · Game 5 of 20 · 1–4 players · Co-op · Take turns
+**Missile defence** · Game 5 of 21 · 1–4 players · Co-op · Take turns
 
 > Protect six towns from falling warheads with well-placed interceptor bursts.
 

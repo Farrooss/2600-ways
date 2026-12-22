@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/vine-runners.gif" alt="Vine Runners being played by four players" width="640"></p>
 
-**Jungle platformer** · Game 1 of 20 · 1–4 players · Co-op
+**Jungle platformer** · Game 1 of 21 · 1–4 players · Co-op
 
 > Run through a 24-screen jungle, swing over tar pits and grab every treasure before the clock runs out.
 

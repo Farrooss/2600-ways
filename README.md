@@ -86,6 +86,9 @@ you can play **in turns**, 📺 games with **split screen**.
 <td align="center" width="25%"><a href="docs/games/rink-rally.md"><img src="docs/media/games/rink-rally.png" alt="Rink Rally"></a><br><b><a href="docs/games/rink-rally.md">Rink Rally</a></b> ⚔️<br><sub>Air hockey</sub></td>
 <td align="center" width="25%"><a href="docs/games/hive-breaker.md"><img src="docs/media/games/hive-breaker.png" alt="Hive Breaker"></a><br><b><a href="docs/games/hive-breaker.md">Hive Breaker</a></b> 🔁<br><sub>Shield-chewing shooter</sub></td>
 </tr>
+<tr>
+<td align="center" width="25%"><a href="docs/games/squid-dive.md"><img src="docs/media/games/squid-dive.png" alt="Squid Dive"></a><br><b><a href="docs/games/squid-dive.md">Squid Dive</a></b> ⚔️ 🔁<br><sub>Slide maze</sub></td>
+</tr>
 </table>
 
 ## Play together, or against each other
@@ -95,8 +98,8 @@ With two or more players, choosing a game asks how you want to play:
 | Mode | How it works | Games |
 |---|---|---|
 | 🤝 **Co-op** | Everyone on the **same team**: one score, one pool of lives. More players means more enemies, so a full team gets a busier screen, not an easier one. | all 20 |
-| ⚔️ **Versus** | Everyone **at the same time, against each other**: a tank duel, last wall standing, maze races (four kinds: plain, in the dark, with walls to drop behind you, or catching runaway sparks), 2-on-2 air hockey, score battles and side-by-side brick wells. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain |
-| 🔁 **Take turns** | **One full game each**, handing over the controls in between. Highest score wins. | Firefly Hedge, Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain |
+| ⚔️ **Versus** | Everyone **at the same time, against each other**: a tank duel, last wall standing, maze races (four kinds: plain, in the dark, with walls to drop behind you, or catching runaway sparks), 2-on-2 air hockey, score battles, side-by-side brick wells and a trench race. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain, Squid Dive |
+| 🔁 **Take turns** | **One full game each**, handing over the controls in between. Highest score wins. | Firefly Hedge, Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain, Squid Dive |
 | 📺 **Split screen** | The screen splits into **a view for each player** (up to four), all in the same race and seeing the same cars from their own car: first to the flag, or the most cars passed in three days. | Apex Grand Prix, Night Drive |
 
 🤖 **Playing alone?** Add **computer players** (press **right** when joining) as team-mates or rivals in

@@ -66,6 +66,8 @@ window.__botFor = {
   'rink-rally': (i, g, p) => { const pk = g.puck; return pk ? { ...B.toward(p, pk.x - 10, pk.y, 4), a: Math.hypot(pk.x - p.x, pk.y - p.y) < 30 } : { x: 0, y: 0 }; },
   // Hive Breaker is played by its own computer players (see REAL below): they chew, call and fire the cannon.
   'hive-breaker': null,
+  // Squid Dive too: its computer players plan every jet
+  'squid-dive': null,
 };
 const prev = {};
 window.__w2600.bot = (i, g, p) => {
@@ -120,7 +122,7 @@ async function newPage(scale) {
 }
 const step = (page, n) => page.evaluate((n) => window.__w2600.step(n), n);
 // Games filmed with their real computer players instead of a scripted bot.
-const REAL = new Set(['hive-breaker']);
+const REAL = new Set(['hive-breaker', 'squid-dive']);
 async function startGame(page, id, players = 4) {
   const devs = REAL.has(id) ? ['cpu1', 'cpu2', 'cpu3', 'cpu4'].slice(0, players) : DEVICES.slice(0, players);
   await page.evaluate(([id, devs]) => { window.__botId = id; window.__w2600.start(id, devs); }, [id, devs]);
