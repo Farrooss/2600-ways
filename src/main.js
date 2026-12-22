@@ -258,6 +258,8 @@ function continuePressed() {
 }
 
 const COLS = 5;
+// Grid rows: four rows of 62 px; with more than 20 games they squeeze to fit five rows above the hint line.
+const ROW_H = () => (Math.ceil(GAMES.length / COLS) > 4 ? 56 : 62);
 const Hub = {
   sel: 0,
   row: 1, // 0 = header buttons (OPTIONS, Quit), 1 = grid
@@ -412,7 +414,7 @@ const Hub = {
     }
     // Touch: tap a game to select it, tap it again (or PLAY under the info panel) to play.
     for (const t of taps) {
-      const c = Math.floor((t.x - 10) / 76), r = Math.floor((t.y - 52) / 62), i = r * COLS + c;
+      const c = Math.floor((t.x - 10) / 76), r = Math.floor((t.y - 52) / ROW_H()), i = r * COLS + c;
       if (c >= 0 && c < COLS && r >= 0 && t.x <= 390 && i < GAMES.length) {
         if (i === this.sel && this.row === 1 && this.tapped === i) { audio.play('select'); this.choose(GAMES[i]); return; }
         this.sel = i; this.row = 1; this.tapped = i; audio.play('blip'); continue;
@@ -449,7 +451,7 @@ const Hub = {
     });
     g.text(playSummary(), hb[0].x - 10, 16, { size: 9, color: p.dim, align: 'right' });
     // grid
-    const gx = 10, gy = 52, cw = 72, ch = 58, gap = 4;
+    const gx = 10, gy = 52, cw = 72, ch = ROW_H() - 4, gap = 4, iy = ch > 54 ? 22 : 19, tty = ch > 54 ? 44 : 40;
     GAMES.forEach((gm, i) => {
       const c = i % COLS, r = Math.floor(i / COLS);
       const bx = gx + c * (cw + gap), by = gy + r * (ch + gap);
@@ -457,8 +459,8 @@ const Hub = {
       g.rect(bx, by, cw, ch, p.bg2);
       if (on) { g.glow(p.yellow, 10); g.frame(bx, by, cw, ch, p.yellow, 2); g.noGlow(); }
       else g.frame(bx, by, cw, ch, p.line, 1);
-      g.sprite(gm.icon, bx + cw / 2, by + 22, 3, iconMap(p, i));
-      g.text(gm.title.length > 13 ? gm.title.slice(0, 12) + '…' : gm.title, bx + cw / 2, by + 44, { size: 8, color: on ? p.yellow : p.fg, align: 'center' });
+      g.sprite(gm.icon, bx + cw / 2, by + iy, 3, iconMap(p, i));
+      g.text(gm.title.length > 13 ? gm.title.slice(0, 12) + '…' : gm.title, bx + cw / 2, by + tty, { size: 8, color: on ? p.yellow : p.fg, align: 'center' });
     });
     // info panel
     const gm = GAMES[this.sel];

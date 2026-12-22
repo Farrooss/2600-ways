@@ -19,10 +19,12 @@ import crossingRush from './crossing-rush.js';
 import voltMaze from './volt-maze.js';
 import rinkRally from './rink-rally.js';
 import hiveBreaker from './hive-breaker.js';
+import squidDive from './squid-dive.js';
 
 export const GAMES = [
   vineRunners, fireflyHedge, fuelRiver, descentWave, skyguard,
   driftField, ironYard, fuseCatch, fourWalls, shaftRescue,
   mazeDash, floeBuilder, jungleStrike, brickRain, apexGP,
   nightDrive, crossingRush, voltMaze, rinkRally, hiveBreaker,
+  squidDive,
 ];

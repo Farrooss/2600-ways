@@ -705,6 +705,41 @@ await check('jungle-aim', () => {
   return ok ? 'ok' : JSON.stringify({ got, kinds: [...kinds] });
 });
 
+// Squid Dive: a jet runs until rock and stops on the tile before it; a swipe on the touchscreen starts
+// a jet; a team-mate's touch frees a bubbled squid; the net takes a squid it reaches.
+await check('squid-dive', () => {
+  const w = window.__w2600;
+  w.start('squid-dive', ['k1', 'k2']);
+  const g = w.game, [p, q] = g.players;
+  g.netWait = 99;
+  const n = g.nodes.find((k) => k.y > 6 && [...'lrud'].some((d) => g.jetFrom(k.x, k.y, d).path.length > 1));
+  const d = [...'lrud'].find((dd) => g.jetFrom(n.x, n.y, dd).path.length > 1);
+  const end = g.jetFrom(n.x, n.y, d);
+  p.x = n.x; p.y = n.y; g.stop(p); p.inv = 99; q.inv = 99;
+  run(g, 90, (i) => { p.input = inp(i === 0 ? { [d === 'l' ? 'leftP' : d === 'r' ? 'rightP' : d === 'u' ? 'upP' : 'downP']: true } : {}); q.input = inp(); });
+  const last = end.path[end.path.length - 1];
+  const fd = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[p.dir];
+  const stopped = !p.moving && p.x === last[0] && p.y === last[1] && (end.goal || p.done || g.rock(p.x + fd[0], p.y + fd[1]));
+  // swipe: the one person is on a touchscreen
+  p.x = n.x; p.y = n.y; g.stop(p); p.done = false;
+  const sw = { l: [-30, 0], r: [30, 0], u: [0, -30], d: [0, 30] }[d];
+  g.touches = [{ id: 7, x: 300, y: 200 }]; run(g, 1, () => { p.input = inp(); q.input = inp(); });
+  g.touches = [{ id: 7, x: 300 + sw[0], y: 200 + sw[1] }]; run(g, 2, () => { p.input = inp(); q.input = inp(); });
+  const swiped = p.moving || p.x !== n.x || p.y !== n.y;
+  g.touches = null;
+  // bubble and rescue
+  p.x = n.x; p.y = n.y; g.stop(p); p.inv = 0; q.x = n.x + 6; q.y = n.y; g.stop(q); q.done = false;
+  g.hurt(p); const bubbled = p.bubble > 0 && !p.dead;
+  q.x = p.x; q.y = p.y - g.bubbleRise(p); const qs = q.score;
+  run(g, 2, () => { p.input = inp(); q.input = inp(); });
+  const freed = p.bubble === 0 && !p.dead && q.score >= qs + 50;
+  // the net
+  q.y = p.y + 8; const lives = g.lives; p.inv = 0; g.netWait = 0; g.anchorT = 0; g.netY = p.y - 0.3;
+  run(g, 2, () => { p.input = inp(); q.input = inp(); });
+  const netted = p.dead && g.lives === lives - 1;
+  return stopped && swiped && bubbled && freed && netted ? 'ok' : JSON.stringify({ stopped, swiped, bubbled, freed, netted, d, p: [p.x, p.y], last, lives, now: g.lives });
+});
+
 console.log(JSON.stringify(results, null, 1));
 console.log(errors.length ? 'page errors: ' + errors.join(' | ') : 'no page errors');
 await browser.close();
