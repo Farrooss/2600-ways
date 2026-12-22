@@ -124,8 +124,8 @@ const STAGE = {
       g.banner = null; g.settle = 0;
       g.t = Math.asin(0.3) / g.vine.w; // vine swung out over the middle of the pit
       const tip = g.vineTip(), [P1, P2, P3, P4] = g.players;
-      Object.assign(P1, { vine: true, ground: false, x: tip.x, y: tip.y + 16, face: 1 });
-      for (const [p, x] of [[P2, 224], [P3, 202], [P4, 120]]) Object.assign(p, { x, y: GY, vx: 0, vy: 0, ground: true, vine: false, face: 1 });
+      Object.assign(P1, { vine: true, vineAt: g.t, vineD: g.vine.L, ground: false, x: tip.x, y: tip.y + 16, face: 1 });
+      for (const [p, x] of [[P2, 224], [P3, 188], [P4, 112]]) Object.assign(p, { x, y: GY, vx: 0, vy: 0, ground: true, vine: false, face: 1 });
     });
     await step(page, 4);
   },
@@ -205,8 +205,8 @@ if (!only || only === 'menus') {
   // 2) Menus.
   const p = still;
   await p.reload(); await p.waitForFunction(() => window.__w2600);
-  await p.evaluate(BOTS);
-  await p.evaluate(() => { window.__botId = 'fuel-river'; window.__botFor['fuel-river'] = null; window.__w2600.manual = true; window.__w2600.setTheme(0); window.__w2600.setDiff(2); });
+  await p.evaluate(BOTS); await p.evaluate(SPACING); await p.evaluate(REHEARSE);
+  await p.evaluate(() => { window.__curId = window.__botId = 'fuel-river'; window.__botFor['fuel-river'] = null; window.__w2600.manual = true; window.__w2600.setTheme(0); window.__w2600.setDiff(2); });
   const press = async (code, frames = 6) => { await p.keyboard.down(code); await step(p, 3); await p.keyboard.up(code); await step(p, frames); };
   await step(p, 40);
   await p.screenshot({ path: media + 'title.png' });
@@ -229,7 +229,11 @@ if (!only || only === 'menus') {
   await press('KeyG', 10); // back to the game list, on OPTIONS
   await press('KeyS', 10); // back down to the games
   await press('KeyF', 20); // four players (two people, two computers): the mode picker opens
-  await press('KeyF', 240); // co-op
+  await press('KeyF', 20); // co-op
+  // the pause menu, over a squadron that flies well apart
+  await startGame(p, 'fuel-river', await cast(p, 'fuel-river', 200, 60));
+  await step(p, 200);
+  for (let k = 0; k < 60 && !(await p.evaluate(() => window.__clear())); k++) await step(p, 2);
   await press('Escape', 20);
   await press('KeyS', 10);
   await press('KeyS', 10);

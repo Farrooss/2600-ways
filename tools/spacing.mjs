@@ -14,7 +14,7 @@ window.__actors = () => {
   let ek = window.__eid ||= new WeakMap(); window.__en ||= 0;
   const E = (e, x, y, w, h, k = 'e') => { if (!ek.has(e)) ek.set(e, ++window.__en); A.push({ id: k + ek.get(e), k, x, y, w, h }); };
   const ps = g.players;
-  if (g.split) return null;
+  if (g.split && !(id === 'apex-gp' && window.__splitToo)) return null;
   let scroll = 0, far = false;
   switch (id) {
     case 'vine-runners': ps.forEach((p) => P(p, p.x, p.y - 15, 21, 30)); break;
@@ -29,7 +29,7 @@ window.__actors = () => {
     case 'maze-dash': ps.forEach((p) => P(p, p.x * 16, p.y * 16, 14, 14)); (g.hunters || []).forEach((h) => E(h, h.x * 16, h.y * 16, 14, 14)); (g.sparks || []).forEach((h) => E(h, h.x * 16, h.y * 16, 12, 12, 's')); break;
     case 'floe-builder': ps.forEach((p) => P(p, p.x, p.y - 9, 18, 18)); g.critters.forEach((c) => E(c, c.x, g.rows[c.row].y, 18, 14)); break;
     case 'jungle-strike': ps.forEach((p) => P(p, p.x, p.wy - g.cam, 18, 20)); g.enemies.forEach((e) => { const y = e.wy - g.cam; y > 0 && y < 360 && E(e, e.x, y, 18, 20); }); break;
-    case 'apex-gp': ps.forEach((p) => P(p, p.wx - g.cam, p.y, 30, 22)); g.traffic.forEach((c) => { const x = c.wx - g.cam; x > 0 && x < 640 && E(c, x, c.y, 30, 18); }); scroll = g.cam; break;
+    case 'apex-gp': ps.forEach((p) => P(p, p.wx - g.cam, p.y, 30, 22)); g.traffic.forEach((c) => { const x = c.wx - g.cam; x > 0 && x < 640 && E(c, x, c.y, 30, 18); }); scroll = g.split ? ps[0].wx : g.cam; break;
     case 'night-drive': ps.forEach((p) => P(p, 320 + p.lat * 270, 330, 56, 30)); scroll = g.roads[0].dist; break;
     case 'crossing-rush': ps.forEach((p) => P(p, p.x, 36 + p.row * 24, 20, 20)); break;
     case 'volt-maze': ps.forEach((p) => P(p, p.x, p.y, 14, 20)); g.robots.forEach((e) => E(e, e.x, e.y, 16, 20)); break;
