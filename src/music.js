@@ -55,6 +55,8 @@ const STYLES = {
   'rink-rally': { bpm: 126, key: 'B', scale: 'mixolydian', prog: [0, 3, 6, 4], bass: 'walk', arp: 'none', drums: 'disco', lead: 0.45, wave: 'square' },
   // a watery chase down the trench: rolling arpeggios over a steady pulse, a little faster than calm
   'squid-dive': { bpm: 134, key: 'C#', scale: 'dorian', prog: [0, 6, 5, 6], bass: 'octave', arp: 'updown', drums: 'shuffle', lead: 0.4, wave: 'triangle' },
+  // the net is on screen: a fast time-attack chase, driving square lead over a pumping bass
+  'squid-dive-rush': { bpm: 176, key: 'C#', scale: 'harmonic', prog: [0, 0, 5, 4], bass: 'pulse', arp: 'up', drums: 'chase', lead: 0.6, wave: 'square', stab: true },
   'hive-breaker': { bpm: 116, key: 'A#', scale: 'phrygian', prog: [0, 1, 4, 1], bass: 'drone', arp: 'updown', drums: 'half', lead: 0.3, wave: 'sawtooth' },
 };
 

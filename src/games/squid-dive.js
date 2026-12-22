@@ -245,6 +245,7 @@ class SquidDive extends Game {
     this.netY = -2.5;
     this.netWait = level === 1 ? 6 : 4;
     this.anchorT = 0;
+    this.rush = false; this.musicName = null; this.musicRate = 1;
     // pearls charge net holds: every CHARGE pearls the team picks up (and every anchor) stores one
     // hold, up to 3; a stored hold is used by itself when the net comes close to the team
     if (level === 1) { this.holds = 0; this.charge = 0; this.netSeen = false; }
@@ -341,15 +342,21 @@ class SquidDive extends Game {
     if (this.netWait > 0) this.netWait -= dt;
     else if (this.anchorT > 0) this.anchorT -= dt;
     else {
-      let v = 0.5 * this.diff.speed * (1 + 0.05 * Math.min(20, this.level - 1));
+      // it lowers faster the deeper the team gets: twice its starting speed by the grotto
+      let v = 0.5 * this.diff.speed * (1 + 0.05 * Math.min(20, this.level - 1)) * (1 + this.depthFrac());
       // never far behind: when the whole team is a long way ahead, it hurries to catch up
       if (act.length) { const gap = Math.min(...act.map((q) => q.y)) - this.netY; if (gap > 18) v *= 1 + (gap - 18) * 0.12; }
       this.netY = Math.min(this.len - 1, this.netY + v * dt);
     }
     if (!this.versus && act.length) {
       const gap = Math.min(...act.map((q) => q.y)) - this.netY;
+      // while the net is on screen the music turns into a fast time-attack tune, faster the deeper you are
+      if (this.netY > this.cam - 0.3 && this.netWait <= 0) this.rush = true;
+      else if (this.netY < this.cam - 2.5) this.rush = false;
+      this.musicName = this.rush ? 'squid-dive-rush' : null;
+      this.musicRate = this.rush ? 1 + 0.15 * this.depthFrac() : 1;
       if (!this.netSeen && this.netY > this.cam - 0.5 && this.netWait <= 0) { this.netSeen = true; this.say('THE NET! PEARLS AND ANCHORS HOLD IT BACK', 2.2); }
-      if (this.holds > 0 && this.anchorT <= 0 && this.netWait <= 0 && gap < 5) { this.holds--; this.anchorT = 5; this.sfx('power'); this.say('NET HELD!', 0.9); }
+      if (this.holds > 0 && this.anchorT <= 0 && this.netWait <= 0 && gap < 5) { this.holds--; this.anchorT = this.holdTime(); this.sfx('power'); this.say('NET HELD!', 0.9); }
     }
     this.extra = this.anchorT > 0 ? 'NET HELD ' + Math.ceil(this.anchorT) : this.raceT != null ? 'TIME ' + Math.max(0, Math.ceil(this.raceT)) : (this.versus ? '' : 'NET HOLDS ' + this.holds + '   NEXT ' + this.charge + '/' + this.chargeNeed());
     for (const p of this.players) {
@@ -447,7 +454,15 @@ class SquidDive extends Game {
     if (!p.hint || p.hint.x !== x || p.hint.y !== y) { const r = plan(this, x, y, (j) => j.goal); p.hint = { x, y, d: r && r.first }; }
     return p.hint.d;
   }
-  chargeNeed() { return this.diff.assist ? 15 : 20; }
+  chargeNeed() { return 40; }
+  // How far down the trench the team is (0 at the top, 1 at the grotto), by its hindmost diver.
+  depthFrac() {
+    const act = this.players.filter((q) => this.active(q));
+    const y = act.length ? Math.min(...act.map((q) => q.y)) : this.netY;
+    return Math.max(0, Math.min(1, y / this.len));
+  }
+  // A hold stops the net for 5 seconds near the top, down to 2 seconds by the grotto.
+  holdTime() { return 5 - 3 * this.depthFrac(); }
   gainHold(msg) {
     if (this.holds >= 3) { this.add(100); this.say(msg.split('!')[0] + '! +100', 0.8); this.sfx('pick'); return; }
     this.holds++; this.sfx('power'); this.say(msg, 1.1);

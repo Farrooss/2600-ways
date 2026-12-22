@@ -28,8 +28,9 @@ Get the team down the trench to the **grotto** at the bottom. A slow **fishing n
 
 - Press a direction and your squid **jets** that way until it hits rock. It can't stop or turn halfway.
 - Squids **pass through each other**: nobody blocks anybody.
-- The **net** waits a few seconds, then drifts down after the team. It only hurries when everyone is far ahead.
-- **Pearls** hold the net back: every 20 pearls the team picks up (15 on Story and Easy) stores one **net hold**, and so does every **anchor**. You can keep three. When the net comes close to the team, a stored hold stops it for 5 seconds by itself. The panel on the right shows your holds and the pearls toward the next one.
+- The **net** waits a few seconds, then drifts down after the team. It lowers faster the deeper the team gets (twice as fast by the grotto), and also hurries when everyone is far ahead.
+- While the net is on screen the music turns into a fast **time-attack** tune.
+- **Pearls** hold the net back: every 40 pearls the team picks up store one **net hold**, and so does every **anchor**. You can keep three. When the net comes close to the team, a stored hold stops it by itself: for 5 seconds near the top of the trench, down to 2 seconds near the grotto. The panel on the right shows your holds and the pearls toward the next one.
 - **Shells** hide in short dead ends for extra points. Every pearl, shell and anchor sits where a jet can reach it.
 - **Urchins** sit in some shafts from the second trench on (the first one too on Hard and Arcade). Their spines come out on a slow, steady beat: jet past while they are in.
 - Sit still for a moment and an **arrow** in your colour shows the jet that leads on to the grotto (after 1½ seconds on Story, 3 on Normal, 5 on Hard, never on Arcade).
@@ -53,7 +54,7 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 | Pearl | 10 |
 | Shell | 150 |
 | Anchor | 50 + a net hold |
-| Pearl with three holds stored | 100 for each 20 |
+| Pearl with three holds stored | 100 for each 40 |
 | Freeing a team-mate | 50 |
 | Reaching the grotto | 200 each |
 | Trench cleared | 500 × trench + 100 a squid |
