@@ -752,7 +752,7 @@ await check('squid-dive', () => {
   s1.x = 1; s1.y = 3; h.stop(s1); s1.inv = 99; h.netWait = 0; h.anchorT = 0; h.netY = 0;
   run(h, 2, () => { s1.input = inp(); });
   const y0 = h.netY; run(h, 60, () => { s1.input = inp(); });
-  const held = h.holds === 0 && h.anchorT > 3 && h.netY > y0 && h.netY - y0 < 0.3;
+  const held = h.holds === 0 && h.anchorT > 0.8 && h.netY > y0 && h.netY - y0 < 0.3;
   // pearls are 1 point and shells 5; every 400 points the team gets an extra life
   const lv = h.lives; h.score = 399; h.nextLife = 400; h.add(1);
   const extra = h.lives === lv + 1 && h.nextLife === 800;

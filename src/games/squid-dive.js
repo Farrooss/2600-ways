@@ -342,8 +342,11 @@ class SquidDive extends Game {
     if (tr.reach) for (const k of [...this.pearls]) if (!tr.reach.has(k)) this.pearls.delete(k);
     this.shells = tr.pockets.filter((q) => !this.versus && (!tr.reach || tr.reach.has(q.y * MW + q.x)) && this.r() < 0.7).map((q) => ({ x: q.x, y: q.y }));
     this.anchors = [];
-    if (!this.versus) for (let y0 = 12; y0 < len - 6; y0 += 14) {
-      const c = [...this.pearls].filter((k) => Math.floor(k / MW) >= y0 && Math.floor(k / MW) < y0 + 10);
+    // one anchor in each of the first four trenches, then two, spread along the trench
+    const nAnchors = this.versus ? 0 : level <= 4 ? 1 : 2, span = (len - 18) / Math.max(1, nAnchors);
+    for (let a = 0; a < nAnchors; a++) {
+      const y0 = Math.floor(12 + span * a), y1 = Math.floor(12 + span * (a + 1));
+      const c = [...this.pearls].filter((k) => Math.floor(k / MW) >= y0 && Math.floor(k / MW) < y1);
       if (c.length) { const k = c[this.r.int(0, c.length - 1)]; this.pearls.delete(k); this.anchors.push({ x: k % MW, y: Math.floor(k / MW) }); }
     }
     for (const sh of this.shells) this.pearls.delete(sh.y * MW + sh.x);
@@ -548,7 +551,7 @@ class SquidDive extends Game {
     return Math.max(0, Math.min(1, y / this.len));
   }
   // A hold slows the net for 5 seconds near the top, down to 2 seconds by the grotto.
-  holdTime() { return 5 - 3 * this.depthFrac(); }
+  holdTime() { return (5 - 3 * this.depthFrac()) / 2; }
   gainHold(msg) {
     if (this.holds >= 3) { this.add(5); this.say(msg.split('!')[0] + '! +5', 0.8); this.sfx('pick'); return; }
     this.holds++; this.sfx('power'); this.say(msg, 1.1);
