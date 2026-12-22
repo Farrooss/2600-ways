@@ -20,17 +20,17 @@ Get the team down the trench to the **grotto** at the bottom. A slow **fishing n
 
 <img src="../media/howto/squid-dive-2.gif" alt="Step 2: Urchins in the shafts push their spines out on a slow beat: jet past while they're in" width="400">
 
-**3. A slow net follows you down. Pearls and anchors store net holds that stop it when it gets close. In co-op, touch a stung team-mate's bubble to free them.**
+**3. A net follows you down, faster near the bottom. Pearls and anchors store net holds that slow it when it gets close. In co-op, touch a stung team-mate's bubble to free them.**
 
-<img src="../media/howto/squid-dive-3.gif" alt="Step 3: A slow net follows you down" width="400">
+<img src="../media/howto/squid-dive-3.gif" alt="Step 3: A net follows you down, faster near the bottom" width="400">
 
 ## The rules in detail
 
 - Press a direction and your squid **jets** that way until it hits rock. It can't stop or turn halfway.
 - Squids **pass through each other**: nobody blocks anybody.
-- The **net** waits a few seconds, then drifts down after the team. It lowers faster the deeper the team gets (twice as fast by the grotto), and also hurries when everyone is far ahead.
+- The **net** waits 5 seconds, then drifts down after the team. It lowers faster the deeper the team gets (twice as fast by the grotto), and also hurries when everyone is far ahead.
 - While the net is on screen the music turns into a fast **time-attack** tune.
-- **Pearls** hold the net back: every 40 pearls the team picks up store one **net hold**, and so does every **anchor**. You can keep three. When the net comes close to the team, a stored hold stops it by itself: for 5 seconds near the top of the trench, down to 2 seconds near the grotto. The panel on the right shows your holds and the pearls toward the next one.
+- **Pearls** slow the net: every 40 pearls the team picks up store one **net hold**, and so does every **anchor**. You can keep three. When the net comes close to the team, a stored hold slows it to a quarter of its speed by itself: for 5 seconds near the top of the trench, down to 2 seconds near the grotto. The panel on the right shows your holds and the pearls toward the next one.
 - **Shells** hide in short dead ends for extra points. Every pearl, shell and anchor sits where a jet can reach it.
 - **Urchins** sit in some shafts from the second trench on (the first one too on Hard and Arcade). Their spines come out on a slow, steady beat: jet past while they are in.
 - Sit still for a moment and an **arrow** in your colour shows the jet that leads on to the grotto (after 1½ seconds on Story, 3 on Normal, 5 on Hard, never on Arcade).
@@ -105,7 +105,7 @@ Short of players? Add **computer players** when joining (press right) or with th
 
 - Look at where a jet ends before you press: a wrong jet can take you back up toward the net.
 - Stuck? Wait a moment for the arrow.
-- Sweep up long rows of pearls early on: the holds they store save you later, when the net is close.
+- Sweep up long rows of pearls early on: the holds they store slow the net later, when it is close.
 - Dive together: if one of you gets stung, the other is right there to pop the bubble.
 
 ## FAQ

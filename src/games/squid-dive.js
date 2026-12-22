@@ -243,17 +243,17 @@ class SquidDive extends Game {
     this.graph = null; // the bots' map of stops, made on first use
     // the net waits a moment, then sweeps down after the team
     this.netY = -2.5;
-    this.netWait = level === 1 ? 6 : 4;
+    this.netWait = 5; // the net starts lowering 5 seconds into each trench
     this.anchorT = 0;
     this.rush = false; this.musicName = null; this.musicRate = 1;
-    // pearls charge net holds: every CHARGE pearls the team picks up (and every anchor) stores one
-    // hold, up to 3; a stored hold is used by itself when the net comes close to the team
+    // pearls charge net holds: every 40 pearls the team picks up (and every anchor) store one
+    // hold, up to 3; a stored hold slows the net by itself when it comes close to the team
     if (level === 1) { this.holds = 0; this.charge = 0; this.netSeen = false; }
     this.cam = -1;
     this.place = 0;
     this.raceT = null;
     this.raceClock = 0;
-    // pearls along the path, shells in the bays, an anchor (stops the net) now and then
+    // pearls along the path, shells in the bays, an anchor (slows the net) now and then
     this.pearls = new Set();
     if (!this.versus) for (const s of tr.segs) if (s.cave) { for (let yy = s.y0; yy < s.y0 + s.h; yy++) for (let xx = s.x0; xx < s.x0 + s.w; xx++) if (!this.cur.has(yy * MW + xx)) this.pearls.add(yy * MW + xx); }
     else for (let k = 1; k <= s.n; k++) {
@@ -340,12 +340,13 @@ class SquidDive extends Game {
     // the net
     const act = this.players.filter((q) => this.active(q));
     if (this.netWait > 0) this.netWait -= dt;
-    else if (this.anchorT > 0) this.anchorT -= dt;
     else {
       // it lowers faster the deeper the team gets: twice its starting speed by the grotto
       let v = 0.5 * this.diff.speed * (1 + 0.05 * Math.min(20, this.level - 1)) * (1 + this.depthFrac());
       // never far behind: when the whole team is a long way ahead, it hurries to catch up
       if (act.length) { const gap = Math.min(...act.map((q) => q.y)) - this.netY; if (gap > 18) v *= 1 + (gap - 18) * 0.12; }
+      // a net hold doesn't stop the net: it slows it to a quarter of its speed
+      if (this.anchorT > 0) { this.anchorT -= dt; v *= 0.25; }
       this.netY = Math.min(this.len - 1, this.netY + v * dt);
     }
     if (!this.versus && act.length) {
@@ -355,10 +356,10 @@ class SquidDive extends Game {
       else if (this.netY < this.cam - 2.5) this.rush = false;
       this.musicName = this.rush ? 'squid-dive-rush' : null;
       this.musicRate = this.rush ? 1 + 0.15 * this.depthFrac() : 1;
-      if (!this.netSeen && this.netY > this.cam - 0.5 && this.netWait <= 0) { this.netSeen = true; this.say('THE NET! PEARLS AND ANCHORS HOLD IT BACK', 2.2); }
-      if (this.holds > 0 && this.anchorT <= 0 && this.netWait <= 0 && gap < 5) { this.holds--; this.anchorT = this.holdTime(); this.sfx('power'); this.say('NET HELD!', 0.9); }
+      if (!this.netSeen && this.netY > this.cam - 0.5 && this.netWait <= 0) { this.netSeen = true; this.say('THE NET! PEARLS AND ANCHORS SLOW IT DOWN', 2.2); }
+      if (this.holds > 0 && this.anchorT <= 0 && this.netWait <= 0 && gap < 5) { this.holds--; this.anchorT = this.holdTime(); this.sfx('power'); this.say('NET SLOWED!', 0.9); }
     }
-    this.extra = this.anchorT > 0 ? 'NET HELD ' + Math.ceil(this.anchorT) : this.raceT != null ? 'TIME ' + Math.max(0, Math.ceil(this.raceT)) : (this.versus ? '' : 'NET HOLDS ' + this.holds + '   NEXT ' + this.charge + '/' + this.chargeNeed());
+    this.extra = this.anchorT > 0 ? 'NET SLOWED ' + Math.ceil(this.anchorT) : this.raceT != null ? 'TIME ' + Math.max(0, Math.ceil(this.raceT)) : (this.versus ? '' : 'NET HOLDS ' + this.holds + '   NEXT ' + this.charge + '/' + this.chargeNeed());
     for (const p of this.players) {
       if (p.dead || p.out || p.done) continue;
       if (p.bubble > 0) { this.bubbleStep(p, dt); continue; }
@@ -461,7 +462,7 @@ class SquidDive extends Game {
     const y = act.length ? Math.min(...act.map((q) => q.y)) : this.netY;
     return Math.max(0, Math.min(1, y / this.len));
   }
-  // A hold stops the net for 5 seconds near the top, down to 2 seconds by the grotto.
+  // A hold slows the net for 5 seconds near the top, down to 2 seconds by the grotto.
   holdTime() { return 5 - 3 * this.depthFrac(); }
   gainHold(msg) {
     if (this.holds >= 3) { this.add(100); this.say(msg.split('!')[0] + '! +100', 0.8); this.sfx('pick'); return; }
@@ -702,7 +703,7 @@ class SquidDive extends Game {
       const bw = 70, f = this.charge / this.chargeNeed();
       g.rect(rx - bw / 2, OY + 172, bw, 6, C.deep); g.rect(rx - bw / 2, OY + 172, bw * f, 6, P.fg); g.frame(rx - bw / 2 - 1, OY + 171, bw + 2, 8, C.rim, 1);
       g.text(this.charge + '/' + this.chargeNeed() + ' PEARLS', rx, OY + 184, { size: 8, color: P.dim, align: 'center' });
-      if (this.anchorT > 0) g.text('NET HELD ' + Math.ceil(this.anchorT), rx, OY + 204, { size: 9, color: P.cyan, align: 'center', bold: true });
+      if (this.anchorT > 0) g.text('NET SLOWED ' + Math.ceil(this.anchorT), rx, OY + 204, { size: 9, color: P.cyan, align: 'center', bold: true });
     }
   }
 }

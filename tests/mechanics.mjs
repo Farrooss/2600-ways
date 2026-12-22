@@ -743,7 +743,7 @@ await check('squid-dive', () => {
   p.inv = 0; g.netY = p.y - 0.3; q.y = g.netY + 2;
   run(g, 2, () => { p.input = inp(); q.input = inp(); });
   const netted = p.dead && g.lives === lives - 1;
-  // pearls charge a net hold, which is used by itself once the net comes close to the team
+  // pearls charge a net hold, which slows the net by itself once it comes close to the team
   w.start('squid-dive', ['k1']);
   const h = w.game, s1 = h.players[0];
   h.holds = 0; h.charge = h.chargeNeed() - 1;
@@ -751,7 +751,8 @@ await check('squid-dive', () => {
   const charged = h.holds === 1 && h.charge === 0;
   s1.x = 1; s1.y = 3; h.stop(s1); s1.inv = 99; h.netWait = 0; h.anchorT = 0; h.netY = 0;
   run(h, 2, () => { s1.input = inp(); });
-  const held = h.holds === 0 && h.anchorT > 4;
+  const y0 = h.netY; run(h, 60, () => { s1.input = inp(); });
+  const held = h.holds === 0 && h.anchorT > 3 && h.netY > y0 && h.netY - y0 < 0.3;
   const ok = stopped && swiped && bubbled && freed && swept && netted && charged && held;
   return ok ? 'ok' : JSON.stringify({ stopped, swiped, bubbled, freed, swept, netted, charged, held, d, p: [p.x, p.y], last, lives, now: g.lives });
 });
