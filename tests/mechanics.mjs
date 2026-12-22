@@ -706,7 +706,8 @@ await check('jungle-aim', () => {
 });
 
 // Squid Dive: a jet runs until rock and stops on the tile before it; a swipe on the touchscreen starts
-// a jet; a team-mate's touch frees a bubbled squid; the net sweeps a squid along to the team, or takes a life.
+// a jet; a team-mate's touch frees a bubbled squid; the net sweeps a squid along to the team, or takes a life;
+// pearls charge a net hold that is used when the net comes close.
 await check('squid-dive', () => {
   const w = window.__w2600;
   w.start('squid-dive', ['k1', 'k2']);
@@ -742,7 +743,17 @@ await check('squid-dive', () => {
   p.inv = 0; g.netY = p.y - 0.3; q.y = g.netY + 2;
   run(g, 2, () => { p.input = inp(); q.input = inp(); });
   const netted = p.dead && g.lives === lives - 1;
-  return stopped && swiped && bubbled && freed && swept && netted ? 'ok' : JSON.stringify({ stopped, swiped, bubbled, freed, swept, netted, d, p: [p.x, p.y], last, lives, now: g.lives });
+  // pearls charge a net hold, which is used by itself once the net comes close to the team
+  w.start('squid-dive', ['k1']);
+  const h = w.game, s1 = h.players[0];
+  h.holds = 0; h.charge = h.chargeNeed() - 1;
+  const pk = [...h.pearls][0]; h.enter(s1, pk % 23, Math.floor(pk / 23));
+  const charged = h.holds === 1 && h.charge === 0;
+  s1.x = 1; s1.y = 3; h.stop(s1); s1.inv = 99; h.netWait = 0; h.anchorT = 0; h.netY = 0;
+  run(h, 2, () => { s1.input = inp(); });
+  const held = h.holds === 0 && h.anchorT > 4;
+  const ok = stopped && swiped && bubbled && freed && swept && netted && charged && held;
+  return ok ? 'ok' : JSON.stringify({ stopped, swiped, bubbled, freed, swept, netted, charged, held, d, p: [p.x, p.y], last, lives, now: g.lives });
 });
 
 console.log(JSON.stringify(results, null, 1));

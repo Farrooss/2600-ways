@@ -175,7 +175,9 @@ function tryTrench(r, len, level, versus) {
   }
   const tr = { T, cur, len, nodes: nodes.filter((n) => !n.current), segs, pockets, startX };
   if (!checkTrench(tr)) return null;
-  tr.stops = new Set(stopGraph(tr).seen.keys());
+  const sg = stopGraph(tr);
+  tr.stops = new Set(sg.seen.keys());
+  tr.reach = sg.crossed;
   return tr;
 }
 
@@ -185,18 +187,21 @@ function stopGraph(tr) {
   const add = (x, y) => { const k = y * MW + x; if (!seen.has(k)) { seen.set(k, { x, y, out: {} }); q.push(k); } };
   for (let x = 1; x < MW - 1; x++) add(x, 2);
   let bad = false;
+  const crossed = new Set(); // every square some jet passes over or stops on
   for (let i = 0; i < q.length; i++) {
     const n = seen.get(q[i]);
     for (const d of 'lrud') {
       const j = jet(T, cur, len, n.x, n.y, d);
       if (j.loop) bad = true;
       if (!j.path.length) continue;
+      for (const [tx, ty] of j.path) crossed.add(ty * MW + tx);
       if (j.goal) { n.out[d] = 'goal'; continue; }
       n.out[d] = j.y * MW + j.x;
       add(j.x, j.y);
     }
   }
-  return { seen, bad };
+  for (const k of seen.keys()) crossed.add(k);
+  return { seen, bad, crossed };
 }
 function checkTrench(tr) {
   const { seen, bad } = stopGraph(tr);
@@ -240,6 +245,9 @@ class SquidDive extends Game {
     this.netY = -2.5;
     this.netWait = level === 1 ? 6 : 4;
     this.anchorT = 0;
+    // pearls charge net holds: every CHARGE pearls the team picks up (and every anchor) stores one
+    // hold, up to 3; a stored hold is used by itself when the net comes close to the team
+    if (level === 1) { this.holds = 0; this.charge = 0; this.netSeen = false; }
     this.cam = -1;
     this.place = 0;
     this.raceT = null;
@@ -251,9 +259,11 @@ class SquidDive extends Game {
       const x = s.x + DIRS[s.d][0] * k, y = s.y + DIRS[s.d][1] * k;
       if (y > 3 && y < len && !this.cur.has(y * MW + x)) this.pearls.add(y * MW + x);
     }
-    this.shells = tr.pockets.filter(() => !this.versus && this.r() < 0.7).map((q) => ({ x: q.x, y: q.y }));
+    // only on squares some jet really crosses, so every pearl can be reached
+    if (tr.reach) for (const k of [...this.pearls]) if (!tr.reach.has(k)) this.pearls.delete(k);
+    this.shells = tr.pockets.filter((q) => !this.versus && (!tr.reach || tr.reach.has(q.y * MW + q.x)) && this.r() < 0.7).map((q) => ({ x: q.x, y: q.y }));
     this.anchors = [];
-    if (!this.versus) for (let y0 = 22; y0 < len - 8; y0 += 30) {
+    if (!this.versus) for (let y0 = 12; y0 < len - 6; y0 += 14) {
       const c = [...this.pearls].filter((k) => Math.floor(k / MW) >= y0 && Math.floor(k / MW) < y0 + 10);
       if (c.length) { const k = c[this.r.int(0, c.length - 1)]; this.pearls.delete(k); this.anchors.push({ x: k % MW, y: Math.floor(k / MW) }); }
     }
@@ -336,7 +346,12 @@ class SquidDive extends Game {
       if (act.length) { const gap = Math.min(...act.map((q) => q.y)) - this.netY; if (gap > 18) v *= 1 + (gap - 18) * 0.12; }
       this.netY = Math.min(this.len - 1, this.netY + v * dt);
     }
-    this.extra = this.anchorT > 0 ? 'NET HELD ' + Math.ceil(this.anchorT) : this.raceT != null ? 'TIME ' + Math.max(0, Math.ceil(this.raceT)) : (this.versus ? '' : 'PEARLS ' + (this.pearlsTotal - this.pearls.size) + '/' + this.pearlsTotal);
+    if (!this.versus && act.length) {
+      const gap = Math.min(...act.map((q) => q.y)) - this.netY;
+      if (!this.netSeen && this.netY > this.cam - 0.5 && this.netWait <= 0) { this.netSeen = true; this.say('THE NET! PEARLS AND ANCHORS HOLD IT BACK', 2.2); }
+      if (this.holds > 0 && this.anchorT <= 0 && this.netWait <= 0 && gap < 5) { this.holds--; this.anchorT = 5; this.sfx('power'); this.say('NET HELD!', 0.9); }
+    }
+    this.extra = this.anchorT > 0 ? 'NET HELD ' + Math.ceil(this.anchorT) : this.raceT != null ? 'TIME ' + Math.max(0, Math.ceil(this.raceT)) : (this.versus ? '' : 'NET HOLDS ' + this.holds + '   NEXT ' + this.charge + '/' + this.chargeNeed());
     for (const p of this.players) {
       if (p.dead || p.out || p.done) continue;
       if (p.bubble > 0) { this.bubbleStep(p, dt); continue; }
@@ -432,11 +447,16 @@ class SquidDive extends Game {
     if (!p.hint || p.hint.x !== x || p.hint.y !== y) { const r = plan(this, x, y, (j) => j.goal); p.hint = { x, y, d: r && r.first }; }
     return p.hint.d;
   }
+  chargeNeed() { return this.diff.assist ? 15 : 20; }
+  gainHold(msg) {
+    if (this.holds >= 3) { this.add(100); this.say(msg.split('!')[0] + '! +100', 0.8); this.sfx('pick'); return; }
+    this.holds++; this.sfx('power'); this.say(msg, 1.1);
+  }
   enter(p, x, y) {
     const k = y * MW + x;
-    if (this.pearls.delete(k)) { this.add(10, p); this.sfx('pick', 1.6); }
+    if (this.pearls.delete(k)) { this.add(10, p); this.sfx('pick', 1.6); if (++this.charge >= this.chargeNeed()) { this.charge = 0; this.gainHold('PEARLS! +1 NET HOLD'); } }
     for (const sh of this.shells) if (!sh.got && sh.x === x && sh.y === y) { sh.got = true; this.add(150, p); this.sfx('coin'); this.burst(this.sx(x), this.sy(y), this.pal.orange, 10, 60); }
-    for (const an of this.anchors) if (!an.got && an.x === x && an.y === y) { an.got = true; this.anchorT = 5; this.add(50, p); this.sfx('power'); this.say('ANCHOR! THE NET HOLDS', 1.2); }
+    for (const an of this.anchors) if (!an.got && an.x === x && an.y === y) { an.got = true; this.add(50, p); this.gainHold('ANCHOR! +1 NET HOLD'); }
     if (y >= this.len) { p.y = Math.min(y, this.len + 1); this.finish(p); }
   }
   // Is there a hazard at tile position (x, y) at time t?
@@ -660,6 +680,15 @@ class SquidDive extends Game {
     g.text(this.versus ? 'RACE' : 'TRENCH', rx, OY + 40, { size: 9, color: P.dim, align: 'center' });
     g.text(String(this.level), rx, OY + 54, { size: 20, color: P.fg, align: 'center', bold: true });
     if (this.netWait > 0) g.text('NET IN ' + Math.ceil(this.netWait), rx, OY + 100, { size: 9, color: P.red, align: 'center', bold: true });
+    if (!this.versus) {
+      // net holds: three anchor slots, and a bar that fills with pearls toward the next one
+      g.text('NET HOLDS', rx, OY + 130, { size: 9, color: P.dim, align: 'center' });
+      for (let k = 0; k < 3; k++) { const ax = rx - 24 + k * 24, c = k < this.holds ? P.cyan : mix(P.dim, P.bg, 0.5); this.drawAnchor(g, ax, OY + 156, c); }
+      const bw = 70, f = this.charge / this.chargeNeed();
+      g.rect(rx - bw / 2, OY + 172, bw, 6, C.deep); g.rect(rx - bw / 2, OY + 172, bw * f, 6, P.fg); g.frame(rx - bw / 2 - 1, OY + 171, bw + 2, 8, C.rim, 1);
+      g.text(this.charge + '/' + this.chargeNeed() + ' PEARLS', rx, OY + 184, { size: 8, color: P.dim, align: 'center' });
+      if (this.anchorT > 0) g.text('NET HELD ' + Math.ceil(this.anchorT), rx, OY + 204, { size: 9, color: P.cyan, align: 'center', bold: true });
+    }
   }
 }
 

@@ -20,16 +20,17 @@ Get the team down the trench to the **grotto** at the bottom. A slow **fishing n
 
 <img src="../media/howto/squid-dive-2.gif" alt="Step 2: Urchins in the shafts push their spines out on a slow beat: jet past while they're in" width="400">
 
-**3. A slow net follows you down: reach the grotto at the bottom. In co-op, touch a stung team-mate's bubble to free them; anyone the net reaches is swept along to the team.**
+**3. A slow net follows you down. Pearls and anchors store net holds that stop it when it gets close. In co-op, touch a stung team-mate's bubble to free them.**
 
-<img src="../media/howto/squid-dive-3.gif" alt="Step 3: A slow net follows you down: reach the grotto at the bottom" width="400">
+<img src="../media/howto/squid-dive-3.gif" alt="Step 3: A slow net follows you down" width="400">
 
 ## The rules in detail
 
 - Press a direction and your squid **jets** that way until it hits rock. It can't stop or turn halfway.
 - Squids **pass through each other**: nobody blocks anybody.
-- Pick up **pearls** on the way. **Shells** hide in short dead ends, and an **anchor** holds the net still for 5 seconds.
 - The **net** waits a few seconds, then drifts down after the team. It only hurries when everyone is far ahead.
+- **Pearls** hold the net back: every 20 pearls the team picks up (15 on Story and Easy) stores one **net hold**, and so does every **anchor**. You can keep three. When the net comes close to the team, a stored hold stops it for 5 seconds by itself. The panel on the right shows your holds and the pearls toward the next one.
+- **Shells** hide in short dead ends for extra points. Every pearl, shell and anchor sits where a jet can reach it.
 - **Urchins** sit in some shafts from the second trench on (the first one too on Hard and Arcade). Their spines come out on a slow, steady beat: jet past while they are in.
 - Sit still for a moment and an **arrow** in your colour shows the jet that leads on to the grotto (after 1½ seconds on Story, 3 on Normal, 5 on Hard, never on Arcade).
 - Every trench is checked before you play: wherever you stop, there is always a way on to the grotto.
@@ -51,7 +52,8 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 |---|---|
 | Pearl | 10 |
 | Shell | 150 |
-| Anchor | 50 |
+| Anchor | 50 + a net hold |
+| Pearl with three holds stored | 100 for each 20 |
 | Freeing a team-mate | 50 |
 | Reaching the grotto | 200 each |
 | Trench cleared | 500 × trench + 100 a squid |
@@ -102,6 +104,7 @@ Short of players? Add **computer players** when joining (press right) or with th
 
 - Look at where a jet ends before you press: a wrong jet can take you back up toward the net.
 - Stuck? Wait a moment for the arrow.
+- Sweep up long rows of pearls early on: the holds they store save you later, when the net is close.
 - Dive together: if one of you gets stung, the other is right there to pop the bubble.
 
 ## FAQ
