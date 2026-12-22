@@ -733,7 +733,7 @@ await check('squid-dive', () => {
   g.hurt(p); const bubbled = p.bubble > 0 && !p.dead;
   q.x = p.x; q.y = p.y - g.bubbleRise(p); const qs = q.score;
   run(g, 2, () => { p.input = inp(); q.input = inp(); });
-  const freed = p.bubble === 0 && !p.dead && q.score >= qs + 50;
+  const freed = p.bubble === 0 && !p.dead && q.score >= qs + 5;
   // the net: with a team-mate well ahead, a squid it reaches is swept along to them for free;
   // with nobody ahead it costs a life
   const tq = g.nodes.find((k) => k.y > p.y + 9);
@@ -753,8 +753,11 @@ await check('squid-dive', () => {
   run(h, 2, () => { s1.input = inp(); });
   const y0 = h.netY; run(h, 60, () => { s1.input = inp(); });
   const held = h.holds === 0 && h.anchorT > 3 && h.netY > y0 && h.netY - y0 < 0.3;
-  const ok = stopped && swiped && bubbled && freed && swept && netted && charged && held;
-  return ok ? 'ok' : JSON.stringify({ stopped, swiped, bubbled, freed, swept, netted, charged, held, d, p: [p.x, p.y], last, lives, now: g.lives });
+  // pearls are 1 point and shells 5; every 400 points the team gets an extra life
+  const lv = h.lives; h.score = 399; h.nextLife = 400; h.add(1);
+  const extra = h.lives === lv + 1 && h.nextLife === 800;
+  const ok = stopped && swiped && bubbled && freed && swept && netted && charged && held && extra;
+  return ok ? 'ok' : JSON.stringify({ stopped, swiped, bubbled, freed, swept, netted, charged, held, extra, d, p: [p.x, p.y], last, lives, now: g.lives });
 });
 
 // The archive: archived games leave the main game list but stay playable from ARCHIVE.

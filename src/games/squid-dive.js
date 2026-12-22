@@ -233,6 +233,13 @@ class SquidDive extends Game {
     }
     this.newTrench(1);
   }
+  // Pearls 1 point, shells 5. In co-op every 400 points brings the team an extra life.
+  add(pts, p) {
+    super.add(pts, p);
+    if (this.versus) return;
+    this.nextLife ??= 400;
+    while (this.score >= this.nextLife) { this.nextLife += 400; this.lives++; this.sfx('extra'); this.say('400 POINTS! EXTRA LIFE', 1.2); }
+  }
   vsLabel(p) { return 'P' + (p.i + 1) + ' ' + p.score + (p.score === 1 ? ' pt' : ' pts'); }
 
   newTrench(level) {
@@ -344,7 +351,7 @@ class SquidDive extends Game {
       // it lowers faster the deeper the team gets: twice its starting speed by the grotto
       // Story and Easy stay gentle; from Normal up the net presses harder
       const base = this.diff.assist ? 0.5 : 0.75;
-      let v = base * this.diff.speed * (1 + 0.06 * Math.min(20, this.level - 1)) * (1 + this.depthFrac());
+      let v = base * this.diff.speed * 1.05 ** Math.min(40, this.level - 1) * (1 + this.depthFrac());
       // never far behind: when the whole team is a long way ahead, it hurries to catch up
       if (act.length) { const gap = Math.min(...act.map((q) => q.y)) - this.netY; if (gap > 14) v *= 1 + (gap - 14) * 0.15; }
       // a net hold doesn't stop the net: it slows it to a quarter of its speed
@@ -376,7 +383,7 @@ class SquidDive extends Game {
       const saver = this.players.find((q) => q !== p && this.active(q) && Math.abs(q.x - p.x) < 0.8 && Math.abs(q.y - by) < 0.8);
       if (saver) {
         p.bubble = 0; p.inv = 1.5; p.x = Math.round(p.x); p.y = Math.round(by); if (this.rock(p.x, p.y)) p.y = Math.round(p.y + 1);
-        this.stop(p); this.add(50, saver); this.sfx('extra'); this.say('P' + (saver.i + 1) + ' SAVED P' + (p.i + 1) + '!', 1);
+        this.stop(p); this.add(5, saver); this.sfx('extra'); this.say('P' + (saver.i + 1) + ' SAVED P' + (p.i + 1) + '!', 1);
         this.burst(this.sx(p.x), this.sy(p.y), p.color, 14, 80);
       }
     }
@@ -386,8 +393,8 @@ class SquidDive extends Game {
       const left = this.players.filter((q) => !q.out && !q.done);
       if (!left.length && this.players.some((q) => q.done)) {
         const nd = this.players.filter((q) => q.done).length;
-        this.add(500 * this.level + 100 * nd + (this.pearls.size === 0 ? 1000 : 0));
-        if (this.pearls.size === 0) this.say('EVERY PEARL! +1000', 1.4);
+        this.add(20 * this.level + 5 * nd + (this.pearls.size === 0 ? 50 : 0));
+        if (this.pearls.size === 0) this.say('EVERY PEARL! +50', 1.4);
         this.sfx('win');
         this.newTrench(this.level + 1);
       }
@@ -409,7 +416,7 @@ class SquidDive extends Game {
       this.add(pts, p);
       this.say('P' + (p.i + 1) + ' +' + pts, 0.8);
       if (this.raceT == null) this.raceT = 15;
-    } else this.add(200, p);
+    } else this.add(10, p);
     this.sfx('coin');
   }
   // One frame of a player: start a jet when stopped, run along the jet's tiles when moving.
@@ -467,14 +474,14 @@ class SquidDive extends Game {
   // A hold slows the net for 5 seconds near the top, down to 2 seconds by the grotto.
   holdTime() { return 5 - 3 * this.depthFrac(); }
   gainHold(msg) {
-    if (this.holds >= 3) { this.add(100); this.say(msg.split('!')[0] + '! +100', 0.8); this.sfx('pick'); return; }
+    if (this.holds >= 3) { this.add(5); this.say(msg.split('!')[0] + '! +5', 0.8); this.sfx('pick'); return; }
     this.holds++; this.sfx('power'); this.say(msg, 1.1);
   }
   enter(p, x, y) {
     const k = y * MW + x;
-    if (this.pearls.delete(k)) { this.add(10, p); this.sfx('pick', 1.6); if (++this.charge >= this.chargeNeed()) { this.charge = 0; this.gainHold('PEARLS! +1 NET HOLD'); } }
-    for (const sh of this.shells) if (!sh.got && sh.x === x && sh.y === y) { sh.got = true; this.add(150, p); this.sfx('coin'); this.burst(this.sx(x), this.sy(y), this.pal.orange, 10, 60); }
-    for (const an of this.anchors) if (!an.got && an.x === x && an.y === y) { an.got = true; this.add(50, p); this.gainHold('ANCHOR! +1 NET HOLD'); }
+    if (this.pearls.delete(k)) { this.add(1, p); this.sfx('pick', 1.6); if (++this.charge >= this.chargeNeed()) { this.charge = 0; this.gainHold('PEARLS! +1 NET HOLD'); } }
+    for (const sh of this.shells) if (!sh.got && sh.x === x && sh.y === y) { sh.got = true; this.add(5, p); this.sfx('coin'); this.burst(this.sx(x), this.sy(y), mix(this.pal.pink, this.pal.orange, 0.5), 14, 70); }
+    for (const an of this.anchors) if (!an.got && an.x === x && an.y === y) { an.got = true; this.add(2, p); this.gainHold('ANCHOR! +1 NET HOLD'); }
     if (y >= this.len) { p.y = Math.min(y, this.len + 1); this.finish(p); }
   }
   // Is there a hazard at tile position (x, y) at time t?
@@ -616,11 +623,18 @@ class SquidDive extends Game {
     }
     g.alpha(1);
   }
+  // A shell: a big coral scallop with ribs and a white rim that bobs and glints, so it reads as a prize.
   drawShell(g, x, y) {
-    const P = this.pal, c = P.orange, lo = mix(P.orange, P.bg, 0.4);
-    g.poly([x - 6, y + 4, x, y - 5, x + 6, y + 4], c);
-    for (const k of [-3, 0, 3]) g.line(x, y - 4, x + k * 1.6, y + 4, lo, 1);
-    g.rect(x - 3, y + 4, 6, 2, lo);
+    const P = this.pal, c = mix(P.pink, P.orange, 0.5), lo = mix(c, P.bg, 0.45), c2 = g.ctx;
+    y += Math.sin(this.t * 3 + x) * 1.2;
+    const hx = x, hy = y + 5, r = 8;
+    g.glow(c, 10);
+    c2.fillStyle = c; c2.beginPath(); c2.moveTo(hx, hy); c2.arc(hx, hy, r, Math.PI * 1.08, Math.PI * 1.92); c2.closePath(); c2.fill();
+    g.noGlow();
+    for (let k = 0; k <= 4; k++) { const a = Math.PI * (1.15 + 0.175 * k); g.line(hx, hy, hx + Math.cos(a) * (r - 1), hy + Math.sin(a) * (r - 1), lo, 1); }
+    c2.strokeStyle = P.fg; c2.lineWidth = 1.2; c2.beginPath(); c2.arc(hx, hy, r, Math.PI * 1.08, Math.PI * 1.92); c2.stroke();
+    g.rect(hx - 4, hy - 1, 8, 3, c); g.frame(hx - 4, hy - 1, 8, 3, P.fg, 1);
+    if ((this.t * 0.8 + x * 0.05) % 2 < 0.3) { g.line(hx + 3, hy - 9, hx + 3, hy - 5, P.fg, 1); g.line(hx + 1, hy - 7, hx + 5, hy - 7, P.fg, 1); }
   }
   drawAnchor(g, x, y, c) {
     g.ring(x, y - 5, 2, c, 1.5);
