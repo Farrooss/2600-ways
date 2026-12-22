@@ -706,7 +706,7 @@ await check('jungle-aim', () => {
 });
 
 // Squid Dive: a jet runs until rock and stops on the tile before it; a swipe on the touchscreen starts
-// a jet; a team-mate's touch frees a bubbled squid; the net takes a squid it reaches.
+// a jet; a team-mate's touch frees a bubbled squid; the net sweeps a squid along to the team, or takes a life.
 await check('squid-dive', () => {
   const w = window.__w2600;
   w.start('squid-dive', ['k1', 'k2']);
@@ -733,11 +733,16 @@ await check('squid-dive', () => {
   q.x = p.x; q.y = p.y - g.bubbleRise(p); const qs = q.score;
   run(g, 2, () => { p.input = inp(); q.input = inp(); });
   const freed = p.bubble === 0 && !p.dead && q.score >= qs + 50;
-  // the net
-  q.y = p.y + 8; const lives = g.lives; p.inv = 0; g.netWait = 0; g.anchorT = 0; g.netY = p.y - 0.3;
+  // the net: with a team-mate well ahead, a squid it reaches is swept along to them for free;
+  // with nobody ahead it costs a life
+  const tq = g.nodes.find((k) => k.y > p.y + 9);
+  q.x = tq.x; q.y = tq.y; g.stop(q); const lives = g.lives; p.inv = 0; q.inv = 99; g.netWait = 0; g.anchorT = 0; g.netY = p.y - 0.3;
+  run(g, 2, () => { p.input = inp(); q.input = inp(); });
+  const swept = !p.dead && g.lives === lives && p.y >= g.netY + 5;
+  p.inv = 0; g.netY = p.y - 0.3; q.y = g.netY + 2;
   run(g, 2, () => { p.input = inp(); q.input = inp(); });
   const netted = p.dead && g.lives === lives - 1;
-  return stopped && swiped && bubbled && freed && netted ? 'ok' : JSON.stringify({ stopped, swiped, bubbled, freed, netted, d, p: [p.x, p.y], last, lives, now: g.lives });
+  return stopped && swiped && bubbled && freed && swept && netted ? 'ok' : JSON.stringify({ stopped, swiped, bubbled, freed, swept, netted, d, p: [p.x, p.y], last, lives, now: g.lives });
 });
 
 console.log(JSON.stringify(results, null, 1));

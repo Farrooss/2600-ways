@@ -3,7 +3,8 @@
 // Movement is the one rule: press a direction and your squid jets that way until it hits rock. Every
 // trench is made fresh from a random walk of jets that always leads to the grotto at the bottom, and
 // the whole trench is checked before play: from every place you can stop, the grotto can still be
-// reached (no dead traps). Sea currents turn a jet as you pass over them.
+// reached (no dead traps). It is meant to be relaxed: squids pass through each other, a stung squid
+// waits in a bubble for a team-mate, and a squid the net reaches is swept along to the team.
 import { Game } from '../game.js';
 import { Bot } from '../bots.js';
 import { mix, foe } from '../gfx.js';
@@ -15,7 +16,7 @@ const DIRS = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] };
 const BACK = { l: 'r', r: 'l', u: 'd', d: 'u' };
 const SIDE = { l: ['u', 'd'], r: ['u', 'd'], u: ['l', 'r'], d: ['l', 'r'] };
 // An urchin's spines come out for SPINE_OUT seconds every cycle, after SPINE_WARN seconds of warning.
-const SPINE_OUT = 1.0, SPINE_WARN = 0.45;
+const SPINE_OUT = 0.8, SPINE_WARN = 0.6;
 
 // ---------- trench making ----------
 
@@ -99,7 +100,7 @@ function tryTrench(r, len, level, versus) {
         if (ok && cy < len && cy >= 0 && !T[cy][cx] && !(cx === 0 || cx === MW - 1)) ok = false; // the cap must be rock
         if (ok && cy >= len) ok = false;
         if (!ok) continue;
-        // carve; sometimes the corner becomes a current that turns the jet instead of a rock stop
+        // carve, and keep the rock that stops the jet
         for (let k = 1; k <= L; k++) T[y + dy * k][x + dx * k] = 0;
         prot.add(key(cx, cy));
         segs.push({ x, y, d, n: L });
@@ -152,17 +153,6 @@ function tryTrench(r, len, level, versus) {
     if (!ok) continue;
     for (let yy = y0; yy < y0 + h; yy++) for (let xx = x0; xx < x0 + w; xx++) { T[yy][xx] = 0; }
     segs.push({ cave: true, x0, y0, w, h });
-  }
-  // currents: some corners turn into currents pointing the way the next jet goes (the node stops being a stop)
-  for (let i = 1; i < segs.length - 1; i++) {
-    if (segs[i].cave || segs[i].side || segs[i + 1].cave || segs[i + 1].side) continue;
-    const s = segs[i], nx = s.x + DIRS[s.d][0] * s.n, ny = s.y + DIRS[s.d][1] * s.n, nxt = segs[i + 1];
-    if (s.final) continue;
-    if (ny < 10 || r() > 0.14 + 0.03 * Math.min(4, level)) continue;
-    if (cur.has(key(nx, ny))) continue;
-    cur.set(key(nx, ny), nxt.d);
-    const ni = nodes.findIndex((q) => q.x === nx && q.y === ny);
-    if (ni > 0) nodes[ni].current = true;
   }
   // pockets: short dead-end bays off the path, where shells hide
   const pockets = [];
@@ -242,13 +232,13 @@ class SquidDive extends Game {
 
   newTrench(level) {
     this.level = level;
-    const len = Math.min(130, (this.versus ? 60 : 54) + 10 * (level - 1));
+    const len = Math.min(110, (this.versus ? 50 : 40) + 8 * (level - 1));
     const tr = makeTrench(this.r, len, level, this.versus);
     Object.assign(this, { T: tr.T, cur: tr.cur, len, nodes: tr.nodes, segs: tr.segs, MH: tr.T.length });
     this.graph = null; // the bots' map of stops, made on first use
     // the net waits a moment, then sweeps down after the team
     this.netY = -2.5;
-    this.netWait = level === 1 ? 3.5 : 2.5;
+    this.netWait = level === 1 ? 6 : 4;
     this.anchorT = 0;
     this.cam = -1;
     this.place = 0;
@@ -268,28 +258,17 @@ class SquidDive extends Game {
       if (c.length) { const k = c[this.r.int(0, c.length - 1)]; this.pearls.delete(k); this.anchors.push({ x: k % MW, y: Math.floor(k / MW) }); }
     }
     for (const sh of this.shells) this.pearls.delete(sh.y * MW + sh.x);
-    // hazards: jellyfish drift about the caves; urchins (in shafts) and eels (in side passages) push
-    // out on a beat, so every one can be passed with good timing
-    const dens = this.diff.density * (1 + 0.12 * Math.min(6, level - 1)) * (this.versus ? 0.8 : 1);
-    this.jellies = [];
+    // urchins in the shafts push their spines out on a slow beat; none in the first trench on Normal
+    // and below, so the first dive is just about learning to jet
+    const dens = this.diff.density * (1 + 0.1 * Math.min(6, level - 1)) * (this.versus ? 0.8 : 1);
     this.spikes = [];
-    for (const s of tr.segs) {
-      if (s.cave) {
-        if (s.y0 > 8 && this.r() < 0.65 * dens) {
-          const sp = 1.3 * this.diff.speed;
-          this.jellies.push({ x: this.r.range(s.x0, s.x0 + s.w - 1), y: this.r.range(s.y0, s.y0 + s.h - 1), x0: s.x0, x1: s.x0 + s.w - 1, y0: s.y0, y1: s.y0 + s.h - 1, vx: (this.r() < 0.5 ? -1 : 1) * sp, vy: (this.r() < 0.5 ? -1 : 1) * sp * 0.6 });
-        }
-        continue;
-      }
-      const horiz = s.d === 'l' || s.d === 'r';
-      if (s.n < 3 || s.y < 8 || s.y + (horiz ? 0 : s.n) >= len - 1 || this.r() > 0.32 * dens) continue;
-      const k = this.r.int(1, s.n - 1), x = s.x + DIRS[s.d][0] * k, y = s.y + DIRS[s.d][1] * k;
-      if (this.cur.has(y * MW + x) || (tr.stops && tr.stops.has(y * MW + x)) || this.spikes.some((q) => Math.abs(q.x - x) + Math.abs(q.y - y) < 3)) continue;
-      const cyc = 2.8 / Math.sqrt(this.diff.speed), ph = this.r() * 3;
-      if (!horiz) { this.spikes.push({ kind: 'urchin', x, y, ph, cyc }); this.pearls.delete(y * MW + x); continue; }
-      // an eel lives in a hole in the rock above or below the passage
-      const side = [-1, 1].find((dy) => this.T[y + dy] && this.T[y + dy][x] === 1);
-      if (side) { this.spikes.push({ kind: 'eel', x, y, side, ph, cyc }); this.pearls.delete(y * MW + x); }
+    if (level > 1 || this.diff.density > 1) for (const s of tr.segs) {
+      if (s.cave || s.d === 'l' || s.d === 'r') continue;
+      if (s.n < 3 || s.y < 8 || s.y + s.n >= len - 1 || this.r() > 0.2 * dens) continue;
+      const k = this.r.int(1, s.n - 1), x = s.x, y = s.y + DIRS[s.d][1] * k;
+      if ((tr.stops && tr.stops.has(y * MW + x)) || this.spikes.some((q) => Math.abs(q.x - x) + Math.abs(q.y - y) < 4)) continue;
+      this.spikes.push({ kind: 'urchin', x, y, ph: this.r() * 3, cyc: 3.4 / Math.sqrt(this.diff.speed) });
+      this.pearls.delete(y * MW + x);
     }
     this.pearlsTotal = this.pearls.size;
     for (const p of this.players) {
@@ -352,19 +331,12 @@ class SquidDive extends Game {
     if (this.netWait > 0) this.netWait -= dt;
     else if (this.anchorT > 0) this.anchorT -= dt;
     else {
-      let v = 0.8 * this.diff.speed * (1 + 0.07 * Math.min(8, this.level - 1));
+      let v = 0.5 * this.diff.speed * (1 + 0.05 * Math.min(20, this.level - 1));
       // never far behind: when the whole team is a long way ahead, it hurries to catch up
-      if (act.length) { const gap = Math.min(...act.map((q) => q.y)) - this.netY; if (gap > 14) v *= 1 + (gap - 14) * 0.18; }
+      if (act.length) { const gap = Math.min(...act.map((q) => q.y)) - this.netY; if (gap > 18) v *= 1 + (gap - 18) * 0.12; }
       this.netY = Math.min(this.len - 1, this.netY + v * dt);
     }
     this.extra = this.anchorT > 0 ? 'NET HELD ' + Math.ceil(this.anchorT) : this.raceT != null ? 'TIME ' + Math.max(0, Math.ceil(this.raceT)) : (this.versus ? '' : 'PEARLS ' + (this.pearlsTotal - this.pearls.size) + '/' + this.pearlsTotal);
-    for (const j of this.jellies) {
-      j.x += j.vx * dt; j.y += j.vy * dt;
-      if (j.x < j.x0) { j.x = j.x0; j.vx = Math.abs(j.vx); }
-      if (j.x > j.x1) { j.x = j.x1; j.vx = -Math.abs(j.vx); }
-      if (j.y < j.y0) { j.y = j.y0; j.vy = Math.abs(j.vy); }
-      if (j.y > j.y1) { j.y = j.y1; j.vy = -Math.abs(j.vy); }
-    }
     for (const p of this.players) {
       if (p.dead || p.out || p.done) continue;
       if (p.bubble > 0) { this.bubbleStep(p, dt); continue; }
@@ -422,11 +394,12 @@ class SquidDive extends Game {
     if (pr) p.queue = { d: pr, t: 0.3 };
     if (p.queue) { p.queue.t -= dt; if (p.queue.t <= 0) p.queue = null; }
     if (!p.moving) {
+      p.still = (p.still || 0) + dt;
       const d = (p.queue && p.queue.d) || this.dirOf(i);
       if (d) {
         p.queue = null;
         const j = this.jetFrom(Math.round(p.x), Math.round(p.y), d);
-        if (j.path.length) { p.path = j.path; p.k = 0; p.moving = true; p.dir = d; p.wall = null; this.sfx('hop'); }
+        if (j.path.length) { p.path = j.path; p.k = 0; p.moving = true; p.dir = d; p.wall = null; p.still = 0; p.hint = null; this.sfx('hop'); }
         else { p.dir = d; p.bump = 0.12; }
       }
     }
@@ -450,6 +423,15 @@ class SquidDive extends Game {
       if (!(p.inv > 0) && this.hazardAt(p.x, p.y, this.t)) return;
     }
   }
+  // A hint for a person who has sat still for a while: an arrow toward the jet that leads to the
+  // grotto in the fewest jets. Sooner on the easy difficulties, never on Arcade.
+  hintDelay() { return this.versus ? Infinity : [1.5, 2, 3, 5, Infinity][Math.round((this.diff.speed - 0.65) / 0.175)] ?? 3; }
+  hintFor(p) {
+    if (p.bot || p.moving || p.done || p.dead || p.bubble > 0 || !((p.still || 0) > this.hintDelay())) return null;
+    const x = Math.round(p.x), y = Math.round(p.y);
+    if (!p.hint || p.hint.x !== x || p.hint.y !== y) { const r = plan(this, x, y, (j) => j.goal); p.hint = { x, y, d: r && r.first }; }
+    return p.hint.d;
+  }
   enter(p, x, y) {
     const k = y * MW + x;
     if (this.pearls.delete(k)) { this.add(10, p); this.sfx('pick', 1.6); }
@@ -459,25 +441,37 @@ class SquidDive extends Game {
   }
   // Is there a hazard at tile position (x, y) at time t?
   hazardAt(x, y, t) {
-    for (const j of this.jellies) if (Math.abs(j.x - x) < 0.7 && Math.abs(j.y - y) < 0.7) return true;
     for (const u of this.spikes) if (this.spinesOut(u, t) && Math.abs(u.x - x) < 0.6 && Math.abs(u.y - y) < 0.6) return true;
     return false;
   }
   spinePhase(u, t) { return ((t + u.ph) % u.cyc) / u.cyc; } // 0..1
   spinesOut(u, t) { const out = SPINE_OUT / u.cyc; return this.spinePhase(u, t) > 1 - out; }
-  // Hit by a jellyfish or an urchin: with a team-mate still diving you float off in a bubble and can
+  // Stung by an urchin: with a team-mate still diving you float off in a bubble and can
   // be saved; alone (or in versus) it costs a life.
   hurt(p) {
     if (!this.versus && this.players.some((q) => q !== p && this.active(q))) {
-      p.bubble = this.diff.assist ? 10 : 7; p.bubbleAt = p.y; this.stop(p);
+      p.bubble = this.bubbleTime(); p.bubbleAt = p.y; this.stop(p);
       this.sfx('hit'); this.shake = 0.15; this.say('P' + (p.i + 1) + ' IN A BUBBLE — SWIM TO THEM!', 1.2);
       return;
     }
     this.kill(p, { force: true });
   }
-  caught(p) { this.sfx('splash'); this.kill(p, { force: true }); }
+  // The net reaches a squid: in co-op, while a team-mate is still well ahead of the net, it is swept
+  // along to them and loses nothing; otherwise it costs a life.
+  caught(p) {
+    this.sfx('splash');
+    const ahead = this.players.some((q) => q !== p && this.active(q) && q.y >= this.netY + 6);
+    if (!this.versus && ahead) {
+      this.burst(this.sx(p.x), this.sy(p.y), p.color, 10, 60);
+      this.spawn(p); p.inv = 2;
+      this.say('P' + (p.i + 1) + ' SWEPT ALONG TO THE TEAM', 1);
+      return;
+    }
+    this.kill(p, { force: true });
+  }
   // a bubble floats up slowly, toward the net
-  bubbleRise(p) { return Math.min(3, (((this.diff.assist ? 10 : 7) - p.bubble) * 0.25)); }
+  bubbleTime() { return this.diff.assist ? 14 : 10; }
+  bubbleRise(p) { return Math.min(2.5, (this.bubbleTime() - p.bubble) * 0.15); }
   bubbleStep(p, dt) {
     p.bubble -= dt;
     if (p.y - this.bubbleRise(p) < this.netY + 0.6 || p.bubble <= 0) { p.bubble = 0; p.y -= 0; this.kill(p, { force: true }); }
@@ -528,8 +522,6 @@ class SquidDive extends Game {
     for (let y = Math.max(0, y0); y <= y1; y++) for (let x = 0; x < MW; x++) {
       const sx = OX + x * TS, sy = OY + (y - this.cam) * TS;
       if (!this.rock(x, y)) {
-        const c = this.cur.get(y * MW + x);
-        if (c) this.drawCurrent(g, c, sx, sy, C);
         continue;
       }
       const open = (ax, ay) => !this.rock(ax, ay) && ay >= 0;
@@ -555,14 +547,15 @@ class SquidDive extends Game {
     }
     for (const sh of this.shells) if (!sh.got) this.drawShell(g, this.sx(sh.x), this.sy(sh.y));
     for (const an of this.anchors) if (!an.got) this.drawAnchor(g, this.sx(an.x), this.sy(an.y) + Math.sin(this.t * 3) * 1.5, P.cyan);
-    for (const u of this.spikes) if (u.kind === 'urchin') this.drawUrchin(g, u, C); else this.drawEel(g, u, C);
-    for (const j of this.jellies) this.drawJelly(g, j, C);
+    for (const u of this.spikes) this.drawUrchin(g, u, C);
     for (const p of this.players) {
       if (p.out || (p.dead && !(p.bubble > 0)) || (this.hidden(p) && !(p.bubble > 0))) continue;
       if (p.done) { this.drawSquid(g, p, OX + (3 + p.i * 5) * TS + 8, gy + 3 * TS, 'u'); continue; }
-      const o = this.n > 1 && !p.moving ? [[-2, -1], [2, 1], [2, -1], [-2, 1]][p.i] : [0, 0];
+      // squids pass through each other; ones resting on the same square fan out a little so all show
+      const same = p.moving ? [p] : this.players.filter((q) => !q.moving && !q.dead && !q.done && !q.out && !(q.bubble > 0) && Math.round(q.x) === Math.round(p.x) && Math.round(q.y) === Math.round(p.y));
+      const o = same.length > 1 ? [[-4, -3], [4, 3], [4, -3], [-4, 3]][same.indexOf(p)] : [0, 0];
       if (p.bubble > 0) this.drawBubble(g, p, this.sx(p.x), this.sy(p.y - this.bubbleRise(p)));
-      else this.drawSquid(g, p, this.sx(p.x) + o[0], this.sy(p.y) + o[1]);
+      else { this.drawSquid(g, p, this.sx(p.x) + o[0], this.sy(p.y) + o[1]); const h = this.hintFor(p); if (h) this.drawHint(g, p, h); }
     }
     this.drawNet(g, C);
     g.restore();
@@ -574,13 +567,16 @@ class SquidDive extends Game {
       if (y > 360) g.poly([this.sx(p.x) - 6, 348, this.sx(p.x) + 6, 348, this.sx(p.x), 357], p.color);
     }
   }
-  drawCurrent(g, d, sx, sy, C) {
-    g.rect(sx, sy, TS, TS, C.cur);
-    const [dx, dy] = DIRS[d], o = ((this.t * 20) % 8) - 4, cx = sx + 8 + dx * o, cy = sy + 8 + dy * o;
-    // a chevron pointing the way the water pushes
-    const px = -dy, py = dx;
-    g.line(cx - dx * 3 + px * 4, cy - dy * 3 + py * 4, cx + dx * 2, cy + dy * 2, this.pal.fg, 2);
-    g.line(cx - dx * 3 - px * 4, cy - dy * 3 - py * 4, cx + dx * 2, cy + dy * 2, this.pal.fg, 2);
+  // Three chevrons in the squid's colour sliding out the way the hint points.
+  drawHint(g, p, d) {
+    const [dx, dy] = DIRS[d], px = -dy, py = dx, x0 = this.sx(p.x), y0 = this.sy(p.y);
+    for (let k = 0; k < 3; k++) {
+      const o = 12 + k * 7 + ((this.t * 14) % 7), cx = x0 + dx * o, cy = y0 + dy * o;
+      g.alpha(0.85 - k * 0.25);
+      g.line(cx - dx * 3 + px * 4, cy - dy * 3 + py * 4, cx, cy, p.color, 2);
+      g.line(cx - dx * 3 - px * 4, cy - dy * 3 - py * 4, cx, cy, p.color, 2);
+    }
+    g.alpha(1);
   }
   drawShell(g, x, y) {
     const P = this.pal, c = P.orange, lo = mix(P.orange, P.bg, 0.4);
@@ -600,26 +596,6 @@ class SquidDive extends Game {
     for (let k = 0; k < 10; k++) { const a = (k * Math.PI) / 5 + 0.2; g.line(x, y, x + Math.cos(a) * (3 + s), y + Math.sin(a) * (3 + s), C.foe, 1.5); }
     g.circle(x, y, 4, mix(C.foe, this.pal.bg, 0.35));
     g.rect(x - 1, y - 1, 2, 2, this.pal.fg);
-  }
-  // An eel: a head that darts out of its hole across the passage, and sits back in the rock otherwise.
-  drawEel(g, u, C) {
-    const P = this.pal, x = this.sx(u.x), hy = this.sy(u.y + u.side) - u.side * 6, ph = this.spinePhase(u, this.t), out = SPINE_OUT / u.cyc, warn = SPINE_WARN / u.cyc;
-    g.rect(x - 4, hy - 2, 8, 4, mix(P.bg, C.rock, 0.4)); // the hole
-    let ext = 0;
-    if (ph > 1 - out) ext = 13; else if (ph > 1 - out - warn) ext = 2 + Math.abs(Math.sin(this.t * 30)) * 2;
-    if (!ext) { g.rect(x - 2, hy - 1, 1.5, 1.5, P.yellow); g.rect(x + 1, hy - 1, 1.5, 1.5, P.yellow); return; }
-    const ty = hy - u.side * ext;
-    g.line(x, hy, x + Math.sin(this.t * 20) * 1.5, ty, C.foe, 5);
-    g.circle(x, ty, 3.5, C.foe);
-    g.rect(x - 2, ty - 1, 1.5, 1.5, P.fg); g.rect(x + 1, ty - 1, 1.5, 1.5, P.fg);
-  }
-  drawJelly(g, j, C) {
-    const x = this.sx(j.x), y = this.sy(j.y) - 1, pulse = Math.sin(this.t * 5 + j.x0) * 1;
-    g.glow(C.foe, 6);
-    g.ctx.fillStyle = C.foe; g.ctx.beginPath(); g.ctx.arc(x, y, 6 + pulse, Math.PI, 0); g.ctx.closePath(); g.ctx.fill();
-    g.noGlow();
-    for (let k = -1; k <= 1; k++) for (let s = 0; s < 3; s++) g.rect(x + k * 3 + Math.sin(this.t * 6 + s + k) * 1.2 - 0.5, y + 1 + s * 2.5, 1.5, 2, C.foe);
-    g.rect(x - 3, y - 3, 2, 2, this.pal.bg); g.rect(x + 1, y - 3, 2, 2, this.pal.bg);
   }
   // A squid: a pointed mantle, two eyes and tentacles that trail behind a jet and grip the rock it stops on.
   drawSquid(g, p, x, y, faceOverride) {
@@ -720,25 +696,12 @@ function plan(g, x0, y0, goal, maxN = 3000) {
   return null;
 }
 
-// Where a value bouncing between a and b at speed v will be after dt seconds.
-function bounce(x, v, a, b, dt) {
-  const span = b - a;
-  if (span <= 0) return a;
-  const s = ((v > 0 ? x - a : 2 * span - (x - a)) + Math.abs(v) * dt) % (2 * span);
-  return s <= span ? a + s : a + 2 * span - s;
-}
-const jellyAt = (q, dt) => [bounce(q.x, q.vx, q.x0, q.x1, dt), bounce(q.y, q.vy, q.y0, q.y1, dt)];
-function jellyNear(g, x, y, secs) {
-  for (const q of g.jellies) for (let t = 0; t <= secs; t += 0.1) { const [jx, jy] = jellyAt(q, t); if (Math.abs(jx - x) < 1.2 && Math.abs(jy - y) < 1.2) return true; }
-  return false;
-}
 // Would a jet from (x, y) going d pass every hazard safely, starting a moment from now?
 function safeJet(g, x, y, d) {
   const j = g.jetFrom(x, y, d);
   let t = 0;
   for (const [tx, ty] of j.path) {
     t += 1 / JET;
-    for (const q of g.jellies) { const [jx, jy] = jellyAt(q, t); if (Math.abs(jx - tx) < 1.15 && Math.abs(jy - ty) < 1.15) return false; }
     for (const u of g.spikes) if (Math.abs(u.x - tx) < 0.7 && Math.abs(u.y - ty) < 0.7 && [-0.1, -0.03, 0.04, 0.12, 0.2].some((e) => g.spinesOut(u, g.t + t + e))) return false;
   }
   return true;
@@ -748,8 +711,8 @@ const def = {
   id: 'squid-dive',
   title: 'Squid Dive',
   genre: 'Slide maze',
-  blurb: 'Jet down a reef trench to the grotto before the fishing net sweeps you up. A squid only stops when it hits rock, so plan each jet. Dodge jellyfish and urchins, ride the currents, and pop team-mates out of their bubbles.',
-  controls: 'Stick/arrows (or swipe on a touchscreen): jet that way until you hit rock.  Currents turn you.  Touch a team-mate\'s bubble to free them.',
+  blurb: 'Jet down a reef trench to the grotto, ahead of a slow fishing net. A squid only stops when it hits rock, so plan each jet. Mind the urchins, grab the pearls and pop team-mates out of their bubbles.',
+  controls: 'Stick/arrows (or swipe on a touchscreen): jet that way until you hit rock.  Squids pass through each other.  Touch a team-mate\'s bubble to free them.',
   versus: 'A race down three trenches with the net behind you: first into the grotto scores 3, second 2, third 1.',
   versusShort: 'A race down three trenches.',
   versusName: 'Trench race',
@@ -757,7 +720,7 @@ const def = {
   touchDrag: true, // one person on a touchscreen swipes (see readSwipe)
   icon: ['...XX...', '..XXXX..', '.XXXXXX.', 'XXoXXoXX', '.XXXXXX.', '.X.XX.X.', 'X..XX..X', '..X..X..'],
   // Bot: take the fewest jets to the grotto; in co-op swim to a bubbled team-mate first when one is
-  // close. Before each jet it checks that the jellyfish and urchins on the way will be clear when it
+  // close. Before each jet it checks that the urchins on the way will have their spines in when it
   // passes, and waits at the stop if not (unless the net is close).
   bot(g, p, m) {
     if (p.done || p.moving || p.bubble > 0) return {};
@@ -782,15 +745,7 @@ const def = {
     // timing: walk the jet's tiles at jet speed and see whether a hazard would be there
     const netNear = y - g.netY < 3;
     const careful = !netNear && m.skill > 0.25;
-    if (careful && !safeJet(g, x, y, pick)) {
-      // stay put, unless a jellyfish is coming this way: then take any jet that is safe
-      if (!jellyNear(g, x, y, 0.6)) return {};
-      pick = [...'lrud'].find((d) => g.jetFrom(x, y, d).path.length && safeJet(g, x, y, d));
-      if (!pick) return {};
-    } else if (careful && jellyNear(g, x, y, 0.5)) {
-      const alt = [...'lrud'].find((d) => g.jetFrom(x, y, d).path.length && safeJet(g, x, y, d));
-      if (alt) pick = alt;
-    }
+    if (careful && !safeJet(g, x, y, pick)) return {};
     const [dx, dy] = DIRS[pick];
     return { x: dx, y: dy, tap: true };
   },

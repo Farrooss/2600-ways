@@ -52,7 +52,7 @@ Twenty games for 1 to 4 people. Every game can be played together in **co-op**; 
 <td width="50%" valign="top"><a href="hive-breaker.md"><img src="../media/games/hive-breaker.png" alt="Hive Breaker"></a><br><b>20. <a href="hive-breaker.md">Hive Breaker</a></b> · <i>Shield-chewing shooter</i><br>Chew through a living shield, charge your cannon and blast the hive core.<br><sub>Modes: Co-op · Take turns · computer players</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="squid-dive.md"><img src="../media/games/squid-dive.png" alt="Squid Dive"></a><br><b>21. <a href="squid-dive.md">Squid Dive</a></b> · <i>Slide maze</i><br>Jet down a reef trench, rock to rock, ahead of a fishing net. A squid only stops when it hits something.<br><sub>Modes: Co-op · Versus · Take turns · computer players</sub></td>
+<td width="50%" valign="top"><a href="squid-dive.md"><img src="../media/games/squid-dive.png" alt="Squid Dive"></a><br><b>21. <a href="squid-dive.md">Squid Dive</a></b> · <i>Slide maze</i><br>Jet down a reef trench, rock to rock, ahead of a slow fishing net. A relaxed one to play together.<br><sub>Modes: Co-op · Versus · Take turns · computer players</sub></td>
 </tr>
 </table>
 

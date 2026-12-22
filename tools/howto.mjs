@@ -405,9 +405,9 @@ step('volt-maze', 'Leave through any open door to enter the next room. Clear the
 // Squid Dive's own computer players play every step (one press every 4 frames); the setups put them in place.
 const squidBot = (i, g, p) => { const m = ((window.H.mem ||= {})[i] ||= { rnd: () => 0.5, skill: 0.9, k: 0 }); if ((m.k++) % 4) return {}; const r = g.constructor.bot(g, p, m) || {}; return { x: r.x, y: r.y }; };
 step('squid-dive', "Press a direction and your squid jets that way until it hits rock. You can't stop halfway, so plan each jet.", { players: 1, bot: squidBot, warm: 150, rec: 160 });
-step('squid-dive', "Jellyfish drift about the caves. Urchins and eels push out on a beat: jet past while they're in. Currents turn you as you cross them.", {
-  players: 2, bot: squidBot, setup: (g) => { const hz = g.spikes.find((u) => u.y > 12) || g.jellies[0]; const n = g.nodes.filter((k) => k.y < hz.y).sort((a, b) => b.y - a.y)[0]; g.netWait = 0; g.netY = n.y - 7; for (const p of g.players) { p.x = n.x; p.y = n.y; g.stop(p); } }, rec: 176 });
-step('squid-dive', "The net sweeps down from above: reach the grotto at the bottom first. In co-op a stung squid floats in a bubble until a team-mate touches it.", {
+step('squid-dive', "Urchins in the shafts push their spines out on a slow beat: jet past while they're in. Sit still for a moment and an arrow shows the way on.", {
+  players: 2, bot: squidBot, setup: (g) => { g.newTrench(2); const hz = g.spikes.find((u) => u.y > 12) || g.spikes[0]; const n = g.nodes.filter((k) => k.y < hz.y).sort((a, b) => b.y - a.y)[0]; g.netWait = 0; g.netY = n.y - 7; for (const p of g.players) { p.x = n.x; p.y = n.y; g.stop(p); } }, rec: 176 });
+step('squid-dive', "A slow net follows you down: reach the grotto at the bottom. In co-op, touch a stung team-mate's bubble to free them; anyone the net reaches is swept along to the team.", {
   players: 2, bot: squidBot, warm: 240, setup: (g) => { const [p, q] = g.players; g.anchorT = 0; g.netWait = 0; g.netY = Math.min(p.y, q.y) - 4; q.inv = 0; g.hurt(q); }, rec: 176 });
 
 // ---------------- Rink Rally ----------------
