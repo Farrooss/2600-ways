@@ -106,6 +106,7 @@ class ApexGP extends Game {
       }
       if (p.v > 30 && Math.floor(this.t * 12) % 3 === 0) this.sfx('engine', 0.6 + p.v / 300);
     }
+    if (!this.split) this.makeRoom({ gx: 36, gy: 24, speed: 60, dt, along: 'y', kx: 'wx', ok: (wx, y) => { const [t, b] = this.bounds(wx + 14); return y > t + 14 && y < b - 14; } });
     const alive = this.alive();
     if (this.split) this.splitRace();
     else if (alive.length) {
@@ -138,7 +139,14 @@ class ApexGP extends Game {
       this.traffic.push({ wx: this.spawnX, y: this.r.range(t + 14, b - 14), v: this.r.range(90, 200), kind: this.r.int(0, 2) });
     }
     for (const c of this.traffic) {
-      c.wx += c.v * dt;
+      // coming up behind a slower car: pull out round it, or sit behind it when there's no room beside it
+      const slow = this.traffic.find((o) => o !== c && o.wx > c.wx && o.wx - c.wx < 110 && o.v < c.v && Math.abs(o.y - c.y) < 24);
+      if (slow) {
+        const [t, b] = this.bounds(c.wx), up = c.y < slow.y || (c.y === slow.y && c.y > (t + b) / 2);
+        const way = (up ? slow.y - 24 > t + 12 : !(slow.y + 24 < b - 12)) ? -1 : 1;
+        c.y += way * 45 * dt;
+      }
+      c.wx += (!slow || slow.wx - c.wx > 46 ? c.v : slow.wx - c.wx > 38 ? slow.v : slow.v - 40) * dt;
       const [t, b] = this.bounds(c.wx);
       c.y = clamp(c.y, t + 12, b - 12);
     }
@@ -413,12 +421,23 @@ export default {
       if (gap > -30 && gap < reach) hits.push({ y: c.y, w: 22, t: Math.max(0, gap) / rel });
     }
     for (const o of g.oil) { const gap = o.x - p.wx; if (gap > -20 && gap < reach) hits.push({ y: o.y, w: 18, t: Math.max(0, gap) / Math.max(40, p.v) }); }
-    const cost = (y) => hits.reduce((s, h) => s + (Math.abs(h.y - y) < h.w ? 3 / (0.3 + h.t) : 0), 0) + Math.abs(y - p.y) * 0.004;
+    // team-mates beside it are kept clear of, like the traffic (split screen: rivals are ghosts)
+    const mates = g.split ? [] : Bot.mates(g, p), slot = lo + ((hi - lo) * (p.i + 0.5)) / g.n;
+    for (const q of mates) if (Math.abs(q.wx - p.wx) < 60) hits.push({ y: q.y, w: 27, t: 0.5 + Math.abs(q.wx - p.wx) / 60 });
+    const cost = (y) => (mates.length ? Math.abs(y - slot) * 0.004 : 0) + hits.reduce((s, h) => s + (Math.abs(h.y - y) < h.w ? 3 / (0.3 + h.t) : 0), 0) + Math.abs(y - p.y) * 0.004;
     let best = Math.max(lo, Math.min(hi, p.y)), bc = cost(best);
     for (let y = lo; y <= hi; y += 6) { const c = cost(y) + (Math.abs(y - p.y) / 160); if (c < bc) { bc = c; best = y; } }
     if (!m.ty || Math.abs(m.ty - best) > 10 || m.rnd() < 0.2) m.ty = best;
     const dy = m.ty - p.y;
     const blocked = hits.some((h) => h.t < 0.6 && Math.abs(h.y - p.y) < h.w) && bc > 4;
+    // a loose convoy: each car eases on and off the gas by its own beat, a little ahead or behind the next,
+    // instead of four abreast in step (never when it has fallen behind)
+    let lift = false;
+    if (mates.length) {
+      const front = Math.max(p.wx, ...mates.map((q) => q.wx)), back = [30, 85, 0, 55][p.i & 3] + 28 * Math.sin(g.t * (0.6 + 0.17 * p.i) + p.i * 1.9);
+      lift = front - p.wx < back && p.v > g.vmax * 0.86;
+    }
+    if (lift) return { a: false, b: false, y: Math.abs(dy) < 3 ? 0 : Math.max(-1, Math.min(1, dy / 14)) };
     return { a: !blocked, b: blocked && p.v > 140, y: Math.abs(dy) < 3 ? 0 : Math.max(-1, Math.min(1, dy / 14)) };
   },
   Game: ApexGP,

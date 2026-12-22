@@ -39,6 +39,7 @@ node tests/flow.mjs       # real key presses through title → join → hub → 
 node tests/modes.mjs      # every game's modes; every versus game ends with 2/3/4 players; take-turns flow; touch back
 node tests/bots.mjs       # computer players: beat idle, join co-op/versus/turns, sit out the adventures
 node tests/screensaver.mjs # idle screensaver: start, rounds, half volume, wake, game kept (running or paused), Test button
+node tests/spacing.mjs    # computer players and enemies don't sit on top of each other
 node tests/gamepads.mjs   # gamepad mapping and Steam Input (no browser needed)
 cargo test --manifest-path src-tauri/Cargo.toml   # Add to Steam (Rust), after npm run build
 ```

@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { SPACING, REHEARSE } from './spacing.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -331,7 +332,7 @@ step('brick-rain', 'Fill a whole row and it melts away. Two, three or four rows 
   },
   bot: 'brickAuto', rec: 170,
 });
-step('brick-rain', 'Together, everyone drops their own bricks into one wide well at the same time. Your brick is ringed in your colour, with an outline where it will land.', { players: 3, bot: 'brickAuto', warm: 240, rec: 220 });
+step('brick-rain', 'Together, everyone drops their own bricks into one wide well at the same time. Your brick is ringed in your colour, with an outline where it will land.', { players: 3, cpu: true, warm: 240, rec: 220 });
 
 // ---------------- Apex Grand Prix ----------------
 const raceBot = (i, g, p) => {
@@ -406,9 +407,9 @@ step('volt-maze', 'Leave through any open door to enter the next room. Clear the
 const squidBot = (i, g, p) => { const m = ((window.H.mem ||= {})[i] ||= { rnd: () => 0.5, skill: 0.9, k: 0 }); if ((m.k++) % 4) return {}; const r = g.constructor.bot(g, p, m) || {}; return { x: r.x, y: r.y }; };
 step('squid-dive', "Press a direction and your squid jets that way until it hits rock. You can't stop halfway, so plan each jet.", { players: 1, bot: squidBot, warm: 150, rec: 160 });
 step('squid-dive', "Urchins in the shafts push their spines out on a slow beat: jet past while they're in. Sit still for a moment and an arrow shows the way on.", {
-  players: 2, bot: squidBot, setup: (g) => { g.newTrench(2); const hz = g.spikes.find((u) => u.y > 12) || g.spikes[0]; const n = g.nodes.filter((k) => k.y < hz.y).sort((a, b) => b.y - a.y)[0]; g.netWait = 0; g.netY = n.y - 7; for (const p of g.players) { p.x = n.x; p.y = n.y; g.stop(p); } }, rec: 176 });
+  players: 2, cpu: true, setup: (g) => { g.newTrench(2); const hz = g.spikes.find((u) => u.y > 12) || g.spikes[0]; const n = g.nodes.filter((k) => k.y < hz.y).sort((a, b) => b.y - a.y)[0]; g.netWait = 0; g.netY = n.y - 7; for (const p of g.players) { p.x = n.x; p.y = n.y; g.stop(p); } }, rec: 176 });
 step('squid-dive', "A net follows you down, faster near the bottom. Pearls and anchors store net holds that slow it when it gets close. In co-op, touch a stung team-mate's bubble to free them.", {
-  players: 2, bot: squidBot, warm: 240, setup: (g) => { const [p, q] = g.players; g.anchorT = 0; g.netWait = 0; g.netY = Math.min(p.y, q.y) - 4; q.inv = 0; g.hurt(q); }, rec: 176 });
+  players: 2, cpu: true, warm: 240, setup: (g) => { const [p, q] = g.players; g.anchorT = 0; g.netWait = 0; g.netY = Math.min(p.y, q.y) - 4; q.inv = 0; g.hurt(q); }, rec: 176 });
 
 // ---------------- Rink Rally ----------------
 const rinkBot = (i, g, p) => {
@@ -452,35 +453,25 @@ step('hive-breaker', 'With 5 energy, press B to call the cannon, line it up with
 });
 
 // ---------------- Versus clips ----------------
+// "cpu": filmed with the game's own computer players, from the seed (of a few) where they keep apart best.
 const VERSUS = {
-  'iron-yard': { players: 2, bot: 'tankAim(true)', setup: (g) => { const [a, b] = g.players; a.x = 60; a.y = 338; a.a = 0; b.x = 580; b.y = 338; b.a = Math.PI; }, warm: 10 },
-  'four-walls': { players: 4, bot: paddleBot, warm: 120 },
-  'squid-dive': { players: 3, bot: squidBot, warm: 180, still: true },
-  'maze-dash': { players: 3, bot: '(() => { const run = mazeBot(toExit); return (i, g, p, t) => (i > 0 && t < 40 * i ? {} : run(i, g, p)); })()', warm: 60, still: true },
-  'rink-rally': { players: 4, bot: rinkBot, warm: 60 },
-  'descent-wave': { players: 2, bot: waveBot, warm: 60 },
-  'brick-rain': { players: 4, bot: 'brickAuto', warm: 600, rec: 240 },
-  'drift-field': { players: 3, bot: (i, g, p, t) => { const r = window.H.near(p, [...g.rocks, ...g.players.filter((q) => q !== p && !q.dead)]); if (!r) return {}; const s = window.H.turn(p, r.x, r.y); return { x: s.x, a: s.err < 0.15 && t % 8 === 0 }; }, warm: 60 },
+  'iron-yard': { players: 2, cpu: true, warm: 150 },
+  'four-walls': { players: 4, cpu: true, warm: 120 },
+  'squid-dive': { players: 3, cpu: true, warm: 180, still: true },
+  'maze-dash': { players: 3, cpu: true, warm: 90, still: true },
+  'rink-rally': { players: 4, cpu: true, warm: 60 },
+  'descent-wave': { players: 2, cpu: true, warm: 150 },
+  'brick-rain': { players: 4, cpu: true, warm: 600, rec: 240 },
+  'drift-field': { players: 3, cpu: true, warm: 180 },
   // Split screen in the driving games
   'apex-gp-split': { id: 'apex-gp', mode: 'versus:split', players: 3, bot: raceBot, warm: 240,
     setup: (g) => { g.players.forEach((p, i) => { p.wx += i * 700; p.cam = Math.max(0, p.wx - 170); }); } },
-  'night-drive-split': { id: 'night-drive', mode: 'versus:split', players: 2, bot: driveBot, warm: 300 },
+  'night-drive-split': { id: 'night-drive', mode: 'versus:split', players: 2, cpu: true, warm: 400, setup: (g) => { g.players[0].dist += 90; } },
   // Maze Dash's extra versus rule sets
-  'maze-dash-hunters': { id: 'maze-dash', mode: 'versus:hunters', players: 3, bot: '(() => { const run = mazeBot(toExit); return (i, g, p, t) => (i > 0 && t < 40 * i ? {} : run(i, g, p)); })()', warm: 30, rec: 260, still: true, stillAt: 0.45 },
-  'maze-dash-dark': { id: 'maze-dash', mode: 'versus:dark', players: 3, bot: '(() => { const run = mazeBot(toExit); return (i, g, p, t) => (i > 0 && t < 40 * i ? {} : run(i, g, p)); })()', warm: 30, rec: 260, still: true, stillAt: 0.35 },
-  'maze-dash-blockers': { id: 'maze-dash', mode: 'versus:blockers', players: 3, warm: 0, still: true,
-    bot: '(() => { const run = mazeBot(toExit); return (i, g, p, t) => (i > 0 && t < 45 * i ? {} : { ...run(i, g, p), a: i === 0 && t > 60 && t % 40 === 0 }); })()', rec: 300 },
-  'maze-dash-catch': { id: 'maze-dash', mode: 'versus:catch', players: 3, warm: 540, rec: 400, still: true, stillAt: 0.3,
-    setup: (g) => { [[1, 9], [11, 17], [17, 11], [29, 5]].forEach(([x, y], k) => { if (g.sparks[k]) { g.sparks[k].x = x; g.sparks[k].y = y; } }); },
-    // each player chases its own spark (the exit once they're all caught); no turning back mid-corridor
-    bot: `(i, g, p) => {
-      const s = g.sparks.length ? g.sparks[i % g.sparks.length] : { x: g.tw - 2, y: g.exitRow };
-      const D = window.H.bfs(g.tiles, Math.round(s.x), Math.round(s.y));
-      const d = window.H.downhill(D, p);
-      const back = { l: [1, 0], r: [-1, 0], u: [0, 1], d: [0, -1] }[p.dir];
-      const mid = Math.abs(p.x - Math.round(p.x)) + Math.abs(p.y - Math.round(p.y)) > 0.05;
-      return mid && back && d.x === back[0] && d.y === back[1] ? {} : d;
-    }` },
+  'maze-dash-hunters': { id: 'maze-dash', mode: 'versus:hunters', players: 3, cpu: true, warm: 90, rec: 260, still: true, stillAt: 0.45 },
+  'maze-dash-dark': { id: 'maze-dash', mode: 'versus:dark', players: 3, cpu: true, warm: 90, rec: 260, still: true, stillAt: 0.35 },
+  'maze-dash-blockers': { id: 'maze-dash', mode: 'versus:blockers', players: 3, cpu: true, warm: 60, still: true, rec: 300 },
+  'maze-dash-catch': { id: 'maze-dash', mode: 'versus:catch', players: 3, cpu: true, warm: 240, rec: 360, still: true, stillAt: 0.3 },
 };
 
 // ---------------- runner ----------------
@@ -497,24 +488,20 @@ const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
 page.on('pageerror', (e) => console.log('pageerror', e.message));
 await page.goto(url);
 await page.waitForFunction(() => window.__w2600);
-await page.evaluate(HELPERS);
+await page.evaluate(HELPERS); await page.evaluate(SPACING); await page.evaluate(REHEARSE);
 await page.evaluate((lib) => { for (const [k, src] of Object.entries(lib)) window[k] = new Function('return ' + src)(); }, Object.fromEntries(Object.entries(LIB).map(([k, f]) => [k, f.toString()])));
 
-async function run(id, sc, mode, out) {
-  const dir = tmp + out.split('/').pop() + '/';
-  rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
-  await page.evaluate(({ id, players, mode, setup, bot, seed }) => {
+async function begin(id, sc, mode, seed) {
+  await page.evaluate(({ id, players, mode, setup, bot, cpu, seed }) => {
     const w = window.__w2600;
-    w.manual = true; w.setTheme(0); w.setDiff(2);
-    window.H.mem = {};
-    // repeatable runs: fix the clock and Math.random while the game is created
-    const realRandom = Math.random, realNow = Date.now; let s = seed;
-    Math.random = () => ((s = (s * 16807) % 2147483647) / 2147483647); Date.now = () => 1767225600000;
-    w.start(id, ['k1', 'k2', 'k3', 'k4'].slice(0, players), mode);
-    Math.random = realRandom; Date.now = realNow;
+    w.manual = true; w.screensaver = false; w.setTheme(0); w.setDiff(2); w.bot = null;
+    window.H.mem = {}; window.__curId = id;
+    // repeatable runs: the clock and Math.random are fixed while the game is created
+    window.__seeded(seed, () => w.start(id, (cpu ? ['cpu1', 'cpu2', 'cpu3', 'cpu4'] : ['k1', 'k2', 'k3', 'k4']).slice(0, players), mode));
     const g = w.game;
     if (setup) new Function('return ' + setup)()(g);
     g.banner = null;
+    if (cpu) return;
     const B = new Function('return ' + bot)();
     let t = 0;
     const prev = {};
@@ -530,8 +517,27 @@ async function run(id, sc, mode, out) {
       prev[i] = st;
       return st;
     };
-  }, { id, players: sc.players || 1, mode, setup: sc.setup ? sc.setup.toString() : null, bot: typeof sc.bot === 'string' ? sc.bot : sc.bot.toString(), seed: sc.seed || 12345 });
-  if (sc.warm) await page.evaluate((n) => window.__w2600.step(n), sc.warm);
+  }, { id, players: sc.players || 1, mode, setup: sc.setup ? sc.setup.toString() : null, bot: sc.cpu ? null : typeof sc.bot === 'string' ? sc.bot : sc.bot.toString(), cpu: !!sc.cpu, seed });
+}
+async function run(id, sc, mode, out) {
+  const dir = tmp + out.split('/').pop() + '/';
+  rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
+  // More than one player: rehearse a few seeds and film the one where they keep apart best
+  let seed = sc.seed || 1;
+  if ((sc.players || 1) > 1) {
+    let best = null;
+    const first = [...out.split('/').pop()].reduce((a, c) => a + c.charCodeAt(0), 0) % 50; // a different maze for every clip
+    for (let s = first + 1; s <= first + 24; s++) {
+      try { await begin(id, sc, mode, s); } catch { continue; } // a step's setup may not fit this level
+      const r = await page.evaluate(([warm, clip]) => window.__rehearse(() => {}, warm, clip, 4), [sc.warm || 0, sc.rec || 150]);
+      if (!best || r.bad < best.bad) best = { seed: s, ...r };
+      if (best.bad < 0.15) break;
+    }
+    seed = best.seed;
+    console.log('  ' + out.split('/').pop(), JSON.stringify(best));
+  }
+  await begin(id, sc, mode, seed);
+  for (let f = 0; f < (sc.warm || 0); f += 10) await page.evaluate(() => window.__w2600.step(10));
   const frames = Math.round((sc.rec || 150) / 4);
   for (let k = 0; k < frames; k++) {
     await page.evaluate(() => { window.__w2600.step(4); const g = window.__w2600.game; if (g && g.banner && g.banner.t > 50) g.banner = null; });
@@ -558,7 +564,7 @@ writeFileSync(root + 'tools/howto.json', JSON.stringify(captions, null, 1) + '\n
 // Co-op clips (two players) with a still, for the co-op section of a game page: docs/media/coop/.
 const COOP = {
   // maze 3: a twistier maze (co-op has no hunters and no darkness); the team heads for the exit
-  'maze-dash': { players: 2, bot: 'mazeBot(toExit)', setup: (g) => { g.newMaze(3); g.timeLeft = 80; }, warm: 30, rec: 300, still: true, stillAt: 0.4 },
+  'maze-dash': { players: 2, cpu: true, setup: (g) => { g.newMaze(3); g.timeLeft = 80; }, warm: 30, rec: 300, still: true, stillAt: 0.4 },
 };
 if (!only || only === 'coop' || COOP[only.replace(/^coop:/, '')]) {
   const CO = root + 'docs/media/coop/';

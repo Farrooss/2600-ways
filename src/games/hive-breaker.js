@@ -87,6 +87,7 @@ class HiveBreaker extends Game {
       const m = this.mine;
       if (!this.inZone(p) && Math.hypot(m.x - p.x, m.y - p.y) < 9) this.kill(p);
     }
+    this.makeRoom({ gx: 24, gy: 20, speed: 70, dt, ok: (x, y) => x > 12 && x < 400 && y > TOPY + 8 && y < 352 && Math.hypot(x - this.mine.x, y - this.mine.y) > 24 });
     // mine
     const m = this.mine;
     const prey = alive.filter((p) => !this.inZone(p));
@@ -319,7 +320,9 @@ export default {
       const mn = g.mine, here = spots[m.spot], there = spots[1 - m.spot];
       if (Math.abs(mn.x - here) < 70 && Math.abs(mn.y - p.y) < 130 && Math.abs(mn.x - there) > Math.abs(mn.x - here) + 40) m.spot = 1 - m.spot;
     }
-    const standX = spots[m.spot];
+    const lead = g.alive().filter((q) => q.bot).indexOf(p);
+    // each waits at its own depth (never nearer the hive than the first), so the team isn't one column in step
+    const standX = Math.max(NZ1 + 12, spots[m.spot] - [0, 34, 14, 48][lead & 3] + (lead ? 9 * Math.sin(g.t * (0.5 + 0.13 * lead) + lead * 2) : 0));
     const lo = TOPY + 14, hi = 360 - 14;
     const mates = g.alive().filter((q) => q.bot), rank = mates.indexOf(p);
     const caller = rank === 0;
@@ -373,8 +376,11 @@ export default {
     m.held = null;
     if (!c && caller && g.energy >= 5 && !laneCells.length && md > 60) return { b: true, tap: true };
     // 4. wait in front of the shield and shoot: the caller at the front-most cell blocking the core's row
-    // (leading the hive's drift over the shot's flight), the others along their own rows, a ship and a half apart
-    let row = g.hiveY + (rank - (mates.length - 1) / 2) * 22;
+    // (leading the hive's drift over the shot's flight), the others along their own rows, two ships apart
+    // and a slow sweep of its own up and down)
+    const slot = [0, -1, 1, 2][rank & 3];
+    let row = g.hiveY + slot * 34 + (rank ? 10 * Math.sin(g.t * (0.6 + 0.17 * rank) + rank * 1.7) : 0);
+    if (row > hi - 6) row = g.hiveY - 68; // no room below the others: go above them
     const follow = true;
     const block = caller && laneCells.sort((a, b) => g.cellPos(a).x - g.cellPos(b).x)[0];
     if (block) { const q = g.cellPos(block); row = q.y + 4 + (hiveAt((q.x + 4 - p.x) / 360) - g.hiveY); }

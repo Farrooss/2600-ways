@@ -4,7 +4,7 @@ import { mix, foe as foeKey } from '../gfx.js';
 import { Bot } from '../bots.js';
 import { circleRect, clamp } from '../util.js';
 
-const TANK_GAP = 20; // centre to centre: tanks never overlap
+const TANK_GAP = 24; // centre to centre: tanks never overlap
 const KILLS_PER_LIFE = 5, MAX_LIVES = 9; // extra lives in co-op
 const NAV = 20, NAV_W = 32, NAV_H = 17; // path grid: 20 px squares over the yard
 
@@ -99,8 +99,12 @@ class IronYard extends Game {
       const a = all[i], b = all[j], d = Math.hypot(a.x - b.x, a.y - b.y);
       if (d >= TANK_GAP) continue;
       const ux = d > 0.01 ? (a.x - b.x) / d : 1, uy = d > 0.01 ? (a.y - b.y) / d : 0, k = Math.min(TANK_GAP - d, 60 * dt) / 2;
-      if (!wall(a.x + ux * k, a.y + uy * k)) { a.x += ux * k; a.y += uy * k; }
-      if (!wall(b.x - ux * k, b.y - uy * k)) { b.x -= ux * k; b.y -= uy * k; }
+      // (against a wall it slides along it)
+      for (const [o, s] of [[a, k], [b, -k]]) {
+        if (!wall(o.x + ux * s, o.y + uy * s)) { o.x += ux * s; o.y += uy * s; }
+        else if (!wall(o.x + Math.sign(ux * s) * k, o.y)) o.x += Math.sign(ux * s) * k;
+        else if (!wall(o.x, o.y + Math.sign(uy * s) * k)) o.y += Math.sign(uy * s) * k;
+      }
     }
   }
   fire(t, owner) {

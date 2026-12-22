@@ -50,6 +50,21 @@ class RinkRally extends Game {
     for (const p of this.players) this.spawn(p);
     this.ai.forEach((a) => { a.x = 540; a.y = this.spread2(a.i, this.ai.length); });
   }
+  // A computer player gives way to a person; two alike share the push.
+  apart(list) {
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j];
+      let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+      if (d >= SR * 2 + 1 || (this.versus && a.team !== b.team)) continue;
+      if (d < 0.01) { dx = 0; dy = 1; d = 1; }
+      const push = SR * 2 + 1 - d, ka = a.bot === b.bot ? 0.5 : a.bot ? 1 : 0;
+      for (const [s, k] of [[a, -ka], [b, 1 - ka]]) {
+        const right = this.ai.includes(s) || (this.versus && s.team === 1);
+        s.x = clamp(s.x + (dx / d) * push * k, right ? MID + SR : X0 + SR, right ? X1 - SR : MID - SR);
+        s.y = clamp(s.y + (dy / d) * push * k, Y0 + SR, Y1 - SR);
+      }
+    }
+  }
   collide(s, pk) {
     const dx = pk.x - s.x, dy = pk.y - s.y, d = Math.hypot(dx, dy);
     if (d < SR + PR && d > 0) {
@@ -90,7 +105,13 @@ class RinkRally extends Game {
       if (a.role === 'keeper' && !(pk.x > MID + 40 && this.ai.length === 1)) {
         tx = X1 - 50; ty = clamp(pk.y, G0 - 10, G1 + 10);
         if (pk.x > MID + 100 && Math.abs(pk.vx) < 120) { tx = pk.x + 18; ty = pk.y; }
+      } else if (pk.x > MID - 10 && this.ai.some((o) => o !== a && o.role !== 'keeper' && Math.hypot(o.x - pk.x, o.y - pk.y) < Math.hypot(a.x - pk.x, a.y - pk.y) - (a.wing ? 0 : 25))) {
+        // a team-mate is nearer: wait for the rebound on the other half of the rink, further back
+        a.wing = true;
+        const up = pk.y > 190 ? -1 : 1;
+        tx = Math.min(X1 - 110, pk.x + 70); ty = 190 + up * (75 + 14 * Math.sin(this.t * 1.7 + a.i * 2));
       } else if (pk.x > MID - 10) {
+        a.wing = false;
         // line up behind the puck on the far side from our aim point, then strike through it
         if (!a.aim || this.r() < dt * 0.5) a.aim = this.r.range(G0 + 10, G1 - 10);
         const ang = Math.atan2(a.aim - pk.y, X0 - pk.x);
@@ -99,7 +120,13 @@ class RinkRally extends Game {
           const lined = Math.hypot(a.x - bx, a.y - by) < 10;
           tx = lined ? pk.x + Math.cos(ang) * 12 : bx; ty = lined ? pk.y + Math.sin(ang) * 12 : by;
         } else { tx = pk.x + 34; ty = pk.y + (a.y < pk.y ? -34 : 34); }
-      } else { tx = MID + 70 + a.i * 30; ty = clamp(pk.y + (a.i - 1) * 50, Y0 + SR, Y1 - SR); }
+      } else {
+        // the puck is on the other half: each one covers its own strip, following the puck by its own measure
+        const n = this.ai.length - 1, k = a.i - 1;
+        a.wing = false;
+        tx = MID + 60 + k * 55 + 10 * Math.sin(this.t * 1.1 + k * 2.4);
+        ty = clamp(n > 1 ? 190 + (k ? 65 : -65) + (pk.y - 190) * (k ? 0.35 : 0.6) : pk.y, Y0 + SR, Y1 - SR);
+      }
       const dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy) || 1;
       const sp = Math.min(aispd, d / dt) * (0.6 + 0.4 * this.diff.aim);
       const ox = a.x, oy = a.y;
@@ -107,6 +134,8 @@ class RinkRally extends Game {
       a.y = clamp(a.y + (dy / d) * sp * dt, Y0 + SR, Y1 - SR);
       a.vx = (a.x - ox) / dt; a.vy = (a.y - oy) / dt;
     }
+    // strikers are solid: two on the same side push apart instead of sliding over each other
+    this.apart(this.players); this.apart(this.ai);
     if (this.pause > 0) return;
     const steps = 4;
     for (let k = 0; k < steps; k++) {
@@ -240,10 +269,23 @@ export default {
     const pk = g.puck, right = g.versus && p.team === 1;
     const goalX = right ? 20 : 620, homeX = right ? 600 : 40, side = right ? 1 : -1;
     const mine = right ? pk.x > 320 : pk.x < 320;
-    if (!mine) return Bot.to(p, 320 + side * 40, pk.y + Bot.miss(m, 40), 6);
     const mates = g.players.filter((q) => q !== p && !q.dead && (!g.versus || q.team === p.team));
-    const closer = mates.some((q) => Bot.dist(q, pk) < Bot.dist(p, pk) - 20);
-    if (closer) return Bot.to(p, homeX - side * -30, Math.max(150, Math.min(230, pk.y)), 6);
+    const ease = (x, y) => ({ x: Math.abs(x - p.x) < 5 ? 0 : Math.max(-1, Math.min(1, (x - p.x) / 40)), y: Math.abs(y - p.y) < 5 ? 0 : Math.max(-1, Math.min(1, (y - p.y) / 40)) });
+    const all = [...mates, p].sort((a, b) => a.i - b.i), n = all.length, k = all.indexOf(p);
+    if (!mine) {
+      // everyone minds a strip of the rink, at their own depth, and follows the puck by their own measure
+      const base = 190 + (n > 1 ? (k / (n - 1) - 0.5) * 210 : 0), pull = n > 1 ? 0.25 + 0.12 * ((k * 2) % 3) : 1;
+      return ease(320 + side * (45 + (k % 2) * 60 + 12 * Math.sin(g.t * 0.9 + k * 1.9)), base + (pk.y - (n > 1 ? 190 : base)) * pull + Bot.miss(m, 40 / n));
+    }
+    const nearer = mates.filter((q) => Bot.dist(q, pk) < Bot.dist(p, pk) - (m.att ? 25 : 0)).sort((a, b) => a.i - b.i);
+    m.att = !nearer.length;
+    if (nearer.length) {
+      // not the attacker: the rearmost guards the goal, the others wait for the pass above and below the puck
+      const rest = all.filter((q) => q !== [...all].sort((a, b) => Bot.dist(a, pk) - Bot.dist(b, pk))[0]);
+      const j = Math.max(0, rest.indexOf(p));
+      if (j === 0) return ease(homeX - side * 30, Math.max(150, Math.min(230, pk.y)));
+      return ease(320 + side * (60 + j * 45), 190 + (j % 2 ? -1 : 1) * (85 + 12 * Math.sin(g.t * 1.3 + j)) + (pk.y - 190) * 0.15 * j);
+    }
     const aimY = 190 + Bot.miss(m, 60);
     const dx = goalX - pk.x, dy = aimY - pk.y, d = Math.hypot(dx, dy) || 1;
     const bx = pk.x - (dx / d) * 26, by = pk.y - (dy / d) * 26;

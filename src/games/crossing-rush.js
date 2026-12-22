@@ -249,15 +249,41 @@ export default {
     };
     const TS = 24;
     // the dock to aim for decides which way to drift
-    const d = g.docks.filter((k) => !k.full).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
+    // (each team-mate takes a different one while there are enough: the first in line picks first)
+    const mates = Bot.mates(g, p), free = g.docks.filter((k) => !k.full), taken = new Set();
+    let d = null;
+    for (const q of [...mates, p].sort((a, b) => (a.bot ? 1 : 0) - (b.bot ? 1 : 0) || a.i - b.i)) {
+      const left = free.filter((k) => !taken.has(k));
+      const k = (left.length ? left : free).sort((a, b) => Math.abs(a.x - q.x) - Math.abs(b.x - q.x))[0];
+      if (q === p) { d = k; break; }
+      if (k) taken.add(k);
+    }
+    // one frog a square: wait for a team-mate to move on instead of hopping onto them (not for long, but longer on
+    // the river, where a raft is too small to step aside on, unless the current is carrying it off the screen)
+    const busy = (row, x) => mates.some((q) => q.row === row && Math.abs(q.x - x) < 20);
+    const clear = safe;
+    const calm = (row, x) => clear(row, x) && (!busy(row, x) || g.t - (m.waitT ?? g.t) > (p.row <= 6 && p.x > 40 && p.x < 600 && p.clock > 8 ? 4.5 : 2.5));
+    if (m.waitRow !== p.row) { m.waitRow = p.row; m.waitT = g.t; }
     const side = d && Math.abs(d.x - p.x) > 10 ? Math.sign(d.x - p.x) : 0;
-    if (p.row === 1 && side && safe(1, p.x + side * TS)) return { x: side, tap: true };
-    if (safe(p.row - 1, p.x)) return { y: -1, tap: true };
+    // sharing a square: the later one steps aside
+    if (mates.some((q) => q.row === p.row && Math.abs(q.x - p.x) < 18 && (!q.bot || q.i < p.i))) {
+      for (const x of p.i % 2 ? [1, -1] : [-1, 1]) if (calm(p.row, p.x + x * TS)) return { x, tap: true };
+      if (p.row <= 5 && calm(p.row + 1, p.x)) return { y: 1, tap: true }; // no room on this raft: back a row
+    }
+    // somebody is on the square ahead: go round them when the next column is free
+    if (busy(p.row - 1, p.x) && p.row > 1) {
+      for (const x of (side || (p.i % 2 ? 1 : -1)) > 0 ? [1, -1] : [-1, 1]) {
+        const nx = p.x + x * TS;
+        if (safe(p.row, nx) && !busy(p.row, nx) && safe(p.row - 1, nx) && !busy(p.row - 1, nx)) return { x, tap: true };
+      }
+    }
+    if (p.row === 1 && side && calm(1, p.x + side * TS)) return { x: side, tap: true };
+    if (calm(p.row - 1, p.x)) return { y: -1, tap: true };
     if (!safe(p.row, p.x)) {
       for (const [x, y] of [[side || 1, 0], [-(side || 1), 0], [0, 1]]) if (safe(p.row + y, p.x + x * TS)) return { x, y, tap: true };
     }
     // on a quiet road square, shuffle toward the dock column
-    if (p.row >= 6 && side && safe(p.row, p.x + side * TS) && safe(p.row - 1, p.x + side * TS) === safe(p.row - 1, p.x) && m.rnd() < 0.3) return { x: side, tap: true };
+    if (p.row >= 6 && side && calm(p.row, p.x + side * TS) && safe(p.row - 1, p.x + side * TS) === safe(p.row - 1, p.x) && m.rnd() < 0.3) return { x: side, tap: true };
     return {};
   },
   Game: CrossingRush,

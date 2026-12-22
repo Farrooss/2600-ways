@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync, rmSync, readdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { SPACING, REHEARSE } from './spacing.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -28,7 +29,23 @@ window.__bots = {
 };
 const B = window.__bots;
 window.__botFor = {
-  'vine-runners': (i, g, p) => ({ x: 1, y: 0, a: B.rnd(i, 3, 25) < 0.45 && B.pulse(10) }),
+// Runners go through the jungle one behind the other: each stops and starts by its own beat, keeps a body's length
+  // from the next, and jumps what's in its way.
+  'vine-runners': (i, g, p) => {
+    const t = B.t, others = g.players.filter((q) => q !== p && !q.dead);
+    const ahead = others.some((q) => q.x > p.x && q.x - p.x < 30 && Math.abs(q.y - p.y) < 40);
+    if (p.vine) { const tip = g.vineTip(); return { x: 1, a: tip.x > 425 && tip.vx > 0 }; }
+    const pit = g.pitRange();
+    if (pit && g.vine && p.ground && p.x < pit[0]) {
+      const tip = g.vineTip(), mine = !others.some((q) => (q.vine || !q.ground) || (q.x > p.x && q.x < pit[0]));
+      if (p.x < pit[0] - 12) return { x: ahead ? 0 : 1 };
+      return { x: 0, a: mine && tip.vx < 0 && tip.x > 300 && tip.x < 318 };
+    }
+    const things = [...g.logs.map((L) => L.x), ...(g.hazard ? [g.hazard.x] : [])];
+    const jump = things.some((x) => x - p.x > 8 && x - p.x < (g.hazard ? 40 : 46)) && p.ground;
+    const go = Math.sin(t / (34 + 9 * i) + i * 1.9) > -0.45 - 0.1 * i;
+    return { x: !p.ground ? 1 : ahead ? 0 : go || jump ? 1 : 0, y: 0, a: jump || (p.ground && !ahead && go && t % (170 + 40 * i) === 60 + 25 * i) };
+  },
   // Each plane flies its own route: blue weaves and fires in bursts, red zigzags fast and fires
   // steadily, green cruises then flies into the bank (once), yellow glides slowly without firing.
   'fuel-river': (i, g, p) => {
@@ -52,7 +69,12 @@ window.__botFor = {
   'iron-yard': (i, g, p) => { const w = B.wander(i, 50); return { x: w.x, y: B.rnd(i, 4, 60) < 0.7 ? -1 : 0, a: B.pulse(16) }; },
   'fuse-catch': (i, g, p) => { const bs = (g.bombs || []).filter((b) => !b.gone).sort((a, b) => b.y - a.y); const b = bs[i % Math.max(1, bs.length)] || bs[0]; return { x: b ? (Math.abs(b.x - p.x) < 6 ? 0 : Math.sign(b.x - p.x)) : 0, y: 0, a: false }; },
   'four-walls': (i, g, p) => { const b = B.nearest(p.side < 2 ? { x: p.pos, y: p.side === 0 ? 330 : 30 } : { x: p.side === 2 ? 20 : 620, y: p.pos }, g.balls); if (!b) return { x: 0, y: 0, a: true }; const want = p.side < 2 ? b.x : b.y; const s = Math.abs(want - p.pos) < 6 ? 0 : Math.sign(want - p.pos); return p.side < 2 ? { x: s, y: 0, a: B.pulse(30) } : { x: 0, y: s, a: B.pulse(30) }; },
-  'shaft-rescue': (i, g, p) => { const w = B.wander(i, 45); return { x: w.x, y: B.rnd(i, 5, 30) < 0.35 ? -1 : 0, a: B.pulse(8), b: B.rnd(i, 6, 120) < 0.05 }; },
+// each pilot searches a part of the shaft of their own and moves off when another comes close
+  'shaft-rescue': (i, g, p) => {
+    const near = g.players.find((q) => q !== p && !q.dead && Math.abs(q.x - p.x) < 34 && Math.abs(q.y - p.y) < 34);
+    const w = B.wander(i, 45 + 7 * i), home = 90 + 150 * i, side = Math.abs(p.x - home) > 80 ? Math.sign(home - p.x) : w.x;
+    return { x: near ? Math.sign(p.x - near.x) || (i % 2 ? 1 : -1) : side, y: B.rnd(i, 5, 30) < 0.35 ? -1 : 0, a: B.pulse(8) && B.rnd(i, 7, 50) < 0.6, b: B.rnd(i, 6, 120) < 0.05 };
+  },
   'firefly-hedge': (i, g, p) => { const w = B.wander(i, 30); return { x: w.x || (B.rnd(i, 12, 30) < 0.5 ? 1 : -1), y: w.y }; },
   // the game's own computer player, one press every 6 frames
   'brick-rain': (i, g, p) => { const m = ((B.mem ||= {})[i] ||= { rnd: () => 0.5, skill: 0.9, k: 0 }); if ((m.k++) % 6) return {}; return g.constructor.bot(g, p, m) || {}; },
@@ -69,7 +91,6 @@ window.__botFor = {
   // Squid Dive too: its computer players plan every jet
   'squid-dive': null,
 };
-const prev = {};
 window.__w2600.bot = (i, g, p) => {
   if (i === 0) B.t++;
   const id = window.__botId;
@@ -79,7 +100,7 @@ window.__w2600.bot = (i, g, p) => {
   try { r = f(i, g, p); } catch (e) { r = { ...B.wander(i), a: false }; }
   const s = { x: r.x || 0, y: r.y || 0, a: !!r.a, b: !!r.b, start: false };
   s.left = s.x < -0.5; s.right = s.x > 0.5; s.up = s.y < -0.5; s.down = s.y > 0.5;
-  const q = prev[i] || {};
+  const prev = (B.prev ||= {}), q = prev[i] || {};
   s.ap = s.a && !q.a; s.bp = s.b && !q.b; s.startP = false;
   s.leftP = s.left && !q.left; s.rightP = s.right && !q.right; s.upP = s.up && !q.up; s.downP = s.down && !q.down;
   prev[i] = s;
@@ -88,7 +109,7 @@ window.__w2600.bot = (i, g, p) => {
 `;
 
 // Frames to play before the still is taken (lets each game get going).
-const WARM = { 'vine-runners': 200, 'firefly-hedge': 300, 'brick-rain': 900, 'skyguard': 420, 'fuse-catch': 360, 'four-walls': 200, 'crossing-rush': 300, 'floe-builder': 420, 'night-drive': 420, 'apex-gp': 300, 'rink-rally': 200, 'hive-breaker': 300, 'maze-dash': 200 };
+const WARM = { 'vine-runners': 200, 'firefly-hedge': 300, 'brick-rain': 900, 'skyguard': 420, 'fuse-catch': 360, 'four-walls': 200, 'crossing-rush': 300, 'floe-builder': 420, 'night-drive': 420, 'apex-gp': 460, 'rink-rally': 200, 'hive-breaker': 300, 'maze-dash': 200 };
 const DEVICES = ['k1', 'k2', 'k3', 'k4'];
 // Staged stills: games whose best moment doesn't come up by itself. Instead of warming up, the page sets
 // the scene by hand. Vine Runners: P1 swings on the vine over the tar pit while P2 and P3 wait their turn at
@@ -116,21 +137,33 @@ async function newPage(scale) {
   page.on('pageerror', (e) => console.log('pageerror', e.message));
   await page.goto(url);
   await page.waitForFunction(() => window.__w2600);
-  await page.evaluate(BOTS);
-  await page.evaluate(() => { window.__w2600.manual = true; window.__w2600.setTheme(0); window.__w2600.setDiff(1); });
+  await page.evaluate(BOTS); await page.evaluate(SPACING); await page.evaluate(REHEARSE);
+  await page.evaluate(() => { const w = window.__w2600; w.manual = true; w.screensaver = false; w.setTheme(0); w.setDiff(1); });
   return page;
 }
 const step = (page, n) => page.evaluate((n) => window.__w2600.step(n), n);
-// Games filmed with their real computer players instead of a scripted bot.
-const REAL = new Set(['hive-breaker', 'squid-dive']);
-async function startGame(page, id, players = 4) {
+// Every game that has computer players is filmed with them; the rest (Vine Runners, Shaft Rescue) with a scripted bot.
+const REAL = new Set(await (await newPage(1)).evaluate(() => window.__w2600.bots));
+// Start a game the same way every time: a seed picks the level, the enemies and what the computer players do.
+async function startGame(page, id, seed, players = 4) {
   const devs = REAL.has(id) ? ['cpu1', 'cpu2', 'cpu3', 'cpu4'].slice(0, players) : DEVICES.slice(0, players);
-  await page.evaluate(([id, devs]) => { window.__botId = id; window.__w2600.start(id, devs); }, [id, devs]);
+  await page.evaluate(([id, devs, seed]) => {
+    window.__botId = id; window.__curId = id; window.__bots.t = 0; window.__bots.prev = {}; window.__bots.mem = {};
+    if (devs[0].startsWith('cpu')) window.__botFor[id] = null;
+    window.__seeded(seed, () => window.__w2600.start(id, devs));
+  }, [id, devs, seed]);
 }
-// Keep the game running: if it ends, start it again.
-async function keepAlive(page, id) {
-  const sc = await page.evaluate(() => window.__w2600.scene);
-  if (sc !== 'play') await startGame(page, id);
+// Rehearse a few seeds and film the one where players and enemies keep apart best.
+async function cast(page, id, warm, clip) {
+  let best = null;
+  for (let seed = 1; seed <= 24; seed++) {
+    await startGame(page, id, seed);
+    const r = await page.evaluate(([warm, clip]) => window.__rehearse(() => {}, warm, clip), [warm, clip]);
+    if (!best || r.bad < best.bad) best = { seed, ...r };
+    if (best.bad < 0.15) break;
+  }
+  console.log(`  ${id}: seed ${best.seed}`, JSON.stringify(best));
+  return best.seed;
 }
 function gif(frameDir, out, fps = 12, width = 640) {
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', frameDir + '%04d.png',
@@ -144,20 +177,24 @@ const ids = (await (await newPage(1)).evaluate(() => window.__w2600.games)).filt
 const still = await newPage(2);
 const anim = await newPage(1);
 for (const id of ids) {
-  await startGame(still, id);
+  const warm = Math.max(90, (WARM[id] || 240) - 120), seed = await cast(anim, id, warm, 270);
+  await startGame(still, id, seed);
   if (STAGE[id]) { await step(still, 5); await STAGE[id](still); }
-  else for (let f = 0; f < (WARM[id] || 240); f += 30) { await step(still, 30); await keepAlive(still, id); }
+  else {
+    // the still: from the same run, the first moment when nobody is near anybody else
+    for (let f = 0; f < warm + 60; f += 10) await step(still, 10);
+    for (let k = 0; k < 40 && !(await still.evaluate(() => window.__clear())); k++) await step(still, 5);
+  }
   await still.evaluate(() => { const g = window.__w2600.game; g.banner = null; });
   await step(still, 1);
   await still.screenshot({ path: `${media}games/${id}.png` });
 
   const dir = `${tmp}${id}/`;
   rmSync(dir, { recursive: true, force: true }); mkdirSync(dir);
-  await startGame(anim, id);
-  for (let f = 0; f < Math.max(90, (WARM[id] || 240) - 120); f += 30) { await step(anim, 30); await keepAlive(anim, id); }
+  await startGame(anim, id, seed);
+  for (let f = 0; f < warm; f += 10) await step(anim, 10);
   for (let k = 0; k < 54; k++) {
     await step(anim, 5);
-    await keepAlive(anim, id);
     await anim.screenshot({ path: `${dir}${String(k).padStart(4, '0')}.png` });
   }
   gif(dir, `${media}games/${id}.gif`, 12, 480);
@@ -169,7 +206,7 @@ if (!only || only === 'menus') {
   const p = still;
   await p.reload(); await p.waitForFunction(() => window.__w2600);
   await p.evaluate(BOTS);
-  await p.evaluate(() => { window.__botId = 'fuel-river'; window.__w2600.manual = true; window.__w2600.setTheme(0); window.__w2600.setDiff(2); });
+  await p.evaluate(() => { window.__botId = 'fuel-river'; window.__botFor['fuel-river'] = null; window.__w2600.manual = true; window.__w2600.setTheme(0); window.__w2600.setDiff(2); });
   const press = async (code, frames = 6) => { await p.keyboard.down(code); await step(p, 3); await p.keyboard.up(code); await step(p, frames); };
   await step(p, 40);
   await p.screenshot({ path: media + 'title.png' });

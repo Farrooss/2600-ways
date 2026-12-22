@@ -289,6 +289,12 @@ export default {
       }
     }
     m.side = 0;
+    // too close to another ship: turn away from it and drift clear before going on
+    const near = Bot.shy(g, p, 48);
+    if (near && Math.hypot(p.vx, p.vy) < 70) {
+      const t = Bot.turn(p, p.x + near.x * 50, p.y + near.y * 50, 'a', 0.2);
+      return { x: t.x, y: t.err < 0.8 ? -1 : 0, a: true, tap: true, holdDir: true };
+    }
     const targets = [...g.rocks, ...(g.saucer ? [g.saucer] : []), ...(g.versus ? g.players.filter((q) => q !== p && !q.dead && q.inv <= 0) : [])];
     let best = null, bd = 1e9;
     for (const o of targets) { const { dx, dy } = rel(o); const d = Math.hypot(dx, dy) - (o.r || 0) * 2; if (d < bd) { bd = d; best = o; } }

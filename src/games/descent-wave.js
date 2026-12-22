@@ -64,6 +64,7 @@ class DescentWave extends Game {
     if (this.over) return;
     const live = this.aliens.filter((a) => a.alive);
     // players
+    this.makeRoom({ gx: 28, speed: 170, dt, along: 'x', ok: (x) => x > 14 && x < 626 });
     for (const p of this.players) {
       if (p.dead) continue;
       p.x = clamp(p.x + p.input.x * 220 * dt, 14, 626);
@@ -311,9 +312,12 @@ export default {
     const front = live.filter((a) => !live.some((o) => o !== a && Math.abs(o.x - a.x) < 4 && o.y > a.y));
     const interval = Math.max(0.03, (0.05 + 0.6 * (live.length / 55)) / (g.diff.speed * (1 + g.level * 0.08)));
     const aimX = (a) => a.x + g.dir * (6 / interval) * ((p.y - a.y) / 420);
-    const crowd = (x) => g.players.some((q) => q !== p && !q.dead && Math.abs(q.x - x) < 40) ? 60 : 0;
+    // a drone a team-mate is already under, or on its way to, is theirs
+    const crowd = (x) => g.players.reduce((s, q) => s + (q === p || q.dead ? 0 : Math.abs((q.goalX ?? q.x) - x) < 36 ? 160 : Math.abs(q.x - x) < 36 ? 60 : 0)
+      + (q !== p && !q.dead && q.i < p.i && (q.x - p.x) * (q.x - x) < 0 ? 40 : 0), 0); // no crossing over
     let tgt = g.ufo && Math.abs(g.ufo.x + g.ufo.d * 90 * ((p.y - 38) / 420) - p.x) < 90 ? { x: g.ufo.x + g.ufo.d * 90 * ((p.y - 38) / 420) } : null;
     if (!tgt) { const a = front.sort((u, v) => Math.abs(aimX(u) - p.x) + crowd(aimX(u)) - Math.abs(aimX(v) - p.x) - crowd(aimX(v)))[0]; if (a) tgt = { x: aimX(a) }; }
+    p.goalX = tgt ? tgt.x : p.x; // (team-mates read it)
     if (!tgt) return {};
     const tx = tgt.x + Bot.miss(m, 18);
     // don't walk into a bomb's path

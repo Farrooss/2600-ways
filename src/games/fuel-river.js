@@ -109,6 +109,9 @@ class FuelRiver extends Game {
         this.sfx('shoot', 1.2);
       }
     }
+    // planes beside each other keep a wing apart, as far as the banks allow
+    const wy = this.scroll + (360 - PY), near = [this.rowAt(wy), this.rowAt(wy + 20)];
+    this.makeRoom({ gx: 26, speed: 90, dt, along: 'x', ok: (x) => near.every((o) => x > o.l + 12 && x < o.r - 12 && (o.il == null || x < o.il - 12 || x > o.ir + 12)) });
     // entities
     for (const e of this.ents) {
       const y = this.sy(e.wy);
@@ -319,14 +322,22 @@ export default {
     const at = (e, t) => (e.active ? e.x + e.dir * speedOf(e) * t : e.x);
     const ahead = g.ents.filter((e) => !e.gone && e.wy > p.wy - 10 && e.wy < p.wy + 240);
     const foes = ahead.filter((e) => e.type !== 'fuel' && e.type !== 'bridge');
-    let tx = (lo + hi) / 2 + (g.n > 1 ? (p.i - (g.n - 1) / 2) * 24 : 0);
-    const fuel = g.fuel < 0.6 && ahead.filter((e) => e.type === 'fuel' && e.wy > p.wy + 20 && e.x > lo && e.x < hi).sort((a, b) => a.wy - b.wy)[0];
-    const prey = foes.filter((e) => e.wy > p.wy + 50 && e.wy < p.wy + 200 && e.type !== 'jet').sort((a, b) => a.wy - b.wy)[0];
+    // the planes in this channel share its width: each has its own lane and sways a little by its own beat
+    const GAP = 27, wing = Bot.mates(g, p).filter((q) => !side || (q.x < 320 ? -1 : 1) === side);
+    const lane = wing.filter((q) => q.x < p.x || (q.x === p.x && q.i < p.i)).length, nw = wing.length + 1;
+    let tx = lo + ((hi - lo) * (lane + 0.5)) / nw + (nw > 1 ? Math.sin(g.t * (0.8 + 0.27 * p.i) + p.i * 2) * Math.min(24, (hi - lo) / nw / 3) : 0);
+    // a depot fills the shared tank and a target needs one plane: whoever is nearest goes, the others keep their lanes
+    const nearest = (o) => !wing.some((q) => q.bot && Math.abs(q.x - o.x) < Math.abs(p.x - o.x));
+    const fuel = g.fuel < 0.6 && ahead.filter((e) => e.type === 'fuel' && e.wy > p.wy + 20 && e.x > lo && e.x < hi && nearest(e)).sort((a, b) => a.wy - b.wy)[0];
+    const prey = foes.filter((e) => nearest(e) && e.wy > p.wy + 50 && e.wy < p.wy + 200 && e.type !== 'jet').sort((a, b) => a.wy - b.wy)[0];
     if (fuel) tx = fuel.x;
     else if (prey) tx = at(prey, (prey.wy - p.wy) / 480);
     // dodge whatever will reach us soon (boats and helicopters may turn back, so keep wide)
     const threat = foes.filter((e) => e.wy < p.wy + 70 && (Math.abs(at(e, (e.wy - p.wy) / scroll) - p.x) < 30 || (e.type !== 'jet' && Math.abs(e.x - p.x) < 30)))[0];
     if (threat) { const fx = at(threat, (threat.wy - p.wy) / scroll); tx = fx > p.x ? fx - 46 : fx + 46; if (tx < lo || tx > hi) tx = fx > p.x ? fx + 46 : fx - 46; }
+    // keep clear of the planes beside it (the banks come first)
+    const l = Math.max(-1e9, ...wing.filter((q) => q.x < p.x || (q.x === p.x && q.i < p.i)).map((q) => q.x + GAP)), r = Math.min(1e9, ...wing.filter((q) => q.x > p.x || (q.x === p.x && q.i > p.i)).map((q) => q.x - GAP));
+    if (!threat) tx = l > r ? (l + r) / 2 : Math.max(l, Math.min(r, tx));
     tx = Math.max(lo, Math.min(hi, tx + Bot.miss(m, 6)));
     const shoot = ahead.some((e) => e.type !== 'fuel' && Math.abs(at(e, (e.wy - p.wy) / 480) - p.x) < (e.type === 'bridge' ? e.w / 2 : 13));
     const d = tx - p.x;

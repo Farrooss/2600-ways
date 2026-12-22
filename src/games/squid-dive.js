@@ -996,6 +996,18 @@ const def = {
     const careful = !netNear && m.skill > 0.25;
     if (careful && !safeJet(g, x, y, pick)) return {};
     const [dx, dy] = DIRS[pick];
+    // Company: don't jet on the heels of a team-mate who just left this way, nor onto a square where one is
+    // resting. It waits a moment for its turn (never long, and not with the net close).
+    if (!netNear) {
+      const end = g.jetFrom(x, y, pick), mates = g.players.filter((q) => q !== p && !q.done && !q.dead && !q.out);
+      const taken = end.path.length && mates.some((q) => !q.moving && Math.abs(q.x - end.x) < 0.6 && Math.abs(q.y - end.y) < 0.6);
+      const heels = mates.some((q) => q.moving && q.dir === pick && (q.x - p.x) * dx + (q.y - p.y) * dy > -0.1 && (q.x - p.x) * dx + (q.y - p.y) * dy < 3 && Math.abs((q.x - p.x) * dy) + Math.abs((q.y - p.y) * dx) < 0.6);
+      const first = mates.some((q) => !q.moving && (!q.bot || q.i < p.i) && q.bubble <= 0 && Math.abs(q.x - p.x) < 0.6 && Math.abs(q.y - p.y) < 0.6);
+      if (taken || heels || first) {
+        if (m.waitAt !== y * 100 + x) { m.waitAt = y * 100 + x; m.waitT = g.t; }
+        if (g.t - m.waitT < 0.9 + 0.3 * p.i) return {};
+      }
+    }
     return { x: dx, y: dy, tap: true };
   },
   Game: SquidDive,
