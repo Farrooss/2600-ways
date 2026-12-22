@@ -292,7 +292,7 @@ export default {
     const behind = right ? p.x > pk.x + 4 : p.x < pk.x - 4;
     const lined = behind && Math.hypot(p.x - bx, p.y - by) < 12;
     const t = lined ? { x: pk.x + (dx / d) * 10, y: pk.y + (dy / d) * 10 } : behind ? { x: bx, y: by } : { x: pk.x - (dx / d) * 40, y: pk.y + (p.y < pk.y ? -34 : 34) };
-    return { ...Bot.to(p, t.x, t.y, 3), a: Bot.dist(p, pk) < 34, tap: true, holdDir: true };
+    return { ...Bot.to(p, t.x, t.y, 3), a: Bot.dist(p, pk) < 42, tap: true, holdDir: true };
   },
   Game: RinkRally,
 };
