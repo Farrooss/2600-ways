@@ -31,11 +31,11 @@ Get the team down the trench to the **grotto** at the bottom. A slow **fishing n
 - The **net** starts lowering as soon as the trench begins. It lowers faster the deeper the team gets (twice as fast by the grotto), and also hurries when everyone is far ahead.
 - While the net is on screen the music turns into a fast **time-attack** tune.
 - **Pearls** slow the net: every 100 pearls the team picks up store one **net hold** (50 on Story, 75 on Easy, 120 on Hard, 150 on Arcade), and so does every **anchor**. You can keep three. When the net comes close to the team, a stored hold slows it to a quarter of its speed by itself: for 5 seconds near the top of the trench, down to 2 seconds near the grotto. Holds and pearls start again from nothing in each new trench. The panel on the right shows your holds and the pearls toward the next one.
-- **Shells** (coral scallops) hide in short dead ends: 5 points, against 1 for a pearl. Every **400 points** brings the team an extra life. Every square a jet can reach has a pearl on it.
+- **Shells** (striped nautilus shells) hide in short dead ends: 5 points, against 1 for a pearl. Every **400 points** brings the team an extra life. Every square a jet can reach has a pearl on it.
 - **Urchins** sit in some shafts (from the second trench on Story and Easy). Their spines come out on a slow, steady beat: jet past while they are in.
 - Sit still for a moment and an **arrow** in your colour shows the jet that leads on to the grotto (after 1½ seconds on Story, 3 on Normal, 5 on Hard, never on Arcade).
 - Every trench is checked before you play: wherever you stop, there is always a way on to the grotto.
-- The gauge on the left shows the trench from the top down to the goal, with the net and every squid.
+- The gauge on the left shows the trench from the top down to the goal, with the net and every squid. Coral, crabs, starfish and fossils in the rock are only scenery.
 
 ## Controls
 

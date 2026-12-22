@@ -219,6 +219,71 @@ function checkTrench(tr) {
   return good.size === seen.size;
 }
 
+// ---------- scenery: coral, sea life and fossils in the rock (looks only, no effect on play) ----------
+
+const CORNER = 4; // how round the rock's corners are, in pixels
+function hash2(a, b) { let h = (a * 73856093) ^ (b * 19349663); h = Math.imul(h ^ (h >>> 13), 1274126177); return (h ^ (h >>> 16)) >>> 0; }
+const ART = {
+  staghorn(g, c, x, y, h, dir, seed) {
+    const branch = (bx, by, a, len, depth) => {
+      const ex = bx + Math.cos(a) * len, ey = by + Math.sin(a) * len;
+      g.line(bx, by, ex, ey, c, depth > 1 ? 2.5 : 1.8);
+      if (depth > 0) { branch(ex, ey, a - 0.45 - (seed % 3) * 0.05, len * 0.72, depth - 1); branch(ex, ey, a + 0.4, len * 0.68, depth - 1); } else g.circle(ex, ey, 1.3, c);
+    };
+    branch(x, y, -Math.PI / 2 + dir * 0.25, h * 0.4, 3);
+  },
+  fan(g, c, x, y, r, bg) {
+    const c2 = g.ctx;
+    c2.fillStyle = mix(c, bg, 0.35); c2.beginPath(); c2.moveTo(x, y); c2.arc(x, y, r, Math.PI * 1.1, Math.PI * 1.9); c2.closePath(); c2.fill();
+    for (let k = 0; k <= 6; k++) { const a = Math.PI * (1.1 + (0.8 * k) / 6); g.line(x, y, x + Math.cos(a) * r, y + Math.sin(a) * r, c, 1); }
+    for (const f of [0.45, 0.75]) { c2.strokeStyle = c; c2.lineWidth = 1; c2.beginPath(); c2.arc(x, y, r * f, Math.PI * 1.1, Math.PI * 1.9); c2.stroke(); }
+  },
+  tubes(g, c, x, y, n, hi) { for (let k = 0; k < n; k++) { const h = 6 + ((k * 5) % 7), tx = x + k * 4; g.rect(tx, y - h, 3, h, c); g.rect(tx - 0.5, y - h - 1, 4, 2, hi); } },
+  sponge(g, c, x, y, lo) { for (let k = 0; k < 3; k++) { g.rect(x - 5 + k * 4, y - 4 - (k % 2) * 3, 3, 7 + (k % 2) * 3, c); g.rect(x - 4.5 + k * 4, y - 4 - (k % 2) * 3, 2, 1, lo); } },
+  anemone(g, c, x, y, t, hi, lo) {
+    for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * 0.32, w = Math.sin(t * 2 + k) * 0.15; g.line(x, y, x + Math.cos(a + w) * 7, y + Math.sin(a + w) * 7, c, 1.6); g.circle(x + Math.cos(a + w) * 7, y + Math.sin(a + w) * 7, 1.1, hi); }
+    g.rect(x - 3, y - 1, 6, 3, lo);
+  },
+  starfish(g, c, x, y, r, rot) { const pts = []; for (let k = 0; k < 10; k++) { const a = rot + (k * Math.PI) / 5, rr = k % 2 ? r * 0.42 : r; pts.push(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.poly(pts, c); },
+  crab(g, c, x, y, t) {
+    const wave = Math.sin(t * 3 + x) > 0.6 ? -2 : 0, c2 = g.ctx;
+    c2.fillStyle = c; c2.beginPath(); c2.ellipse(x, y, 5, 3, 0, 0, Math.PI * 2); c2.fill();
+    for (const s of [-1, 1]) { const w = s > 0 ? wave : 0; g.line(x + s * 4, y - 1, x + s * 7, y - 4 + w, c, 1.4); g.circle(x + s * 7.5, y - 4.5 + w, 1.6, c); for (let k = 0; k < 3; k++) g.line(x + s * (1 + k * 1.5), y + 2, x + s * (3 + k * 1.5), y + 4, c, 1); }
+    g.rect(x - 2, y - 4, 1, 2, c); g.rect(x + 1, y - 4, 1, 2, c);
+  },
+  ammonite(g, c, x, y, r) {
+    const c2 = g.ctx; c2.strokeStyle = c; c2.lineWidth = 1;
+    c2.beginPath(); for (let a = 0; a < Math.PI * 4; a += 0.2) { const rr = r * Math.exp(0.18 * (a - Math.PI * 4)), px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr; a === 0 ? c2.moveTo(px, py) : c2.lineTo(px, py); } c2.stroke();
+    for (let k = 0; k < 10; k++) { const a = k * 0.63, r1 = r * Math.exp(0.18 * (a - Math.PI * 2)); g.line(x + Math.cos(a) * r1, y + Math.sin(a) * r1, x + Math.cos(a) * r, y + Math.sin(a) * r, c, 1); }
+  },
+  fishBones(g, c, x, y, s, flip) {
+    const d = flip ? -1 : 1;
+    g.line(x - 7 * s * d, y, x + 6 * s * d, y, c, 1);
+    for (let k = -2; k <= 2; k++) { const bx = x + k * 2.5 * s * d; g.line(bx, y, bx - 1.5 * s * d, y - 4 * s, c, 1); g.line(bx, y, bx - 1.5 * s * d, y + 4 * s, c, 1); }
+    g.poly([x + 6 * s * d, y - 3 * s, x + 10 * s * d, y, x + 6 * s * d, y + 3 * s], c, true, 1);
+    g.poly([x - 7 * s * d, y, x - 10 * s * d, y - 3 * s, x - 10 * s * d, y + 3 * s], c, true, 1);
+  },
+  seaGlass(g, cols, x, y, h) { for (let k = 0; k < 3; k++) g.rect(x - 5 + k * 4, y + ((h >> k) & 3) - 1, 3, 2, cols[(h >>> (k * 3)) % cols.length]); },
+  bottle(g, c, x, y) { const c2 = g.ctx; g.alpha(0.8); c2.save(); c2.translate(x, y); c2.rotate(-0.5); c2.fillStyle = c; c2.fillRect(-5, -2.5, 8, 5); c2.fillRect(3, -1.2, 3, 2.4); c2.restore(); g.alpha(1); },
+};
+// one piece of scenery for every 6 x 6 block of the trench, on a spot with solid rock two tiles
+// all round it, so it never touches a tunnel; the kinds take turns so they spread out evenly
+function makeScenery(game) {
+  const out = [], BS = 6, RR = 2;
+  for (let by = 0; by < game.MH; by += BS) for (let bx = 0; bx < MW; bx += BS) {
+    const h = hash2(hash2(bx + 101, by + 7), 13);
+    let spot = null;
+    for (let k = 0; k < BS * BS && !spot; k++) {
+      const i = k === 0 ? (BS * BS + BS) >> 1 : (h + k * 7) % (BS * BS), x = bx + (i % BS), y = by + Math.floor(i / BS);
+      let solid = x >= RR && x < MW - RR && y >= RR && y < game.len - RR;
+      for (let dy = -RR; dy <= RR && solid; dy++) for (let dx = -RR; dx <= RR; dx++) if (!game.rock(x + dx, y + dy)) { solid = false; break; }
+      if (solid) spot = [x, y];
+    }
+    if (spot) out.push({ x: spot[0], y: spot[1], h, kind: ((bx / BS) * 7 + (by / BS) * 5 + (h % 2)) % 12 });
+  }
+  return out;
+}
+
 // ---------- the game ----------
 
 class SquidDive extends Game {
@@ -248,6 +313,7 @@ class SquidDive extends Game {
     const tr = makeTrench(this.r, len, level, this.versus);
     Object.assign(this, { T: tr.T, cur: tr.cur, len, nodes: tr.nodes, segs: tr.segs, MH: tr.T.length });
     this.graph = null; // the bots' map of stops, made on first use
+    this.scenery = makeScenery(this);
     this.reach = tr.reach;
     // the net waits a moment, then sweeps down after the team
     this.netY = -2.5;
@@ -490,7 +556,7 @@ class SquidDive extends Game {
   enter(p, x, y) {
     const k = y * MW + x;
     if (this.pearls.delete(k)) { this.add(1, p); this.sfx('pick', 1.6); if (++this.charge >= this.chargeNeed()) { this.charge = 0; this.gainHold('PEARLS! +1 NET HOLD'); } }
-    for (const sh of this.shells) if (!sh.got && sh.x === x && sh.y === y) { sh.got = true; this.add(5, p); this.sfx('coin'); this.burst(this.sx(x), this.sy(y), mix(this.pal.pink, this.pal.orange, 0.5), 14, 70); }
+    for (const sh of this.shells) if (!sh.got && sh.x === x && sh.y === y) { sh.got = true; this.add(5, p); this.sfx('coin'); this.burst(this.sx(x), this.sy(y), mix('#f4e2c4', this.pal.fg, 0.2), 14, 70); }
     for (const an of this.anchors) if (!an.got && an.x === x && an.y === y) { an.got = true; this.add(2, p); this.gainHold('ANCHOR! +1 NET HOLD'); }
     if (y >= this.len) { p.y = Math.min(y, this.len + 1); this.finish(p); }
   }
@@ -574,20 +640,8 @@ class SquidDive extends Game {
     for (let k = 0; k < 4; k++) { const x = OX + 40 + k * 90 + Math.sin(this.t * 0.4 + k) * 12; g.poly([x, OY, x + 26, OY, x + 70, OY + 338, x + 30, OY + 338], P.fg); }
     g.alpha(1);
     const y0 = Math.floor(this.cam), y1 = Math.min(this.MH - 1, Math.ceil(this.cam + VIS) + 1);
-    for (let y = Math.max(0, y0); y <= y1; y++) for (let x = 0; x < MW; x++) {
-      const sx = OX + x * TS, sy = OY + (y - this.cam) * TS;
-      if (!this.rock(x, y)) {
-        continue;
-      }
-      const open = (ax, ay) => !this.rock(ax, ay) && ay >= 0;
-      const l = open(x - 1, y) ? 2 : 0, r = open(x + 1, y) ? 2 : 0, u = open(x, y - 1) ? 2 : 0, d = open(x, y + 1) ? 2 : 0;
-      if (l || r || u || d) g.rect(sx, sy, TS, TS, C.rim);
-      g.rect(sx + l, sy + u, TS - l - r, TS - u - d, C.rock);
-      const h = (x * 73856093) ^ (y * 19349663);
-      if ((h & 7) === 0) g.rect(sx + 4 + (h >> 4 & 7), sy + 5 + (h >> 8 & 5), 2, 2, C.speck);
-      // little coral tufts on rock facing open water
-      if (u && (h & 3) === 1) { const cc = C.coral[(h >> 5) % 3 >>> 0]; g.rect(sx + 3, sy + 1, 2, 3, cc); g.rect(sx + 7, sy, 2, 4, cc); g.rect(sx + 11, sy + 2, 2, 2, cc); }
-    }
+    this.drawRock(g, C, y0, y1);
+    this.drawScenery(g, C, y0, y1);
     // grotto: a glowing floor and a sign
     const gy = OY + (this.len - this.cam) * TS;
     if (gy < 360) {
@@ -633,18 +687,22 @@ class SquidDive extends Game {
     }
     g.alpha(1);
   }
-  // A shell: a big coral scallop with ribs and a white rim that bobs and glints, so it reads as a prize.
+  // A shell: a nautilus seen from the side, cream with brown tiger stripes and a soft glow,
+  // with no outline, sized to sit inside one tunnel square.
   drawShell(g, x, y) {
-    const P = this.pal, c = mix(P.pink, P.orange, 0.5), lo = mix(c, P.bg, 0.45), c2 = g.ctx;
-    y += Math.sin(this.t * 3 + x) * 1.2;
-    const hx = x, hy = y + 5, r = 8;
-    g.glow(c, 10);
-    c2.fillStyle = c; c2.beginPath(); c2.moveTo(hx, hy); c2.arc(hx, hy, r, Math.PI * 1.08, Math.PI * 1.92); c2.closePath(); c2.fill();
+    const P = this.pal, c2 = g.ctx, cream = mix('#f4e2c4', P.fg, 0.2), stripe = mix('#b5652a', P.bg, 0.15), dark = mix('#5a3418', P.bg, 0.2);
+    y += Math.sin(this.t * 3 + x) * 1;
+    g.glow(cream, 6);
+    c2.fillStyle = cream; c2.beginPath(); c2.arc(x - 1, y, 6, 0, Math.PI * 2); c2.fill();
+    c2.beginPath(); c2.ellipse(x + 3.5, y + 0.5, 3, 5.5, 0.2, 0, Math.PI * 2); c2.fill();
     g.noGlow();
-    for (let k = 0; k <= 4; k++) { const a = Math.PI * (1.15 + 0.175 * k); g.line(hx, hy, hx + Math.cos(a) * (r - 1), hy + Math.sin(a) * (r - 1), lo, 1); }
-    c2.strokeStyle = P.fg; c2.lineWidth = 1.2; c2.beginPath(); c2.arc(hx, hy, r, Math.PI * 1.08, Math.PI * 1.92); c2.stroke();
-    g.rect(hx - 4, hy - 1, 8, 3, c); g.frame(hx - 4, hy - 1, 8, 3, P.fg, 1);
-    if ((this.t * 0.8 + x * 0.05) % 2 < 0.3) { g.line(hx + 3, hy - 9, hx + 3, hy - 5, P.fg, 1); g.line(hx + 1, hy - 7, hx + 5, hy - 7, P.fg, 1); }
+    c2.save(); c2.beginPath(); c2.arc(x - 1, y, 6, 0, Math.PI * 2); c2.clip();
+    c2.strokeStyle = stripe; c2.lineWidth = 1.4;
+    for (let k = 0; k < 5; k++) { const a = Math.PI * (0.65 + k * 0.32); c2.beginPath(); c2.moveTo(x - 1 + Math.cos(a) * 2.5, y + Math.sin(a) * 2.5); c2.quadraticCurveTo(x - 1 + Math.cos(a + 0.3) * 5, y + Math.sin(a + 0.3) * 5, x - 1 + Math.cos(a + 0.55) * 7, y + Math.sin(a + 0.55) * 7); c2.stroke(); }
+    c2.restore();
+    c2.fillStyle = dark; c2.beginPath(); c2.ellipse(x + 4, y + 1, 1.6, 3.6, 0.2, 0, Math.PI * 2); c2.fill();
+    c2.fillStyle = stripe; c2.beginPath(); c2.arc(x - 1.5, y - 0.5, 1.8, 0, Math.PI * 2); c2.fill();
+    if ((this.t * 0.8 + x * 0.05) % 2 < 0.3) { g.line(x - 3, y - 6, x - 3, y - 2, P.fg, 1); g.line(x - 5, y - 4, x - 1, y - 4, P.fg, 1); }
   }
   drawAnchor(g, x, y, c) {
     g.ring(x, y - 5, 2, c, 1.5);
@@ -703,13 +761,130 @@ class SquidDive extends Game {
     g.line(OX, y, OX + MW * TS, y, C.net, 2);
     for (let k = 8; k < MW * TS; k += 32) g.circle(OX + k + sway, y + 1, 3, this.anchorT > 0 ? P.cyan : P.red);
   }
+  // The rock: solid tiles with a rim where they meet water, and slightly rounded corners,
+  // both outside corners of rock and inside corners of a tunnel.
+  drawRock(g, C, y0, y1) {
+    const c2 = g.ctx, R = CORNER, rock = (x, y) => this.rock(x, y), open = (x, y) => !this.rock(x, y) && y >= 0;
+    const SX = (x) => OX + x * TS, SY = (y) => OY + (y - this.cam) * TS, ya = Math.max(0, y0 - 1);
+    for (let y = ya; y <= y1; y++) for (let x = 0; x < MW; x++) if (rock(x, y)) {
+      g.rect(SX(x) - 0.5, SY(y) - 0.5, TS + 1, TS + 1, C.rock);
+      const h = (x * 73856093) ^ (y * 19349663);
+      if ((h & 7) === 0) g.rect(SX(x) + 4 + (h >> 4 & 7), SY(y) + 5 + (h >> 8 & 5), 2, 2, C.speck);
+    }
+    c2.strokeStyle = C.rim; c2.lineWidth = 2; c2.lineCap = 'round';
+    for (let y = ya; y <= y1; y++) for (let x = 0; x < MW; x++) {
+      if (!rock(x, y)) continue;
+      for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+        if (!open(x + dx, y + dy)) continue;
+        // each end of this edge that turns a corner stops where the corner's curve starts
+        const horiz = dy !== 0;
+        const endA = horiz ? open(x - 1, y) || rock(x - 1, y + dy) : open(x, y - 1) || rock(x + dx, y - 1);
+        const endB = horiz ? open(x + 1, y) || rock(x + 1, y + dy) : open(x, y + 1) || rock(x + dx, y + 1);
+        const a = endA ? R : 0, b = TS - (endB ? R : 0);
+        c2.beginPath();
+        if (horiz) { const yy = SY(y) + (dy > 0 ? TS : 0); c2.moveTo(SX(x) + a, yy); c2.lineTo(SX(x) + b, yy); }
+        else { const xx = SX(x) + (dx > 0 ? TS : 0); c2.moveTo(xx, SY(y) + a); c2.lineTo(xx, SY(y) + b); }
+        c2.stroke();
+      }
+    }
+    const curve = (px, py, cx, cy, fill) => {
+      const ox = px - cx * R, oy = py - cy * R, aH = cy > 0 ? Math.PI / 2 : -Math.PI / 2, aV = cx > 0 ? 0 : Math.PI;
+      let d = aV - aH; while (d > Math.PI) d -= 2 * Math.PI; while (d <= -Math.PI) d += 2 * Math.PI;
+      c2.fillStyle = fill; c2.beginPath(); c2.moveTo(px, py); c2.lineTo(ox, py); c2.arc(ox, oy, R, aH, aV, d < 0); c2.closePath(); c2.fill();
+      c2.beginPath(); c2.arc(ox, oy, R, aH, aV, d < 0); c2.stroke();
+    };
+    for (let y = ya; y <= y1; y++) for (let x = 0; x < MW; x++) for (const [cx, cy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const px = SX(x) + (cx > 0 ? TS : 0), py = SY(y) + (cy > 0 ? TS : 0);
+      if (rock(x, y) && open(x + cx, y) && open(x, y + cy)) curve(px, py, cx, cy, C.water);
+      else if (open(x, y) && rock(x + cx, y) && rock(x, y + cy) && rock(x + cx, y + cy)) curve(px, py, cx, cy, C.rock);
+    }
+    c2.lineCap = 'butt';
+  }
+  // Coral, sea life and fossils set in the thick rock between tunnels.
+  drawScenery(g, C, y0, y1) {
+    const P = this.pal, S = this.sceneCols();
+    for (const d of this.scenery || []) {
+      if (d.y < y0 - 2 || d.y > y1 + 2) continue;
+      const px = OX + d.x * TS + 8, py = OY + (d.y - this.cam) * TS + 8;
+      g.save(); g.translate(px, py); g.scale(1.9); g.translate(-px, -py);
+      this.drawPiece(g, d.kind, d.h, px, py + 2, S, d.y);
+      g.restore();
+    }
+  }
+  // The colours scenery uses, made from the theme: soft coral colours and a fossil tint.
+  sceneCols() {
+    const P = this.pal, C = this.colours();
+    if (this.SC && this.SC.P === P) return this.SC;
+    const dark = P.mode === 'dark';
+    this.SC = {
+      P, dark,
+      coral: [P.pink, P.orange, P.purple, P.cyan, P.yellow].map((c) => mix(mix(c, C.rock, 0.25), P.bg, dark ? 0.3 : 0.1)),
+      fossil: mix(C.rock, P.fg, dark ? 0.32 : 0.28), crab: mix(P.red, C.rock, 0.3), glass: mix(P.green, C.rock, 0.3), weed: mix(P.green, P.bg, dark ? 0.35 : 0.15),
+    };
+    return this.SC;
+  }
+  drawPiece(g, kind, h, sx, sy, S, seed) {
+    const cc = S.coral[(h >>> 9) % S.coral.length], P = this.pal;
+    if (kind < 2) ART.staghorn(g, cc, sx, sy + 6, 18, h & 1 ? 1 : -1, h);
+    else if (kind === 2) ART.bottle(g, S.glass, sx, sy);
+    else if (kind === 3) ART.fan(g, cc, sx, sy + 6, 9, P.bg);
+    else if (kind === 4) ART.ammonite(g, S.fossil, sx, sy - 2, 5.5);
+    else if (kind === 5) ART.fishBones(g, S.fossil, sx, sy - 2, 0.75, h & 1);
+    else if (kind === 6) ART.starfish(g, cc, sx, sy - 2, 5, h);
+    else if (kind === 7) ART.anemone(g, cc, sx, sy + 4, this.t, mix(cc, '#ffffff', 0.4), mix(cc, '#000000', 0.3));
+    else if (kind === 8) ART.crab(g, S.crab, sx, sy, this.t + seed);
+    else if (kind === 9) ART.sponge(g, cc, sx, sy + 2, mix(cc, '#000000', 0.45));
+    else if (kind === 10) ART.seaGlass(g, S.coral, sx, sy, h);
+    else ART.tubes(g, cc, sx - 6, sy + 6, 3, mix(cc, '#ffffff', 0.4));
+  }
+  // The rock walls either side of the trench: a few boulders that scroll a little slower than the
+  // trench, coral, starfish, seaweed and fossils, with the gauge and panel text on dark plates.
+  drawWalls(g, C) {
+    const P = this.pal, S = this.sceneCols(), dark = S.dark;
+    for (const [side, x0, w] of [[0, 0, OX], [1, OX + MW * TS, 640 - OX - MW * TS]]) {
+      g.save(); g.clip(x0, OY, w, 338);
+      g.rect(x0, OY, w, 338, mix(C.rock, P.bg, 0.25));
+      const off = this.cam * TS * 0.6, B = 46, b0 = Math.floor(off / B) - 1;
+      for (let b = b0; b < b0 + 10; b++) {
+        const by = OY + b * B - off;
+        for (let col = 0; col < 3; col++) {
+          const h = hash2(b * 3 + col, side + 7);
+          if (h % 10 !== 0) continue; // only about one boulder in ten
+          const bw = w / 3, cx = x0 + col * bw + bw / 2 + ((h & 15) - 8), cy = by + ((h >> 4) & 15), r = 18 + ((h >> 8) & 7);
+          const pts = []; for (let k = 0; k < 7; k++) { const a = (k / 7) * Math.PI * 2, rr = r * (0.75 + ((h >> (k + 3)) & 3) * 0.1); pts.push(cx + Math.cos(a) * rr * 1.15, cy + Math.sin(a) * rr * 0.85); }
+          g.poly(pts, mix(C.rock, P.fg, dark ? 0.06 + (h & 3) * 0.025 : 0.04));
+          g.poly([pts[8], pts[9], pts[10], pts[11], cx, cy], mix(C.rock, P.fg, dark ? 0.12 : 0.1));
+        }
+      }
+      for (let b = b0; b < b0 + 10; b++) {
+        if (b & 1) continue;
+        const h = hash2(b, side * 31 + 5), by = OY + b * B - off + 20, bx = x0 + 10 + (h % (w - 20)), kind = (h >>> 6) % 7;
+        const cc = S.coral[(h >>> 10) % S.coral.length];
+        g.save(); g.translate(bx, by); g.scale(1.6); g.translate(-bx, -by);
+        if (kind < 2) ART.staghorn(g, cc, bx, by + 10, 30 + (h & 7), side ? -1 : 1, h);
+        else if (kind === 2) ART.fan(g, cc, bx, by + 12, 15 + (h & 3), P.bg);
+        else if (kind === 3) ART.ammonite(g, S.fossil, bx, by, 8 + (h & 3));
+        else if (kind === 4) ART.fishBones(g, S.fossil, bx, by, 1.2, h & 1);
+        else if (kind === 5) { ART.tubes(g, cc, bx - 6, by + 10, 4, mix(cc, '#ffffff', 0.4)); ART.starfish(g, S.coral[(h >>> 3) % 5], bx + 14, by + 8, 5, h); }
+        else ART.starfish(g, cc, bx, by, 6, h);
+        g.restore();
+        if ((h >>> 13) % 3 === 0) { const sx = x0 + 6 + ((h >>> 15) % (w - 12)); for (let k = 0; k < 8; k++) g.circle(sx + Math.sin(this.t * 1.5 + k * 0.6 + b) * (k * 0.5), by + 14 - k * 4, 1.6, S.weed); }
+      }
+      // a soft shadow on the trench side, so the trench looks deeper than the walls
+      const grd = g.ctx.createLinearGradient(side ? x0 : x0 + w, 0, side ? x0 + 14 : x0 + w - 14, 0);
+      grd.addColorStop(0, 'rgba(0,0,0,0.45)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+      g.ctx.fillStyle = grd; g.ctx.fillRect(side ? x0 : x0 + w - 14, OY, 14, 338);
+      g.restore();
+    }
+    const plaque = (x, y, w, h) => { g.alpha(0.78); g.rect(x, y, w, h, mix(C.deep, P.bg, 0.4)); g.alpha(1); g.frame(x, y, w, h, mix(C.rim, P.bg, 0.3), 1); };
+    plaque(26, OY + 18, 36, 300);
+    const rx = OX + MW * TS + (640 - OX - MW * TS) / 2;
+    plaque(rx - 48, OY + 30, 96, this.versus ? 40 : 190);
+  }
   // The rock either side, a depth gauge on the left and the trench's name on the right.
   drawSides(g, C) {
     const P = this.pal;
-    for (const [x0, w] of [[0, OX], [OX + MW * TS, 640 - OX - MW * TS]]) {
-      g.rect(x0, OY, w, 338, C.rock);
-      for (let k = 0; k < 14; k++) { const yy = OY + ((k * 53 - this.cam * TS * 0.5) % 338 + 338) % 338; g.rect(x0 + ((k * 37) % (w - 8)) + 2, yy, 3, 3, C.speck); }
-    }
+    this.drawWalls(g, C);
     // depth gauge: the trench top to bottom, the net and each squid
     const gx = 40, gt = OY + 40, gh = 260;
     g.rect(gx, gt, 8, gh, C.deep); g.frame(gx - 1, gt - 1, 10, gh + 2, C.rim, 1);
