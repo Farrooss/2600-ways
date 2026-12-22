@@ -243,7 +243,7 @@ class SquidDive extends Game {
     this.graph = null; // the bots' map of stops, made on first use
     // the net waits a moment, then sweeps down after the team
     this.netY = -2.5;
-    this.netWait = 5; // the net starts lowering 5 seconds into each trench
+    this.netWait = 0; // the net starts lowering at once
     this.anchorT = 0;
     this.rush = false; this.musicName = null; this.musicRate = 1;
     // pearls charge net holds: every 40 pearls the team picks up (and every anchor) store one
@@ -269,11 +269,11 @@ class SquidDive extends Game {
       if (c.length) { const k = c[this.r.int(0, c.length - 1)]; this.pearls.delete(k); this.anchors.push({ x: k % MW, y: Math.floor(k / MW) }); }
     }
     for (const sh of this.shells) this.pearls.delete(sh.y * MW + sh.x);
-    // urchins in the shafts push their spines out on a slow beat; none in the first trench on Normal
-    // and below, so the first dive is just about learning to jet
+    // urchins in the shafts push their spines out on a slow beat; none in the first trench on Story
+    // and Easy, so the first dive there is just about learning to jet
     const dens = this.diff.density * (1 + 0.1 * Math.min(6, level - 1)) * (this.versus ? 0.8 : 1);
     this.spikes = [];
-    if (level > 1 || this.diff.density > 1) for (const s of tr.segs) {
+    if (level > 1 || !this.diff.assist) for (const s of tr.segs) {
       if (s.cave || s.d === 'l' || s.d === 'r') continue;
       if (s.n < 3 || s.y < 8 || s.y + s.n >= len - 1 || this.r() > 0.2 * dens) continue;
       const k = this.r.int(1, s.n - 1), x = s.x, y = s.y + DIRS[s.d][1] * k;
@@ -342,9 +342,11 @@ class SquidDive extends Game {
     if (this.netWait > 0) this.netWait -= dt;
     else {
       // it lowers faster the deeper the team gets: twice its starting speed by the grotto
-      let v = 0.5 * this.diff.speed * (1 + 0.05 * Math.min(20, this.level - 1)) * (1 + this.depthFrac());
+      // Story and Easy stay gentle; from Normal up the net presses harder
+      const base = this.diff.assist ? 0.5 : 0.75;
+      let v = base * this.diff.speed * (1 + 0.06 * Math.min(20, this.level - 1)) * (1 + this.depthFrac());
       // never far behind: when the whole team is a long way ahead, it hurries to catch up
-      if (act.length) { const gap = Math.min(...act.map((q) => q.y)) - this.netY; if (gap > 18) v *= 1 + (gap - 18) * 0.12; }
+      if (act.length) { const gap = Math.min(...act.map((q) => q.y)) - this.netY; if (gap > 14) v *= 1 + (gap - 14) * 0.15; }
       // a net hold doesn't stop the net: it slows it to a quarter of its speed
       if (this.anchorT > 0) { this.anchorT -= dt; v *= 0.25; }
       this.netY = Math.min(this.len - 1, this.netY + v * dt);
@@ -455,7 +457,7 @@ class SquidDive extends Game {
     if (!p.hint || p.hint.x !== x || p.hint.y !== y) { const r = plan(this, x, y, (j) => j.goal); p.hint = { x, y, d: r && r.first }; }
     return p.hint.d;
   }
-  chargeNeed() { return 40; }
+  chargeNeed() { return 50; }
   // How far down the trench the team is (0 at the top, 1 at the grotto), by its hindmost diver.
   depthFrac() {
     const act = this.players.filter((q) => this.active(q));

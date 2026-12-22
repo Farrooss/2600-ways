@@ -28,11 +28,11 @@ Get the team down the trench to the **grotto** at the bottom. A slow **fishing n
 
 - Press a direction and your squid **jets** that way until it hits rock. It can't stop or turn halfway.
 - Squids **pass through each other**: nobody blocks anybody.
-- The **net** waits 5 seconds, then drifts down after the team. It lowers faster the deeper the team gets (twice as fast by the grotto), and also hurries when everyone is far ahead.
+- The **net** starts lowering as soon as the trench begins. It lowers faster the deeper the team gets (twice as fast by the grotto), and also hurries when everyone is far ahead.
 - While the net is on screen the music turns into a fast **time-attack** tune.
-- **Pearls** slow the net: every 40 pearls the team picks up store one **net hold**, and so does every **anchor**. You can keep three. When the net comes close to the team, a stored hold slows it to a quarter of its speed by itself: for 5 seconds near the top of the trench, down to 2 seconds near the grotto. The panel on the right shows your holds and the pearls toward the next one.
+- **Pearls** slow the net: every 50 pearls the team picks up store one **net hold**, and so does every **anchor**. You can keep three. When the net comes close to the team, a stored hold slows it to a quarter of its speed by itself: for 5 seconds near the top of the trench, down to 2 seconds near the grotto. The panel on the right shows your holds and the pearls toward the next one.
 - **Shells** hide in short dead ends for extra points. Every pearl, shell and anchor sits where a jet can reach it.
-- **Urchins** sit in some shafts from the second trench on (the first one too on Hard and Arcade). Their spines come out on a slow, steady beat: jet past while they are in.
+- **Urchins** sit in some shafts (from the second trench on Story and Easy). Their spines come out on a slow, steady beat: jet past while they are in.
 - Sit still for a moment and an **arrow** in your colour shows the jet that leads on to the grotto (after 1½ seconds on Story, 3 on Normal, 5 on Hard, never on Arcade).
 - Every trench is checked before you play: wherever you stop, there is always a way on to the grotto.
 - The gauge on the left shows the trench top to bottom, the net and every squid.
@@ -54,7 +54,7 @@ Keyboard players use their own zone (WASD, arrows, IJKL or numpad). See the [con
 | Pearl | 10 |
 | Shell | 150 |
 | Anchor | 50 + a net hold |
-| Pearl with three holds stored | 100 for each 40 |
+| Pearl with three holds stored | 100 for each 50 |
 | Freeing a team-mate | 50 |
 | Reaching the grotto | 200 each |
 | Trench cleared | 500 × trench + 100 a squid |
@@ -98,7 +98,7 @@ Short of players? Add **computer players** when joining (press right) or with th
 
 ## Difficulty
 
-- Higher difficulties make the net a little faster and add more urchins. Each trench is a little longer than the last.
+- **Story** and **Easy** are gentle: a slower net and no urchins in the first trench. From **Normal** up the net presses harder, and higher difficulties make it faster still and add more urchins. Each trench is a little longer than the last.
 - More players also means more enemies (about a third more per extra player) and one extra team life per player.
 
 ## Tips
