@@ -401,6 +401,15 @@ step('volt-maze', 'Leave through any open door to enter the next room. Clear the
   setup: (g) => { const p = g.players[0]; g.robots = []; p.x = 540; p.y = 190; }, bot: () => ({ x: 1 }), rec: 120,
 });
 
+// ---------------- Squid Dive ----------------
+// Squid Dive's own computer players play every step (one press every 4 frames); the setups put them in place.
+const squidBot = (i, g, p) => { const m = ((window.H.mem ||= {})[i] ||= { rnd: () => 0.5, skill: 0.9, k: 0 }); if ((m.k++) % 4) return {}; const r = g.constructor.bot(g, p, m) || {}; return { x: r.x, y: r.y }; };
+step('squid-dive', "Press a direction and your squid jets that way until it hits rock. You can't stop halfway, so plan each jet.", { players: 1, bot: squidBot, warm: 150, rec: 160 });
+step('squid-dive', "Urchins in the shafts push their spines out on a slow beat: jet past while they're in. Sit still for a moment and an arrow shows the way on.", {
+  players: 2, bot: squidBot, setup: (g) => { g.newTrench(2); const hz = g.spikes.find((u) => u.y > 12) || g.spikes[0]; const n = g.nodes.filter((k) => k.y < hz.y).sort((a, b) => b.y - a.y)[0]; g.netWait = 0; g.netY = n.y - 7; for (const p of g.players) { p.x = n.x; p.y = n.y; g.stop(p); } }, rec: 176 });
+step('squid-dive', "A net follows you down, faster near the bottom. Pearls and anchors store net holds that slow it when it gets close. In co-op, touch a stung team-mate's bubble to free them.", {
+  players: 2, bot: squidBot, warm: 240, setup: (g) => { const [p, q] = g.players; g.anchorT = 0; g.netWait = 0; g.netY = Math.min(p.y, q.y) - 4; q.inv = 0; g.hurt(q); }, rec: 176 });
+
 // ---------------- Rink Rally ----------------
 const rinkBot = (i, g, p) => {
   // get behind the puck on the line from the goal you attack, then push through it
@@ -446,6 +455,7 @@ step('hive-breaker', 'With 5 energy, press B to call the cannon, line it up with
 const VERSUS = {
   'iron-yard': { players: 2, bot: 'tankAim(true)', setup: (g) => { const [a, b] = g.players; a.x = 60; a.y = 338; a.a = 0; b.x = 580; b.y = 338; b.a = Math.PI; }, warm: 10 },
   'four-walls': { players: 4, bot: paddleBot, warm: 120 },
+  'squid-dive': { players: 3, bot: squidBot, warm: 180, still: true },
   'maze-dash': { players: 3, bot: '(() => { const run = mazeBot(toExit); return (i, g, p, t) => (i > 0 && t < 40 * i ? {} : run(i, g, p)); })()', warm: 60, still: true },
   'rink-rally': { players: 4, bot: rinkBot, warm: 60 },
   'descent-wave': { players: 2, bot: waveBot, warm: 60 },

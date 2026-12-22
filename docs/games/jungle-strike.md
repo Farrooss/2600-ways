@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/jungle-strike.gif" alt="Jungle Strike being played by four players" width="640"></p>
 
-**Run-and-gun commando** · Game 13 of 20 · 1–4 players · Co-op
+**Run-and-gun commando** · Game 12 of 20 · 1–4 players · Co-op
 
 > Push north through enemy jungle, free prisoners, raid supply caches and destroy the fort at the end of each stage.
 

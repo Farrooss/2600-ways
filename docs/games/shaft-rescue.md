@@ -2,7 +2,9 @@
 
 <p align="center"><img src="../media/games/shaft-rescue.gif" alt="Shaft Rescue being played by four players" width="640"></p>
 
-**Cave flyer** · Game 10 of 20 · 1–4 players · Co-op
+> **Archived game.** Shaft Rescue is an older game that is no longer updated. It is still there to play: choose **ARCHIVE** at the top of the game list.
+
+**Cave flyer** · Archived · 1–4 players · Co-op
 
 > Fly down a collapsing mine shaft on rotor-packs to rescue a trapped miner.
 
@@ -97,4 +99,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-← [Four Walls](four-walls.md) · [All games](README.md) · [Maze Dash](maze-dash.md) →
+← [Squid Dive](squid-dive.md) · [All games](README.md)

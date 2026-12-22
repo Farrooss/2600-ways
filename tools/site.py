@@ -38,8 +38,9 @@ PRESS_EMAIL = 'press@tomotiki.app'  # Cloudflare Email Routing forwards it to th
 LOCAL = '--local' in sys.argv
 
 ORDER = ['vine-runners', 'firefly-hedge', 'fuel-river', 'descent-wave', 'skyguard', 'drift-field', 'iron-yard',
-         'fuse-catch', 'four-walls', 'shaft-rescue', 'maze-dash', 'floe-builder', 'jungle-strike', 'brick-rain',
-         'apex-gp', 'night-drive', 'crossing-rush', 'volt-maze', 'rink-rally', 'hive-breaker']
+         'fuse-catch', 'four-walls', 'maze-dash', 'floe-builder', 'jungle-strike', 'brick-rain',
+         'apex-gp', 'night-drive', 'crossing-rush', 'volt-maze', 'rink-rally', 'hive-breaker', 'squid-dive',
+         'shaft-rescue']  # archived games come last (see tools/gen_game_docs.py ARCHIVED)
 
 DOC_PAGES = {  # docs file -> (url slug, page title, search description)
     'guide.md': ('guide', 'How to play: modes, settings and scores',

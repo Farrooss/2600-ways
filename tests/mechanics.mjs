@@ -705,6 +705,76 @@ await check('jungle-aim', () => {
   return ok ? 'ok' : JSON.stringify({ got, kinds: [...kinds] });
 });
 
+// Squid Dive: a jet runs until rock and stops on the tile before it; a swipe on the touchscreen starts
+// a jet; a team-mate's touch frees a bubbled squid; the net sweeps a squid along to the team, or takes a life;
+// pearls charge a net hold that is used when the net comes close.
+await check('squid-dive', () => {
+  const w = window.__w2600;
+  w.start('squid-dive', ['k1', 'k2']);
+  const g = w.game, [p, q] = g.players;
+  g.netWait = 99;
+  const n = g.nodes.find((k) => k.y > 6 && [...'lrud'].some((d) => g.jetFrom(k.x, k.y, d).path.length > 1));
+  const d = [...'lrud'].find((dd) => g.jetFrom(n.x, n.y, dd).path.length > 1);
+  const end = g.jetFrom(n.x, n.y, d);
+  p.x = n.x; p.y = n.y; g.stop(p); p.inv = 99; q.inv = 99;
+  run(g, 90, (i) => { p.input = inp(i === 0 ? { [d === 'l' ? 'leftP' : d === 'r' ? 'rightP' : d === 'u' ? 'upP' : 'downP']: true } : {}); q.input = inp(); });
+  const last = end.path[end.path.length - 1];
+  const fd = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[p.dir];
+  const stopped = !p.moving && p.x === last[0] && p.y === last[1] && (end.goal || p.done || g.rock(p.x + fd[0], p.y + fd[1]));
+  // swipe: the one person is on a touchscreen
+  p.x = n.x; p.y = n.y; g.stop(p); p.done = false;
+  const sw = { l: [-30, 0], r: [30, 0], u: [0, -30], d: [0, 30] }[d];
+  g.touches = [{ id: 7, x: 300, y: 200 }]; run(g, 1, () => { p.input = inp(); q.input = inp(); });
+  g.touches = [{ id: 7, x: 300 + sw[0], y: 200 + sw[1] }]; run(g, 2, () => { p.input = inp(); q.input = inp(); });
+  const swiped = p.moving || p.x !== n.x || p.y !== n.y;
+  g.touches = null;
+  // bubble and rescue
+  p.x = n.x; p.y = n.y; g.stop(p); p.inv = 0; q.x = n.x + 6; q.y = n.y; g.stop(q); q.done = false;
+  g.hurt(p); const bubbled = p.bubble > 0 && !p.dead;
+  q.x = p.x; q.y = p.y - g.bubbleRise(p); const qs = q.score;
+  run(g, 2, () => { p.input = inp(); q.input = inp(); });
+  const freed = p.bubble === 0 && !p.dead && q.score >= qs + 5;
+  // the net: with a team-mate well ahead, a squid it reaches is swept along to them for free;
+  // with nobody ahead it costs a life
+  const tq = g.nodes.find((k) => k.y > p.y + 9);
+  q.x = tq.x; q.y = tq.y; g.stop(q); const lives = g.lives; p.inv = 0; q.inv = 99; g.netWait = 0; g.anchorT = 0; g.netY = p.y - 0.3;
+  run(g, 2, () => { p.input = inp(); q.input = inp(); });
+  const swept = !p.dead && g.lives === lives && p.y >= g.netY + 5;
+  p.inv = 0; g.netY = p.y - 0.3; q.y = g.netY + 2;
+  run(g, 2, () => { p.input = inp(); q.input = inp(); });
+  const netted = p.dead && g.lives === lives - 1;
+  // pearls charge a net hold, which slows the net by itself once it comes close to the team
+  w.start('squid-dive', ['k1']);
+  const h = w.game, s1 = h.players[0];
+  h.holds = 0; h.charge = h.chargeNeed() - 1;
+  const pk = [...h.pearls][0]; h.enter(s1, pk % 23, Math.floor(pk / 23));
+  const charged = h.holds === 1 && h.charge === 0;
+  s1.x = 1; s1.y = 3; h.stop(s1); s1.inv = 99; h.netWait = 0; h.anchorT = 0; h.netY = 0;
+  run(h, 2, () => { s1.input = inp(); });
+  const y0 = h.netY; run(h, 60, () => { s1.input = inp(); });
+  const held = h.holds === 0 && h.anchorT > 0.8 && h.netY > y0 && h.netY - y0 < 0.3;
+  // pearls are 1 point and shells 5; every 400 points the team gets an extra life
+  const lv = h.lives; h.score = 399; h.nextLife = 400; h.add(1);
+  const extra = h.lives === lv + 1 && h.nextLife === 800;
+  // stored holds and the pearl count start again in each new trench, and every reachable square has a pearl
+  h.holds = 2; h.charge = 30; h.anchorT = 3; h.newTrench(2);
+  const reset = h.holds === 0 && h.charge === 0 && h.anchorT === 0 && h.reach && [...h.reach].every((k) => { const y = Math.floor(k / 23); return y <= 3 || y >= h.len || h.pearls.has(k) || h.shells.some((o) => o.y * 23 + o.x === k) || h.anchors.some((o) => o.y * 23 + o.x === k) || h.spikes.some((o) => o.y * 23 + o.x === k); });
+  const ok = stopped && swiped && bubbled && freed && swept && netted && charged && held && extra && reset;
+  return ok ? 'ok' : JSON.stringify({ stopped, swiped, bubbled, freed, swept, netted, charged, held, extra, reset, d, p: [p.x, p.y], last, lives, now: g.lives });
+});
+
+// The archive: archived games leave the main game list but stay playable from ARCHIVE.
+await check('archive', () => {
+  const w = window.__w2600;
+  w.hub(); w.hubArchive(false);
+  const main = w.hubList, arch = w.archived;
+  w.hubArchive(true); const shown = w.hubList;
+  w.pick(arch[0]); const plays = w.scene === 'play' || w.scene === 'hub';
+  w.hub(); w.hubArchive(false);
+  const ok = main.length === 20 && arch.length >= 1 && !main.includes(arch[0]) && JSON.stringify(shown) === JSON.stringify(arch) && plays && w.games.length === main.length + arch.length;
+  return ok ? 'ok' : JSON.stringify({ main: main.length, arch, shown, plays, all: w.games.length });
+});
+
 console.log(JSON.stringify(results, null, 1));
 console.log(errors.length ? 'page errors: ' + errors.join(' | ') : 'no page errors');
 await browser.close();

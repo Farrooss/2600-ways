@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/night-drive.gif" alt="Night Drive being played by four players" width="640"></p>
 
-**Endurance racer** · Game 16 of 20 · 1–4 players · Co-op · Split screen
+**Endurance racer** · Game 15 of 20 · 1–4 players · Co-op · Split screen
 
 > Drive as a convoy from morning, through snow and dusk, into the night.
 

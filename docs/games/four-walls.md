@@ -122,4 +122,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-← [Fuse Catch](fuse-catch.md) · [All games](README.md) · [Shaft Rescue](shaft-rescue.md) →
+← [Fuse Catch](fuse-catch.md) · [All games](README.md) · [Maze Dash](maze-dash.md) →
