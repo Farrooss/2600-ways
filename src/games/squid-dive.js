@@ -254,7 +254,7 @@ class SquidDive extends Game {
     this.netWait = 0; // the net starts lowering at once
     this.anchorT = 0;
     this.rush = false; this.musicName = null; this.musicRate = 1;
-    // pearls charge net holds: every 50 pearls the team picks up (and every anchor) store one
+    // pearls charge net holds: every 100 pearls the team picks up (on Normal) (and every anchor) store one
     // hold, up to 3; a stored hold slows the net by itself when it comes close to the team.
     // Holds and the pearl count start again from nothing in every trench.
     this.holds = 0; this.charge = 0;
@@ -355,10 +355,12 @@ class SquidDive extends Game {
     else {
       // it lowers faster the deeper the team gets: twice its starting speed by the grotto
       // Story and Easy stay gentle; from Normal up the net presses harder
-      const base = (this.diff.assist ? 0.5 : 0.75) * 1.05;
+      const base = (this.diff.assist ? 0.5 : 0.75) * 1.05 * 1.1;
       let v = base * this.diff.speed * 1.05 ** Math.min(40, this.level - 1) * (1 + this.depthFrac());
-      // never far behind: when the whole team is a long way ahead, it hurries to catch up
-      if (act.length) { const gap = Math.min(...act.map((q) => q.y)) - this.netY; if (gap > 14) v *= 1 + (gap - 14) * 0.15; }
+      // never far behind: while the net is well above the screen it hurries to catch up, then
+      // drops back to its own speed a few rows before it comes into view
+      const far = this.cam - this.netY - this.catchMargin();
+      if (far > 0) v *= Math.min(this.diff.assist ? 2.5 : 4, 1 + far * 0.25);
       // a net hold doesn't stop the net: it slows it to a quarter of its speed
       if (this.anchorT > 0) { this.anchorT -= dt; v *= 0.25; }
       this.netY = Math.min(this.len - 1, this.netY + v * dt);
@@ -469,7 +471,10 @@ class SquidDive extends Game {
     if (!p.hint || p.hint.x !== x || p.hint.y !== y) { const r = plan(this, x, y, (j) => j.goal); p.hint = { x, y, d: r && r.first }; }
     return p.hint.d;
   }
-  chargeNeed() { return 50; }
+  // pearls for one net hold: 100 on Normal, fewer on Story and Easy, more on Hard and Arcade
+  chargeNeed() { return { Story: 50, Easy: 75, Normal: 100, Hard: 120, Arcade: 150 }[this.diff.name] ?? 100; }
+  // how many rows above the screen the net stops hurrying: further on the gentle levels
+  catchMargin() { return this.diff.assist ? 8 : this.diff.speed > 1 ? 3 : 5; }
   // How far down the trench the team is (0 at the top, 1 at the grotto), by its hindmost diver.
   depthFrac() {
     const act = this.players.filter((q) => this.active(q));
@@ -712,7 +717,7 @@ class SquidDive extends Game {
     g.rect(gx, gt, 8, Math.max(0, at(this.netY) - gt), mix(P.red, C.deep, 0.4));
     for (const p of this.players) if (!p.out) g.rect(gx + 10 + (p.i % 2) * 6, at(p.done ? this.len : p.y) - 2, 5, 4, p.color);
     g.text('DEPTH', gx + 4, gt - 14, { size: 8, color: P.dim, align: 'center' });
-    g.text('NET', gx + 4, gt + gh + 6, { size: 8, color: P.red, align: 'center' });
+    g.text('GOAL', gx + 4, gt + gh + 6, { size: 8, color: P.dim, align: 'center' });
     const rx = OX + MW * TS + (640 - OX - MW * TS) / 2;
     g.text(this.versus ? 'RACE' : 'TRENCH', rx, OY + 40, { size: 9, color: P.dim, align: 'center' });
     g.text(String(this.level), rx, OY + 54, { size: 20, color: P.fg, align: 'center', bold: true });
