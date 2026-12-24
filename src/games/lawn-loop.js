@@ -9,7 +9,7 @@ import { mix, foe } from '../gfx.js';
 import { clamp } from '../util.js';
 
 const C = 12, W = 52, H = 27, X0 = 8, Y0 = 29, N = W * H, POND = 255;
-const RIDE = 8.6; // squares per second
+const RIDE = 9.2; // squares per second
 const DIRS = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] };
 const BACK = { l: 'r', r: 'l', u: 'd', d: 'u' };
 const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
@@ -28,10 +28,10 @@ class LawnLoop extends Game {
     if (this.versus) { this.showLives = false; for (const p of this.players) p.lives = Infinity; }
     this.newGarden(1);
   }
-  goal() { return { Story: 0.55, Easy: 0.62, Normal: 0.7, Hard: 0.75, Arcade: 0.8 }[this.diff.name] ?? 0.7; }
+  goal() { return { Story: 0.55, Easy: 0.62, Normal: 0.65, Hard: 0.7, Arcade: 0.75 }[this.diff.name] ?? 0.65; }
   timeFor() {
     if (this.versus) return 90;
-    return Math.round(95 * ([1, 0.8, 0.7, 0.62][this.n - 1] || 0.62) / Math.sqrt(this.diff.speed));
+    return Math.round(105 * ([1, 0.8, 0.7, 0.62][this.n - 1] || 0.62) / Math.sqrt(this.diff.speed));
   }
   newGarden(level) {
     this.level = level;
@@ -139,6 +139,7 @@ class LawnLoop extends Game {
     this.extra = 'MOWN ' + pct + '/' + goal + '%  SUN ' + Math.max(0, t);
     if (pct >= goal) {
       this.add(20 * this.level + Math.floor(this.time / 3));
+      if (this.lives < this.diff.lives + this.n - 1) this.lives++;
       this.sfx('win'); this.sweep = 1.8; this.say('LOVELY LAWN!', 1.6);
       for (const p of this.players) this.clearTrack(p);
       return;
@@ -197,7 +198,7 @@ class LawnLoop extends Game {
       return;
     }
     this.track[k] |= bit; p.trackCells.push(k);
-    if (p.trackCells.length % 3 === 0) this.sfx('engine', 1.6);
+    if (!p.bot && p.trackCells.length % 3 === 0) this.sfx('engine', 1.6);
   }
   claim(p) {
     const own = this.own, me = p.i + 1;
@@ -215,7 +216,7 @@ class LawnLoop extends Game {
     for (let k = 0; k < N; k++) if (!seen[k] && !this.mine(p, k) && own[k] !== POND) { own[k] = me; this.fresh[k] = this.t + 0.05 + (Math.abs((k % W) - p.cx) + Math.abs(Math.floor(k / W) - p.cy)) * 0.012; got++; }
     this.count();
     if (!this.versus) this.add(Math.ceil(got / 6) + (got > 90 ? 15 : got > 45 ? 5 : 0), p);
-    this.sfx(got > 45 ? 'power' : 'pick', 1); 
+    this.sfx(got > 45 ? 'power' : 'pick', 1);
     if (got > 45 && !this.versus) this.say(got > 90 ? 'HUGE LOOP!' : 'BIG LOOP!', 0.8);
     // moles and presents inside the loop
     let caught = 0;
@@ -276,7 +277,7 @@ class LawnLoop extends Game {
     if (this.CC && this.CC.P === P) return this.CC;
     const dark = P.mode === 'dark', land = P.land || P.green, white = dark ? mix(P.fg, '#ffffff', 0.6) : mix(P.bg, '#ffffff', 0.75), black = dark ? mix(P.bg, '#000000', 0.55) : mix(P.fg, '#000000', 0.3);
     const wild = mix(P.bg, land, dark ? 0.5 : 0.72), lawn = mix(land, dark ? P.fg : white, dark ? 0.22 : 0.45);
-    const own = this.players.map((p) => { const c = mix(lawn, p.color, this.versus ? 0.6 : 0.2); return [c, mix(c, dark ? '#000000' : '#ffffff', 0.14), mix(c, white, 0.45)]; });
+    const own = this.players.map((p) => { const c = mix(lawn, p.color, this.versus ? 0.6 : 0.2); return [c, mix(c, dark ? '#000000' : '#ffffff', 0.14), mix(c, dark ? white : black, 0.45)]; });
     this.CC = { P, dark, white, black, wild, lawn, own, tuft: mix(land, dark ? P.fg : '#000000', dark ? 0.12 : 0.18), tuft2: mix(wild, '#000000', 0.25), foe: foe(P, ['purple', 'pink']), water: P.water ? mix(P.water, P.cyan, dark ? 0.35 : 0.15) : mix(P.bg, P.cyan, 0.45), earth: mix(P.orange, '#000000', dark ? 0.55 : 0.35), fence: mix(P.orange, white, 0.35) };
     return this.CC;
   }

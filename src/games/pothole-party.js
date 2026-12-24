@@ -66,7 +66,9 @@ const PLACES = [
   { name: 'TOWN', ground: 'street', things: [['cone', 'flower'], ['hydrant', 'cat'], ['tree', 'bench'], ['car'], ['house']] },
   { name: 'SPACE PORT', ground: 'moon', things: [['star', 'bolt'], ['robot', 'alien'], ['dish', 'crystal'], ['rover'], ['rocket']] },
 ];
-const COUNT = [26, 16, 9, 5, 3];
+const COUNT = [[28, 18, 10, 5, 3], [34, 22, 12, 6, 3], [40, 25, 14, 7, 4], [44, 28, 16, 8, 4]]; // how many of each size, by number of players
+const APPETITE = [1, 0.95, 0.9, 0.86]; // a team member grows on a little less, since the food is shared out
+const SHARE = 0.2; // how much of a team-mate's mouthful feeds you too
 const PX = [0, 1.9, 2.05, 2.1, 2.5, 3.1]; // pixel size of the sprites by thing size
 const HALF = [0, 6, 9, 13, 20, 28]; // about half a thing's width, to keep things apart
 
@@ -85,11 +87,11 @@ class PotholeParty extends Game {
   // seconds for a place: fewer with more holes at work, a little fewer each place
   timeFor() {
     if (this.versus) return 45;
-    const many = [1, 0.74, 0.62, 0.55][this.n - 1] || 0.55;
-    return Math.round(74 * many / Math.sqrt(this.diff.speed) * Math.max(0.72, 1 - 0.04 * (this.level - 1)));
+    const many = [1, 0.74, 0.62, 0.54][this.n - 1] || 0.54;
+    return Math.round(74 * many / this.diff.speed * Math.max(0.3, 1 - 0.06 * (this.level - 1)));
   }
   goal() { return { Story: 0.6, Easy: 0.7, Normal: 0.8, Hard: 0.85, Arcade: 0.9 }[this.diff.name] ?? 0.8; }
-  extraTime() { return this.diff.assist ? 20 : 15; }
+  extraTime() { return this.diff.assist ? 20 : 12; }
 
   newPlace(level) {
     this.level = level;
@@ -98,7 +100,7 @@ class PotholeParty extends Game {
     const T = this.place().things;
     const r = this.r;
     // biggest first, so there's room for them; small things fill the gaps
-    for (let c = 5; c >= 1; c--) for (let k = 0; k < COUNT[c - 1]; k++) this.put(T[c - 1][r.int(0, T[c - 1].length - 1)], c);
+    for (let c = 5; c >= 1; c--) for (let k = 0; k < COUNT[Math.min(4, this.n) - 1][c - 1]; k++) this.put(T[c - 1][r.int(0, T[c - 1].length - 1)], c);
     this.total = this.items.reduce((a, b) => a + MASS[b.c], 0);
     this.eaten = 0;
     this.time = this.timeFor();
@@ -107,7 +109,7 @@ class PotholeParty extends Game {
     this.rollT = this.rollerWait();
     this.giftT = 12;
     this.players.forEach((p, i) => {
-      p.mass = 0; p.size = 1; p.flat = 0; p.combo = 0; p.comboT = 0; p.dead = false; p.inv = 1.5; p.vx = 0; p.vy = 0;
+      p.mass = 0; p.size = 1; p.flat = 0; p.full = 0; p.combo = 0; p.comboT = 0; p.dead = false; p.inv = 1.5; p.vx = 0; p.vy = 0;
       const [sx, sy] = this.corner(i);
       p.x = sx; p.y = sy; p.look = 0;
     });
@@ -156,10 +158,11 @@ class PotholeParty extends Game {
       p.bite = z; // the size of thing this hole can swallow right now
     }
   }
+  need() { return this.versus ? 0.55 : APPETITE[this.n - 1] || 0.86; }
   feed(p, m) {
     p.mass += m;
-    const k = [1, 0.8, 0.7, 0.64][this.n - 1] || 0.64;
-    while (p.size < 6 && p.mass >= GROW[p.size] * k * (this.versus ? 0.8 : 1)) {
+    const k = this.need();
+    while (p.size < 6 && p.mass >= GROW[p.size] * k) {
       p.size++; p.grow = 0.5;
       this.sfx('power');
       this.burst(p.x, p.y, p.color, 14, 110);
@@ -167,7 +170,7 @@ class PotholeParty extends Game {
   }
   shrink(p) {
     if (p.size > 1) p.size--;
-    const k = ([1, 0.8, 0.7, 0.64][this.n - 1] || 0.64) * (this.versus ? 0.8 : 1);
+    const k = this.need();
     p.mass = Math.min(p.mass, GROW[p.size - 1] * k + (p.size < 6 ? (GROW[p.size] - GROW[p.size - 1]) * k * 0.4 : 0));
   }
   swallow(it, p) {
@@ -178,10 +181,11 @@ class PotholeParty extends Game {
     if (it.c >= 4) this.shake = 0.12;
     if (it.gift) { this.time += 5; this.add(5, p); this.sfx('extra'); this.say('+5 SECONDS', 1); return; }
     const m = MASS[it.c];
+    for (const q of p.team) q.full = 0.09 * it.c; // a mouthful: the bigger, the longer it slows you
     if (!this.versus) this.eaten += m;
     this.add(m + (p.combo >= 5 ? Math.floor(p.combo / 5) : 0), p);
     // everyone in a joined hole eats the whole thing; the rest of the team grows a bit too
-    for (const q of this.players) if (!q.out) this.feed(q, p.team.includes(q) ? m : this.versus ? 0 : m * 0.5);
+    for (const q of this.players) if (!q.out) this.feed(q, p.team.includes(q) ? m : this.versus ? 0 : m * SHARE);
     if (this.versus && it.c <= 4) this.refill.push({ c: it.c, t: 4 + it.c });
   }
 
@@ -223,7 +227,7 @@ class PotholeParty extends Game {
       this.feast = 1; this.time = left ? FEAST : 0; this.sfx('win'); this.add(20 * this.level);
       this.say('PLACE EATEN! CLEAN UP!', 1.4);
     }
-    if (this.feast && !left) { this.add(50); this.lives = Math.min(9, this.lives + 1); this.sfx('extra'); this.say('EVERY CRUMB! +1 EXTRA TIME', 1.4); this.trans = 1.4; return; }
+    if (this.feast && !left) { this.add(50); if (this.lives < this.diff.lives) this.lives++; this.sfx('extra'); this.say('EVERY CRUMB! EXTRA TIME', 1.4); this.trans = 1.4; return; }
     if (this.time <= 0) {
       if (this.feast) { this.trans = 1.4; return; }
       if (this.lives > 0) { this.lives--; this.time = this.extraTime(); this.sfx('warn'); this.say('EXTRA TIME! ' + this.extraTime() + ' SECONDS', 1.6); } else this.end(false);
@@ -237,10 +241,11 @@ class PotholeParty extends Game {
     let x = p.input.x || 0, y = p.input.y || 0;
     const m = Math.hypot(x, y);
     if (m > 1) { x /= m; y /= m; }
-    const v = 132 - p.size * 5, k = Math.min(1, dt * 11);
+    if (p.full > 0) p.full -= dt;
+    const v = (122 - p.size * 4) * (p.full > 0 ? 0.45 : 1), k = Math.min(1, dt * 11);
     p.vx += (x * v - p.vx) * k; p.vy += (y * v - p.vy) * k;
     const r = this.radius(p) * 0.6;
-    p.x = clamp(p.x + p.vx * dt, X0 + r - 8, X1 - r + 8); p.y = clamp(p.y + p.vy * dt, Y0 + r - 8, Y1 - r + 8);
+    p.x = clamp(p.x + p.vx * dt, X0 + r - 5, X1 - r + 5); p.y = clamp(p.y + p.vy * dt, Y0 + r - 5, Y1 - r + 5);
     if (m > 0.2) p.look = Math.atan2(y, x);
   }
   // Two holes never sit exactly on one spot: the overlap that joins them stops at half a hole.
@@ -261,7 +266,7 @@ class PotholeParty extends Game {
       for (const p of this.players) {
         if (this.busy(p)) continue;
         const d = Math.hypot(p.x - it.x, p.y - it.y);
-        if (d < nd - (near ? 0 : 0)) { nd = d; near = p; }
+        if (d < nd) { nd = d; near = p; }
         const R = Math.max(this.radius(p), p.team.length > 1 && it.c > p.size ? p.reach * 0.8 : 0);
         if (it.c <= p.bite) {
           if (d < R * 0.74) { this.swallow(it, p); break; }
@@ -281,14 +286,14 @@ class PotholeParty extends Game {
       if (near && nd < this.radius(near) + 42 && !(near.inv > 0)) { a = Math.atan2(it.y - near.y, it.x - near.x); v = (this.diff.assist ? 14 : 24) * this.diff.speed; }
       const h = HALF[it.c];
       const nx = it.x + Math.cos(a) * v * dt, ny = it.y + Math.sin(a) * v * dt;
-      if (nx < X0 + h || nx > X1 - h || ny < Y0 + h || ny > Y1 - h) it.a += 2.4; 
+      if (nx < X0 + h || nx > X1 - h || ny < Y0 + h || ny > Y1 - h) it.a += 2.4;
       it.x = clamp(nx, X0 + h, X1 - h); it.y = clamp(ny, Y0 + h, Y1 - h);
       if (v > 0 && Math.abs(Math.cos(a)) > 0.3) it.flip = Math.cos(a) < 0;
       it.step = (it.step || 0) + v * dt;
     }
     this.items = this.items.filter((it) => !it.gone);
   }
-  // Versus: a hole two sizes bigger... one size is enough: it swallows a smaller rival whose middle it covers.
+  // Versus: a bigger hole swallows a smaller rival whose middle it covers.
   biteRivals() {
     for (const a of this.players) for (const b of this.players) {
       if (a === b || this.busy(a) || this.busy(b) || b.inv > 0 || a.size <= b.size) continue;
@@ -468,7 +473,7 @@ class PotholeParty extends Game {
     }
     // a size badge under each hole: how far to the next size
     for (const p of this.players) if (!p.dead && !p.out && !(p.flat > 0)) {
-      const r = this.radius(p), k = ([1, 0.8, 0.7, 0.64][this.n - 1] || 0.64) * (this.versus ? 0.8 : 1), y = Math.min(350, p.y + r + 6);
+      const r = this.radius(p), k = this.need(), y = Math.min(350, p.y + r + 6);
       const f = p.size >= 6 ? 1 : clamp((p.mass - GROW[p.size - 1] * k) / ((GROW[p.size] - GROW[p.size - 1]) * k), 0, 1);
       g.rect(p.x - 13, y, 26, 5, C.black); g.rect(p.x - 12, y + 1, 24 * f, 3, p.color);
       const big = p.team && p.team.length > 1 && p.bite > p.size;

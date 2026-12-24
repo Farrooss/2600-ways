@@ -99,7 +99,7 @@ class LeafLeapers extends Game {
       p.x = this.spread(p.i, 200, 440); p.a = 20; p.vy = JUMP; p.last = 14; p.best = 0; p.sq = 0;
       p.y = this.sy(p.a);
     });
-    this.say(this.versus ? 'RACE ' + level + ' OF ' + this.rounds : 'STALK ' + level + ' — UP TO THE CLOUD!', 1.7);
+    this.say(this.versus ? level === this.rounds ? 'LAST RACE — DOUBLE POINTS!' : 'RACE ' + level + ' OF ' + this.rounds : 'STALK ' + level + ' — UP TO THE CLOUD!', 1.7);
   }
   sy(a) { return FOOT - (a - this.base); }
   leafX(l, t = this.t) { return l.kind === 'glide' ? l.x0 + Math.sin(t * l.sp + l.ph) * l.amp : l.x; }
@@ -108,12 +108,12 @@ class LeafLeapers extends Game {
 
   // Back in play: a dandelion seed floats the frog up to a sound leaf in the middle of the screen.
   spawn(p) {
-    const want = this.base + 130;
+    const want = this.base + (this.versus ? 75 : 130); // in a race, a fall costs some height too
     let best = null, bv = 1e9;
     for (const l of this.leaves) {
       if (l.kind === 'dry' || l.kind === 'ground' && this.base > 5 || l.a < this.base + 60 || l.a > this.base + 260) continue;
-      const crowd = this.players.filter((q) => q !== p && !q.dead && Math.abs(side(q.x - l.x)) < 30 && Math.abs(q.a - l.a) < 50).length;
-      const v = Math.abs(l.a - want) + crowd * 60 + (l.kind === 'glide' ? 40 : 0);
+      const crowd = this.players.filter((q) => q !== p && !q.dead && Math.abs(side(q.x - l.x)) < 40 && Math.abs((q.lift > 0 ? q.goal - 46 : q.a) - l.a) < 60).length;
+      const v = Math.abs(l.a - want) + crowd * 90 + (l.kind === 'glide' ? 40 : 0);
       if (v < bv) { bv = v; best = l; }
     }
     p.x = best ? clamp(this.leafX(best), 30, 610) : 320;
@@ -126,6 +126,8 @@ class LeafLeapers extends Game {
     this.clock += dt;
     for (const l of this.leaves) if (l.gone > 0) { l.gone -= dt; }
     for (const p of this.players) if (!p.dead && !p.out && !p.done) this.move(p, dt);
+    // frogs on the cloud hop to their own place and wait there
+    for (const p of this.players) if (p.done) { p.x += (this.spread(p.i, 230, 410) - p.x) * Math.min(1, dt * 4); p.vy = Math.sin(this.t * 6 + p.i * 1.4) * 60; p.a = this.height + Math.abs(Math.sin(this.t * 3 + p.i * 0.7)) * 9; }
     this.heads();
     this.view(dt);
     for (const p of this.players) {
@@ -176,7 +178,7 @@ class LeafLeapers extends Game {
       if (l.kind === 'cloud') { this.arrive(p); return; }
       const on = l.shroom && Math.abs(side(p.x - lx)) < 15;
       p.vy = on ? SPRING : JUMP;
-      if (on) { this.sfx('jump'); l.pop = this.t; this.burst(p.x, this.sy(l.a), this.pal.red, 8, 70); } else this.sfx('hop', 1);
+      if (on) { this.sfx('jump'); l.pop = this.t; this.burst(p.x, this.sy(l.a), this.pal.red, 8, 70); } else if (!p.bot) this.sfx('hop');
       if (l.kind === 'dry') { l.gone = this.diff.assist ? 2.5 : 4; for (let k = 0; k < 7; k++) this.particles.push({ x: lx + (this.r() - 0.5) * 40, y: this.sy(l.a), vx: (this.r() - 0.5) * 60, vy: 20 + this.r() * 60, life: 0.7, color: this.colours().dry }); }
       // height climbed is worth points, once
       const best = Math.floor(l.a / 90);
@@ -214,7 +216,7 @@ class LeafLeapers extends Game {
   arrive(p) {
     p.done = true; p.vy = 0; p.vx = 0;
     if (this.versus) {
-      const pts = [3, 2, 1][this.placeNo++] || 0;
+      const pts = ([3, 2, 1][this.placeNo++] || 0) * (this.level === this.rounds ? 2 : 1);
       this.add(pts, p); this.say('P' + (p.i + 1) + ' +' + pts, 0.9);
       if (this.raceT == null) this.raceT = 10;
     } else { this.add(10, p); if (this.raceT == null) this.raceT = 12; }
@@ -223,11 +225,10 @@ class LeafLeapers extends Game {
   }
   fell(p) {
     // the picture was pulled up from under this frog by a team-mate: a free ride back
-    if (!this.versus && this.players.some((q) => q !== p && this.active(q)) && p.last < this.base - 4 && p.best * 90 > this.base - 380 && !p.free) {
-      p.free = true; this.spawn(p); this.sfx('splash'); this.say('P' + (p.i + 1) + ' FLOATS BACK UP', 0.9);
+    if (!this.versus && this.players.some((q) => q !== p && this.active(q)) && p.last < this.base - 4) {
+      this.spawn(p); this.sfx('splash'); this.say('P' + (p.i + 1) + ' FLOATS BACK UP', 0.9);
       return;
     }
-    p.free = false;
     this.chomp = { x: p.x, t: 0.5 };
     p.y = 350;
     this.kill(p, { force: true });
@@ -256,9 +257,9 @@ class LeafLeapers extends Game {
     const tint = [P.cyan, P.pink, P.orange, P.purple, P.blue][(key - 1) % 5];
     this.C = {
       P, key, dark, white, black, foe: foe(P, ['purple', 'pink']),
-      low: mix(P.bg, land, dark ? 0.28 : 0.35), high: mix(P.bg, tint, dark ? 0.22 : 0.3),
-      leaf: mix(land, P.fg, dark ? 0.12 : 0), leafHi: mix(land, dark ? P.fg : '#ffffff', 0.4), leafLo: mix(land, '#000000', 0.35),
-      stalk: mix(P.bg, land, dark ? 0.5 : 0.6), stalk2: mix(P.bg, land, dark ? 0.34 : 0.42),
+      low: mix(P.bg, land, dark ? 0.26 : 0.35), high: mix(P.bg, tint, dark ? 0.32 : 0.32),
+      leaf: mix(land, P.green, 0.5), leafHi: mix(mix(land, P.green, 0.6), '#ffffff', 0.45), leafLo: mix(mix(land, P.green, 0.4), '#000000', 0.35),
+      stalk: mix(P.bg, mix(land, P.green, dark ? 0 : 0.3), dark ? 0.72 : 0.7), stalk2: mix(P.bg, mix(land, P.green, dark ? 0 : 0.3), dark ? 0.46 : 0.48),
       dry: mix(P.orange, '#000000', dark ? 0.35 : 0.2), dryHi: mix(P.orange, P.yellow, 0.45), cloud: mix(white, tint, 0.08), cloudLo: mix(white, tint, 0.3), puffy: mix(P.bg, white, dark ? 0.1 : 0.45),
     };
     return this.C;
@@ -355,7 +356,7 @@ const def = {
   genre: 'Bounce climber',
   blurb: 'Your tree frog never stops bouncing. Steer it from leaf to leaf up a giant beanstalk to the cloud garden, ahead of a greedy caterpillar. Bounce off a team-mate\'s head to fly even higher.',
   controls: 'Stick/arrows left and right: steer while you bounce.  Go off one side and you come back on the other.  Land on wasps and team-mates from above.  Mushrooms spring you high.',
-  versus: 'A race up three beanstalks. First on the cloud scores 3, second 2, third 1. Land on a rival\'s head to push them down.',
+  versus: 'A race up three beanstalks. First on the cloud scores 3, second 2, third 1, and the last race counts double. Land on a rival\'s head to push them down.',
   versusShort: 'A race up three beanstalks.',
   versusName: 'Stalk race',
   turns: true,
@@ -377,7 +378,7 @@ const def = {
       const lx = l.kind === 'ground' ? p.x : g.leafX(l, g.t + t), dx = side(lx - p.x), need = Math.max(0, Math.abs(dx) - l.w / 2 + 4);
       if (need > RUN * Math.max(0, t - 0.08) * 0.92) return null;
       let v = l.a + (l.shroom ? 90 : 0) + (l.kind === 'cloud' ? 200 : 0) - Math.abs(dx) * 0.12 - (l.kind === 'dry' ? 14 : 0) - (l.kind === 'glide' ? 8 : 0);
-      for (const q of mates) if (q.tgt === l && (q.i < p.i || !q.bot)) v -= 34;
+      for (const q of mates) if (q.tgt === l && (q.i < p.i || !q.bot)) v -= 60;
       for (const w of g.wasps) if (!w.hit && w.a > Math.min(p.a, l.a) - 6 && w.a < Math.max(p.a, l.a) + 90 && Math.abs(side(g.waspX(w, g.t + t * 0.6) - lx)) < 34) v -= 40 * (0.4 + s);
       return { l, v, dx, t };
     };
@@ -396,7 +397,8 @@ const def = {
       for (const l of g.leaves) if (l.a < p.a && l.a > g.base && !(l.gone > 0)) { const d = Math.abs(side(g.leafX(l) - p.x)) + (p.a - l.a) * 0.3; if (d < bd) { bd = d; n = l; } }
       return n ? { x: Math.sign(side(g.leafX(n) - p.x)) } : {};
     }
-    const w = best.l.w / 2 - 8, aim = best.dx + clamp(m.off || 0, -w, w), glide = p.vx * 0.09;
+    // two on one leaf land side by side
+    const twin = mates.find((q) => q.tgt === best.l), w = best.l.w / 2 - 4, aim = best.dx + clamp((m.off || 0) + (twin ? (p.i > twin.i ? 16 : -16) : 0), -w, w), glide = p.vx * 0.09;
     const need = aim - glide;
     if (Math.abs(need) < 5) return { x: 0 };
     return { x: clamp(need / 22, -1, 1) };
