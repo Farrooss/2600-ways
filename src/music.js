@@ -57,6 +57,12 @@ const STYLES = {
   'squid-dive': { bpm: 134, key: 'C#', scale: 'dorian', prog: [0, 6, 5, 6], bass: 'octave', arp: 'updown', drums: 'shuffle', lead: 0.4, wave: 'triangle' },
   // the net is on screen: a fast time-attack chase, driving square lead over a pumping bass
   'squid-dive-rush': { bpm: 176, key: 'C#', scale: 'harmonic', prog: [0, 0, 5, 4], bass: 'pulse', arp: 'up', drums: 'chase', lead: 0.6, wave: 'square', stab: true },
+  // a greedy little waddle: walking bass, off-beat drums and a cheeky lead
+  'pothole-party': { bpm: 122, key: 'F', scale: 'mixolydian', prog: [0, 3, 0, 4], bass: 'walk', arp: 'none', drums: 'shuffle', lead: 0.55, wave: 'square', stab: true },
+  // bouncing upward: every bar climbs, light drums and rising arpeggios
+  'leaf-leapers': { bpm: 140, key: 'G', scale: 'major', prog: [0, 1, 3, 4], bass: 'octave', arp: 'up', drums: 'shuffle', lead: 0.45, wave: 'triangle' },
+  // a sunny afternoon drive round the garden
+  'lawn-loop': { bpm: 116, key: 'C', scale: 'lydian', prog: [0, 4, 1, 4], bass: 'march', arp: 'updown', drums: 'disco', lead: 0.4, wave: 'square' },
   'hive-breaker': { bpm: 116, key: 'A#', scale: 'phrygian', prog: [0, 1, 4, 1], bass: 'drone', arp: 'updown', drums: 'half', lead: 0.3, wave: 'sawtooth' },
 };
 

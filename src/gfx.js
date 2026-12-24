@@ -2,6 +2,28 @@
 
 export const FONT = 'ui-monospace, "JetBrains Mono", "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace';
 
+// Sprite rows packed for Gfx.pix: runs of one letter, and the runs of its one-pixel outline.
+const packs = new WeakMap();
+function packSprite(rows) {
+  const h = rows.length, w = Math.max(...rows.map((r) => r.length)), at = (i, j) => (rows[j] && rows[j][i] && rows[j][i] !== '.' ? rows[j][i] : null);
+  const runs = [], edge = [];
+  for (let j = 0; j < h; j++) for (let i = 0; i < w;) {
+    const ch = at(i, j);
+    let n = 1;
+    while (i + n < w && at(i + n, j) === ch) n++;
+    if (ch) runs.push([i, j, n, ch]);
+    i += n;
+  }
+  const rim = (i, j) => !at(i, j) && (at(i - 1, j) || at(i + 1, j) || at(i, j - 1) || at(i, j + 1));
+  for (let j = -1; j <= h; j++) for (let i = -1; i <= w;) {
+    let n = 0;
+    while (i + n <= w && rim(i + n, j)) n++;
+    if (n) edge.push([i, j, n]);
+    i += n || 1;
+  }
+  return { w, h, runs, edge };
+}
+
 export class Gfx {
   constructor(ctx) {
     this.ctx = ctx;
@@ -92,6 +114,24 @@ export class Gfx {
         c.fillStyle = col;
         c.fillRect(ox + i * px, oy + j * px, px + 0.02, px + 0.02);
       }
+    }
+  }
+  // The same, for scenes with many sprites: each row is packed once into runs of one colour, so a sprite
+  // costs a few dozen rectangles. An outline (map.outline) is one pixel of that colour all round the shape.
+  // foot: y is the sprite's bottom edge instead of its middle.
+  pix(rows, x, y, px, map, { flip = false, foot = false } = {}) {
+    let k = packs.get(rows);
+    if (!k) packs.set(rows, (k = packSprite(rows)));
+    const c = this.ctx, ox = x - (k.w * px) / 2, oy = foot ? y - k.h * px : y - (k.h * px) / 2, e = 0.03;
+    if (map.outline) {
+      c.fillStyle = map.outline;
+      for (const [i, j, n] of k.edge) c.fillRect(ox + (flip ? k.w - i - n : i) * px, oy + j * px, n * px + e, px + e);
+    }
+    for (const [i, j, n, ch] of k.runs) {
+      const col = map[ch];
+      if (!col) continue;
+      c.fillStyle = col;
+      c.fillRect(ox + (flip ? k.w - i - n : i) * px, oy + j * px, n * px + e, px + e);
     }
   }
   save() { this.ctx.save(); }

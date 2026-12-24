@@ -20,6 +20,9 @@ import voltMaze from './volt-maze.js';
 import rinkRally from './rink-rally.js';
 import hiveBreaker from './hive-breaker.js';
 import squidDive from './squid-dive.js';
+import potholeParty from './pothole-party.js';
+import leafLeapers from './leaf-leapers.js';
+import lawnLoop from './lawn-loop.js';
 
 // Every game, in hub order.
 export const ALL_GAMES = [
@@ -27,11 +30,11 @@ export const ALL_GAMES = [
   driftField, ironYard, fuseCatch, fourWalls, shaftRescue,
   mazeDash, floeBuilder, jungleStrike, brickRain, apexGP,
   nightDrive, crossingRush, voltMaze, rinkRally, hiveBreaker,
-  squidDive,
+  squidDive, potholeParty, leafLeapers, lawnLoop,
 ];
 // Archived games: older games that are no longer updated. They stay playable from the ARCHIVE
 // button on the game list, but leave the main list, the title screen and the screensaver. The
 // owner's rule (2026-12-22): when there are more than 20 games, the ones they like least go here.
-export const ARCHIVED_IDS = ['shaft-rescue'];
+export const ARCHIVED_IDS = ['shaft-rescue', 'skyguard', 'fuel-river', 'vine-runners'];
 export const ARCHIVED = ALL_GAMES.filter((d) => ARCHIVED_IDS.includes(d.id));
 export const GAMES = ALL_GAMES.filter((d) => !ARCHIVED_IDS.includes(d.id));
