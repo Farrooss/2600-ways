@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/maze-dash.gif" alt="Maze Dash being played by four players" width="640"></p>
 
-**Maze race** · Game 10 of 20 · 1–4 players · Co-op · Versus (5 kinds)
+**Maze race** · Game 7 of 20 · 1–4 players · Co-op · Versus (5 kinds)
 
 > Get the whole team through a new maze every round. No enemies in co-op: it is a friendly run against the clock.
 

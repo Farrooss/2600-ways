@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/volt-maze.gif" alt="Volt Maze being played by four players" width="640"></p>
 
-**Maze shooter** · Game 17 of 20 · 1–4 players · Co-op · Take turns
+**Maze shooter** · Game 14 of 20 · 1–4 players · Co-op · Take turns
 
 > Shoot through rooms of robots where every wall is electrified, before the grinner arrives.
 

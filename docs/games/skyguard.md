@@ -2,7 +2,9 @@
 
 <p align="center"><img src="../media/games/skyguard.gif" alt="Skyguard being played by four players" width="640"></p>
 
-**Missile defence** · Game 5 of 20 · 1–4 players · Co-op · Take turns
+> **Archived game.** Skyguard is an older game that is no longer updated. It is still there to play: choose **ARCHIVE** at the top of the game list.
+
+**Missile defence** · Archived · 1–4 players · Co-op · Take turns
 
 > Protect six towns from falling warheads with well-placed interceptor bursts.
 
@@ -96,4 +98,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-← [Descent Wave](descent-wave.md) · [All games](README.md) · [Drift Field](drift-field.md) →
+← [Fuel River](fuel-river.md) · [All games](README.md) · [Shaft Rescue](shaft-rescue.md) →

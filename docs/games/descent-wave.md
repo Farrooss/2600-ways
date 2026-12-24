@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/descent-wave.gif" alt="Descent Wave being played by four players" width="640"></p>
 
-**Fixed shooter** · Game 4 of 20 · 1–4 players · Co-op · Versus
+**Fixed shooter** · Game 2 of 20 · 1–4 players · Co-op · Versus
 
 > Shoot down a marching formation of drones before it lands.
 
@@ -104,4 +104,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-← [Fuel River](fuel-river.md) · [All games](README.md) · [Skyguard](skyguard.md) →
+← [Firefly Hedge](firefly-hedge.md) · [All games](README.md) · [Drift Field](drift-field.md) →

@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/apex-gp.gif" alt="Apex Grand Prix being played by four players" width="640"></p>
 
-**Overhead racer** · Game 14 of 20 · 1–4 players · Co-op · Split screen
+**Overhead racer** · Game 11 of 20 · 1–4 players · Co-op · Split screen
 
 > Race flat out along a side-scrolling circuit and beat the clock to every checkpoint.
 

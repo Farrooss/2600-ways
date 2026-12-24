@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/four-walls.gif" alt="Four Walls being played by four players" width="640"></p>
 
-**Paddle and bricks** · Game 9 of 20 · 1–4 players · Co-op · Versus
+**Paddle and bricks** · Game 6 of 20 · 1–4 players · Co-op · Versus
 
 > Guard the walls of the arena with paddles and break into the brick fortress in the middle.
 

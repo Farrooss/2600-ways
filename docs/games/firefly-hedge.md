@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/firefly-hedge.gif" alt="Firefly Hedge being played by four players" width="640"></p>
 
-**Maze chase** · Game 2 of 20 · 1–4 players · Co-op · Take turns
+**Maze chase** · Game 1 of 20 · 1–4 players · Co-op · Take turns
 
 > Gather every drop of dew in a night-garden hedge maze while spiders hunt your fireflies. After three gardens, the garden fights back.
 
@@ -138,4 +138,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-← [Vine Runners](vine-runners.md) · [All games](README.md) · [Fuel River](fuel-river.md) →
+[All games](README.md) · [Descent Wave](descent-wave.md) →

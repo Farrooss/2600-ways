@@ -99,4 +99,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-← [Squid Dive](squid-dive.md) · [All games](README.md)
+← [Skyguard](skyguard.md) · [All games](README.md)

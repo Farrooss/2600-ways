@@ -2,7 +2,9 @@
 
 <p align="center"><img src="../media/games/vine-runners.gif" alt="Vine Runners being played by four players" width="640"></p>
 
-**Jungle platformer** · Game 1 of 20 · 1–4 players · Co-op
+> **Archived game.** Vine Runners is an older game that is no longer updated. It is still there to play: choose **ARCHIVE** at the top of the game list.
+
+**Jungle platformer** · Archived · 1–4 players · Co-op
 
 > Run through a 24-screen jungle, swing over tar pits and grab every treasure before the clock runs out.
 
@@ -101,4 +103,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-[All games](README.md) · [Firefly Hedge](firefly-hedge.md) →
+← [Lawn Loop](lawn-loop.md) · [All games](README.md) · [Fuel River](fuel-river.md) →

@@ -2,7 +2,9 @@
 
 <p align="center"><img src="../media/games/fuel-river.gif" alt="Fuel River being played by four players" width="640"></p>
 
-**Scrolling river shooter** · Game 3 of 20 · 1–4 players · Co-op · Take turns
+> **Archived game.** Fuel River is an older game that is no longer updated. It is still there to play: choose **ARCHIVE** at the top of the game list.
+
+**Scrolling river shooter** · Archived · 1–4 players · Co-op · Take turns
 
 > Fly a squadron up a winding river, blow up bridges and keep the shared fuel tank topped up.
 
@@ -109,4 +111,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-← [Firefly Hedge](firefly-hedge.md) · [All games](README.md) · [Descent Wave](descent-wave.md) →
+← [Vine Runners](vine-runners.md) · [All games](README.md) · [Skyguard](skyguard.md) →

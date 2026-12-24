@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/drift-field.gif" alt="Drift Field being played by four players" width="640"></p>
 
-**Vector space shooter** · Game 6 of 20 · 1–4 players · Co-op · Versus
+**Vector space shooter** · Game 3 of 20 · 1–4 players · Co-op · Versus
 
 > Drift through a wrap-around asteroid belt, splitting rocks into smaller and faster pieces.
 
@@ -107,4 +107,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-← [Skyguard](skyguard.md) · [All games](README.md) · [Iron Yard](iron-yard.md) →
+← [Descent Wave](descent-wave.md) · [All games](README.md) · [Iron Yard](iron-yard.md) →
