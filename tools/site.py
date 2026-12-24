@@ -40,7 +40,9 @@ LOCAL = '--local' in sys.argv
 ORDER = ['firefly-hedge', 'descent-wave', 'drift-field', 'iron-yard', 'fuse-catch', 'four-walls', 'maze-dash',
          'floe-builder', 'jungle-strike', 'brick-rain', 'apex-gp', 'night-drive', 'crossing-rush', 'volt-maze',
          'rink-rally', 'hive-breaker', 'squid-dive', 'pothole-party', 'leaf-leapers', 'lawn-loop',
+         'jelly-jumble', 'lantern-bay', 'bubble-patrol', 'sundown-slide',
          'vine-runners', 'fuel-river', 'skyguard', 'shaft-rescue']  # archived games come last (see tools/gen_game_docs.py ARCHIVED)
+ARCHIVED = {'vine-runners', 'fuel-river', 'skyguard', 'shaft-rescue'}
 
 DOC_PAGES = {  # docs file -> (url slug, page title, search description)
     'guide.md': ('guide', 'How to play: modes, settings and scores',
@@ -204,7 +206,7 @@ NAV = [('games/', 'Games'), ('guide/', 'How to play'), ('controls/', 'Controls')
        ('faq/', 'FAQ'), ('join/', 'Join the crew')]
 
 
-HOME_DESC = ('Twenty free retro arcade games, rebuilt from scratch for 1 to 4 players on one screen: co-op, versus and '
+HOME_DESC = ('Twenty-four free retro arcade games, rebuilt from scratch for 1 to 4 players on one screen: co-op, versus and '
              'split screen. For Windows, macOS, Linux, Steam Deck, Android and the browser.')
 PAGES = {}  # url path -> (title, description): checked for duplicates at the end of the build
 
@@ -215,10 +217,10 @@ def ld(data):
 
 
 def page(title, body, current='', desc='', cls='', path=None, data=(), image='media/social-preview.png',
-         image_alt='2600 Ways to Feel Nostalgic: twenty arcade games for one to four players'):
+         image_alt='2600 Ways to Feel Nostalgic: twenty-four arcade games for one to four players'):
     """path: the page's URL below BASE ('' for home, 'games/' ...). None: not a page of its own (404): noindex, no canonical."""
     desc = desc or HOME_DESC
-    full = f'{title} · 2600 Ways' if title else f'{SITE_NAME} · 20 free retro arcade games for 1–4 players'
+    full = f'{title} · 2600 Ways' if title else f'{SITE_NAME} · 24 free retro arcade games for 1–4 players'
     url = f'{ORIGIN}{BASE}{path}' if path is not None else ''
     if path is not None:
         assert path not in PAGES, path
@@ -272,7 +274,7 @@ def page(title, body, current='', desc='', cls='', path=None, data=(), image='me
       <p class="muted">All games, art and music are original. Latest version: <b>{VERSION}</b> ({VDATE}).</p>
     </div>
     <div class="foot-links">
-      <a href="{BASE}play/">Play in your browser</a><a href="{BASE}download/">Download</a><a href="{BASE}games/">All 20 games</a>
+      <a href="{BASE}play/">Play in your browser</a><a href="{BASE}download/">Download</a><a href="{BASE}games/">All 24 games</a>
       <a href="{BASE}install/">Install guide</a><a href="{BASE}press/">Press kit</a>
       <a href="{BASE}join/">Become a playtester</a><a href="{REPO}">Source on GitHub</a><a href="{REPO}/issues/new/choose">Report a problem</a>
     </div>
@@ -304,7 +306,7 @@ MODE_WORDS = {'versus': 'versus', 'turns': 'take turns', 'split': 'split screen'
 
 def game_desc(g):
     modes = ', '.join(['co-op'] + [MODE_WORDS[f] for f in g['flags']])
-    return f'{g["tag"]} A free {g["genre"].lower()} for 1–4 players ({modes}). Play it in your browser or download all 20 games.'
+    return f'{g["tag"]} A free {g["genre"].lower()} for 1–4 players ({modes}). Play it in your browser or download all 24 games.'
 
 
 def free_offer():
@@ -319,7 +321,7 @@ PLATFORMS = ['Windows', 'macOS', 'Linux', 'Steam Deck', 'Android', 'Web browser'
 def collection_ld(games):
     """The collection as a whole, for the home page."""
     trailer = {'@type': 'VideoObject', 'name': f'{SITE_NAME} trailer',
-               'description': 'Twenty arcade games for one to four players, with the games\' own sound.',
+               'description': 'Twenty-four arcade games for one to four players, with the games\' own sound.',
                'thumbnailUrl': f'{ORIGIN}{BASE}media/trailer-poster.jpg', 'contentUrl': f'{ORIGIN}{BASE}media/trailer.mp4',
                'duration': f'PT{TRAILER_SECS}S'}
     if TRAILER_DATE:
@@ -379,7 +381,7 @@ def game_card(g, i, why=''):
 
 
 def filters():
-    f = [('all', '', 'All 20'), ('versus', 'versus', 'Versus'), ('turns', 'turns', 'Take turns'), ('split', 'split', 'Split screen'), ('bots', 'bot', 'Computer players')]
+    f = [('all', '', 'All 24'), ('versus', 'versus', 'Versus'), ('turns', 'turns', 'Take turns'), ('split', 'split', 'Split screen'), ('bots', 'bot', 'Computer players')]
     return '<div class="filters" role="group" aria-label="Filter games">' + ''.join(
         f'<button class="chip{" on" if k == "all" else ""}" data-filter="{k}">{ico(i) + " " if i else ""}{n}</button>' for k, i, n in f) + '</div>'
 
@@ -391,7 +393,7 @@ def dl_cards():
         out.append(f'''<div class="card dl" data-os="{key}">
   <div class="dl-h"><span class="dl-i">{ico(icon)}</span><b>{esc(system)}</b><span class="you">your system</span></div>
   <a class="btn btn-dl" href="{DL}{f}">⬇ {esc(label)}</a>
-  <p class="all20">All 20 games in one file{f' · <b>{SIZES[f]}</b>' if f in SIZES else ''}</p>
+  <p class="all20">All 24 games in one file{f' · <b>{SIZES[f]}</b>' if f in SIZES else ''}</p>
   <p class="dl-x">{ex}</p>{f'<p class="dl-n">{note}</p>' if note else ''}
 </div>''')
     return '\n'.join(out)
@@ -405,14 +407,14 @@ def dl_data():
 def download_page():
     return page('Download free for Windows, macOS, Linux and Android', f'''
 <section class="wrap sec">
-  <div class="sec-h"><h1>Download all 20 games</h1><p class="lead">One free download holds <b>every game</b>, about 5 MB for most systems. You never download games one by one.</p><p>Version <b>{VERSION}</b>, released {VDATE}. Nothing else to install. Your system is shown first.</p>
+  <div class="sec-h"><h1>Download all 24 games</h1><p class="lead">One free download holds <b>every game</b>, about 5 MB for most systems. You never download games one by one.</p><p>Version <b>{VERSION}</b>, released {VDATE}. Nothing else to install. Your system is shown first.</p>
   <p class="src-line">{ico("code")} Open source: <a href="{REPO}">view the source code</a>. Every file below is built from it by GitHub, in public: <a href="{REPO}/actions/workflows/build.yml">see the builds</a>.</p></div>
   <div class="grid dls">{dl_cards()}</div>
   <p class="note">New to installing games from the internet? The <a href="{BASE}install/">install guide</a> walks through every system step by step. Checksums: <a href="{DL}SHA256SUMS.txt">SHA256SUMS.txt</a> · <a href="{REPO}/releases">all releases</a></p>
   <div class="card steam"><span class="mi">{ico("gamepad")}</span><div><h3>Play through Steam</h3><p>Choose <b>Add to Steam</b> in the game's settings and it appears in your Steam library with full artwork. Steam Input then handles all four controllers, the Steam Deck included. <a href="{BASE}install/#add-to-steam">How it works</a></p></div></div>
   <div class="card steam"><span class="mi">{ico("globe")}</span><div><h3>Rather not install anything?</h3><p><a href="{BASE}play/">Play in your browser</a> right now. Same games, same controls.</p></div></div>
 </section>''', current='download/', path='download/',
-                desc='Download all 20 games of 2600 Ways to Feel Nostalgic free for Windows, macOS, Linux, Steam Deck, Android or as one HTML file.')
+                desc='Download all 24 games of 2600 Ways to Feel Nostalgic free for Windows, macOS, Linux, Steam Deck, Android or as one HTML file.')
 
 
 def home(games):
@@ -424,13 +426,13 @@ def home(games):
     <div class="hero-t">
       <p class="players"><span class="p1">P1</span><span class="p2">P2</span><span class="p3">P3</span><span class="p4">P4</span> <span class="blink">press A to join</span></p>
       <h1><span class="big">2600</span><span class="sub">ways to feel nostalgic</span></h1>
-      <p class="lead">Twenty arcade classics, rebuilt from scratch for <b class="c-blue">1</b>–<b class="c-yellow">4</b> players on one screen. As a team, or against each other.</p>
+      <p class="lead">Twenty-four arcade classics, rebuilt from scratch for <b class="c-blue">1</b>–<b class="c-yellow">4</b> players on one screen. As a team, or against each other.</p>
       <div class="cta">
         <a class="btn btn-play" href="{BASE}play/">▶ Play in your browser</a>
-        <a class="btn btn-dl big-dl" href="{BASE}download/" id="dl-main" data-dl="{dl_data()}"><span class="bl">⬇ Download free</span><span class="bs">all 20 games, one small file</span></a>
+        <a class="btn btn-dl big-dl" href="{BASE}download/" id="dl-main" data-dl="{dl_data()}"><span class="bl">⬇ Download free</span><span class="bs">all 24 games, one small file</span></a>
         <a class="btn btn-ghost src-btn" href="{REPO}">{ico("code")} View source code</a>
       </div>
-      <p class="note"><b>One download, all 20 games.</b> {VERSION} · Windows · macOS · Linux · Steam Deck · Android · Browser · <a href="{BASE}download/" id="dl-other">all downloads</a></p>
+      <p class="note"><b>One download, all 24 games.</b> {VERSION} · Windows · macOS · Linux · Steam Deck · Android · Browser · <a href="{BASE}download/" id="dl-other">all downloads</a></p>
     </div>
     <div class="hero-s">
       <div class="crt"><video class="hero-v" autoplay muted loop playsinline poster="{BASE}media/games/maze-dash.png" src="{BASE}clips/highlights.mp4" aria-label="A quick look at twelve of the games, played by four players"></video></div>
@@ -441,7 +443,7 @@ def home(games):
 {trailer_dialog()}
 
 <section class="stats wrap" aria-label="At a glance">
-  <div><b>20</b><span>games in one download</span></div>
+  <div><b>24</b><span>games in one download</span></div>
   <div><b>1–4</b><span>players, one screen</span></div>
   <div><b>4</b><span>ways to play together</span></div>
   <div><b>5</b><span>difficulty levels</span></div>
@@ -452,19 +454,19 @@ def home(games):
 <section class="wrap sec" id="modes">
   <div class="sec-h"><h2>Couch co-op, couch chaos</h2><p>With two or more players, every game asks how you want to play.</p></div>
   <div class="grid modes">
-    <div class="card mode m-coop"><span class="mi">{ico("coop")}</span><h3>Co-op</h3><p>Everyone on the same team: one score, one pool of lives.</p><span class="muted small">All 20 games</span></div>
-    <div class="card mode m-vs"><span class="mi">{ico("versus")}</span><h3>Versus</h3><p>Everyone at once, against each other: tank duels, maze races, air hockey.</p><span class="muted small">7 games</span></div>
-    <div class="card mode m-turns"><span class="mi">{ico("turns")}</span><h3>Take turns</h3><p>One full game each, passing the controller. Highest score wins.</p><span class="muted small">9 games</span></div>
+    <div class="card mode m-coop"><span class="mi">{ico("coop")}</span><h3>Co-op</h3><p>Everyone on the same team: one score, one pool of lives.</p><span class="muted small">All 24 games</span></div>
+    <div class="card mode m-vs"><span class="mi">{ico("versus")}</span><h3>Versus</h3><p>Everyone at once, against each other: tank duels, maze races, air hockey.</p><span class="muted small">15 games</span></div>
+    <div class="card mode m-turns"><span class="mi">{ico("turns")}</span><h3>Take turns</h3><p>One full game each, passing the controller. Highest score wins.</p><span class="muted small">15 games</span></div>
     <div class="card mode m-split"><span class="mi">{ico("split")}</span><h3>Split screen</h3><p>A view for each driver, up to four, all in the same race.</p><span class="muted small">The 2 driving games</span></div>
   </div>
-  <p class="note solo-line">{ico("bot")} Nobody on the couch? Add <a href="{BASE}guide/#computer-players">computer players</a> as team-mates or rivals in 18 games. Keyboard, gamepads and touch all work: <a href="{BASE}controls/">see the controls</a>.</p>
+  <p class="note solo-line">{ico("bot")} Nobody on the couch? Add <a href="{BASE}guide/#computer-players">computer players</a> as team-mates or rivals in every game. Keyboard, gamepads and touch all work: <a href="{BASE}controls/">see the controls</a>.</p>
 </section>
 
 <div class="divider wrap" aria-hidden="true"></div>
 <section class="wrap sec" id="games">
-  <div class="sec-h"><h2>Start here</h2><p>Six good first picks. All 20 games come in the same one download. <span class="hover-only">Point at a game to watch it play.</span><span class="touch-only">Scroll to watch them play.</span></p></div>
+  <div class="sec-h"><h2>Start here</h2><p>Six good first picks. All 24 games come in the same one download. <span class="hover-only">Point at a game to watch it play.</span><span class="touch-only">Scroll to watch them play.</span></p></div>
   <div class="grid games-grid">{picks}</div>
-  <div class="cta center"><a class="btn btn-play" href="{BASE}games/">See all 20 games →</a></div>
+  <div class="cta center"><a class="btn btn-play" href="{BASE}games/">See all 24 games →</a></div>
 </section>
 
 <section class="wrap sec" id="crew">
@@ -493,8 +495,8 @@ def trailer_dialog():
 
 def press_page(games):
     shots = ''.join(f'<a class="pk-shot" href="{BASE}media/games/{g["id"]}.png" download><img loading="lazy" src="{BASE}media/games/{g["id"]}.png" alt="{esc(g["title"])}" width="640" height="360"><span>{esc(g["title"])}</span></a>' for g in games)
-    vs = sum(1 for g in games if 'versus' in g['flags'])
-    tt = sum(1 for g in games if 'turns' in g['flags'])
+    vs = sum(1 for g in games if 'versus' in g['flags'] and g['id'] not in ARCHIVED)
+    tt = sum(1 for g in games if 'turns' in g['flags'] and g['id'] not in ARCHIVED)
     logos = [('art/press/logo.png', 'Logo, transparent'), ('art/press/capsule.png', 'Capsule art'), ('art/press/hero.png', 'Wide hero art'),
              ('media/banner.png', 'Banner'), ('icon-1024.png', 'App icon, 1024 px'), ('icon.svg', 'App icon, SVG')]
     logo_html = ''.join(f'<a class="pk-logo" href="{BASE}{f}" download><img loading="lazy" src="{BASE}{f}" alt=""><span>{n}</span></a>' for f, n in logos)
@@ -508,12 +510,12 @@ def press_page(games):
       <h2 id="trailer">Trailer</h2>
       <div class="screen vid"><video controls playsinline preload="metadata" poster="{BASE}media/trailer-poster.jpg" src="{BASE}media/trailer.mp4"></video></div>
       <h2 id="about">About the game</h2>
-      <p class="lead">Twenty arcade classics, rebuilt from scratch for one to four players on one screen.</p>
-      <p>2600 Ways to Feel Nostalgic is a free collection of twenty original arcade-style games, each a new take on a classic genre: river shooters, maze chases, tank battles, falling-block puzzles, overhead racers, air hockey and more. Every game plays alone or with up to four people on one screen, as a team or against each other, with computer players to fill empty seats.</p>
+      <p class="lead">Twenty-four arcade classics, rebuilt from scratch for one to four players on one screen.</p>
+      <p>2600 Ways to Feel Nostalgic is a free collection of twenty-four original arcade-style games, each a new take on a classic genre: space shooters, maze chases, tank battles, falling-block puzzles, overhead racers, air hockey and more. Every game plays alone or with up to four people on one screen, as a team or against each other, with computer players to fill empty seats.</p>
       <p>It runs on Windows, macOS, Linux, the Steam Deck, Android and in any web browser. There are no ads, no accounts and no tracking, and the game never connects to the internet. It is free software under the GPL-3.0, made in the open on GitHub.</p>
       <h2 id="features">Features</h2>
       <ul class="feat">
-        <li>20 original games, each with its own art, sound and music, all in one small download</li>
+        <li>24 original games, each with its own art, sound and music, all in one small download</li>
         <li>1 to 4 players on one screen: keyboard, gamepads and touch, in any mix</li>
         <li>Co-op in every game, versus in {vs}, take turns in {tt}, split-screen racing in 2</li>
         <li>Computer players as team-mates or rivals, sharper on harder difficulties</li>
@@ -530,7 +532,7 @@ def press_page(games):
         <dt>Latest version</dt><dd>{VERSION}, {VDATE}</dd>
         <dt>Platforms</dt><dd>Windows, macOS, Linux, Steam Deck, Android, web browser</dd>
         <dt>Price</dt><dd>Free</dd>
-        <dt>Download</dt><dd>One app with all 20 games, about 5 MB on most systems</dd>
+        <dt>Download</dt><dd>One app with all 24 games, about 5 MB on most systems</dd>
         <dt>Players</dt><dd>1–4, same screen</dd>
         <dt>Licence</dt><dd>GPL-3.0, open source</dd>
         <dt>Language</dt><dd>English</dd>
@@ -568,25 +570,25 @@ def play_page():
   <figure class="ctl pad"><img loading="lazy" src="{BASE}media/gamepad.svg" alt="Which gamepad buttons do what: move, A, B and pause"></figure>
   </details>
   <div class="grid three">
-    <div class="card"><h3>Keep it</h3><p>The browser version saves best scores in this browser. For the full app, with fullscreen, Steam and no browser bars, <a href="{BASE}download/">download it</a>: one small free file with all 20 games.</p></div>
+    <div class="card"><h3>Keep it</h3><p>The browser version saves best scores in this browser. For the full app, with fullscreen, Steam and no browser bars, <a href="{BASE}download/">download it</a>: one small free file with all 24 games.</p></div>
     <div class="card"><h3>Play offline</h3><p>Download <a href="{DL}2600-ways.html">2600-ways.html</a>: one file, double-click to play, no internet needed.</p></div>
     <div class="card"><h3>Something off?</h3><p>Tell us in a <a href="{BASE}join/#playtest">playtest report</a>. Which game, how many players, what felt wrong.</p></div>
   </div>
 </section>''', current='', path='play/',
-                desc='Play 2600 Ways to Feel Nostalgic free in your browser, no download: twenty retro arcade games for 1 to 4 players on one screen.', cls='play-page')
+                desc='Play 2600 Ways to Feel Nostalgic free in your browser, no download: twenty-four retro arcade games for 1 to 4 players on one screen.', cls='play-page')
 
 
 def games_index(games):
     rd = (DOCS / 'games' / 'README.md').read_text()
     intro = md(rd.split('\n\n')[1])  # first paragraph after the title
     cards = '\n'.join(game_card(g, i + 1) for i, g in enumerate(games))
-    return page('All 20 games', f'''
+    return page('All 24 games', f'''
 <section class="wrap sec">
   <div class="sec-h"><h1>The games</h1>{rewrite_links(intro, "docs/games/README.md")}</div>
   {filters()}
   <div class="grid games-grid">{cards}</div>
 </section>''', current='games/', path='games/',
-                desc='All twenty games of 2600 Ways to Feel Nostalgic: shooters, maze games, racers, puzzles and more, each with a guide to rules, controls and tips.')
+                desc='All twenty-four games of 2600 Ways to Feel Nostalgic: shooters, maze games, racers, puzzles and more, each with a guide to rules, controls and tips.')
 
 
 def game_page(g, i, games):
@@ -600,11 +602,11 @@ def game_page(g, i, games):
     prev, nxt = games[i - 1], games[(i + 1) % len(games)]
     return page(f'{g["title"]}: free {g["genre"].lower()} game for 1–4 players', f'''
 <section class="wrap sec doc game-doc">
-  <p class="crumbs"><a href="{BASE}games/">The games</a> › Game {i + 1} of {len(games)}</p>
+  <p class="crumbs"><a href="{BASE}games/">The games</a> › {'Archived game' if g['id'] in ARCHIVED else f'Game {i + 1} of {len(games) - len(ARCHIVED)}'}</p>
   <div class="game-hero">
     <div><p class="genre">{esc(g["genre"])}</p><h1>{esc(g["title"])}</h1><p class="lead">{esc(g["tag"])}</p>
     <p class="meta">{esc(re.sub(r'[*]', '', g["meta"]))}</p><p class="badges">{badges(g)}</p>
-    <div class="cta"><a class="btn btn-play" href="{BASE}play/">▶ Play it now</a><a class="btn btn-ghost" href="{BASE}download/">⬇ Download all 20 games</a><a class="btn btn-ghost" href="{REPO}/blob/main/src/games/{g["id"]}.js">{ico("code")} Source code</a></div></div>
+    <div class="cta"><a class="btn btn-play" href="{BASE}play/">▶ Play it now</a><a class="btn btn-ghost" href="{BASE}download/">⬇ Download all 24 games</a><a class="btn btn-ghost" href="{REPO}/blob/main/src/games/{g["id"]}.js">{ico("code")} Source code</a></div></div>
     <div class="crt"><img src="{BASE}media/games/{g["id"]}.gif" alt="{esc(g["title"])} being played by four players" width="640" height="360" fetchpriority="high"></div>
   </div>
   <article class="prose">{body}</article>
@@ -701,12 +703,12 @@ def press_zip(games):
     """Everything on the press page in one zip."""
     facts = f"""2600 Ways to Feel Nostalgic: fact sheet
 
-Twenty arcade classics, rebuilt from scratch for one to four players on one screen.
+Twenty-four arcade classics, rebuilt from scratch for one to four players on one screen.
 
 Developer: Farrooss and contributors (https://github.com/Farrooss)
 Latest version: {VERSION}, {VDATE}
 Platforms: Windows, macOS, Linux, Steam Deck, Android, web browser
-Download: one app with all 20 games, about 5 MB on most systems.
+Download: one app with all 24 games, about 5 MB on most systems.
 Price: free. Licence: GPL-3.0, open source. No ads, no accounts, no tracking.
 Players: 1 to 4 on one screen. Co-op in every game, versus, take turns and split-screen racing.
 Press contact: {PRESS_EMAIL}

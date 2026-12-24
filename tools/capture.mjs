@@ -69,6 +69,7 @@ window.__botFor = {
   // Squid Dive too: its computer players plan every jet
   'squid-dive': null,
   'pothole-party': null, 'leaf-leapers': null, 'lawn-loop': null,
+  'jelly-jumble': null, 'lantern-bay': null, 'bubble-patrol': null, 'sundown-slide': null,
 };
 const prev = {};
 window.__w2600.bot = (i, g, p) => {
@@ -89,7 +90,7 @@ window.__w2600.bot = (i, g, p) => {
 `;
 
 // Frames to play before the still is taken (lets each game get going).
-const WARM = { 'vine-runners': 200, 'firefly-hedge': 300, 'brick-rain': 900, 'skyguard': 420, 'fuse-catch': 360, 'four-walls': 200, 'crossing-rush': 300, 'floe-builder': 420, 'night-drive': 420, 'apex-gp': 300, 'rink-rally': 200, 'hive-breaker': 300, 'maze-dash': 200, 'pothole-party': 420, 'leaf-leapers': 540, 'lawn-loop': 900 };
+const WARM = { 'vine-runners': 200, 'firefly-hedge': 300, 'brick-rain': 900, 'skyguard': 420, 'fuse-catch': 360, 'four-walls': 200, 'crossing-rush': 300, 'floe-builder': 420, 'night-drive': 420, 'apex-gp': 300, 'rink-rally': 200, 'hive-breaker': 300, 'maze-dash': 200, 'pothole-party': 420, 'leaf-leapers': 540, 'lawn-loop': 900, 'jelly-jumble': 1140, 'lantern-bay': 720, 'bubble-patrol': 2760, 'sundown-slide': 1800 };
 const DEVICES = ['k1', 'k2', 'k3', 'k4'];
 // Staged stills: games whose best moment doesn't come up by itself. Instead of warming up, the page sets
 // the scene by hand. Vine Runners: P1 swings on the vine over the tar pit while P2 and P3 wait their turn at
@@ -123,7 +124,7 @@ async function newPage(scale) {
 }
 const step = (page, n) => page.evaluate((n) => window.__w2600.step(n), n);
 // Games filmed with their real computer players instead of a scripted bot.
-const REAL = new Set(['hive-breaker', 'squid-dive', 'pothole-party', 'leaf-leapers', 'lawn-loop']);
+const REAL = new Set(['hive-breaker', 'squid-dive', 'pothole-party', 'leaf-leapers', 'lawn-loop', 'jelly-jumble', 'lantern-bay', 'bubble-patrol', 'sundown-slide']);
 async function startGame(page, id, players = 4) {
   const devs = REAL.has(id) ? ['cpu1', 'cpu2', 'cpu3', 'cpu4'].slice(0, players) : DEVICES.slice(0, players);
   await page.evaluate(([id, devs]) => { window.__botId = id; window.__w2600.start(id, devs); }, [id, devs]);
@@ -148,6 +149,8 @@ for (const id of ids) {
   await startGame(still, id);
   if (STAGE[id]) { await step(still, 5); await STAGE[id](still); }
   else for (let f = 0; f < (WARM[id] || 240); f += 30) { await step(still, 30); await keepAlive(still, id); }
+  // Bubble Patrol: the cards to choose from hide the garden, so play on until they are gone
+  if (id === 'bubble-patrol') for (let k = 0; k < 20 && await still.evaluate(() => !!window.__w2600.game.cards); k++) await step(still, 30);
   await still.evaluate(() => { const g = window.__w2600.game; g.banner = null; });
   await step(still, 1);
   await still.screenshot({ path: `${media}games/${id}.png` });

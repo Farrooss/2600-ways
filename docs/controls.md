@@ -224,6 +224,10 @@ Each game's page has the full details. In short:
 | 18 | [Pothole Party](games/pothole-party.md) | Slide around | — | — |
 | 19 | [Leaf Leapers](games/leaf-leapers.md) | Left/right steer while you bounce | — | — |
 | 20 | [Lawn Loop](games/lawn-loop.md) | Drive, let go to stop | — | — |
+| 21 | [Jelly Jumble](games/jelly-jumble.md) | Move your cloud left/right | Drop the jelly (or hold) | Swap it for the next one |
+| 22 | [Lantern Bay](games/lantern-bay.md) | Steer your lantern or basket | Dash under water, hop in the air part | Swing the net on the way up |
+| 23 | [Bubble Patrol](games/bubble-patrol.md) | Run (the blaster sprays by itself) | Slide, pick a card | Big bubble burst when the ring is full |
+| 24 | [Sundown Slide](games/sundown-slide.md) | Left/right a gentle push | Hold on the way down, let go on the way up | Somersault in the air, hop on the ground |
 | Archived | [Vine Runners](games/vine-runners.md) | Run, up jumps, down lets go of a vine | Jump / let go | — |
 | Archived | [Fuel River](games/fuel-river.md) | Steer; up/down vote on speed | Fire | — |
 | Archived | [Skyguard](games/skyguard.md) | Move crosshair | Fire interceptor | — |

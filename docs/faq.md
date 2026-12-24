@@ -15,10 +15,10 @@ Questions about one game are answered on that game's page: see [the games](games
 ## About the game
 
 **What is 2600 Ways to Feel Nostalgic?**
-A collection of 20 arcade-style games, from shooters and racers to maze chases, falling bricks and air hockey. All of
+A collection of 24 arcade-style games, from shooters and racers to maze chases, falling bricks and air hockey. All of
 them are rebuilt from scratch for **1 to 4 players**, with five difficulty levels. Every game can be
-played in **co-op**, and 17 of them also **competitively**: seven in **versus** (everyone at once),
-nine by **taking turns** (one of them, Brick Rain, also has versus) and the two driving games in
+played in **co-op**, and 23 of them also **competitively**: 15 in **versus** (everyone at once),
+15 by **taking turns** (nine games offer both) and the two driving games in
 **split screen** (a view for each player).
 
 **Is it free?**
@@ -32,9 +32,9 @@ anywhere and collects no data.
 Not at the moment. All multiplayer is **local**: everyone plays on the same screen.
 
 **Can we play against each other?**
-Yes, in 19 games. With two or more players, picking one of them asks how you want to play: **Co-op**,
-**Versus** (Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain, Squid Dive, Pothole Party, Leaf Leapers, Lawn Loop) or **Take turns**
-(Firefly Hedge, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain, Squid Dive, Pothole Party, Leaf Leapers, Lawn Loop) or **Split screen**
+Yes, in 23 games. With two or more players, picking one of them asks how you want to play: **Co-op**,
+**Versus** (Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain, Squid Dive, Pothole Party, Leaf Leapers, Lawn Loop, Jelly Jumble, Lantern Bay, Bubble Patrol, Sundown Slide) or **Take turns**
+(Firefly Hedge, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain, Squid Dive, Pothole Party, Leaf Leapers, Lawn Loop, Jelly Jumble, Lantern Bay, Bubble Patrol, Sundown Slide) or **Split screen**
 (Apex Grand Prix, Night Drive). See
 [Game modes](guide.md#game-modes). The game list shows each game's modes.
 
@@ -64,7 +64,7 @@ No. Every game is an original take on a classic arcade *genre*. All the art, sou
 ## Installing
 
 **Do I download each game separately?**
-No. One download holds all 20 games, about 5 MB on most systems. Install it once and every game is
+No. One download holds all 24 games, about 5 MB on most systems. Install it once and every game is
 in the game list.
 
 **Which file do I download?**
@@ -172,7 +172,7 @@ Try **Easy** or **Story** for **Difficulty** in the **Options**. They slow every
 assists. With more players there are also more enemies, so a group may prefer one level lower.
 
 **Can I play alone against the computer, or with it?**
-Yes, in eighteen of the twenty games. On *Who is playing?* press **right** to add a computer player (or
+Yes, in all 24 games of the main list. On *Who is playing?* press **right** to add a computer player (or
 use the **Computer** setting in the game list). Computers play as your team-mates in co-op and as rivals
 in versus and take turns, and they get better as you raise the difficulty. See
 [Computer players](guide.md#computer-players).

@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/drift-field.gif" alt="Drift Field being played by four players" width="640"></p>
 
-**Vector space shooter** · Game 3 of 20 · 1–4 players · Co-op · Versus
+**Vector space shooter** · Game 3 of 24 · 1–4 players · Co-op · Versus
 
 > Drift through a wrap-around asteroid belt, splitting rocks into smaller and faster pieces.
 

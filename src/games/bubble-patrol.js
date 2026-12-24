@@ -98,8 +98,8 @@ const S = {
 // copied from there, so it costs ONE call (Maze Dash keeps its darkness layer the same way). Without a document
 // (headless tests) it is painted straight from rectangles. halo adds a second, outer rim (players only).
 // Colour maps must be kept objects (see colours, heroMap), never made anew each frame.
-const packs = new WeakMap(), baked = new WeakMap(), SHEET = 512;
-let sheet = null;
+const packs = new WeakMap(), SHEET = 512;
+let baked = new WeakMap(), sheet = null;
 function pack(rows) {
   const h = rows.length, w = rows[0].length, W = w + 4, H = h + 4, N = W * H, count = {}, runs = [];
   const cell = new Array(N).fill(null);
@@ -150,7 +150,7 @@ function stamp(g, rows, x, y, px, map, { flip = false, foot = true, halo = null 
   let s = b[flip ? 1 : 0];
   if (!s) {
     if (sheet && sheet.x + w > SHEET) { sheet.x = 0; sheet.y += sheet.row + 1; sheet.row = 0; }
-    if (!sheet || sheet.y + h > SHEET) { const cv = document.createElement('canvas'); cv.width = cv.height = SHEET; sheet = { cv, c: cv.getContext('2d'), x: 0, y: 0, row: 0 }; }
+    if (!sheet || sheet.y + h > SHEET) { const cv = document.createElement('canvas'); cv.width = cv.height = SHEET; sheet = { cv, c: cv.getContext('2d'), x: 0, y: 0, row: 0 }; cv.oncontextrestored = () => { baked = new WeakMap(); sheet = null; }; } // (a phone may drop pictures while the app sleeps: paint them again)
     paint(sheet.c, k, sheet.x + 2, sheet.y + 2, 1, 0, map, flip, halo);
     s = b[flip ? 1 : 0] = [sheet.cv, sheet.x, sheet.y];
     sheet.x += w + 1; sheet.row = Math.max(sheet.row, h);

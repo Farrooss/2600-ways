@@ -1188,7 +1188,7 @@ const def = {
   id: 'sundown-slide',
   title: 'Sundown Slide',
   genre: 'Hill glider',
-  blurb: 'Balls of fluff roll down smooth hills and soar off the tops, racing the sunset from island to island. Get heavy on the way down, let go on the way up, and three perfect slides paint a rainbow.',
+  blurb: 'Balls of fluff roll down smooth hills and soar off the tops, racing the sunset from island to island. Get heavy on the way down, let go on the way up, and perfect slides in a row paint a rainbow for everyone.',
   controls: 'Hold A on the way down to dive, let go on the way up to fly.  B: somersault in the air, hop on the ground.  Stick: a gentle nudge.  Reach the nest before night falls.',
   versus: 'A race over four islands to the last nest. First to each nest scores 40, then 25, 15 and 10, and the last nest counts double. A somersault is worth 1, so are 8 coins. Whoever is behind gets the wind, or a ride on the bird to the very front.',
   versusShort: 'A race over four islands to bed.',

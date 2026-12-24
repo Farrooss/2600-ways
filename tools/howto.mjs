@@ -434,6 +434,42 @@ step('lawn-loop', "Loop round a mole to catch it. A mole that digs across your o
 step('lawn-loop', 'Drive over presents in the grass or loop round them: a clock gives more time, a bolt makes you faster, a horn sends the moles to sleep.', {
   players: 2, bot: ownBot, warm: 120, setup: (g) => { g.gifts = [{ kind: 'horn', x: 18, y: 8 }, { kind: 'clock', x: 34, y: 18 }, { kind: 'bolt', x: 17, y: 19 }, { kind: 'gnome', x: 35, y: 7 }]; }, rec: 260 });
 
+// ---------------- Jelly Jumble, Lantern Bay, Bubble Patrol, Sundown Slide ----------------
+// Their own computer players with buttons, driven the way src/bots.js does it: a look every so often, and a tap
+// lets go again until the next look (the runner works out the presses).
+const padBot = (i, g, p) => {
+  const m = ((window.H.mem ||= {})[i] ||= (() => { let s = 7 + i * 991; return { rnd: () => (s = (s * 16807) % 2147483647) / 2147483647, skill: 0.92, r: {}, next: 0, lift: false }; })());
+  if (g.t >= m.next) { m.next = g.t + 0.07 * (0.7 + 0.6 * m.rnd()); m.r = g.constructor.bot(g, p, m, m.skill) || {}; m.lift = false; } else if (m.r.tap) m.lift = true;
+  return m.lift ? { x: m.r.holdDir ? m.r.x : 0, y: m.r.holdDir ? m.r.y : 0 } : { x: m.r.x, y: m.r.y, a: m.r.a, b: m.r.b };
+};
+step('jelly-jumble', 'Move over a jelly of the same kind and press A to drop yours on it, because two of a kind pop into a bigger one.', { players: 1, bot: padBot, warm: 100, rec: 260 });
+step('jelly-jumble', 'Press B to swap your jelly for the next one in the bubble when that fits better, and aim for chains, because each pop that sets off another scores more.', {
+  players: 1, setup: (g) => { const p = g.players[0]; g.rain = []; g.scoop = 99; g.J = [[1, 218, 312], [2, 243, 312], [3, 276, 307], [4, 322, 302], [0, 402, 319], [2, 426, 312], [3, 456, 296]].map(([k, x, y]) => g.body(k, x, y)); p.held = 3; p.next = 1; p.hint = true; p.x = 340; p.starAt = 99; },
+  bot: (i, g, p, t) => { if (t < 60) return {}; if (t < 64) return { b: true }; if (!p.gone1) { const d = 226 - p.x; if (t < 84) return {}; if (Math.abs(d) < 3 && t > 135) { p.gone1 = t; return { a: true }; } return { x: Math.abs(d) < 2 ? 0 : Math.max(-0.6, Math.min(0.6, d / 40)) }; } return t < p.gone1 + 70 ? {} : padBot(i, g, p); }, warm: 30, rec: 260 });
+step('jelly-jumble', 'When the heap stays over the dotted line, pop something before the countdown spills it and costs a life; pops also fill the tube below, and a full one starts a rainbow fever with double points.', {
+  // (a heap that has come to rest just over the line, and a jelly in hand that fits one on top of it)
+  players: 1, setup: (g) => { const p = g.players[0]; g.newBowl(6); g.rain = []; g.scoop = 99; g.seen = 7; g.gauge = 0.988; g.J = [[7, 162, 277], [6, 482, 287], [5, 415, 291], [5, 236, 283], ['stone', 274, 257], ['stone', 375, 271], [2, 393, 248], ['stone', 442, 255], [2, 254, 236], [0, 210, 257], [1, 232, 243], [4, 512, 234], [3, 359, 241], [1, 417, 251], [0, 482, 243], [2, 463, 235], [3, 292, 228], [3, 432, 222], [2, 208, 236], [5, 230, 198], [1, 434, 193], [1, 481, 220], ['stone', 461, 204], [3, 496, 194], [0, 410, 236], [3, 182, 216], [1, 266, 215], [2, 332, 223], [6, 386, 191], [5, 134, 207], ['stone', 172, 184], [0, 471, 185], [4, 512, 155], ['stone', 273, 184], [2, 149, 166], [3, 198, 161], [2, 452, 177], [2, 230, 154], ['stone', 428, 161], [0, 280, 205], ['stone', 473, 157], [3, 123, 147], [5, 318, 181], [4, 401, 132], [4, 166, 132], [4, 279, 144], [1, 251, 164], [0, 214, 141], [3, 448, 134], [2, 352, 153], [1, 330, 143], [0, 372, 149], [3, 360, 121], [1, 484, 135], [0, 310, 145], [2, 314, 125], [0, 136, 124], [2, 141, 104], [3, 503, 113], [3, 241, 123], [0, 460, 111]].map(([k, x, y]) => g.body(k, x, y)); p.held = 2; p.next = 2; p.x = 320; p.starAt = 99; },
+  bot: (i, g, p) => { if (g.fever > 0) p.hot = true; if (p.hot) return padBot(i, g, p); const d = 311 - p.x; return g.left == null ? {} : { x: Math.max(-0.7, Math.min(0.7, d / 40)), a: g.left < 2 && Math.abs(d) < 3 }; }, warm: 105, rec: 288 });
+step('lantern-bay', 'On the way down, steer round the fish and pick up the pearls, because every bump costs a heart and the dive ends when none are left.', {
+  players: 1, bot: (i, g, p, t) => { if (t < 390 || g.hearts < 3) return padBot(i, g, p); const f = window.H.near({ x: p.x, y: p.y + 70 }, g.fish.filter((o) => !o.gone && !o.find && !o.big && g.sy(o.d) > p.y + 10).map((o) => ({ x: o.x, y: g.sy(o.d) }))); return f ? window.H.to(p, f.x, p.y) : {}; }, warm: 190, rec: 300 });
+step('lantern-bay', 'On the way up, touch every fish to hook it, and hold on to a big one together, because its ring then fills twice as fast.', {
+  players: 2, setup: (g) => { g.go('dive'); g.cam = 700; g.players.forEach((p, k) => { p.x = 220 + k * 200; p.y = 230; }); const f = g.fish.find((o) => o.big); g.fish = g.fish.filter((o) => o !== f); g.turn(); g.stop = 0; g.flash = 0; g.cry = null; f.d = f.d0 = 470; f.x = 320; g.fish = g.fish.filter((o) => Math.abs(o.d - 470) > 60 || Math.abs(o.x - 320) > 130); g.fish.push(f); g.news = []; },
+  bot: (i, g, p) => { const f = g.fish.find((o) => o.big && !o.gone), y = f ? g.sy(f.d) : 0; return y > 70 && y < 330 ? window.H.to(p, f.x + (i ? 32 : -32), y + 12, 3) : padBot(i, g, p); }, warm: 30, rec: 320 });
+step('lantern-bay', 'At the top, stand under the flying fish to catch them in your basket, which pays their coins a second time, then steer onto a prize to make the next trip easier.', {
+  players: 1, setup: (g) => { const p = g.players[0]; for (const id of ['sprat', 'stripy', 'puff', 'kite', 'grouper']) g.log.add(id); g.fish = []; g.pearls = []; g.haul = 12; p.x = 300; p.y = 200; p.catch = [['sprat', 1], ['stripy', 2], ['puff', 3], ['kite', 3], ['grouper', 20]].map(([id, v]) => ({ id, v })); g.cam = -20; g.surface(); },
+  bot: (i, g, p) => (g.phase === 'tally' ? { a: g.pt > 1.45 } : padBot(i, g, p)), warm: 40, rec: 512 });
+step('bubble-patrol', 'Your blaster aims and sprays by itself, so run to where muddy critters come in and wash them before they stomp on the flowers.', {
+  players: 1, setup: (g) => { g.nextWave(); g.need = 40; }, bot: padBot, warm: 40, rec: 320 });
+step('bubble-patrol', 'Scoop up the stars that clean critters leave behind, because a full bar at the top lets you pick a card that makes you stronger.', {
+  players: 1, setup: (g) => { g.nextWave(); g.need = 10; g.xp = 4; for (const [x, y] of [[176, 300], [196, 318], [222, 312], [300, 300], [330, 310], [356, 298], [420, 300]]) g.dropStar(x, y, 0); }, bot: padBot, warm: 30, rec: 320 });
+step('bubble-patrol', 'When the ring at your feet is full, press B for a huge bubble burst, the quickest way to wash a crowd and the muddy giant that ends each garden.', {
+  players: 1, setup: (g) => { const p = g.players[0]; p.up.more = 2; p.up.fast = 1; g.xpLevel = 4; g.need = 60; g.wave = 5; g.nextWave(); const B = g.boss; B.x = 320 + B.s * 200; for (const o of B.tg) if (o.part < 3) { o.hp = 0; B.parts[o.part] = 1; } else o.hp = 20; g.placeParts(B); for (let k = 0; k < 9; k++) g.addCritter('piglet', B.x - B.s * (20 + (k % 3) * 24), 250 + Math.floor(k / 3) * 22); p.x = 320 - B.s * 30; p.y = 300; p.soap = 1; },
+  bot: (i, g, p, t) => { const r = padBot(i, g, p); return { ...r, b: t > 100 && p.soap >= 1 && Math.hypot(g.boss.x - p.x, g.boss.y - p.y) < 130 }; }, warm: 20, rec: 300 });
+step('sundown-slide', 'Hold A to roll fast down a slope and let go when the hill turns up, so that you soar off the top.', { players: 1, bot: padBot, warm: 10, rec: 260 });
+step('sundown-slide', 'Dive onto a downhill slope, or let go right at the bottom, to earn a star, because three stars in a row start rainbow time with more speed and double coins.', { players: 1, seed: 7728, bot: padBot, warm: 20, rec: 360 });
+step('sundown-slide', 'Reach the nest on the last hill before the sun goes down, because the nest gives back daylight and a night costs a life.', {
+  players: 1, setup: (g) => { const p = g.players[0], q = g.isles[0]; p.wx = q.nest - 1100; p.wy = q.ground(p.wx) - 30; p.air = true; p.vx = 260; g.sun = 7; g.camX = p.wx - 200; g.word = null; g.view(1 / 60, true); }, bot: padBot, warm: 10, rec: 368 });
+
 // ---------------- Rink Rally ----------------
 const rinkBot = (i, g, p) => {
   // get behind the puck on the line from the goal you attack, then push through it
@@ -483,6 +519,10 @@ const VERSUS = {
   'pothole-party': { players: 3, bot: ownBot, warm: 480, still: true },
   'leaf-leapers': { players: 4, bot: ownBot, warm: 260, still: true },
   'lawn-loop': { players: 4, bot: ownBot, warm: 1500, still: true },
+  'jelly-jumble': { players: 4, bot: padBot, seed: 115292, warm: 500, still: true },
+  'lantern-bay': { players: 3, bot: padBot, seed: 28183, warm: 850, still: true },
+  'bubble-patrol': { players: 4, bot: padBot, seed: 67778, warm: 1500, still: true },
+  'sundown-slide': { players: 4, bot: padBot, seed: 162806, warm: 700, still: true },
   'maze-dash': { players: 3, bot: '(() => { const run = mazeBot(toExit); return (i, g, p, t) => (i > 0 && t < 40 * i ? {} : run(i, g, p)); })()', warm: 60, still: true },
   'rink-rally': { players: 4, bot: rinkBot, warm: 60 },
   'descent-wave': { players: 2, bot: waveBot, warm: 60 },
@@ -512,7 +552,7 @@ const VERSUS = {
 
 // ---------------- runner ----------------
 // Shared bots and helpers, sent to the page as globals (their source must not use closures).
-const LIB = { brickAuto, hedgeBot, firstWall, placeBeside, riverBot, waveBot, skyBot, driftAim, tankAim, catchBot, paddleBot, mazeBot, toExit, floeBot, strikeBot, raceBot, driveBot, crossBot, voltBot, rinkBot };
+const LIB = { brickAuto, hedgeBot, firstWall, placeBeside, riverBot, waveBot, skyBot, driftAim, tankAim, catchBot, paddleBot, mazeBot, toExit, floeBot, strikeBot, raceBot, driveBot, crossBot, voltBot, rinkBot, padBot };
 function gif(dir, out, fps, width) {
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', dir + '%04d.png',
     '-vf', `scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=80:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`,
@@ -532,7 +572,7 @@ async function run(id, sc, mode, out) {
   rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
   await page.evaluate(({ id, players, mode, setup, bot, seed }) => {
     const w = window.__w2600;
-    w.manual = true; w.setTheme(0); w.setDiff(2);
+    w.manual = true; w.setTheme(0); w.setDiff(2); w.screensaver = false; // (a full run takes more than ten minutes of play)
     window.H.mem = {};
     // repeatable runs: fix the clock and Math.random while the game is created
     const realRandom = Math.random, realNow = Date.now; let s = seed;

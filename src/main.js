@@ -136,11 +136,11 @@ const Title = {
     g.text('2600', W / 2, 70, { size: 72, color: p.title || p.purple, align: 'center', bold: true });
     g.noGlow();
     g.text('WAYS TO FEEL NOSTALGIC', W / 2, 152, { size: 20, color: p.fg, align: 'center', bold: true });
-    g.text('20 arcade classics for 1-4 players: co-op, versus and take turns', W / 2, 184, { size: 11, color: p.dim, align: 'center' });
+    g.text(GAMES.length + ' arcade classics for 1-4 players: co-op, versus and take turns', W / 2, 184, { size: 11, color: p.dim, align: 'center' });
     // little parade of icons
-    const n = GAMES.length;
+    const n = GAMES.length, gap = Math.min(29.5, (W - 60) / n);
     for (let i = 0; i < n; i++) {
-      const x = 40 + i * 29.5, y = 232 + Math.sin(sceneT * 2 + i * 0.6) * 5;
+      const x = W / 2 + (i - (n - 1) / 2) * gap, y = 232 + Math.sin(sceneT * 2 + i * 0.6) * 5;
       g.sprite(GAMES[i].icon, x, y, 2.5, iconMap(p, i));
     }
     if (Math.floor(sceneT * 2) % 2 === 0)
@@ -408,9 +408,10 @@ const Hub = {
     }
     if (this.row === 1) {
       const c = this.sel % COLS, r = Math.floor(this.sel / COLS);
-      if (a.leftP) { this.sel = r * COLS + ((c + COLS - 1) % COLS); audio.play('blip'); }
-      if (a.rightP) { this.sel = r * COLS + ((c + 1) % COLS); audio.play('blip'); }
-      if (a.downP) { this.sel = Math.min(GL.length - 1, this.sel + COLS); audio.play('blip'); }
+      const inRow = Math.min(COLS, GL.length - r * COLS), lastRow = Math.floor((GL.length - 1) / COLS); // the last row may be short
+      if (a.leftP) { this.sel = r * COLS + ((c + inRow - 1) % inRow); audio.play('blip'); }
+      if (a.rightP) { this.sel = r * COLS + ((c + 1) % inRow); audio.play('blip'); }
+      if (a.downP) { if (r < lastRow) this.sel = Math.min(GL.length - 1, this.sel + COLS); audio.play('blip'); }
       if (a.upP) {
         if (r === 0) { this.row = 0; this.setSel = this.optIdx(); }
         else this.sel -= COLS;
@@ -471,7 +472,8 @@ const Hub = {
       if (on) { g.glow(p.yellow, 10); g.frame(bx, by, cw, ch, p.yellow, 2); g.noGlow(); }
       else g.frame(bx, by, cw, ch, p.line, 1);
       g.sprite(gm.icon, bx + cw / 2, by + iy, 3, iconMap(p, i));
-      g.text(gm.title.length > 13 ? gm.title.slice(0, 12) + '…' : gm.title, bx + cw / 2, by + tty, { size: 8, color: on ? p.yellow : p.fg, align: 'center' });
+      const small = gm.title.length > 13; // a long title in smaller letters (cut only if even that is too wide)
+      g.text(gm.title.length > 16 ? gm.title.slice(0, 15) + '…' : gm.title, bx + cw / 2, by + tty + (small ? 1 : 0), { size: small ? 7 : 8, color: on ? p.yellow : p.fg, align: 'center' });
     });
     // info panel
     const gm = this.list()[this.sel];
@@ -774,8 +776,8 @@ const DIFF_HELP = [
 const isFullscreen = () => !!document.fullscreenElement
   || (!!DESKTOP && Math.abs(window.innerWidth - screen.width) < 2 && Math.abs(window.innerHeight - screen.height) < 2);
 const onOff = (b) => (b ? 'On' : 'Off');
-// The games the theme preview cycles through: a mix of looks (maze, river, space, road, jungle, bricks...).
-const DEMO_GAMES = ['maze-dash', 'fuel-river', 'descent-wave', 'night-drive', 'vine-runners', 'four-walls', 'jungle-strike', 'floe-builder']
+// The games the theme preview cycles through: a mix of looks (maze, sea, space, road, hills, bricks...).
+const DEMO_GAMES = ['maze-dash', 'squid-dive', 'descent-wave', 'night-drive', 'sundown-slide', 'four-walls', 'jungle-strike', 'floe-builder']
   .map((id) => GAMES.find((d) => d.id === id)).filter(Boolean);
 const OPT = { x: 14, y: 34, w: 354, top: 40, gh: 13, rh: 16, vx: 290 }; // list panel; vx = centre of the value column
 const Opts = {

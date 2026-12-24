@@ -872,7 +872,7 @@ await check('archive', () => {
   w.hubArchive(true); const shown = w.hubList;
   w.pick(arch[0]); const plays = w.scene === 'play' || w.scene === 'hub';
   w.hub(); w.hubArchive(false);
-  const ok = main.length === 20 && arch.length >= 1 && !main.includes(arch[0]) && JSON.stringify(shown) === JSON.stringify(arch) && plays && w.games.length === main.length + arch.length;
+  const ok = main.length === 24 && arch.length >= 1 && !main.includes(arch[0]) && JSON.stringify(shown) === JSON.stringify(arch) && plays && w.games.length === main.length + arch.length;
   return ok ? 'ok' : JSON.stringify({ main: main.length, arch, shown, plays, all: w.games.length });
 });
 

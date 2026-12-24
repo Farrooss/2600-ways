@@ -103,4 +103,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-← [Lawn Loop](lawn-loop.md) · [All games](README.md) · [Fuel River](fuel-river.md) →
+← [Sundown Slide](sundown-slide.md) · [All games](README.md) · [Fuel River](fuel-river.md) →

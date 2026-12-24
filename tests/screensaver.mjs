@@ -30,7 +30,8 @@ expect(await ev(() => window.__w2600.volumeFactor), 0.5, 'half volume');
 // Rounds: different games, 2-4 players, no take turns, right round length.
 const seen = [];
 let bad = [];
-for (let r = 0; r < 20; r++) {
+const total = await ev(() => window.__w2600.hubList.length); // every game on the main list (the archive stays out)
+for (let r = 0; r < total; r++) {
   const a = await ev(() => window.__w2600.attract);
   const bot = await ev((id) => window.__w2600.bots.includes(id), a.id);
   seen.push(a.id);
@@ -42,7 +43,7 @@ for (let r = 0; r < 20; r++) {
 }
 expect(bad, [], 'every round: 2-4 players, no take turns, 30 s (10 s people-only)');
 expect(seen.every((id, i) => i === 0 || id !== seen[i - 1]), true, 'never the same game twice in a row');
-expect(new Set(seen.slice(0, 20)).size, 20, 'all 20 games come round before any repeats');
+expect(new Set(seen).size, total, 'every game on the main list comes round before any repeats');
 
 // A round ends on its own after its time.
 const first = await ev(() => window.__w2600.attract);

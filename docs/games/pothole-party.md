@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/pothole-party.gif" alt="Pothole Party being played by four players" width="640"></p>
 
-**Swallow and grow** · Game 18 of 20 · 1–4 players · Co-op · Versus · Take turns
+**Swallow and grow** · Game 18 of 24 · 1–4 players · Co-op · Versus · Take turns
 
 > You are a hungry pothole. Swallow the crumbs, then the cakes, and in the end the whole picnic.
 

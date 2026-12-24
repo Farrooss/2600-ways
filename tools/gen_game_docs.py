@@ -487,6 +487,109 @@ dict(id='lawn-loop', title='Lawn Loop', genre='Loop and claim',
  diff=['Higher difficulties: more to mow, less time, and more and faster moles.'],
  tips=['Several small loops are safer than one huge one.', 'Watch which way a mole is heading before you cut across in front of it.', 'Loop along the fence: moles only come at you from one side there.'],
  faq=[('My loop didn\'t close.', 'The track has to come back to mown lawn. The garden fence doesn\'t close a loop.')]),
+
+dict(id='jelly-jumble', title='Jelly Jumble', genre='Drop and merge',
+ tag='Drop wobbly jellies into one big glass bowl. Two of a kind pop into a bigger one, and one pop often sets off the next.',
+ goal='Do what each **bowl** asks for before it gets too full. The card at the top left shows the task: make a big jelly, wash the stones away, set the jellies in the bubbles free, or set off a long chain. After a few bowls there is a **jelly party** with nothing to do but pop. Play for the highest score.',
+ how=['Two jellies of the **same kind** that touch pop into the next bigger kind. There are ten kinds, from tiny **Pip** to **Majesty** with the crown. The card on the right shows them in order.',
+      'The dotted line shows where your jelly will fall. If it would land on its twin, the twin lights up.',
+      'The little bubble beside your cloud shows your **next** jelly. Press B to swap the two.',
+      'A new jelly that pops again right away makes a **chain**: x2, x3 and so on, up to x9.',
+      'A **star** makes any jelly it touches one size bigger.',
+      'Every pop fills the rainbow tube at the bottom. When it is full, **jelly fever** starts: for 6 seconds or a little more, points count double and twins pull together from further away.',
+      'Now and then the shop tips in a **scoop** of small jellies by itself.',
+      'From the third bowl on, sleepy **stones** can fall in too. Two pops right beside a stone wash it away (three in the bowls that ask for stones). Two pops beside a **bubble** free the jelly inside, and so does a jelly of the same kind.',
+      'If the pile stays above the line at the top, a countdown starts: about 4 seconds, or 6 on Story and Easy. At zero the bowl **spills**: the top layer pops away and it costs a life.',
+      'Each bowl has its own shape: round, pointed, with bumps, or with pegs in it.'],
+ controls=[('Move your cloud', 'Left and right on the stick, arrows or keys of your zone'), ('Drop the jelly', 'A (tap, or hold to keep dropping)'), ('Swap it for the next one', 'B')],
+ score=[('A pop, by the size it makes', '1, 3, 6, 10, 15, 21, 28, 36, 45'), ('Chain', 'Times 2, 3, 4 and so on, up to 9'), ('Dropped right on its twin', '20 more, then 40, 60, 80 and 100 for hits in a row'), ('Two players\' new jellies pop together', '10 more'), ('Jelly fever', 'Pops count double'), ('Stone washed away', '15'), ('Bubble opened', '10'), ('Saved at the last moment', '25'), ('Two Majesties', '120 and a full rainbow tube'), ('Bowl cleared', '50 + 25 × bowl, and a little for every jelly left'), ('Extra life for the team', 'At 20,000 points, then again further on (later with more players)')],
+ winlose='Bowls keep coming: play for score. Every spill costs a life, and the game ends when the team runs out of lives. ' + LIVES,
+ coop=['Everyone drops into the **same bowl**, and everything in it belongs to the team.',
+       'A jelly you have just dropped wears a ring in your colour. If it pops with a team-mate\'s new jelly, you both cheer: 10 more points and a good splash in the rainbow tube.',
+       'More players means bigger tasks and bigger scoops.'],
+ more='More players also means bigger tasks and bigger scoops, and one extra team life per player.',
+ diff=['**Story** and **Easy**: fewer scoops and a longer countdown before a spill. On Story every cleared bowl also gives a life back.', 'Higher difficulties: more scoops and more jellies in them. Later bowls get busier too.'],
+ tips=['Keep big jellies together at one side, so they can find each other.', 'Put a small jelly next to the one it will turn into: that is how chains start.', 'Save a star for a big jelly.', 'Don\'t cover a stone or a bubble. You need to pop jellies right beside it.'],
+ faq=[('Why did a jelly drop by itself?', 'You held A. Holding it keeps dropping. Tap for one at a time.'),
+      ('How do I get the biggest jelly?', 'Two of every kind make one of the next. Match the small ones first and keep the big ones side by side.')]),
+
+dict(id='lantern-bay', title='Lantern Bay', genre='Deep-sea fishing',
+ tag='Lower a glowing lantern into the night bay, dodge the fish, then turn round and catch them all.',
+ goal='Bring home what each **trip** asks for: a number of coins, a few fish of one kind, or a really big one. The task is at the top of the screen. Every trip goes deeper, up to the sixth. Play for the highest score.',
+ how=['**Way down:** dodge the fish. A small fish that bumps you hugs your lantern and comes along, but it costs the team a **heart**. A big one only pushes you away, and costs a heart too. When the line is all out, or the hearts are gone, everything turns round.',
+      '**Way up:** now touch every fish you can. Swing your **net** to scoop up the ones near you.',
+      '**In the air:** the whole catch flies out of the water. It pays its coins, and pays **again** if you catch it in your basket.',
+      'Swim close past a fish on the way down without touching it for a **close shave**: 1 to 5 coins.',
+      '**Big fish** pull back. Stay on one until its ring is full, about a second. Two lanterns together are twice as quick.',
+      'Spiky **urchins** and stinging **jellyfish** make you dizzy for a moment. On the way up you also drop your last small fish (not on Story and Easy). They come from the second trip on (on Hard and Arcade from the first).',
+      '**Golden** fish pay three times as much. Old boots, teapots and treasure chests never hurt you, so grab them on the way down too.',
+      'A sleeping **whale** lies in some trips. Swim up to it and see what happens.',
+      'After each trip everyone picks one of **three prizes** by swimming onto it: a longer line, one more heart, a bigger net, a magnet, a faster dash, a brighter lamp or a lucky star. You have 6 seconds.',
+      'New kinds go into your **fish log**. There are 20 things to find.'],
+ controls=[('Steer', 'Stick, arrows or keys of your zone'), ('Dash under water', 'A'), ('Swing the net (way up)', 'B'), ('Hop with your basket (in the air part)', 'A')],
+ score=[('Pearl', '1'), ('Close shave', '1 to 5, more for several in a row'), ('Small fish', '1 to 12, the deeper the more'), ('Big fish', '20, 30 or 50'), ('Golden fish', 'Three times as much'), ('Boot, rubber ring, teapot, message, treasure', '1, 4, 5, 6, 25'), ('Caught in the basket', 'The same again, 1 more in a hop'), ('Five fish in a row', '5, then 10, then 15'), ('First of its kind', '3'), ('Each heart left at the bottom', '3'), ('Deeper than ever before', '10'), ('Big fish pulled in together', '10'), ('Trip done', '10 × trip')],
+ winlose='Trips keep coming, and after the sixth the tasks grow quickly (not on Story): play for score. The team starts with **2 lives** on Normal (5 on Story, 3 on Easy, 2 on Hard, 1 on Arcade), however many play. Missing the task costs one, and bringing home twice what was asked gives a lost one back. Miss a task with no lives left and the game is over. Hearts are not lives: they come back on every trip.',
+ coop=['Everything you catch counts for the **team\'s task**.',
+       'The hearts are shared: 3 of them, 4 with two or three players and 5 with four (and 2 more on Story and Easy).',
+       'Hold on to a **big fish together**: it goes twice as fast and pays 10 more.',
+       'Everyone picks their own prize. A longer line, one more heart and a lucky star help the whole team.'],
+ more='More players also means bigger tasks, more fish and more hearts. The number of lives stays the same.',
+ diff=['**Story** and **Easy**: smaller tasks, two more hearts, and small fish move out of your way on the way down.', 'Higher difficulties: a faster line, more spiky things and more coins to bring home.'],
+ tips=['On the way down, look at the bottom of the screen: that is where the next fish come from.', 'A fish that hugs you still counts as caught. One bump for a good fish can be worth it.', 'Wait for three fish or more before you swing the net.', 'In the air, go for the big ones first. They pay the most.'],
+ faq=[('Why did we turn round so early?', 'The hearts ran out. Every bump on the way down costs one.'),
+      ('The task says a fish. Where is it?', 'The light calls a few of them out on the way up, so there is always one to find.'),
+      ('My lantern fell asleep.', 'It nods off when you don\'t touch the controls for some seconds, so that nobody has to wait for you. Move or press a button to wake it.')]),
+
+dict(id='bubble-patrol', title='Bubble Patrol', genre='Garden bath time',
+ tag='Muddy critters want to stomp on the flowers. Give them all a bath!',
+ goal='Keep the **flower bed** in the middle safe. Wash every muddy critter that comes along, through six **waves** in each garden. In the sixth a muddy **giant** arrives: wash all five parts of it and the garden is saved. Play for the highest score.',
+ how=['Your **bubble blaster** aims and sprays by itself at the nearest muddy critter. You only run to where you are needed.',
+      'Clean critters leave **soap stars**. Collect them to fill the bar at the top. When it is full, everyone picks one of three **cards**.',
+      'Cards are bath toys: more bubbles, faster bubbles, bigger bubbles, bouncy bubbles, rubber ducks, a sprinkler, a fan, a star magnet, quick boots, a bigger splash when you slide, and new flowers. Each can be picked up to three times.',
+      'The ring at your feet fills as you wash. When it is full, press B for a **big bubble burst** all round you.',
+      '**Slide** with A to splash mud off whatever is in your way. Nothing can bump you while you slide.',
+      'Walk into a muddy critter and you tumble and sit dizzy for a moment. You never lose a life that way.',
+      'Critters stomp the **twelve flowers** flat one by one. In the first gardens a few grow back after each wave.',
+      'Each side of the bed has a small **sprinkler** that goes off by itself when the first critter gets there, once in each garden.',
+      'After every wave a **chest** opens with a present for everybody.',
+      'Piglets waddle, hogs roll, ducklings walk in a row, frogs leap, hippos need a lot of soap, and moles can\'t be washed until they pop out of the ground.'],
+ controls=[('Run', 'Stick, arrows or keys of your zone'), ('Slide', 'A'), ('Big bubble burst', 'B, when the ring at your feet is full'), ('Pick a card', 'Left or right, then A')],
+ score=[('Piglet, hog, duckling, frog', '1'), ('Mole', '2'), ('Hippo', '5'), ('Wave done', '3 + 2 × garden'), ('Part of the giant', '5 × garden'), ('Giant clean', '20 × garden'), ('Each flower still standing at the end', '2 × garden, up to 10'), ('20, 50, 100 or 200 clean in a row', 'The same number of points, once each')],
+ winlose='There are four gardens, and then they come round again, busier each time: play for score. The team starts with **2 lives** on Normal (5 on Story, 3 on Easy, 2 on Hard, 1 on Arcade), however many play. When **all twelve flowers** are flat, one life is used up, a big wave of water washes the garden and the bed grows back. If that happens with no lives left, the game is over. Finish a garden with 10 flowers standing (6 on Story) and you get a lost life back.',
+ coop=['Spread out: one of you on each side of the flower bed.',
+       'Soap stars fill **one bar for the whole team**, and everyone then picks a card of their own.',
+       'Presents from a chest are for everybody.'],
+ more='More players also means more critters with thicker mud. The number of lives stays the same.',
+ diff=['**Story** and **Easy**: fewer and slower critters, and a shorter tumble. On Story all the flowers grow back after every wave.', 'Higher difficulties: more critters, quicker feet and quicker stomping.'],
+ tips=['Look for the splashes of mud at the edge: the next critters come from there.', 'Wash the ones in the flower bed first.', 'Keep moving. If you stand still for some seconds you doze off, and the blaster only dribbles.', 'Save the big burst for a crowd.'],
+ faq=[('How do I shoot?', 'You don\'t have to. The blaster sprays by itself when something muddy is close enough.'),
+      ('B does nothing.', 'The ring at your feet has to be full, and there must be something muddy near you.')]),
+
+dict(id='sundown-slide', title='Sundown Slide', genre='Hill glider',
+ tag='Roll down the hills, fly off the tops and race the sun to the next nest.',
+ goal='Fluffy little gliders chase the sunset from **island** to island. Reach the **nest** at the end of each island before it gets dark. Play for the highest score.',
+ how=['**Hold A on the way down** to get heavy and fast. **Let go on the way up** to fly off the top.',
+      'Land on a slope that leads down while you hold A and you make a **perfect slide**: a star, more speed and a little more sunlight.',
+      'Perfect slides fill the **rainbow**. When it is full you get 6 seconds of rainbow time (more if you keep sliding well): you are fast, coins count double and rocks can\'t stop you.',
+      'The **sun** at the top is your clock. Reaching a nest gives back a good bit of it, and every coin a tiny bit.',
+      'When it gets dark everyone curls up and sleeps for a moment. That costs one life, and then a new, shorter day begins right where you are.',
+      'Press B in the air for a **somersault**. Finish it before you land, or you stumble.',
+      '**Clouds** are soft to bounce on, **balloons** pop, **rings** of wind push you on and **flowers** fling you up high.',
+      '**Puddles** (from the second island) slow you down. Sleepy **rocks** (from the third) stop you with a bonk. Hop over them with B.',
+      'Each island ends with a ramp over the sea. Fall short and you skip across the water like a flat stone.',
+      'There are six kinds of island: a meadow, sweets, mushrooms, snow, autumn hills and lavender, where you float like a feather. Then they come round again.'],
+ controls=[('Dive', 'Hold A (or hold down)'), ('Fly', 'Let go'), ('Somersault in the air, hop on the ground', 'B'), ('A gentle push', 'Left / right')],
+ score=[('Coin', '1 (2 in rainbow time)'), ('Perfect slide', '2, then 3, 4 and 5 for slides in a row'), ('Nearly perfect slide', '1'), ('Somersault', '2, then 4 and 6 for more in one flight'), ('Balloon, cloud, ring', '2, 3, 3'), ('Flower', '1'), ('Rock in rainbow time', '3'), ('First to the nest', '5 + 5 × island'), ('Everyone else at the nest', '3 each'), ('All together at the nest', '5'), ('Extra life for the team', 'At 300 points, then again further on (later with more players)')],
+ winlose='Islands keep coming, and the sun sinks a little faster on each new one (not on Story): play for score. Every night costs a life, and the game ends when night falls and there are no lives left. ' + LIVES,
+ coop=['There is **one sun** and **one rainbow** for the whole team. Everybody\'s perfect slides fill it, and everybody gets it.',
+       'If you fall behind, the wind pushes you. If you drop off the screen, a friendly **bird** carries you back to the others.',
+       'Fly close behind a team-mate for a little extra speed.',
+       'After every island each of you gets a **silly prize** for what you did most.'],
+ more='More players also means that the rainbow needs more perfect slides, and one extra team life per player.',
+ diff=['**Story** and **Easy**: a slower sun, and perfect slides and somersaults are easier. On Story the sun sinks no faster on later islands.', 'Higher difficulties: a faster sun, and more puddles and rocks.'],
+ tips=['Watch the ground, not your glider: press A when the hill under you starts to go down.', 'A small label shows when to hold A and when to let go, until you have the knack.', 'Let go near the bottom of the valley, not halfway up the next hill.', 'Somersault only when you are high up.'],
+ faq=[('I am so slow.', 'You are probably holding A up the hill as well. Hold it only on the way down.'),
+      ('What if I can\'t do it yet?', 'You always keep rolling, even without a button, and your team-mates and the bird bring you along.')]),
 ]
 
 # Archived games: older games that are no longer updated. They stay in the game (under ARCHIVE in
@@ -517,6 +620,31 @@ VERSUS = {
    'A loop round a rival\'s lawn takes it over.',
    'Drive over a rival\'s **open track** to cut them off: they lose the track and are out for a moment. Moles cut tracks too.',
    'The biggest lawn at the end wins.']),
+ 'jelly-jumble': ('Jelly rush', [
+   'One bowl for everybody, a random shape, and **90 seconds** on the clock.',
+   'A pop scores for whoever dropped the jelly that made it. Chains and jellies dropped right on their twin score more, as in co-op.',
+   'Everyone\'s pops fill the same rainbow tube, and **jelly fever** doubles the points for everyone.',
+   'If the bowl spills, the top layer is gone. It costs nobody a life.',
+   'Fallen well behind? You get kinder jellies and more stars.',
+   'The last **15 seconds** count double. Most points wins.']),
+ 'lantern-bay': ('Big catch', [
+   'Three trips, and everyone fishes for themselves. There is no task: every coin counts.',
+   'Everyone has **3 hearts of their own** on the way down. Each one you still have at the bottom pays 3 coins. A bump costs a heart, but the trip goes on.',
+   'A big fish is **shared** by everyone who held on to it.',
+   'Your catch pays you when it flies out of the water. The second payment goes to **whoever catches it in their basket**, so rivals can snap it up.',
+   'You still pick a prize between trips, and it helps only you. Most coins after three trips wins.']),
+ 'bubble-patrol': ('Clean-up contest', [
+   'Everyone washes the same garden for **2 minutes**. Whoever washes the **last bit of mud** off a critter gets the points.',
+   'Piglets, hogs, ducklings and frogs score 1, a mole 2, and a hippo or a part of the giant 5.',
+   'Everyone picks cards here too, and nobody loses a life when the flowers are flat.',
+   'Fallen well behind? The ring for your big bubble burst fills about twice as fast.',
+   'The last **25 seconds** count double. Most points wins.']),
+ 'sundown-slide': ('Race to bed', [
+   'A race over **four islands** to the last nest. There is no night to worry about.',
+   'First to each nest scores **40**, then 25, 15 and 10. The last nest counts **double**.',
+   'A somersault scores 1, and so do every 8 coins.',
+   'Everyone fills a **rainbow of their own**. Clouds, balloons and rings help to fill it.',
+   'Whoever is behind gets a push from the wind, or a ride on the bird to the very front. Most points wins.']),
  'iron-yard': ('Tank duel', [
    'No enemy squads: it is you against each other, in a random yard. Each player starts in a corner.',
    'Every hit on a rival scores **1**. You always come back after being hit, with 2 seconds of safety.',
@@ -612,6 +740,10 @@ BOTS = {
  'pothole-party': 'It heads for the best mouthful nearby that no team-mate is closer to, steers clear of the roller, and joins the others at a big thing when nothing is small enough. In versus it chases smaller rivals and keeps away from bigger ones.',
  'leaf-leapers': 'It works out which leaves it can still reach on the way down, picks the highest sound one with no wasp in the way and nobody else on it, and steers to where that leaf will be.',
  'lawn-loop': 'It weighs a few dozen loops by how much grass they close in, how long they take and how near the moles are, drives the best one, and heads straight home when a mole gets close to its track.',
+ 'jelly-jumble': 'It weighs up a few dozen places for its jelly and the next one, likes to drop on a twin or beside a jelly one size bigger, swaps when the next one fits better, and keeps mostly to its own part of the bowl.',
+ 'lantern-bay': 'On the way down it looks for the clearest path between the fish and picks up pearls. On the way up it goes for the best fish nearby that nobody else is after, helps with a big one, and swings the net when two or more are close. In the air it stands under the next catch that no one is nearer to.',
+ 'bubble-patrol': 'It runs to the side of the flower bed with the most mud, leaves room for team-mates, picks up stars on the way, slides through crowds and saves the big burst for when it is worth it.',
+ 'sundown-slide': 'It rolls heavy down every slope, dives when it would land on the next one, hops over rocks and puddles, and tries a somersault when there is time. On lower difficulties it often lets go too late.',
  'hive-breaker': 'It never touches the hive: it waits a little way off and shoots open the core\'s row, glides away from the mine and the swirl, and fires the cannon when the row lines up with where the core will be.',
 }
 # Extra detail for a game's co-op section (shown before its co-op tips).
@@ -624,7 +756,8 @@ COOP_DETAIL = {
   'Co-op is a friendly run: **no hunters and no darkness** in any maze. For those, pick the Versus races **Hunters** or **Lights out**.',
  ],
 }
-TURNS = {'fuel-river', 'skyguard', 'fuse-catch', 'floe-builder', 'crossing-rush', 'volt-maze', 'hive-breaker', 'firefly-hedge', 'brick-rain', 'squid-dive', 'pothole-party', 'leaf-leapers', 'lawn-loop'}
+TURNS = {'fuel-river', 'skyguard', 'fuse-catch', 'floe-builder', 'crossing-rush', 'volt-maze', 'hive-breaker', 'firefly-hedge', 'brick-rain', 'squid-dive', 'pothole-party', 'leaf-leapers', 'lawn-loop',
+         'jelly-jumble', 'lantern-bay', 'bubble-patrol', 'sundown-slide'}
 
 def modes_of(g):
     m = ['Co-op']
@@ -658,8 +791,10 @@ for n, g in enumerate(G):
     L.append(f"> {g['tag']}\n")
     L.append("## The goal\n")
     L.append(g['goal'] + "\n")
-    L.append("## How to play, step by step\n")
-    for k, cap in enumerate(STEPS[g['id']]):
+    steps = STEPS.get(g['id'], [])
+    if steps: L.append("## How to play, step by step\n")
+    else: print(f"note: no steps for {g['id']} in tools/howto.json yet, run tools/howto.mjs {g['id']}, then this script again")
+    for k, cap in enumerate(steps):
         L.append(f"**{k + 1}. {cap}**\n")
         L.append(f"<img src=\"../media/howto/{g['id']}-{k + 1}.gif\" alt=\"Step {k + 1}: {cap.split('.')[0]}\" width=\"400\">\n")
     L.append("## The rules in detail\n")
@@ -728,7 +863,7 @@ for n, g in enumerate(G):
                  "See [Computer players](../guide.md#computer-players).\n")
     L.append("## Difficulty\n")
     L += [f"- {x}" for x in g['diff']]
-    L.append("- More players also means more enemies (about a third more per extra player) and one extra team life per player.")
+    L.append("- " + g.get('more', "More players also means more enemies (about a third more per extra player) and one extra team life per player."))
     L.append("")
     L.append("## Tips\n")
     L += [f"- {x}" for x in g['tips']]

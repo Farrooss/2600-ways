@@ -1007,6 +1007,26 @@ function stamp(g, rows, x, y, px, map, { flip = false, foot = false, sx = 1, sy 
   for (const [ch, list, fine] of k.layers) { const col = map[ch]; if (!col || (lite && fine) || (rough && l++ > 1 && ch !== 'w')) continue; c.fillStyle = col; for (const [i, j, w, h] of list) c.fillRect(ox + (flip ? k.w - i - w : i) * pw, oy + j * ph, w * pw, h * ph); }
 }
 
+// A turned sprite costs dozens of slanted rectangles, and an air toss turns twenty and more of them: each is painted once
+// onto its own little canvas, FINE dots a cell, and then copied (Bubble Patrol does the same for its critters).
+// Colour maps are kept objects (see colours), so a sprite is painted once per theme.
+let baked = new WeakMap();
+const FINE = 4;
+function turned(g, rows, px, map) {
+  const k = pack(rows);
+  let m = baked.get(map);
+  if (!m) baked.set(map, (m = new Map()));
+  let cv = m.get(rows);
+  if (!cv) {
+    cv = document.createElement('canvas'); cv.width = (k.w + 4) * FINE; cv.height = (k.h + 4) * FINE;
+    stamp({ ctx: cv.getContext('2d') }, rows, cv.width / 2, cv.height / 2, FINE, map);
+    cv.oncontextrestored = () => { baked = new WeakMap(); }; // (a phone may drop pictures while the app sleeps: paint them again)
+    m.set(rows, cv);
+  }
+  const w = (k.w + 4) * px, h = (k.h + 4) * px;
+  g.ctx.drawImage(cv, -w / 2, -h / 2, w, h);
+}
+
 // Packs one sprite per call, so that none is packed in the middle of a trip and no frame has to pack them all.
 let warmAt = 0;
 const warmList = Object.values(SPR).flat();
@@ -1017,7 +1037,7 @@ function drawFish(g, P, id, x, y, t, { flip = false, rot = 0, s = 1, seed = 0, l
   const f = FISH[id], C = colours(P), px = 2 * s, spr = SPR[id][Math.floor(t * (f && f.big ? 3 : 5) + seed) & 1], o = { flip, lite, rough };
   if (id === 'angler' && !rot) { g.alpha(0.16 + 0.05 * Math.sin(t * 4 + seed)); g.circle(x + (flip ? -16 : 16) * s, y - 11 * s, 17 * s, C.map.angler.y); g.alpha(1); }
   if (id === 'king' && !rot) { g.alpha(0.09 + 0.03 * Math.sin(t * 2)); g.circle(x, y, 52 * s, C.map.king.g); g.alpha(1); }
-  if (rot) { g.save(); g.translate(x, y); g.rotate(rot); stamp(g, spr, 0, 0, px, C.map[id], o); g.restore(); } else stamp(g, spr, x, y, px, C.map[id], o);
+  if (rot) { g.save(); g.translate(x, y); g.rotate(rot); if (flip || typeof document === 'undefined') stamp(g, spr, 0, 0, px, C.map[id], o); else turned(g, spr, px, C.map[id]); g.restore(); } else stamp(g, spr, x, y, px, C.map[id], o);
 }
 function drawWhale(g, P, x, y, t, flip = false, awake = false) {
   const C = colours(P), d = flip ? -1 : 1, b = Math.sin(t * 1.1) * 3;

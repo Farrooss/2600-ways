@@ -42,7 +42,7 @@ jobs:
       - run: npm i --no-save playwright && npx playwright install --with-deps chromium && sudo apt-get install -y -q ffmpeg imagemagick
       - run: |
           (cd dist && python3 -m http.server 8123 &) ; sleep 1
-          for g in pothole-party leaf-leapers lawn-loop; do node tools/capture.mjs $g; node tools/howto.mjs $g; done
+          for g in jelly-jumble lantern-bay bubble-patrol sundown-slide; do node tools/capture.mjs $g; node tools/howto.mjs $g; done
           node tools/howto.mjs screens
           node tools/capture.mjs menus
           python3 tools/gen_game_docs.py

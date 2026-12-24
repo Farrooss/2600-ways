@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/squid-dive.gif" alt="Squid Dive being played by four players" width="640"></p>
 
-**Slide maze** · Game 17 of 20 · 1–4 players · Co-op · Versus · Take turns
+**Slide maze** · Game 17 of 24 · 1–4 players · Co-op · Versus · Take turns
 
 > Jet down a reef trench, rock to rock, ahead of a slow fishing net. A relaxed one to play together.
 

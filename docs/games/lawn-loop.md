@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/lawn-loop.gif" alt="Lawn Loop being played by four players" width="640"></p>
 
-**Loop and claim** · Game 20 of 20 · 1–4 players · Co-op · Versus · Take turns
+**Loop and claim** · Game 20 of 24 · 1–4 players · Co-op · Versus · Take turns
 
 > Ride out into the tall grass, loop back to your lawn, and everything inside is mown.
 
@@ -112,4 +112,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-← [Leaf Leapers](leaf-leapers.md) · [All games](README.md) · [Vine Runners](vine-runners.md) →
+← [Leaf Leapers](leaf-leapers.md) · [All games](README.md) · [Jelly Jumble](jelly-jumble.md) →

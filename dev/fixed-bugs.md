@@ -3,6 +3,16 @@
 A log of bugs found in playtests and how they were fixed: what the player saw, the cause, and the fix.
 Newest first. Add an entry for every bug fix.
 
+## 2026-12-24 — Game list and title with more than 20 games (cloud session)
+
+### The title icons ran off the screen and the game list jumped about in a short last row
+- **Seen:** in tests with 24 games: the last icons on the title were cut off; right on the last tile did
+  nothing useful, and down in the last row jumped sideways. The theme preview skipped two archived games.
+- **Cause:** the icon spacing, the "20 arcade classics" line and the wrap at five columns all assumed a full
+  grid of 20; the theme preview's list still named two games that had moved to the archive.
+- **Fix:** the title spaces its icons by the number of games and counts them, left/right wrap within the row
+  that is there, down stops at the last row, and the preview shows Squid Dive and Sundown Slide instead.
+
 ## 2026-12-14 — Hive Breaker computer players (laptop session)
 
 ### The Hive Breaker computer players flew like crazy and crowded the hive

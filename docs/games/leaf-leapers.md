@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/leaf-leapers.gif" alt="Leaf Leapers being played by four players" width="640"></p>
 
-**Bounce climber** · Game 19 of 20 · 1–4 players · Co-op · Versus · Take turns
+**Bounce climber** · Game 19 of 24 · 1–4 players · Co-op · Versus · Take turns
 
 > A frog that never stops bouncing climbs a giant beanstalk, ahead of a greedy caterpillar.
 
