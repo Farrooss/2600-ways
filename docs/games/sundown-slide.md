@@ -10,6 +10,20 @@
 
 Fluffy little gliders chase the sunset from **island** to island. Reach the **nest** at the end of each island before it gets dark. Play for the highest score.
 
+## How to play, step by step
+
+**1. Hold A to roll fast down a slope and let go when the hill turns up, so that you soar off the top.**
+
+<img src="../media/howto/sundown-slide-1.gif" alt="Step 1: Hold A to roll fast down a slope and let go when the hill turns up, so that you soar off the top" width="400">
+
+**2. Dive onto a downhill slope, or let go right at the bottom, to earn a star, because three stars in a row start rainbow time with more speed and double coins.**
+
+<img src="../media/howto/sundown-slide-2.gif" alt="Step 2: Dive onto a downhill slope, or let go right at the bottom, to earn a star, because three stars in a row start rainbow time with more speed and double coins" width="400">
+
+**3. Reach the nest on the last hill before the sun goes down, because the nest gives back daylight and a night costs a life.**
+
+<img src="../media/howto/sundown-slide-3.gif" alt="Step 3: Reach the nest on the last hill before the sun goes down, because the nest gives back daylight and a night costs a life" width="400">
+
 ## The rules in detail
 
 - **Hold A on the way down** to get heavy and fast. **Let go on the way up** to fly off the top.
@@ -70,6 +84,8 @@ Everyone is on one team, with one score and one pool of lives.
 - After every island each of you gets a **silly prize** for what you did most.
 
 ### Versus (2–4 players): Race to bed
+
+<img src="../media/versus/sundown-slide.gif" alt="Sundown Slide in versus mode" width="400"> <img src="../media/versus/sundown-slide.png" alt="Sundown Slide in versus mode: screenshot" width="400">
 
 - A race over **four islands** to the last nest. There is no night to worry about.
 - First to each nest scores **40**, then 25, 15 and 10. The last nest counts **double**.

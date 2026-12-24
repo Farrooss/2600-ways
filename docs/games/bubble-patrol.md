@@ -10,6 +10,20 @@
 
 Keep the **flower bed** in the middle safe. Wash every muddy critter that comes along, through six **waves** in each garden. In the sixth a muddy **giant** arrives: wash all five parts of it and the garden is saved. Play for the highest score.
 
+## How to play, step by step
+
+**1. Your blaster aims and sprays by itself, so run to where muddy critters come in and wash them before they stomp on the flowers.**
+
+<img src="../media/howto/bubble-patrol-1.gif" alt="Step 1: Your blaster aims and sprays by itself, so run to where muddy critters come in and wash them before they stomp on the flowers" width="400">
+
+**2. Scoop up the stars that clean critters leave behind, because a full bar at the top lets you pick a card that makes you stronger.**
+
+<img src="../media/howto/bubble-patrol-2.gif" alt="Step 2: Scoop up the stars that clean critters leave behind, because a full bar at the top lets you pick a card that makes you stronger" width="400">
+
+**3. When the ring at your feet is full, press B for a huge bubble burst, the quickest way to wash a crowd and the muddy giant that ends each garden.**
+
+<img src="../media/howto/bubble-patrol-3.gif" alt="Step 3: When the ring at your feet is full, press B for a huge bubble burst, the quickest way to wash a crowd and the muddy giant that ends each garden" width="400">
+
 ## The rules in detail
 
 - Your **bubble blaster** aims and sprays by itself at the nearest muddy critter. You only run to where you are needed.
@@ -66,6 +80,8 @@ Everyone is on one team, with one score and one pool of lives.
 - Presents from a chest are for everybody.
 
 ### Versus (2–4 players): Clean-up contest
+
+<img src="../media/versus/bubble-patrol.gif" alt="Bubble Patrol in versus mode" width="400"> <img src="../media/versus/bubble-patrol.png" alt="Bubble Patrol in versus mode: screenshot" width="400">
 
 - Everyone washes the same garden for **2 minutes**. Whoever washes the **last bit of mud** off a critter gets the points.
 - Piglets, hogs, ducklings and frogs score 1, a mole 2, and a hippo or a part of the giant 5.

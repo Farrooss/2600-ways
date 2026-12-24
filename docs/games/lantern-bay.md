@@ -10,6 +10,20 @@
 
 Bring home what each **trip** asks for: a number of coins, a few fish of one kind, or a really big one. The task is at the top of the screen. Every trip goes deeper, up to the sixth. Play for the highest score.
 
+## How to play, step by step
+
+**1. On the way down, steer round the fish and pick up the pearls, because every bump costs a heart and the dive ends when none are left.**
+
+<img src="../media/howto/lantern-bay-1.gif" alt="Step 1: On the way down, steer round the fish and pick up the pearls, because every bump costs a heart and the dive ends when none are left" width="400">
+
+**2. On the way up, touch every fish to hook it, and hold on to a big one together, because its ring then fills twice as fast.**
+
+<img src="../media/howto/lantern-bay-2.gif" alt="Step 2: On the way up, touch every fish to hook it, and hold on to a big one together, because its ring then fills twice as fast" width="400">
+
+**3. At the top, stand under the flying fish to catch them in your basket, which pays their coins a second time, then steer onto a prize to make the next trip easier.**
+
+<img src="../media/howto/lantern-bay-3.gif" alt="Step 3: At the top, stand under the flying fish to catch them in your basket, which pays their coins a second time, then steer onto a prize to make the next trip easier" width="400">
+
 ## The rules in detail
 
 - **Way down:** dodge the fish. A small fish that bumps you hugs your lantern and comes along, but it costs the team a **heart**. A big one only pushes you away, and costs a heart too. When the line is all out, or the hearts are gone, everything turns round.
@@ -72,6 +86,8 @@ Everyone is on one team, with one score and one pool of lives.
 - Everyone picks their own prize. A longer line, one more heart and a lucky star help the whole team.
 
 ### Versus (2–4 players): Big catch
+
+<img src="../media/versus/lantern-bay.gif" alt="Lantern Bay in versus mode" width="400"> <img src="../media/versus/lantern-bay.png" alt="Lantern Bay in versus mode: screenshot" width="400">
 
 - Three trips, and everyone fishes for themselves. There is no task: every coin counts.
 - Everyone has **3 hearts of their own** on the way down. Each one you still have at the bottom pays 3 coins. A bump costs a heart, but the trip goes on.

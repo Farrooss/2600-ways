@@ -10,6 +10,20 @@
 
 Do what each **bowl** asks for before it gets too full. The card at the top left shows the task: make a big jelly, wash the stones away, set the jellies in the bubbles free, or set off a long chain. After a few bowls there is a **jelly party** with nothing to do but pop. Play for the highest score.
 
+## How to play, step by step
+
+**1. Move over a jelly of the same kind and press A to drop yours on it, because two of a kind pop into a bigger one.**
+
+<img src="../media/howto/jelly-jumble-1.gif" alt="Step 1: Move over a jelly of the same kind and press A to drop yours on it, because two of a kind pop into a bigger one" width="400">
+
+**2. Press B to swap your jelly for the next one in the bubble when that fits better, and aim for chains, because each pop that sets off another scores more.**
+
+<img src="../media/howto/jelly-jumble-2.gif" alt="Step 2: Press B to swap your jelly for the next one in the bubble when that fits better, and aim for chains, because each pop that sets off another scores more" width="400">
+
+**3. When the heap stays over the dotted line, pop something before the countdown spills it and costs a life; pops also fill the tube below, and a full one starts a rainbow fever with double points.**
+
+<img src="../media/howto/jelly-jumble-3.gif" alt="Step 3: When the heap stays over the dotted line, pop something before the countdown spills it and costs a life; pops also fill the tube below, and a full one starts a rainbow fever with double points" width="400">
+
 ## The rules in detail
 
 - Two jellies of the **same kind** that touch pop into the next bigger kind. There are ten kinds, from tiny **Pip** to **Majesty** with the crown. The card on the right shows them in order.
@@ -68,6 +82,8 @@ Everyone is on one team, with one score and one pool of lives.
 - More players means bigger tasks and bigger scoops.
 
 ### Versus (2–4 players): Jelly rush
+
+<img src="../media/versus/jelly-jumble.gif" alt="Jelly Jumble in versus mode" width="400"> <img src="../media/versus/jelly-jumble.png" alt="Jelly Jumble in versus mode: screenshot" width="400">
 
 - One bowl for everybody, a random shape, and **90 seconds** on the clock.
 - A pop scores for whoever dropped the jelly that made it. Chains and jellies dropped right on their twin score more, as in co-op.
