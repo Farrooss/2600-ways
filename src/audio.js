@@ -119,6 +119,8 @@ function noise(t, dur, vol = 0.2, freq = 1200, out = null) {
 }
 
 const PRESETS = {
+  // a squishy pop: a round blip that slides up, with a small bright tail
+  pop: (t, p) => { tone(t, 210 * p, 620 * p, 0.09, 'sine', 0.24); tone(t + 0.05, 780 * p, 860 * p, 0.05, 'triangle', 0.08); },
   blip: (t, p) => tone(t, 660 * p, 660 * p, 0.05, 'square', 0.08),
   select: (t) => { tone(t, 520, 520, 0.06, 'square', 0.1); tone(t + 0.06, 780, 780, 0.08, 'square', 0.1); },
   back: (t) => tone(t, 400, 200, 0.1, 'square', 0.1),

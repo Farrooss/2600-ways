@@ -876,6 +876,225 @@ await check('archive', () => {
   return ok ? 'ok' : JSON.stringify({ main: main.length, arch, shown, plays, all: w.games.length });
 });
 
+await check('jelly-jumble', () => {
+  const w = window.__w2600;
+  const fresh = (devs, mode) => { w.start('jelly-jumble', devs, mode); const g = w.game; g.J = g.J.filter((b) => b.k === 'peg'); g.rain = []; g.scoop = 1e9; for (const p of g.players) p.starAt = 1e9; return g; };
+  const quiet = (g, n) => run(g, n, () => { for (const q of g.players) q.input = inp(); });
+  // two of a kind that touch become the next kind, and score (dropped right on its twin: 20 more)
+  let g = fresh(['k1']), p = g.players[0];
+  p.x = 320; p.held = 1; g.J.push(g.body(1, 320, 316)); const s0 = g.score;
+  run(g, 1, () => { p.input = inp({ a: true, ap: true }); }); const left = p.load < 1 && g.J.length === 2;
+  quiet(g, 90);
+  const pop = left && g.J.length === 1 && g.J[0].k === 2 && g.score === s0 + 23 && p.aim === 1 && g.gauge > 0;
+  // different kinds stay apart; B swaps the held jelly for the next one
+  g = fresh(['k1']); p = g.players[0]; g.J.push(g.body(3, 300, 300), g.body(2, 336, 300)); quiet(g, 120);
+  const apart = g.J.length === 2 && Math.hypot(g.J[0].x - g.J[1].x, g.J[0].y - g.J[1].y) > 19 + 14 - 2;
+  p.held = 0; p.next = 3; p.load = 1; run(g, 1, () => { p.input = inp({ b: true, bp: true }); });
+  const swap = p.held === 3 && p.next === 0;
+  // a star makes what it touches one size bigger
+  g = fresh(['k1']); g.J.push(g.body(5, 320, 296), g.body('star', 320, 200)); quiet(g, 40);
+  const star = g.J.length === 1 && g.J[0].k === 6;
+  // the goal of the first bowl: that Humbug clears it, and the next bowl comes
+  const goal = g.have === 1 || g.party || g.level === 2; quiet(g, 200); const next = g.level === 2 && g.goal.type === 'stones';
+  // too full for too long: the top layer goes and a life is lost
+  g = fresh(['k1']); g.goal.kind = 9; const l0 = g.lives;
+  for (let k = 0; k < 125; k++) g.J.push(g.body('stone', 125 + (k % 13) * 32, 300 - Math.floor(k / 13) * 28)); const n0 = g.J.length;
+  for (let k = 0; k < 900 && g.lives === l0; k++) quiet(g, 1);
+  const spill = g.lives === l0 - 1 && g.J.length < n0 && g.J.length > 40;
+  // two pops beside a sleeping stone free it (three when the bowl asks for stones)
+  g = fresh(['k1']); g.J.push(g.body('stone', 320, 311)); g.J[0].age = 1; g.bowlT = 5; g.make(2, 292, 308, 0, 0, p); const one = g.J.some((b) => b.crack === 1); g.make(3, 350, 306, 0, 0, p);
+  const stone = one && !g.J.some((b) => b.k === 'stone');
+  // a full gauge brings a fever: double points for a few seconds
+  g = fresh(['k1']); g.gauge = 1; quiet(g, 2); const f0 = g.score; g.make(2, 320, 300, 0, 0, null); const fever = g.fever > 5 && g.score === f0 + 6; quiet(g, 60 * 11); const cool = g.fever === 0;
+  // a jelly just made that pops again is a chain: x2 (and x3...); a press a little too early still counts
+  g = fresh(['k1']); g.goal.kind = 9; g.J.push(g.body(3, 320, 307)); g.make(3, 320, 268, 0, 0, null, 1); const c0 = g.score; quiet(g, 40); const chain = g.J.length === 1 && g.J[0].k === 4 && g.score === c0 + 20;
+  g = fresh(['k1']); p = g.players[0]; run(g, 1, () => { p.input = inp({ a: true, ap: true }); }); quiet(g, 25); run(g, 1, () => { p.input = inp({ a: true, ap: true }); }); const one1 = p.count; quiet(g, 25); const early = p.count === one1 + 1;
+  // the party bowl asks for nothing: a long fever, and then the next bowl
+  g = fresh(['k1']); g.newBowl(5); const pt = g.goal.type === 'party' && g.fever > 10; for (let k = 0; k < 1300 && g.level === 5; k++) quiet(g, 1); const party = pt && g.level === 6 && g.goal.kind === 8 && g.J.some((q) => q.k === 7);
+  // team-mates' jellies popping together pay a bonus; in versus the pop is the last dropper's
+  g = fresh(['k1', 'k2']); const [a, b] = g.players; const t0 = g.score;
+  g.J.push(g.body(1, 310, 315, { by: a, ring: g.t + 2, hand: true }), g.body(1, 330, 315, { by: b, ring: g.t + 3, hand: true })); quiet(g, 10);
+  const team = g.score === t0 + 3 + 10 && g.hearts.length === 1;
+  g = fresh(['k1', 'k2'], 'versus'); const [c, d] = g.players;
+  g.J.push(g.body(1, 310, 220, { by: c, ring: g.t + 2 }), g.body(1, 329, 220, { by: d, ring: g.t + 3 })); quiet(g, 6);
+  const rush = d.score === 3 && c.score === 0; g.time = 0.05; quiet(g, 10); const end = g.over && g.standings().rows[0].p === d;
+  // the press that started the game drops nothing; a jelly asleep on a bubble falls when the bubble is freed
+  g = fresh(['k1']); run(g, 20, () => { g.players[0].input = inp({ a: true }); }); const held = g.J.length === 0; quiet(g, 1); run(g, 1, () => { g.players[0].input = inp({ a: true }); }); const start = held && g.J.length === 1;
+  g = fresh(['k1']); g.goal = { type: 'bubbles', kind: 1, n: 3, shape: 0 }; const bub = g.body(0, 320, 200, { r: 17, R: 17, pin: true, bubble: true }), on = g.body(3, 320, 164, { sleep: true }); g.J.push(bub, on); g.free(bub, null); quiet(g, 60); const falls = on.y > 250;
+  const ok = pop && apart && swap && star && goal && next && spill && stone && fever && cool && chain && early && party && team && rush && end && start && falls;
+  return ok ? 'ok' : JSON.stringify({ pop, apart, swap, star, goal: !!goal, next, spill, stone, fever, cool, chain, early, party, team, rush, end, start, falls, lives: [l0, g.lives] });
+});
+
+await check('lantern-bay', () => {
+  const w = window.__w2600;
+  const calm = (g) => { g.fish = []; g.haz = []; g.pearls = []; g.whale = null; };
+  const idle = (g, o = {}) => { for (const q of g.players) q.input = inp(o[q.i] || {}); };
+  const till = (g, ph, max = 1500) => { let f = 0; while (g.phase !== ph && f++ < max) run(g, 1, () => idle(g)); return g.phase === ph; };
+  const under = (g, p) => g.cam + p.y - 22; // the depth of a lantern
+  w.start('lantern-bay', ['k1']);
+  let g = w.game, p = g.players[0];
+  w.step(0); // (the shell draws a new game once before its first step)
+  till(g, 'dive'); calm(g);
+  // way down: a fish costs a heart and comes along; the last heart turns the trip round
+  const h0 = g.hearts;
+  g.addFish('stripy', p.x, under(g, p), { sp: 0, gold: false }); run(g, 1, () => idle(g));
+  const bump = g.hearts === h0 - 1 && p.catch.length === 1 && g.phase === 'dive';
+  g.hearts = 1; p.inv = 0; g.addFish('puff', p.x, under(g, p), { sp: 0, gold: false }); run(g, 1, () => idle(g));
+  const turned = g.phase === 'reel' && p.catch.length === 2;
+  // a fish that slips by right beside the lantern pays a coin; a lantern nobody steers nods off and costs no heart
+  w.start('lantern-bay', ['k1']); g = w.game; p = g.players[0]; till(g, 'dive'); calm(g); const c0 = g.haul;
+  g.addFish('puff', p.x + 32, under(g, p) + 50, { sp: 0, bob: 0, gold: false }); run(g, 90, () => idle(g)); const shave = g.haul === c0 + 1 && p.catch.length === 0;
+  p.idle = 8; const h2 = g.hearts; g.addFish('puff', p.x, under(g, p), { sp: 0, bob: 0, gold: false }); run(g, 1, () => idle(g)); const nap = g.hearts === h2 && !p.catch.length;
+  run(g, 1, () => idle(g, { 0: { x: 0.2 } })); const woke = g.hearts === h2 - 1;
+  g.turn(); p.catch = [{}, {}];
+  // way up: touch hooks, the net reaches further, a jellyfish shakes one fish off and costs no coins
+  calm(g); g.cam = 900; run(g, 90, () => idle(g)); g.cam = 700; p.catch = []; p.y = 200; p.run = 0; p.dizzy = 0;
+  for (const dx of [-1, 1]) g.addFish('stripy', p.x + dx * 6, under(g, p), { sp: 0, bob: 0, gold: false });
+  run(g, 1, () => idle(g)); const hook = p.catch.length === 2 && p.run === 2;
+  g.addFish('curl', p.x + 46, under(g, p) + 6, { sp: 0, bob: 0, gold: false }); g.fish[g.fish.length - 1].big = false;
+  run(g, 14, () => idle(g, { 0: { bp: !(p.net > 0) && !(p.ncd > 0) } })); const net = p.catch.length === 3;
+  calm(g); const haul = g.haul; g.haz = [{ jelly: true, x: p.x, d: under(g, p), d0: under(g, p), ph: 0 }]; run(g, 1, () => idle(g));
+  const jelly = p.catch.length === 2 && p.dizzy > 0 && g.haul === haul;
+  // a big fish: about a second alone, half of that together
+  const tug = (n) => {
+    w.start('lantern-bay', ['k1', 'k2']); const g = w.game; till(g, 'dive'); calm(g); g.cam = 800; g.turn(); calm(g); run(g, 90, () => idle(g)); calm(g); g.cam = 700;
+    g.players[0].x = 300; g.players[1].x = n > 1 ? 330 : 560; for (const q of g.players) { q.y = 200; q.vx = q.vy = 0; }
+    const f = g.addFish('grouper', 315, 700 + 178, { sp: 0, bob: 0 }); let k = 0;
+    while (!f.gone && k++ < 300) run(g, 1, () => { idle(g); f.x = 315; });
+    return k;
+  };
+  const one = tug(1), two = tug(2), big = one > 50 && one < 90 && two < one * 0.6;
+  // in the air: coins for the fish, the same again for catching it; then the goal decides about the life
+  const land = (g, x) => { calm(g); for (const q of g.players) q.catch = []; g.players[0].catch = [{ id: 'puff', v: 3 }]; g.surface(); till(g, 'toss'); g.haul = 0; g.items = g.items.filter((q) => q.id === 'puff'); const q = g.items[0]; q.lx = q.sx = 320; g.players[0].x = x; };
+  w.start('lantern-bay', ['k1']); g = w.game; p = g.players[0]; till(g, 'dive'); g.cam = 500; g.turn(); land(g, 320);
+  const l0 = g.lives; till(g, 'tally'); const caught = g.haul === 6, miss = !g.good && g.lives === l0 - 1;
+  // a prize: hover over it until the ring is full
+  till(g, 'pick'); const card = g.cards[1]; run(g, 90, () => idle(g, { 0: { y: p.y > 150 ? -1 : 0 } })); const prize = p.up[card] === 1 && p.done;
+  till(g, 'dive'); g.cam = 500; g.turn(); land(g, 80); g.goal = { id: 'coin', n: 1 }; const l1 = g.lives; till(g, 'tally');
+  const missed = g.haul === 3, met = g.good && g.lives === l1 + 1; // (twice the goal brings a life back)
+  // a very long round: with every prize taken there are still three to choose from, and none goes past its limit
+  w.start('lantern-bay', ['k1']); g = w.game; p = g.players[0]; till(g, 'dive'); Object.assign(p.up, { line: 4, bump: 3, net: 3, magnet: 3, dash: 3, bright: 3, star: 3 }); g.turn(); till(g, 'pick', 3000);
+  const three = new Set(g.cards).size === 3; till(g, 'dive'); const cap = three && Object.values(p.up).join('') === '4333333';
+  // versus: a flying fish belongs to whoever catches it, and it ends after three trips
+  w.start('lantern-bay', ['k1', 'k2'], 'versus'); g = w.game; till(g, 'dive'); g.cam = 500; g.turn(); land(g, 80); g.players[1].x = 320;
+  const s0 = g.players.map((q) => q.score); till(g, 'tally'); const steal = g.players[0].score - s0[0] === 3 && g.players[1].score - s0[1] === 3;
+  let f = 0; while (!g.over && f++ < 60 * 200) run(g, 1, () => idle(g)); const ends = g.over && g.level === 3;
+  const ok = bump && turned && shave && nap && woke && hook && net && jelly && big && caught && miss && prize && cap && missed && met && steal && ends;
+  return ok ? 'ok' : JSON.stringify({ bump, turned, shave, nap, woke, hook, net, jelly, one, two, caught, miss, prize, cap, missed, met, steal, ends, haul: g.haul });
+});
+
+// Bubble Patrol: the blaster washes by itself, stars fill the team bar, cards hold the garden still for everyone,
+// slides and bursts wash, a trampled bed costs one life and grows back, the giant comes clean part by part.
+await check('bubble-patrol', () => {
+  const w = window.__w2600;
+  const calm = (g) => { g.plan = [{ kind: 'piglet', n: 1, side: 0, t: 1e6 }]; g.crit = []; g.stars = []; g.phase = 'wave'; g.clock = 0; g.cool = 99; g.warns = []; }; // a wave with nothing coming
+  const still = (g) => { for (const q of g.players) q.input = inp(); };
+  w.start('bubble-patrol', ['k1']);
+  let g = w.game, p = g.players[0];
+  run(g, 90, () => still(g)); calm(g);
+  // 1. no button: a critter in reach is washed, counts, and drops a star; one far away is left alone
+  p.x = 320; p.y = 300; const near = g.addCritter('piglet', 400, 300), far = g.addCritter('piglet', 30, 80); near.wait = far.wait = 9;
+  const s0 = g.score; run(g, 180, () => still(g));
+  const spray = near.gone && !far.gone && far.hp === far.max && g.score === s0 + 1 && g.stars.length === 1;
+  // 2. running past a star picks it up for the team's bar
+  const star = g.stars[0], x0 = g.xp; p.x = star.x - 30; p.y = star.y + 8; run(g, 60, () => still(g));
+  const pick = g.xp === x0 + 1 && !g.stars.length;
+  // 3. standing still for long: the blaster only dribbles
+  calm(g); p.rest = 9; p.shotT = 0; p.x = 320; p.y = 300; g.addCritter('hippo', 400, 300).wait = 9; run(g, 1, () => still(g)); const dribble = p.shotT > 0.9;
+  // 4. a slide washes what it touches and nothing knocks the player over on the way
+  calm(g); p.x = 200; p.y = 330; p.inv = 0; p.dashT = 0; p.shotT = 9; const slid = g.addCritter('duck', 250, 330); slid.wait = 9;
+  p.input = inp({ x: 1, a: true, ap: true }); g.step(1 / 60); run(g, 14, () => { p.input = inp({ x: 1 }); });
+  const slide = slid.gone && !(p.dizzy > 0) && p.x > 270;
+  // 5. bumping into mud is a tumble, never a life
+  calm(g); p.inv = 0; p.dash = 0; p.shotT = 9; const lives = g.lives, m = g.addCritter('hippo', p.x + 6, p.y); m.wait = 9; run(g, 2, () => still(g));
+  const tumble = p.dizzy > 0 && g.lives === lives && !p.dead;
+  // 6. B with a full gauge: the burst washes all round, and the gauge is empty
+  calm(g); p.dizzy = 0; p.inv = 5; p.x = 320; p.y = 300; p.soap = 1; for (let k = 0; k < 6; k++) g.addCritter('piglet', 260 + k * 24, 340).wait = 9;
+  p.input = inp({ b: true, bp: true }); g.step(1 / 60); run(g, 40, () => still(g)); const burst = g.crit.length === 0 && p.soap < 0.5;
+  // 7. all twelve flowers down: one life, the bed grows back, the garden is washed
+  calm(g); g.addCritter('hog', 600, 80).wait = 9; for (const f of [...g.flowers]) g.flatten(f); g.step(1 / 60);
+  const back = g.lives === lives - 1 && g.flowers.every((f) => f.up); run(g, 120, () => still(g)); const flood = back && !g.crit.length && !g.over;
+  // 8. the boss comes clean in five parts, then the next garden
+  calm(g); g.addBoss(); const B = g.boss; for (const o of B.tg.slice(0, 4)) g.scrub(o, 1e9, p);
+  const four = !B.clean && B.parts.filter((v) => v === 1).length === 4; g.scrub(B.tg[4], 1e9, p); const clean = B.clean > 0 && g.phase === 'party';
+  run(g, 420, () => still(g)); const boss = four && clean && g.level === 2 && g.flowers.every((f) => f.up);
+  // 9. a full bar: everyone gets three different cards at once, and the garden waits for the slowest
+  w.start('bubble-patrol', ['k1', 'k2']); g = w.game; const [a, b] = g.players; run(g, 90, () => still(g)); calm(g); g.cool = 0;
+  const c = g.addCritter('piglet', 100, 100), cx = c.x; g.xp = g.need; g.step(1 / 60);
+  const deal = !!g.cards && g.players.every((q) => new Set(q.card.ids).size === 3) && Math.abs(a.card.x - b.card.x) >= 168; const at = c.x;
+  run(g, 45, () => still(g)); const want = a.card.ids[2]; still(g); a.input = inp({ right: true, rightP: true }); g.step(1 / 60); a.input = inp({ a: true, ap: true }); g.step(1 / 60);
+  run(g, 60, () => still(g)); const waits = !!g.cards && c.x === at && a.up[want] === 1; run(g, 360, () => still(g));
+  const cards = deal && waits && !g.cards && Object.values(b.up).reduce((q, v) => q + v, 0) === 1;
+  // 10. versus: whoever washes it gets it, and it is over after two minutes
+  w.start('bubble-patrol', ['k1', 'k2'], 'versus'); g = w.game; run(g, 90, () => still(g)); calm(g);
+  const v = g.addCritter('hippo', 100, 100); g.scrub(v, 1e9, g.players[1]); const mine = g.players[1].score === 5 && g.players[0].score === 0;
+  g.time = 20; g.scrub(g.addCritter('hippo', 100, 100), 1e9, g.players[1]); const twice = g.players[1].score === 15; g.time = 0.01; g.step(1 / 60); // (double points at the end)
+  const versus = mine && twice && g.over && g.standings().rows[0].p === g.players[1];
+  // 11. behind two hedges in an L a critter still finds the way out; after a flood the held-back groups come one by one
+  w.start('bubble-patrol', ['k1']); g = w.game; run(g, 90, () => still(g)); g.newGarden(2); calm(g); g.players[0].x = 600; g.players[0].y = 60;
+  const lost = g.addCritter('piglet', 69, 278); run(g, 480, () => { still(g); g.players[0].shotT = 9; g.phase = 'wave'; g.clock = 0; }); const maze = lost.gone || lost.x > 160;
+  calm(g); g.clock = 20; g.plan = Array.from({ length: 9 }, () => ({ kind: 'piglet', n: 5, side: 0, t: 1 })); g.flood();
+  const calmAfter = g.plan.length === 9 && g.plan[8].t - g.plan[0].t > 5;
+  // 12. mud is on the lawn from the first moment; B on an empty lawn keeps the full gauge; A pressed for a slide just as the
+  // cards open picks nothing, a fresh press after letting go does
+  w.start('bubble-patrol', ['k1']); g = w.game; p = g.players[0]; run(g, 2, () => still(g)); const early = g.crit.length > 1; run(g, 60, () => still(g)); calm(g);
+  p.soap = 1; p.input = inp({ b: true, bp: true }); g.step(1 / 60); const kept = p.soap === 1 && !g.supers.length;
+  g.cool = 0; g.xp = g.need; g.step(1 / 60); run(g, 60, (k) => { const d = k % 8 < 3; p.input = inp({ a: d, ap: k % 8 === 0 }); });
+  const held = !!g.cards && !p.card.taken; run(g, 20, () => still(g)); p.input = inp({ a: true, ap: true }); g.step(1 / 60); const start = early && kept && held && p.card.taken;
+  const res = { start, spray, pick, dribble, slide, tumble, burst, flood, boss, cards, versus, maze, calmAfter };
+  return Object.values(res).every(Boolean) ? 'ok' : JSON.stringify(res);
+});
+
+// Sundown Slide: holding A down a slope rolls faster than not; a dive that meets the slope is a perfect slide, and
+// three in a row start the rainbow for the whole team, with a jump; letting go a little late costs nothing; a somersault pays only when it is finished; puddles slow,
+// rocks bonk and flowers fling; a bird fetches whoever drops off the left edge and the sea throws divers back,
+// neither for a life; nightfall costs one life and nobody's place; in versus the nests pay 40, 25 ... and
+// eight coins one point, and whoever is far behind gets a gust of wind.
+await check('sundown-slide', () => {
+  const w = window.__w2600, idle = (g) => () => { for (const q of g.players) q.input = inp(); };
+  w.setDiff(2); w.start('sundown-slide', ['k1']);
+  let g = w.game, p = g.players[0];
+  const put = (q, x, vx, vy, up = 0) => { q.wx = x; q.wy = g.ground(x) - up; q.vx = vx; q.vy = vy; q.air = up > 0; q.at = up ? 0.4 : 0; q.roll = 0; q.was = false; q.bonk = 0; q.flip = 0; q.spins = 0; q.bird = 0; q.streak = 0; };
+  const clear = () => { for (const q of g.isles) { q.grow(); q.things = []; } };
+  clear();
+  const isle = g.isles[0], top = isle.x0 + isle.pts[5][0], x0 = isle.x0 + isle.pts[3][0] + 12;
+  const roll = (a) => { put(p, x0, 150, 0); p.wy = g.ground(x0); run(g, 30, () => { p.input = inp({ a }); }); return Math.hypot(p.vx, p.vy); };
+  const slow = roll(false), fast = roll(true), dive = fast > slow * 1.3;
+  // three clean dives onto the slope
+  const mid = (isle.x0 + isle.pts[3][0] + isle.x0 + isle.pts[4][0]) / 2, sl = g.slope(mid); g.meter = 0; g.fever = 0;
+  const s0 = g.score; let stars = 0;
+  for (let k = 0; k < 3; k++) { const st = p.streak; put(p, mid, 260, 260 * sl + 20, 3); p.streak = st; run(g, 3, () => { p.input = inp({ a: true }); }); if (p.streak === k + 1) stars++; }
+  const perfect = stars === 3 && g.score - s0 === 9 && g.fever > 0 && p.fever > 0;
+  const jump = p.air && p.vy < -200;
+  // let go at the bottom, or a quarter of a second later up the slope: about the same speed at the top
+  const climb = (late) => { put(p, isle.x0 + isle.pts[4][0] - 30, 330, 0); p.up = p.vb = 0; g.fever = p.fever = 0; g.meter = 0; const end = isle.x0 + isle.pts[5][0] - 30; let t = -1; run(g, 90, () => { if (p.vb && p.up > 0 && t < 0) t = 0; if (t >= 0) t += 1 / 60; if (p.wx < end) p.input = inp({ a: t < late }); }); return p.wx; };
+  const early = climb(0.02), tardy = climb(0.25), ease = tardy > early - 25;
+  // somersaults
+  g.fever = p.fever = 0; const s1 = g.score;
+  put(p, top, 250, -260, 60); p.held = false; run(g, 40, (i) => { p.input = inp({ b: i === 0 }); }); const flip = g.score - s1 === 2 && p.spins === 1;
+  put(p, top, 200, 200, 14); p.held = false; run(g, 20, (i) => { p.input = inp({ b: i === 0 }); }); const tumble = p.bonk > 0 && g.score - s1 === 2;
+  // things on the ground
+  const meet = (k) => { clear(); put(p, top, 300, 0); isle.put(k, top + 4, g.ground(top + 4)); run(g, 2, idle(g)); return p.vx; };
+  const wet = meet(6), stone = meet(7), bonk = p.bonk > 0; meet(5); const fling = p.air && p.vy < -300;
+  const things = wet < 240 && wet > 190 && stone < 150 && bonk && fling;
+  // night: one life, then a new day in the same place
+  clear(); put(p, top, 200, 0); g.camX = top - 200; const l0 = g.lives; g.sun = 0.01; run(g, 60, idle(g)); const at = p.wx, asleep = g.nap > 0 && p.rest; run(g, 90, idle(g));
+  const night = asleep && g.lives === l0 - 1 && !g.nap && g.sun > 10 && p.wx - at < 200 && p.wx > at;
+  // over the ramp and, diving all the way, over the water to the next island
+  put(p, isle.x1 - 40, 200, 0); g.camX = p.wx - 200; const l1 = g.lives; let wetFeet = 0; run(g, 420, () => { p.input = inp({ a: true }); wetFeet = Math.max(wetFeet, p.stat.skips); });
+  const sea = g.level === 2 && p.wx > isle.x1 + 520 && wetFeet > 0 && g.lives === l1;
+  w.start('sundown-slide', ['k1', 'k2']); g = w.game; clear();
+  const [a, b] = g.players; put(a, 3000, 300, 0); put(b, 1200, 100, 0); g.camX = 2700; const l2 = g.lives; run(g, 5, idle(g)); const up = b.bird > 0; run(g, 75, idle(g));
+  const bird = up && !b.bird && b.x > 0 && a.wx - b.wx < 400 && g.lives === l2;
+  w.start('sundown-slide', ['k1', 'k2'], 'versus'); g = w.game; clear(); const [c, d] = g.players;
+  const n1 = g.isles[0].nest; put(c, n1 - 5, 300, 0); put(d, n1 - 60, 300, 0); g.camX = n1 - 300; run(g, 30, idle(g));
+  const race = c.score === 40 && d.score === 25 && g.isles.length > 1;
+  clear(); const c0 = c.score; for (let k = 0; k < 8; k++) g.isles[0].put(1, c.wx + 30 + k * 12, g.ground(c.wx + 30 + k * 12) - 13); g.isles[0].things.sort((q, o) => q.x - o.x); c.stat.coins = 0; run(g, 30, idle(g)); const purse = c.stat.coins === 8 && c.score === c0 + 1;
+  put(c, isle.pts[5][0] + 700, 300, 0); put(d, isle.pts[5][0] + 390, 200, 0); d.gust = -2; d.tail = 0.9; g.camX = d.wx - 60; run(g, 3, idle(g)); const gust = d.gust > 0.5;
+  const ok = dive && perfect && jump && ease && purse && gust && flip && tumble && things && night && sea && bird && race;
+  return ok ? 'ok' : JSON.stringify({ slow, fast, jump, early, tardy, purse, gust, stars, pts: s1 - s0, flip, tumble, wet, stone, bonk, fling, asleep, night, lives: [l0, g.lives], sea, wetFeet, bird, race, sc: [c.score, d.score] });
+});
+
 console.log(JSON.stringify(results, null, 1));
 console.log(errors.length ? 'page errors: ' + errors.join(' | ') : 'no page errors');
 await browser.close();

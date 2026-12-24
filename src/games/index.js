@@ -23,6 +23,10 @@ import squidDive from './squid-dive.js';
 import potholeParty from './pothole-party.js';
 import leafLeapers from './leaf-leapers.js';
 import lawnLoop from './lawn-loop.js';
+import jellyJumble from './jelly-jumble.js';
+import lanternBay from './lantern-bay.js';
+import bubblePatrol from './bubble-patrol.js';
+import sundownSlide from './sundown-slide.js';
 
 // Every game, in hub order.
 export const ALL_GAMES = [
@@ -31,6 +35,7 @@ export const ALL_GAMES = [
   mazeDash, floeBuilder, jungleStrike, brickRain, apexGP,
   nightDrive, crossingRush, voltMaze, rinkRally, hiveBreaker,
   squidDive, potholeParty, leafLeapers, lawnLoop,
+  jellyJumble, lanternBay, bubblePatrol, sundownSlide,
 ];
 // Archived games: older games that are no longer updated. They stay playable from the ARCHIVE
 // button on the game list, but leave the main list, the title screen and the screensaver. The

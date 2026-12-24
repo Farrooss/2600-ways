@@ -63,6 +63,14 @@ const STYLES = {
   'leaf-leapers': { bpm: 140, key: 'G', scale: 'major', prog: [0, 1, 3, 4], bass: 'octave', arp: 'up', drums: 'shuffle', lead: 0.45, wave: 'triangle' },
   // a sunny afternoon drive round the garden
   'lawn-loop': { bpm: 116, key: 'C', scale: 'lydian', prog: [0, 4, 1, 4], bass: 'march', arp: 'updown', drums: 'disco', lead: 0.4, wave: 'square' },
+  // a wobbly little sweet-shop polka: a walking bass under a short, round lead
+  'jelly-jumble': { bpm: 118, key: 'A#', scale: 'major', prog: [0, 5, 3, 4], bass: 'walk', arp: 'none', drums: 'shuffle', lead: 0.5, wave: 'triangle', stab: true },
+  // a moonlit sea shanty that picks up speed on the way up and in the air (musicRate)
+  'lantern-bay': { bpm: 114, key: 'D', scale: 'dorian', prog: [0, 3, 6, 0], bass: 'walk', arp: 'updown', drums: 'shuffle', lead: 0.42, wave: 'triangle' },
+  // a bubbly bath-time bounce: walking bass, bright rising arpeggios, an easy off-beat
+  'bubble-patrol': { bpm: 126, key: 'A', scale: 'major', prog: [0, 5, 3, 4], bass: 'octave', arp: 'updown', drums: 'shuffle', lead: 0.5, wave: 'triangle' },
+  // rolling home in the evening sun: warm and easy, the arpeggio goes over the hills
+  'sundown-slide': { bpm: 108, key: 'D', scale: 'major', prog: [0, 5, 3, 4], bass: 'walk', arp: 'updown', drums: 'shuffle', lead: 0.38, wave: 'triangle' },
   'hive-breaker': { bpm: 116, key: 'A#', scale: 'phrygian', prog: [0, 1, 4, 1], bass: 'drone', arp: 'updown', drums: 'half', lead: 0.3, wave: 'sawtooth' },
 };
 
