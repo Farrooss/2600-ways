@@ -615,7 +615,7 @@ if (!only || only === 'screens') {
   await sp.screenshot({ path: M + 'modes.png' });
   await sp.evaluate(() => { const w = window.__w2600; w.hub(); w.pick('maze-dash'); w.step(2); });
   await sp.screenshot({ path: M + 'modes-maze-dash.png' });
-  await sp.evaluate(() => { const w = window.__w2600; w.start('skyguard', ['k1', 'k2'], 'turns'); w.step(30); });
+  await sp.evaluate(() => { const w = window.__w2600; w.start('pothole-party', ['k1', 'k2'], 'turns'); w.step(30); });
   await sp.keyboard.down('Space'); await sp.evaluate(() => window.__w2600.step(2)); await sp.keyboard.up('Space');
   await sp.evaluate(() => { const w = window.__w2600; w.step(200); w.game.score = 2350; w.game.end(false); w.step(120); w.step(20); });
   await sp.screenshot({ path: M + 'turns.png' });

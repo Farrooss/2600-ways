@@ -816,6 +816,7 @@ await check('leaf-leapers', () => {
   g.newStalk(1); g.wasps = [];
   run(g, 200, idle);
   const bounces = !p.dead && p.a >= 14 && g.lives === g.diff.lives + 1;
+  g.newStalk(1); g.wasps = []; g.puffs = [];
   p.x = 300; p.a = 60; p.vy = -50; p.hb = 0; q.x = 302; q.a = 44; q.vy = 100; g.heads();
   const leap = p.vy > 400;
   const lives = g.lives; q.x = 100; q.a = g.base + 100; q.vy = 0; p.inv = 0; p.last = g.base + 50; p.a = g.base - 20; run(g, 1, idle);

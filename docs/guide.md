@@ -86,7 +86,7 @@ There are five levels. They change the same things in every game:
 | **Assists** | Yes | Yes | — | — | — |
 
 **Assists** are small, game-specific helps on Story and Easy, such as longer paddles in Four Walls,
-more time in Vine Runners and Crossing Rush, and safe hyperspace in Drift Field. Each game's page
+more time in Crossing Rush, and safe hyperspace in Drift Field. Each game's page
 lists its own.
 
 - **Story** is for younger players, newcomers, or a relaxed evening.
@@ -99,13 +99,13 @@ Each difficulty has its own best-score table, so a Story score never competes wi
 
 ## Game modes
 
-Every game can be played **together** (co-op). Seventeen games can also be played **against each other**:
+Every game can be played **together** (co-op). Nineteen of the twenty can also be played **against each other**:
 
 | Mode | Players | How it works | Games |
 |---|---|---|---|
 | **Co-op** | 1–4 | One team, one score, one pool of lives. | All 20 |
-| **Versus** | 2–4 | Everyone plays **at the same time**, against each other. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain, Squid Dive |
-| **Take turns** | 2–4 | **One full game each**, one after another. Highest score wins. | Firefly Hedge, Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain, Squid Dive |
+| **Versus** | 2–4 | Everyone plays **at the same time**, against each other. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain, Squid Dive, Pothole Party, Leaf Leapers, Lawn Loop |
+| **Take turns** | 2–4 | **One full game each**, one after another. Highest score wins. | Firefly Hedge, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain, Squid Dive, Pothole Party, Leaf Leapers, Lawn Loop |
 | **Split screen** | 2–4 | The screen splits into **a view for each player**; everyone races on their own. | Apex Grand Prix, Night Drive |
 
 When two or more players have joined and you pick a game with a competitive mode, the game asks
@@ -126,7 +126,7 @@ All players are on the same team.
 - Each player has their own colour: **P1 blue, P2 red, P3 green, P4 yellow**. Shots, cars, paddles and
   markers are drawn in that colour so you can tell who is who.
 
-Some games share more than lives: one fuel tank (Fuel River), one convoy speed (Night Drive), one igloo
+Some games share more than lives: one convoy speed (Night Drive), one igloo
 (Floe Builder), one energy meter (Hive Breaker), one power gauge (Shaft Rescue, in the archive). The game pages explain
 how.
 
@@ -142,6 +142,9 @@ Everyone plays at once, each for themselves (or, in Rink Rally, left team agains
 | [Rink Rally](games/rink-rally.md) | **Left against right.** P1 and P3 play left, P2 and P4 right (with three players the machine joins P2). First team to 7 goals. |
 | [Descent Wave](games/descent-wave.md) | **Score battle.** Same formation, own lives. Highest score wins. |
 | [Squid Dive](games/squid-dive.md) | **Trench race.** Three trenches with the net behind you. First into the grotto scores 3, second 2, third 1; the others then have 15 seconds. A sting only costs time. |
+| [Pothole Party](games/pothole-party.md) | **Biggest eater.** Three places of 45 seconds. Bigger things score more, and a bigger pothole swallows a smaller one. |
+| [Leaf Leapers](games/leaf-leapers.md) | **Stalk race.** Three beanstalks: first on the cloud scores 3, second 2, third 1, and the last race counts double. |
+| [Lawn Loop](games/lawn-loop.md) | **Turf battle.** Your own lawn, 90 seconds. Loop round a rival's lawn to take it, cross their open track to cut them off. Biggest lawn wins. |
 | [Drift Field](games/drift-field.md) | **Score battle with friendly fire.** Your shots hit rivals too (+300). Own lives. Highest score wins. |
 
 - The top bar shows **each player in their own colour**: their score (or hits, shields or team) and
@@ -204,13 +207,13 @@ against you, in every mode.
   one computer is a proper match.
 - **Take turns:** a computer's turn starts by itself after a moment (press **A** to start it at once),
   so you can watch it play. Its score counts in the standings, but never as a best score.
-- **The two adventure games** (Vine Runners, and Shaft Rescue in the archive) have no computer players: their
+- **The two adventure games** (Vine Runners and Shaft Rescue, both in the archive) have no computer players: their
   treasure hunts and rescues are for people. If you have added computer
   players they sit those games out, and the game list says so.
 
 | Has computer players | No computer players |
 |---|---|
-| Firefly Hedge, Fuel River, Descent Wave, Skyguard, Drift Field, Iron Yard, Fuse Catch, Four Walls, Maze Dash, Floe Builder, Jungle Strike, Brick Rain, Apex Grand Prix, Night Drive, Crossing Rush, Volt Maze, Rink Rally, Hive Breaker | Vine Runners, Shaft Rescue |
+| All 20 games in the main list, and Fuel River and Skyguard in the archive | Vine Runners and Shaft Rescue (archive) |
 
 ---
 
@@ -229,7 +232,7 @@ When a player is hit:
 4. The game ends when every player is out, or when the game's own goal fails (the clock runs out, the
    drones land, every town is destroyed…).
 
-A few games count differently: **Skyguard** counts towns, **Fuse Catch** counts buckets, and
+A few games count differently: **Fuse Catch** counts buckets, **Pothole Party** counts extra times, and
 **Apex Grand Prix**, **Night Drive** and **Rink Rally** have no lives. There the clock, the day's quota
 or the match decide.
 

@@ -424,11 +424,74 @@ dict(id='squid-dive', title='Squid Dive', genre='Slide maze',
        'Dive together: if one of you gets stung, the other is right there to pop the bubble.'],
  faq=[('My squid won\'t move.', 'There is rock right next to you that way. Try another direction.'),
       ('How do I play on a phone?', 'Swipe the way you want to jet. Keep your finger down and swipe again for the next jet.')]),
+
+dict(id='pothole-party', title='Pothole Party', genre='Swallow and grow',
+ tag='You are a hungry pothole. Swallow the crumbs, then the cakes, and in the end the whole picnic.',
+ goal='Swallow enough of each **place** before the clock runs out: 80% of it on Normal. There are five places (picnic, farm, beach, town and space port), and then they come round again with less time. Play for the highest score.',
+ how=['You swallow anything **your size or smaller** that you slide under. Everything has a size from 1 to 5.',
+      'Every bite fills the bar under your pothole. When it is full you **grow** a size. The number beside the bar is your size.',
+      'Under something too big, it wobbles and a sign shows the size it needs.',
+      'A big mouthful slows you down for a moment.',
+      'Chicks, crabs, cats and little aliens trot away when you come close.',
+      'A **golden star** floats down now and then: it gives 5 more seconds.',
+      'Once enough is eaten you get a few seconds to **clean up** the rest for more points.',
+      'A **road roller** drives across from the second place on (the third on Story and Easy, the first on Hard and Arcade). An arrow at the edge shows where. It flattens you and costs one size. The very biggest potholes can swallow it.'],
+ controls=[('Slide', 'Stick, arrows or keys of your zone')],
+ score=[('Things of size 1 to 5', '1, 3, 8, 20, 50'), ('Five or more bites in a row', '1 more each, 2 more from ten'), ('Golden star', '5 + 5 seconds'), ('Place eaten', '20 × place'), ('Every last crumb', '50 + an extra time back'), ('The road roller', '60')],
+ winlose='Places keep coming: play for score. When the clock runs out, one **extra time** is used up and the clock gets 12 more seconds (20 on Story and Easy). With none left, the game is over.',
+ coop=['**Overlap a team-mate** and your potholes join into one bigger hole. Two of the same size swallow things one size up.',
+       'A joined mouthful feeds everyone in it. The rest of the team grows a little from every bite too.',
+       'More players means more things to eat and less time.'],
+ diff=['Higher difficulties: less time, more to eat for the goal, and more rollers.'],
+ tips=['Start with the smallest things and look for places where they lie close together.', 'Big things are worth the most: join up for them as soon as you can.', 'Keep eating without a break: bites in a row are worth more.'],
+ faq=[('Why can\'t I swallow this?', 'It is bigger than you. Grow first, or overlap with a team-mate.')]),
+
+dict(id='leaf-leapers', title='Leaf Leapers', genre='Bounce climber',
+ tag='A frog that never stops bouncing climbs a giant beanstalk, ahead of a greedy caterpillar.',
+ goal='Bounce from leaf to leaf up the beanstalk to the **cloud garden** at the top. Every stalk is new and a little taller; play for the highest score.',
+ how=['Your frog **bounces by itself**. You only steer left and right.',
+      'Go off one side of the screen and you come back on the other.',
+      '**Dry orange leaves** crumble after one bounce and grow back a moment later. Leaves with a ladybird under them **glide** from side to side.',
+      '**Mushrooms** spring you high. A **dandelion** carries you up for a moment.',
+      'Land on a **wasp** from above to pop it. Touch it any other way and it knocks you down.',
+      'The **caterpillar** eats its way up from below, slowly. Fall off the bottom of the screen and it costs a life.',
+      'The gauge on the left shows the way to the cloud, the caterpillar and every frog.',
+      'There is always a sound leaf in reach: every stalk is made so that you can climb it.'],
+ controls=[('Steer', 'Left and right on the stick, arrows or keys of your zone')],
+ score=[('Dew drop', '1'), ('Climbing', '1 for about every two leaves'), ('Leapfrog off a team-mate', '2'), ('Wasp popped', '5'), ('Reaching the cloud', '10 each'), ('Stalk climbed', '15 × stalk + 5 a frog'), ('Every 200 points or so', 'An extra life for the team')],
+ winlose='Stalks keep coming: play for score. The game ends when the team runs out of lives. ' + LIVES,
+ coop=['Land on a **team-mate\'s head** to be flung much higher.',
+       'If the team climbs away from you, a dandelion **floats you back up** and you lose nothing.',
+       'Once the first frog is on the cloud, the others have 12 seconds to follow. Then the next stalk begins for everyone.'],
+ diff=['**Story** and **Easy**: a slower caterpillar, fewer dry leaves and wasps. Higher difficulties and later stalks: more of both, more gliding leaves, wider gaps.'],
+ tips=['Look at the leaf you want next while you are still on the way up.', 'Let go of the stick to drop straight down onto a leaf.', 'The way round the side of the screen is often the shortest.'],
+ faq=[('How do I jump?', 'You don\'t have to: your frog bounces every time it lands. Just steer.')]),
+
+dict(id='lawn-loop', title='Lawn Loop', genre='Loop and claim',
+ tag='Ride out into the tall grass, loop back to your lawn, and everything inside is mown.',
+ goal='Mow enough of each **garden** before sunset: 65% of it on Normal. Each garden has more moles, and ponds from the second one on. Play for the highest score.',
+ how=['Drive off the lawn and your mower lays a **track**. Come back to the lawn anywhere, and everything inside the loop is mown at once.',
+      'Let go and you stop. On the lawn you are always **safe**.',
+      '**Moles** dig about in the tall grass. If one crosses your open track, the track is cut and it costs a life. On Story and Easy you only lose the track.',
+      'Close a loop round a mole to **catch** it.',
+      'Driving back over your own track does no harm: it only drops that part.',
+      'You can\'t drive through **ponds**.',
+      '**Presents** in the grass, driven over or looped: a **clock** (10 more seconds), a **bolt** (a faster mower), a **horn** (the moles fall asleep) and garden **gnomes** (points).',
+      'The sun along the bottom fence shows how much time is left.'],
+ controls=[('Drive', 'Stick, arrows or keys of your zone; let go to stop')],
+ score=[('Mowing', '1 for every 6 squares'), ('Big loop, huge loop', '5, 15 more'), ('Mole caught', '15'), ('Garden gnome', '10'), ('Garden finished', '20 × garden + a point for every 3 seconds left')],
+ winlose='Gardens keep coming: play for score. A finished garden brings a lost life back. At sunset the team loses a life and gets 25 more seconds. The game ends when the team runs out of lives. ' + LIVES,
+ coop=['All lawn belongs to the team: anyone can come home to it anywhere.',
+       'Tracks of team-mates don\'t get in each other\'s way.',
+       'When a team-mate\'s loop mows the grass round you, you are safe too.'],
+ diff=['Higher difficulties: more to mow, less time, and more and faster moles.'],
+ tips=['Several small loops are safer than one huge one.', 'Watch which way a mole is heading before you cut across in front of it.', 'Loop along the fence: moles only come at you from one side there.'],
+ faq=[('My loop didn\'t close.', 'The track has to come back to mown lawn. The garden fence doesn\'t close a loop.')]),
 ]
 
 # Archived games: older games that are no longer updated. They stay in the game (under ARCHIVE in
 # the game list) and get pages, but come last and are marked archived. Keep in step with src/games/index.js.
-ARCHIVED = {'shaft-rescue'}
+ARCHIVED = {'shaft-rescue', 'skyguard', 'fuel-river', 'vine-runners'}
 G = [g for g in G if g['id'] not in ARCHIVED] + [g for g in G if g['id'] in ARCHIVED]
 ACTIVE = [g for g in G if g['id'] not in ARCHIVED]
 
@@ -439,6 +502,21 @@ VERSUS = {
    'First into the grotto scores **3**, second **2**, third **1**. After the first squid gets there, the others have 15 seconds.',
    'An urchin sting or the net only sends you back to a stop ahead of the net, so you lose time, not the race.',
    'Three trenches. Most points wins.']),
+ 'pothole-party': ('Biggest eater', [
+   'Three places, **45 seconds** each. Everyone eats for themselves; swallowed things are replaced from above.',
+   'Bigger things score more. A pothole can **swallow a smaller rival**: that scores 6 plus 4 for each size of the one it ate, and the rival comes back one size smaller.',
+   'Potholes don\'t join up in versus. The road roller comes by here too.',
+   'Most points after three places wins.']),
+ 'leaf-leapers': ('Stalk race', [
+   'Everyone climbs the same beanstalk at once. First on the cloud scores **3**, second **2**, third **1**; the others then have 10 seconds.',
+   'Land on a rival\'s head to fly up and push them down.',
+   'A fall only costs time: a dandelion brings you back lower down the screen.',
+   'Three stalks, and the last one counts **double**. Most points wins.']),
+ 'lawn-loop': ('Turf battle', [
+   'Everyone starts with a small lawn of their own in a corner. **90 seconds**; the scores show how much of the garden each player has mown.',
+   'A loop round a rival\'s lawn takes it over.',
+   'Drive over a rival\'s **open track** to cut them off: they lose the track and are out for a moment. Moles cut tracks too.',
+   'The biggest lawn at the end wins.']),
  'iron-yard': ('Tank duel', [
    'No enemy squads: it is you against each other, in a random yard. Each player starts in a corner.',
    'Every hit on a rival scores **1**. You always come back after being hit, with 2 seconds of safety.',
@@ -531,6 +609,9 @@ BOTS = {
  'volt-maze': 'It sidesteps robot shots, fires at robots lined up with it, picks up the power cell, stuns the grinner when it comes close, and leaves by the safest door when the room is clear or time is short.',
  'rink-rally': 'The team-mate nearest the puck gets behind it, lined up with the goal, and shoots; the other guards the goal.',
  'squid-dive': 'It works out the fewest jets to the grotto, waits at a stop until the urchins on its way have their spines in (unless the net is close), and in co-op swims to a team-mate\'s bubble first.',
+ 'pothole-party': 'It heads for the best mouthful nearby that no team-mate is closer to, steers clear of the roller, and joins the others at a big thing when nothing is small enough. In versus it chases smaller rivals and keeps away from bigger ones.',
+ 'leaf-leapers': 'It works out which leaves it can still reach on the way down, picks the highest sound one with no wasp in the way and nobody else on it, and steers to where that leaf will be.',
+ 'lawn-loop': 'It weighs a few dozen loops by how much grass they close in, how long they take and how near the moles are, drives the best one, and heads straight home when a mole gets close to its track.',
  'hive-breaker': 'It never touches the hive: it waits a little way off and shoots open the core\'s row, glides away from the mine and the swirl, and fires the cannon when the row lines up with where the core will be.',
 }
 # Extra detail for a game's co-op section (shown before its co-op tips).
@@ -543,7 +624,7 @@ COOP_DETAIL = {
   'Co-op is a friendly run: **no hunters and no darkness** in any maze. For those, pick the Versus races **Hunters** or **Lights out**.',
  ],
 }
-TURNS = {'fuel-river', 'skyguard', 'fuse-catch', 'floe-builder', 'crossing-rush', 'volt-maze', 'hive-breaker', 'firefly-hedge', 'brick-rain', 'squid-dive'}
+TURNS = {'fuel-river', 'skyguard', 'fuse-catch', 'floe-builder', 'crossing-rush', 'volt-maze', 'hive-breaker', 'firefly-hedge', 'brick-rain', 'squid-dive', 'pothole-party', 'leaf-leapers', 'lawn-loop'}
 
 def modes_of(g):
     m = ['Co-op']

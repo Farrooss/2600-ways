@@ -230,7 +230,7 @@ if (!only || only === 'menus') {
   for (const k of ['KeyD', 'KeyD', 'KeyS', 'KeyA', 'KeyD', 'KeyD']) await tap(k, 3);
   await shot(10);
   await a.evaluate(BOTS);
-  await a.evaluate(() => { window.__botId = 'four-walls'; }); // the 9th tile, where the moves above end
+  await a.evaluate(() => { window.__botId = 'jungle-strike'; }); // the 9th tile, where the moves above end
   await tap('KeyF', 8); // the mode picker
   await tap('KeyF', 1); // co-op
   await shot(40);

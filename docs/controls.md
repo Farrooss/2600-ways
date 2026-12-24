@@ -204,26 +204,29 @@ Each game's page has the full details. In short:
 
 | # | Game | Direction | A | B |
 |---|---|---|---|---|
-| 1 | [Vine Runners](games/vine-runners.md) | Run, up jumps, down lets go of a vine | Jump / let go | — |
-| 2 | [Firefly Hedge](games/firefly-hedge.md) | Fly (turns at the next opening) | — | — |
-| 3 | [Fuel River](games/fuel-river.md) | Steer; up/down vote on speed | Fire | — |
-| 4 | [Descent Wave](games/descent-wave.md) | Move left/right | Fire | — |
-| 5 | [Skyguard](games/skyguard.md) | Move crosshair | Fire interceptor | — |
-| 6 | [Drift Field](games/drift-field.md) | Turn, up thrust, down brake | Fire | Hyperspace |
-| 7 | [Iron Yard](games/iron-yard.md) | Up/down drive, left/right turn | Fire | — |
-| 8 | [Fuse Catch](games/fuse-catch.md) | Move buckets (touch: drag them) | — | — |
-| 9 | [Four Walls](games/four-walls.md) | Move paddle along your wall | Serve | — |
-| 10 | [Maze Dash](games/maze-dash.md) | Run | Drop a wall (Versus: Blockers only) | — |
-| 11 | [Floe Builder](games/floe-builder.md) | Up/down jump rows, left/right walk | Reverse your row | — |
-| 12 | [Jungle Strike](games/jungle-strike.md) | Move and aim, 8 directions | Fire | Grenade |
-| 13 | [Brick Rain](games/brick-rain.md) | Slide left/right, down falls faster, up drops | Turn | Turn the other way |
-| 14 | [Apex Grand Prix](games/apex-gp.md) | Up/down steer, right gas, left brake | Gas | Brake |
-| 15 | [Night Drive](games/night-drive.md) | Steer, up gas, down brake | Gas | Brake |
-| 16 | [Crossing Rush](games/crossing-rush.md) | One hop per press | — | — |
-| 17 | [Volt Maze](games/volt-maze.md) | Move, 8 directions | Hold to fire | — |
-| 18 | [Rink Rally](games/rink-rally.md) | Move striker | Power shot | — |
-| 19 | [Hive Breaker](games/hive-breaker.md) | Fly, 8 directions (left flies backwards) | Shoot | Call / fire the cannon |
-| 20 | [Squid Dive](games/squid-dive.md) | Jet until you hit rock (touch: swipe) | — | — |
+| 1 | [Firefly Hedge](games/firefly-hedge.md) | Fly (turns at the next opening) | — | — |
+| 2 | [Descent Wave](games/descent-wave.md) | Move left/right | Fire | — |
+| 3 | [Drift Field](games/drift-field.md) | Turn, up thrust, down brake | Fire | Hyperspace |
+| 4 | [Iron Yard](games/iron-yard.md) | Up/down drive, left/right turn | Fire | — |
+| 5 | [Fuse Catch](games/fuse-catch.md) | Move buckets (touch: drag them) | — | — |
+| 6 | [Four Walls](games/four-walls.md) | Move paddle along your wall | Serve | — |
+| 7 | [Maze Dash](games/maze-dash.md) | Run | Drop a wall (Versus: Blockers only) | — |
+| 8 | [Floe Builder](games/floe-builder.md) | Up/down jump rows, left/right walk | Reverse your row | — |
+| 9 | [Jungle Strike](games/jungle-strike.md) | Move and aim, 8 directions | Fire | Grenade |
+| 10 | [Brick Rain](games/brick-rain.md) | Slide left/right, down falls faster, up drops | Turn | Turn the other way |
+| 11 | [Apex Grand Prix](games/apex-gp.md) | Up/down steer, right gas, left brake | Gas | Brake |
+| 12 | [Night Drive](games/night-drive.md) | Steer, up gas, down brake | Gas | Brake |
+| 13 | [Crossing Rush](games/crossing-rush.md) | One hop per press | — | — |
+| 14 | [Volt Maze](games/volt-maze.md) | Move, 8 directions | Hold to fire | — |
+| 15 | [Rink Rally](games/rink-rally.md) | Move striker | Power shot | — |
+| 16 | [Hive Breaker](games/hive-breaker.md) | Fly, 8 directions (left flies backwards) | Shoot | Call / fire the cannon |
+| 17 | [Squid Dive](games/squid-dive.md) | Jet until you hit rock (touch: swipe) | — | — |
+| 18 | [Pothole Party](games/pothole-party.md) | Slide around | — | — |
+| 19 | [Leaf Leapers](games/leaf-leapers.md) | Left/right steer while you bounce | — | — |
+| 20 | [Lawn Loop](games/lawn-loop.md) | Drive, let go to stop | — | — |
+| Archived | [Vine Runners](games/vine-runners.md) | Run, up jumps, down lets go of a vine | Jump / let go | — |
+| Archived | [Fuel River](games/fuel-river.md) | Steer; up/down vote on speed | Fire | — |
+| Archived | [Skyguard](games/skyguard.md) | Move crosshair | Fire interceptor | — |
 | Archived | [Shaft Rescue](games/shaft-rescue.md) | Move, hold up to fly | Laser | Dynamite |
 
 [← Back to the main page](../README.md) · [How to play](guide.md) · [FAQ](faq.md)

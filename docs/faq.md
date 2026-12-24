@@ -32,9 +32,9 @@ anywhere and collects no data.
 Not at the moment. All multiplayer is **local**: everyone plays on the same screen.
 
 **Can we play against each other?**
-Yes, in 17 games. With two or more players, picking one of them asks how you want to play: **Co-op**,
-**Versus** (Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain) or **Take turns**
-(Firefly Hedge, Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain) or **Split screen**
+Yes, in 19 games. With two or more players, picking one of them asks how you want to play: **Co-op**,
+**Versus** (Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain, Squid Dive, Pothole Party, Leaf Leapers, Lawn Loop) or **Take turns**
+(Firefly Hedge, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain, Squid Dive, Pothole Party, Leaf Leapers, Lawn Loop) or **Split screen**
 (Apex Grand Prix, Night Drive). See
 [Game modes](guide.md#game-modes). The game list shows each game's modes.
 
@@ -178,7 +178,7 @@ in versus and take turns, and they get better as you raise the difficulty. See
 [Computer players](guide.md#computer-players).
 
 **Why don't the computer players join Vine Runners?**
-The two adventure games (Vine Runners, and Shaft Rescue in the archive) are about exploring and rescues, so they have
+The two adventure games (Vine Runners and Shaft Rescue, both in the archive) are about exploring and rescues, so they have
 no computer players. Any you have added sit those games out.
 
 **What happens when I die?**
@@ -188,7 +188,7 @@ When the team runs out, players who die are out for the rest of the game. See
 
 **Do the games end?**
 Most games go on with harder waves, levels or days until the team runs out of lives, so play for the
-best score. **Vine Runners** has an ending: find all the treasure before the clock runs out.
+best score. **Night Drive** has an ending: get through all five days.
 
 **Why does player 1's colour sometimes look different?**
 Player colours come from the theme: P1 is always that theme's blue, P2 red, P3 green, P4 yellow.

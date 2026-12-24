@@ -57,34 +57,34 @@ you can play **in turns**, 📺 games with **split screen**.
 
 <table>
 <tr>
-<td align="center" width="25%"><a href="docs/games/vine-runners.md"><img src="docs/media/games/vine-runners.png" alt="Vine Runners"></a><br><b><a href="docs/games/vine-runners.md">Vine Runners</a></b><br><sub>Jungle platformer</sub></td>
 <td align="center" width="25%"><a href="docs/games/firefly-hedge.md"><img src="docs/media/games/firefly-hedge.png" alt="Firefly Hedge"></a><br><b><a href="docs/games/firefly-hedge.md">Firefly Hedge</a></b> 🔁<br><sub>Maze chase</sub></td>
-<td align="center" width="25%"><a href="docs/games/fuel-river.md"><img src="docs/media/games/fuel-river.png" alt="Fuel River"></a><br><b><a href="docs/games/fuel-river.md">Fuel River</a></b> 🔁<br><sub>Scrolling river shooter</sub></td>
 <td align="center" width="25%"><a href="docs/games/descent-wave.md"><img src="docs/media/games/descent-wave.png" alt="Descent Wave"></a><br><b><a href="docs/games/descent-wave.md">Descent Wave</a></b> ⚔️<br><sub>Fixed shooter</sub></td>
-</tr>
-<tr>
-<td align="center" width="25%"><a href="docs/games/skyguard.md"><img src="docs/media/games/skyguard.png" alt="Skyguard"></a><br><b><a href="docs/games/skyguard.md">Skyguard</a></b> 🔁<br><sub>Missile defence</sub></td>
 <td align="center" width="25%"><a href="docs/games/drift-field.md"><img src="docs/media/games/drift-field.png" alt="Drift Field"></a><br><b><a href="docs/games/drift-field.md">Drift Field</a></b> ⚔️<br><sub>Vector space shooter</sub></td>
 <td align="center" width="25%"><a href="docs/games/iron-yard.md"><img src="docs/media/games/iron-yard.png" alt="Iron Yard"></a><br><b><a href="docs/games/iron-yard.md">Iron Yard</a></b> ⚔️<br><sub>Tank arena</sub></td>
-<td align="center" width="25%"><a href="docs/games/fuse-catch.md"><img src="docs/media/games/fuse-catch.png" alt="Fuse Catch"></a><br><b><a href="docs/games/fuse-catch.md">Fuse Catch</a></b> 🔁<br><sub>Reflex catcher</sub></td>
 </tr>
 <tr>
+<td align="center" width="25%"><a href="docs/games/fuse-catch.md"><img src="docs/media/games/fuse-catch.png" alt="Fuse Catch"></a><br><b><a href="docs/games/fuse-catch.md">Fuse Catch</a></b> 🔁<br><sub>Reflex catcher</sub></td>
 <td align="center" width="25%"><a href="docs/games/four-walls.md"><img src="docs/media/games/four-walls.png" alt="Four Walls"></a><br><b><a href="docs/games/four-walls.md">Four Walls</a></b> ⚔️<br><sub>Paddle and bricks</sub></td>
 <td align="center" width="25%"><a href="docs/games/maze-dash.md"><img src="docs/media/games/maze-dash.png" alt="Maze Dash"></a><br><b><a href="docs/games/maze-dash.md">Maze Dash</a></b> ⚔️<br><sub>Maze race</sub></td>
 <td align="center" width="25%"><a href="docs/games/floe-builder.md"><img src="docs/media/games/floe-builder.png" alt="Floe Builder"></a><br><b><a href="docs/games/floe-builder.md">Floe Builder</a></b> 🔁<br><sub>Arctic hopper</sub></td>
-<td align="center" width="25%"><a href="docs/games/jungle-strike.md"><img src="docs/media/games/jungle-strike.png" alt="Jungle Strike"></a><br><b><a href="docs/games/jungle-strike.md">Jungle Strike</a></b><br><sub>Run-and-gun commando</sub></td>
 </tr>
 <tr>
+<td align="center" width="25%"><a href="docs/games/jungle-strike.md"><img src="docs/media/games/jungle-strike.png" alt="Jungle Strike"></a><br><b><a href="docs/games/jungle-strike.md">Jungle Strike</a></b><br><sub>Run-and-gun commando</sub></td>
 <td align="center" width="25%"><a href="docs/games/brick-rain.md"><img src="docs/media/games/brick-rain.png" alt="Brick Rain"></a><br><b><a href="docs/games/brick-rain.md">Brick Rain</a></b> ⚔️ 🔁<br><sub>Falling blocks</sub></td>
 <td align="center" width="25%"><a href="docs/games/apex-gp.md"><img src="docs/media/games/apex-gp.png" alt="Apex Grand Prix"></a><br><b><a href="docs/games/apex-gp.md">Apex Grand Prix</a></b> 📺<br><sub>Overhead racer</sub></td>
 <td align="center" width="25%"><a href="docs/games/night-drive.md"><img src="docs/media/games/night-drive.png" alt="Night Drive"></a><br><b><a href="docs/games/night-drive.md">Night Drive</a></b> 📺<br><sub>Endurance racer</sub></td>
-<td align="center" width="25%"><a href="docs/games/crossing-rush.md"><img src="docs/media/games/crossing-rush.png" alt="Crossing Rush"></a><br><b><a href="docs/games/crossing-rush.md">Crossing Rush</a></b> 🔁<br><sub>Lane crosser</sub></td>
 </tr>
 <tr>
+<td align="center" width="25%"><a href="docs/games/crossing-rush.md"><img src="docs/media/games/crossing-rush.png" alt="Crossing Rush"></a><br><b><a href="docs/games/crossing-rush.md">Crossing Rush</a></b> 🔁<br><sub>Lane crosser</sub></td>
 <td align="center" width="25%"><a href="docs/games/volt-maze.md"><img src="docs/media/games/volt-maze.png" alt="Volt Maze"></a><br><b><a href="docs/games/volt-maze.md">Volt Maze</a></b> 🔁<br><sub>Maze shooter</sub></td>
 <td align="center" width="25%"><a href="docs/games/rink-rally.md"><img src="docs/media/games/rink-rally.png" alt="Rink Rally"></a><br><b><a href="docs/games/rink-rally.md">Rink Rally</a></b> ⚔️<br><sub>Air hockey</sub></td>
 <td align="center" width="25%"><a href="docs/games/hive-breaker.md"><img src="docs/media/games/hive-breaker.png" alt="Hive Breaker"></a><br><b><a href="docs/games/hive-breaker.md">Hive Breaker</a></b> 🔁<br><sub>Shield-chewing shooter</sub></td>
+</tr>
+<tr>
 <td align="center" width="25%"><a href="docs/games/squid-dive.md"><img src="docs/media/games/squid-dive.png" alt="Squid Dive"></a><br><b><a href="docs/games/squid-dive.md">Squid Dive</a></b> ⚔️ 🔁<br><sub>Slide maze</sub></td>
+<td align="center" width="25%"><a href="docs/games/pothole-party.md"><img src="docs/media/games/pothole-party.png" alt="Pothole Party"></a><br><b><a href="docs/games/pothole-party.md">Pothole Party</a></b> ⚔️ 🔁<br><sub>Swallow and grow</sub></td>
+<td align="center" width="25%"><a href="docs/games/leaf-leapers.md"><img src="docs/media/games/leaf-leapers.png" alt="Leaf Leapers"></a><br><b><a href="docs/games/leaf-leapers.md">Leaf Leapers</a></b> ⚔️ 🔁<br><sub>Bounce climber</sub></td>
+<td align="center" width="25%"><a href="docs/games/lawn-loop.md"><img src="docs/media/games/lawn-loop.png" alt="Lawn Loop"></a><br><b><a href="docs/games/lawn-loop.md">Lawn Loop</a></b> ⚔️ 🔁<br><sub>Loop and claim</sub></td>
 </tr>
 </table>
 
@@ -92,6 +92,9 @@ you can play **in turns**, 📺 games with **split screen**.
 
 <table>
 <tr>
+<td align="center" width="25%"><a href="docs/games/vine-runners.md"><img src="docs/media/games/vine-runners.png" alt="Vine Runners"></a><br><b><a href="docs/games/vine-runners.md">Vine Runners</a></b><br><sub>Jungle platformer · archived</sub></td>
+<td align="center" width="25%"><a href="docs/games/fuel-river.md"><img src="docs/media/games/fuel-river.png" alt="Fuel River"></a><br><b><a href="docs/games/fuel-river.md">Fuel River</a></b> 🔁<br><sub>Scrolling river shooter · archived</sub></td>
+<td align="center" width="25%"><a href="docs/games/skyguard.md"><img src="docs/media/games/skyguard.png" alt="Skyguard"></a><br><b><a href="docs/games/skyguard.md">Skyguard</a></b> 🔁<br><sub>Missile defence · archived</sub></td>
 <td align="center" width="25%"><a href="docs/games/shaft-rescue.md"><img src="docs/media/games/shaft-rescue.png" alt="Shaft Rescue"></a><br><b><a href="docs/games/shaft-rescue.md">Shaft Rescue</a></b><br><sub>Cave flyer · archived</sub></td>
 </tr>
 </table>
@@ -103,12 +106,12 @@ With two or more players, choosing a game asks how you want to play:
 | Mode | How it works | Games |
 |---|---|---|
 | 🤝 **Co-op** | Everyone on the **same team**: one score, one pool of lives. More players means more enemies, so a full team gets a busier screen, not an easier one. | all 20 |
-| ⚔️ **Versus** | Everyone **at the same time, against each other**: a tank duel, last wall standing, maze races (four kinds: plain, in the dark, with walls to drop behind you, or catching runaway sparks), 2-on-2 air hockey, score battles, side-by-side brick wells and a trench race. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain, Squid Dive |
-| 🔁 **Take turns** | **One full game each**, handing over the controls in between. Highest score wins. | Firefly Hedge, Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain, Squid Dive |
+| ⚔️ **Versus** | Everyone **at the same time, against each other**: a tank duel, last wall standing, maze races (four kinds: plain, in the dark, with walls to drop behind you, or catching runaway sparks), 2-on-2 air hockey, score battles, side-by-side brick wells, turf battles and races up a beanstalk or down a trench. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain, Squid Dive, Pothole Party, Leaf Leapers, Lawn Loop |
+| 🔁 **Take turns** | **One full game each**, handing over the controls in between. Highest score wins. | Firefly Hedge, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain, Squid Dive, Pothole Party, Leaf Leapers, Lawn Loop |
 | 📺 **Split screen** | The screen splits into **a view for each player** (up to four), all in the same race and seeing the same cars from their own car: first to the flag, or the most cars passed in three days. | Apex Grand Prix, Night Drive |
 
 🤖 **Playing alone?** Add **computer players** (press **right** when joining) as team-mates or rivals in
-19 of the 20 games, in every mode. They get sharper as you raise the difficulty.
+all 20 games, in every mode. They get sharper as you raise the difficulty.
 [More about computer players](docs/guide.md#computer-players).
 
 <p align="center">
