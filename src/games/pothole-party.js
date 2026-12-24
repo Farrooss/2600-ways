@@ -400,7 +400,8 @@ class PotholeParty extends Game {
     }
   }
   // One pothole: a rim in the player's colour, a dark pit with a lit edge, and two eyes that look where it goes.
-  drawHole(g, p, C) {
+  // joined: part of a bigger hole (see drawJoined), so only the pit and the eyes are drawn.
+  drawHole(g, p, C, joined = false) {
     const r = this.radius(p) * (p.grow > 0 ? 1 + Math.sin(p.grow * 20) * 0.08 : 1), P = this.pal, c2 = g.ctx;
     if (p.flat > 0) {
       c2.fillStyle = p.color; c2.beginPath(); c2.ellipse(p.x, p.y, r * 1.25, r * 0.28, 0, 0, 7); c2.fill();
@@ -409,9 +410,8 @@ class PotholeParty extends Game {
       return;
     }
     if (this.hidden(p) && p.inv < 1.2) g.alpha(0.55);
-    g.glow(p.color, 8); g.circle(p.x, p.y, r + 2.5, p.color); g.noGlow();
-    g.circle(p.x, p.y, r, C.hole);
-    c2.fillStyle = C.hole2; c2.beginPath(); c2.arc(p.x, p.y, r, Math.PI * 0.05, Math.PI * 0.95); c2.arc(p.x, p.y - r * 0.28, r * 0.96, Math.PI * 0.9, Math.PI * 0.1, true); c2.closePath(); c2.fill();
+    if (!joined) { g.glow(p.color, 8); g.circle(p.x, p.y, r + 2.5, p.color); g.noGlow(); g.circle(p.x, p.y, r, C.hole); }
+    if (!joined) { c2.fillStyle = C.hole2; c2.beginPath(); c2.arc(p.x, p.y, r, Math.PI * 0.05, Math.PI * 0.95); c2.arc(p.x, p.y - r * 0.28, r * 0.96, Math.PI * 0.9, Math.PI * 0.1, true); c2.closePath(); c2.fill(); }
     // eyes
     const e = Math.max(2.4, r * 0.2), ex = Math.cos(p.look) * r * 0.16, ey = Math.sin(p.look) * r * 0.14 - r * 0.18, blink = (this.t + p.i * 1.3) % 3.4 < 0.12;
     for (const s of [-1, 1]) {
@@ -421,11 +421,21 @@ class PotholeParty extends Game {
     }
     g.alpha(1);
   }
-  // joined holes: a dark bridge between them, rimmed in both colours
-  drawBridge(g, a, b, C) {
-    const ra = this.radius(a), rb = this.radius(b), t = Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2, cx = Math.cos(t), cy = Math.sin(t);
-    const hull = (k, col) => g.poly([a.x + cx * (ra + k), a.y + cy * (ra + k), b.x + cx * (rb + k), b.y + cy * (rb + k), b.x - cx * (rb + k), b.y - cy * (rb + k), a.x - cx * (ra + k), a.y - cy * (ra + k)], col);
-    g.glow(C.white, 10); hull(2.5, C.white); g.noGlow(); hull(0, C.hole);
+  // Joined holes: one long pit with a bright rim, each end edged in its player's colour.
+  drawJoined(g, team, C) {
+    const pairs = [];
+    for (let i = 0; i < team.length; i++) for (let j = i + 1; j < team.length; j++) if (Math.hypot(team[i].x - team[j].x, team[i].y - team[j].y) < this.radius(team[i]) + this.radius(team[j])) pairs.push([team[i], team[j]]);
+    const shape = (k, col) => {
+      for (const [a, b] of pairs) {
+        const ra = this.radius(a) + k, rb = this.radius(b) + k, t = Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2, cx = Math.cos(t), cy = Math.sin(t);
+        g.poly([a.x + cx * ra, a.y + cy * ra, b.x + cx * rb, b.y + cy * rb, b.x - cx * rb, b.y - cy * rb, a.x - cx * ra, a.y - cy * ra], col);
+      }
+      for (const p of team) g.circle(p.x, p.y, this.radius(p) + k, col);
+    };
+    g.glow(this.pal.yellow, 12); shape(5, this.pal.yellow); g.noGlow();
+    for (const p of team) g.circle(p.x, p.y, this.radius(p) + 5, p.color);
+    shape(1.5, C.hole);
+    for (const p of team) this.drawHole(g, p, C, true);
   }
   drawThing(g, it, C, x, y, s = 1, tilt = 0) {
     const px = PX[it.c] * s, rows = S[it.kind];
@@ -437,10 +447,7 @@ class PotholeParty extends Game {
     this.drawGround(g, C);
     const teams = new Set(this.players.filter((p) => p.team && p.team.length > 1 && !this.busy(p)).map((p) => p.team));
     for (const p of this.players) if (!p.dead && !p.out) this.drawHole(g, p, C);
-    for (const t of teams) {
-      for (let i = 0; i < t.length; i++) for (let j = i + 1; j < t.length; j++) if (Math.hypot(t[i].x - t[j].x, t[i].y - t[j].y) < this.radius(t[i]) + this.radius(t[j])) this.drawBridge(g, t[i], t[j], C);
-      for (const p of t) this.drawHole(g, p, C);
-    }
+    for (const t of teams) this.drawJoined(g, t, C);
     // things dropping in
     for (const f of this.falling) {
       const k = Math.min(1, f.t * 1.5), x = f.x0 + (f.by.x - f.x0) * k, y = f.y0 + (f.by.y - f.y0) * k, s = 1 - f.t * 0.8;

@@ -3,6 +3,9 @@ name: Branch test
 on:
   push:
     branches: [three-new-games]
+concurrency:
+  group: branch-test
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
