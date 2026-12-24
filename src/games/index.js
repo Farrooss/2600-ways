@@ -35,6 +35,8 @@ export const ALL_GAMES = [
 // Archived games: older games that are no longer updated. They stay playable from the ARCHIVE
 // button on the game list, but leave the main list, the title screen and the screensaver. The
 // owner's rule (2026-12-22): when there are more than 20 games, the ones they like least go here.
+// 2026-12-24: Skyguard and Fuel River (the two shortest games in the simulations) and Vine Runners (one
+// fixed run, no computer players) made room for Pothole Party, Leaf Leapers and Lawn Loop.
 export const ARCHIVED_IDS = ['shaft-rescue', 'skyguard', 'fuel-river', 'vine-runners'];
 export const ARCHIVED = ALL_GAMES.filter((d) => ARCHIVED_IDS.includes(d.id));
 export const GAMES = ALL_GAMES.filter((d) => !ARCHIVED_IDS.includes(d.id));

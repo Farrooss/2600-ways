@@ -412,7 +412,7 @@ step('squid-dive', "A net follows you down, faster near the bottom. Pearls and a
 
 // ---------------- Pothole Party, Leaf Leapers, Lawn Loop ----------------
 // Their own computer players play every step (a new decision every few frames); the setups put them in place.
-const ownBot = (i, g, p) => { const m = ((window.H.mem ||= {})[i] ||= { rnd: () => 0.5, skill: 0.95, k: i * 3, r: {} }); if ((m.k++) % 6 === 0) m.r = g.constructor.bot(g, p, m, 0.95) || {}; return { x: m.r.x, y: m.r.y }; };
+const ownBot = (i, g, p) => { const m = ((window.H.mem ||= {})[i] ||= (() => { let s = 7 + i * 991; return { rnd: () => (s = (s * 16807) % 2147483647) / 2147483647, skill: 0.95, k: i * 3, r: {} }; })()); if ((m.k++) % 6 === 0) m.r = g.constructor.bot(g, p, m, 0.95) || {}; return { x: m.r.x, y: m.r.y }; };
 step('pothole-party', 'Slide about and swallow anything your size or smaller. The number and the bar under your pothole show its size and how close it is to the next one.', { players: 1, bot: ownBot, warm: 60, rec: 200 });
 step('pothole-party', 'Too small for something big? Overlap a team-mate: joined potholes work as one bigger hole.', {
   players: 2, setup: (g) => { const [p, q] = g.players, it = g.items.find((o) => o.c === 4); it.x = 330; it.y = 200; g.items = g.items.filter((o) => o === it || Math.hypot(o.x - 330, o.y - 200) > 70); p.size = q.size = 3; p.mass = q.mass = 34; p.x = 215; p.y = 200; q.x = 455; q.y = 200; },
@@ -423,14 +423,14 @@ step('pothole-party', 'Keep off the road roller: it flattens you and costs a siz
 step('leaf-leapers', 'Your frog bounces by itself. Steer left and right to land on the next leaf up. Off one side of the screen, you come back on the other.', { players: 1, bot: ownBot, warm: 20, rec: 220 });
 step('leaf-leapers', 'Dry orange leaves crumble after one bounce, mushrooms spring you high, and a dandelion carries you up.', {
   players: 1, setup: (g) => { const p = g.players[0]; g.wasps = []; g.puffs = []; g.leaves = g.leaves.filter((l) => l.a > 420 || l.kind === 'ground'); g.leaves.push({ x: 250, a: 74, w: 46, kind: 'dry' }, { x: 340, a: 134, w: 54, kind: 'leaf', shroom: true }, { x: 420, a: 300, w: 54, kind: 'leaf' }, { x: 330, a: 360, w: 54, kind: 'leaf' }); g.puffs.push({ x: 400, a: 380 }); g.leaves.sort((a, b) => a.a - b.a); p.x = 200; p.a = 20; },
-  bot: (i, g, p) => { const t = p.a < 70 && p.vy <= 335 && p.a < 120 && p.last < 70 ? 250 : p.last < 130 ? 340 : p.last < 290 ? 412 : p.last < 350 ? 330 : 400; const d = t - p.x - p.vx * 0.1; return { x: Math.max(-1, Math.min(1, d / 18)) }; }, rec: 330 });
+  bot: (i, g, p) => { const t = p.last < 70 ? 250 : p.last < 130 ? 340 : p.last < 290 ? 412 : p.last < 350 ? 330 : 400; const d = t - p.x - p.vx * 0.1; return { x: Math.max(-1, Math.min(1, d / 18)) }; }, rec: 330 });
 step('leaf-leapers', "Land on wasps from above to pop them. Land on a team-mate's head to be flung high.", {
   players: 2, setup: (g) => { const [p, q] = g.players; g.wasps = [{ x: 470, a: 74, amp: 0, ph: 0, sp: 0 }]; g.puffs = []; g.drops = []; g.leaves = g.leaves.filter((l) => l.a > 260 || l.kind === 'ground'); g.leaves.push({ x: 300, a: 150, w: 54, kind: 'leaf' }, { x: 380, a: 205, w: 54, kind: 'leaf' }); g.leaves.sort((a, b) => a.a - b.a); q.x = 250; q.a = 40; q.vy = 0; p.x = 470; p.a = 120; p.vy = 0; },
   bot: (i, g, p, t) => { const o = g.players[1]; if (i === 1) return {}; if (t < 60) return {}; const top = p.a > 130; const d = (top || p.vy > 340 ? 300 : o.x) - p.x - p.vx * 0.1; return { x: Math.max(-1, Math.min(1, d / 18)) }; }, rec: 260 });
 step('lawn-loop', 'Leave the lawn and come back to it: everything inside your loop is mown at once.', { players: 1, bot: ownBot, warm: 10, setup: (g) => { g.moles = []; }, rec: 260 });
 step('lawn-loop', "Loop round a mole to catch it. A mole that digs across your open track cuts it, so don't stay out too long.", {
-  players: 1, setup: (g) => { const p = g.players[0]; g.gifts = []; g.moles = [{ x: 24.5, y: 6.5, a: 0.4, t: 99, up: 0, dig: 0 }]; p.cx = 21; p.cy = 11; p.go = false; p.k = 0; },
-  bot: (i, g, p) => { const n = p.trackCells.length; if (!n && p.done1) return {}; if (n) p.done1 = true; if (p.cy > 2 && p.cx <= 21) return { y: -1 }; if (p.cx < 30) return { x: 1 }; return { y: 1 }; }, rec: 230 });
+  players: 1, setup: (g) => { const p = g.players[0]; g.gifts = []; g.moles = [{ x: 25.5, y: 5.5, a: 1.57, t: 99, up: 0, dig: 0 }]; p.cx = 21; p.cy = 11; p.go = false; p.k = 0; },
+  bot: (i, g, p) => { const n = p.trackCells.length; if (!n && p.done1) return {}; if (n) p.done1 = true; if (p.cy > 2 && p.cx <= 21) return { y: -1 }; if (p.cx < 29) return { x: 1 }; return { y: 1 }; }, rec: 230 });
 step('lawn-loop', 'Drive over presents in the grass or loop round them: a clock gives more time, a bolt makes you faster, a horn sends the moles to sleep.', {
   players: 2, bot: ownBot, warm: 120, setup: (g) => { g.gifts = [{ kind: 'horn', x: 18, y: 8 }, { kind: 'clock', x: 34, y: 18 }, { kind: 'bolt', x: 17, y: 19 }, { kind: 'gnome', x: 35, y: 7 }]; }, rec: 260 });
 
@@ -482,7 +482,7 @@ const VERSUS = {
   'squid-dive': { players: 3, bot: squidBot, warm: 180, still: true },
   'pothole-party': { players: 3, bot: ownBot, warm: 480, still: true },
   'leaf-leapers': { players: 4, bot: ownBot, warm: 260, still: true },
-  'lawn-loop': { players: 4, bot: ownBot, warm: 1100, still: true },
+  'lawn-loop': { players: 4, bot: ownBot, warm: 1500, still: true },
   'maze-dash': { players: 3, bot: '(() => { const run = mazeBot(toExit); return (i, g, p, t) => (i > 0 && t < 40 * i ? {} : run(i, g, p)); })()', warm: 60, still: true },
   'rink-rally': { players: 4, bot: rinkBot, warm: 60 },
   'descent-wave': { players: 2, bot: waveBot, warm: 60 },
