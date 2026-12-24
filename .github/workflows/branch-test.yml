@@ -1,0 +1,60 @@
+# Temporary: tests, a build and guide pictures for the three-new-games branch. Remove before merging.
+name: Branch test
+on:
+  push:
+    branches: [three-new-games]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        t: [smoke, mechanics, flow, modes, bots, screensaver]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - name: Browser test
+        run: |
+          (cd dist && python3 -m http.server 8123 &) ; sleep 1
+          node tests/${{ matrix.t }}.mjs http://localhost:8123/ 2>&1 | tee /tmp/t.log; s=${PIPESTATUS[0]}
+          if grep -E '"[a-z-]+": "?(ERROR|\{)|page errors: ' /tmp/t.log; then echo "a check did not say ok"; fi
+          exit $s
+      - run: node tests/gamepads.mjs
+  media:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist/2600-ways.html }
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium && sudo apt-get install -y -q ffmpeg imagemagick
+      - run: |
+          (cd dist && python3 -m http.server 8123 &) ; sleep 1
+          for g in pothole-party leaf-leapers lawn-loop; do node tools/capture.mjs $g; node tools/howto.mjs $g; done
+          node tools/howto.mjs versus
+          node tools/capture.mjs menus
+      - uses: actions/upload-artifact@v4
+        with:
+          name: media
+          path: |
+            docs/media/games/pothole-party.*
+            docs/media/games/leaf-leapers.*
+            docs/media/games/lawn-loop.*
+            docs/media/howto/pothole-party-*
+            docs/media/howto/leaf-leapers-*
+            docs/media/howto/lawn-loop-*
+            docs/media/versus/pothole-party.*
+            docs/media/versus/leaf-leapers.*
+            docs/media/versus/lawn-loop.*
+            docs/media/*.png
+            docs/media/menu.gif
+            tools/howto.json

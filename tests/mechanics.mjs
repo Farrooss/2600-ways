@@ -763,6 +763,106 @@ await check('squid-dive', () => {
   return ok ? 'ok' : JSON.stringify({ stopped, swiped, bubbled, freed, swept, netted, charged, held, extra, reset, d, p: [p.x, p.y], last, lives, now: g.lives });
 });
 
+// Pothole Party: a hole swallows what is its own size or smaller and nothing bigger; two joined team-mates
+// swallow one size up; the roller flattens a hole; the clock costs an extra time, then the game; eating
+// enough brings the next place.
+await check('pothole-party', () => {
+  const w = window.__w2600;
+  w.start('pothole-party', ['k1', 'k2']);
+  const g = w.game, [p, q] = g.players, idle = () => { p.input = inp(); q.input = inp(); };
+  const put = (c, x, y) => { const it = { kind: g.place().things[c - 1][0], c, x, y, air: 0, wob: 0, flip: false, walk: false, a: 0, turn: 9 }; g.items.push(it); return it; };
+  const clear = () => { g.items = []; p.inv = q.inv = 9; p.size = q.size = 1; p.mass = q.mass = 0; p.full = q.full = 0; };
+  clear(); p.x = 200; p.y = 200; q.x = 500; q.y = 300;
+  const small = put(1, 200, 200), big = put(2, 200, 202); put(5, 400, 90);
+  run(g, 10, idle);
+  const eats = small.gone && !big.gone && p.score > 0;
+  q.x = 214; q.y = 200; run(g, 30, idle);
+  const joined = big.gone && p.team.length === 2;
+  clear(); put(5, 400, 90); p.size = 3; p.x = 300; p.y = 200; q.x = 60; q.y = 330; p.inv = 0;
+  g.rollers = [{ x: 260, y: 200, dir: 1, warn: 0, turn: 0 }];
+  run(g, 60, idle);
+  const flat = p.size === 2 && p.flat > 0; g.rollers = [];
+  const lives = g.lives; g.time = 0.01; run(g, 2, idle);
+  const extra = g.lives === lives - 1 && g.time > 5 && !g.over;
+  g.eaten = g.total; run(g, 60 * 9, idle);
+  const next = g.level === 2 && g.items.length > 30;
+  g.lives = 0; g.time = 0.01; run(g, 2, idle);
+  const ok = eats && joined && flat && extra && next && g.over;
+  return ok ? 'ok' : JSON.stringify({ eats, joined, flat, extra, next, over: g.over, size: p.size, level: g.level });
+});
+
+// Leaf Leapers: every row of a stalk has a sound leaf in reach of the row below; a frog bounces on its own;
+// one on top of another is flung high; a fall costs a life; the cloud leads to the next stalk.
+await check('leaf-leapers', () => {
+  const w = window.__w2600;
+  w.start('leaf-leapers', ['k1', 'k2']);
+  const g = w.game, [p, q] = g.players, idle = () => { p.input = inp(); q.input = inp(); };
+  let worst = 0, wide = 0;
+  for (let l = 1; l <= 12; l++) {
+    g.newStalk(l);
+    const sound = g.leaves.filter((o) => o.kind !== 'dry');
+    let a = sound[0], reach = [a];
+    // climb greedily: from everything reached so far, what else can be reached (90% of a full jump)?
+    const seen = new Set(reach);
+    for (let i = 0; i < reach.length; i++) for (const o of sound) {
+      if (seen.has(o) || o.a <= reach[i].a || o.a - reach[i].a > 80) continue;
+      const up = o.a - reach[i].a, t = (335 + Math.sqrt(335 * 335 - 2 * 620 * up)) / 620;
+      const dx = reach[i].kind === 'ground' ? 0 : Math.abs(((o.x - reach[i].x + 960) % 640) - 320);
+      if (dx - o.w / 2 <= 178 * t * 0.9) { seen.add(o); reach.push(o); }
+    }
+    if (!reach.some((o) => o.kind === 'cloud')) worst = l;
+    wide = Math.max(wide, ...sound.map((o, i) => (i ? o.a - sound[i - 1].a : 0)));
+  }
+  g.newStalk(1); g.wasps = [];
+  run(g, 200, idle);
+  const bounces = !p.dead && p.a >= 14 && g.lives === g.diff.lives + 1;
+  p.x = 300; p.a = 60; p.vy = -50; p.hb = 0; q.x = 302; q.a = 44; q.vy = 100; g.heads();
+  const leap = p.vy > 400;
+  const lives = g.lives; q.x = 100; q.a = g.base + 100; q.vy = 0; p.inv = 0; p.last = g.base + 50; p.a = g.base - 20; run(g, 1, idle);
+  const fell = p.dead && g.lives === lives - 1;
+  run(g, 240, idle); const back = !p.dead && p.a > g.base;
+  g.arrive(p); g.arrive(q); run(g, 2, idle);
+  const next = g.level === 2 && !p.done;
+  const ok = !worst && bounces && leap && fell && back && next;
+  return ok ? 'ok' : JSON.stringify({ worst, wide, bounces, leap, fell, back, next });
+});
+
+// Lawn Loop: coming back to the lawn mows the inside of the loop and catches the mole in it; driving back over
+// your own track only drops that part; a mole on the open track costs a life on Normal, and only the track on
+// Story; in versus a loop takes a rival's lawn and crossing a rival's track cuts them off.
+await check('lawn-loop', () => {
+  const w = window.__w2600, W = 52;
+  const drive = (g, p, d, n) => { const v = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[d], x = p.cx + v[0] * n, y = p.cy + v[1] * n; let f = 0; while ((p.cx !== x || p.cy !== y) && f++ < 400 && !p.dead) run(g, 1, () => { for (const q of g.players) q.input = inp(); p.input = inp({ x: v[0], y: v[1] }); }); p.go = false; p.k = 0; g.setXY(p); };
+  w.start('lawn-loop', ['k1']);
+  let g = w.game, p = g.players[0];
+  g.gifts = []; g.moles = [{ x: 24.5, y: 7.5, a: 0, t: 99, up: 0, dig: 0 }]; g.frozen = 999;
+  p.cx = 21; p.cy = 11; p.go = false; p.k = 0;
+  const m0 = g.mown;
+  drive(g, p, 'u', 7); const open = p.trackCells.length === 7;
+  drive(g, p, 'r', 8); drive(g, p, 'd', 7);
+  const loop = !p.trackCells.length && g.own[7 * W + 24] === 1 && g.mown - m0 === 9 * 7 && g.moles.length === 0;
+  // out and straight back over the track: it is dropped again, and nothing is lost
+  p.cx = 21; p.cy = 13; p.go = false; p.k = 0; const lives = g.lives;
+  drive(g, p, 'l', 4); const four = p.trackCells.length; drive(g, p, 'r', 2);
+  const trim = four === 4 && p.trackCells.length === 2 && g.lives === lives;
+  // a mole digs over the open track
+  p.inv = 0; g.frozen = 0; g.moles = [{ x: 19.5, y: 13.5, a: 0, t: 99, up: 0, dig: 0 }]; g.dig(g.moles[0], 1 / 60);
+  const cut = p.dead && g.lives === lives - 1 && !p.trackCells.length;
+  w.setDiff(0); w.start('lawn-loop', ['k1']); g = w.game; p = g.players[0]; g.moles = []; g.gifts = [];
+  p.cx = 21; p.cy = 13; p.go = false; p.k = 0; drive(g, p, 'l', 3); p.inv = 0; const l0 = g.lives; g.cut(p);
+  const kind = !p.dead && g.lives === l0 && !p.trackCells.length;
+  w.setDiff(2); w.start('lawn-loop', ['k1', 'k2'], 'versus'); g = w.game; g.moles = []; g.gifts = []; g.own.fill(0);
+  const [a, b] = g.players; for (const q of [a, b]) q.inv = 0;
+  g.plot(a, 10, 14, 6); g.plot(b, 12, 9, 2); g.count();
+  a.cx = 10; a.cy = 14; a.go = false; a.k = 0; b.cx = 30; b.cy = 20; b.go = false; b.k = 0; b.trackCells = [];
+  drive(g, a, 'u', 8); drive(g, a, 'r', 5); drive(g, a, 'd', 8);
+  const steal = g.own[9 * W + 12] === 1 && g.own[10 * W + 13] === 1;
+  b.dead = false; b.inv = 0; b.trackCells = [20 * W + 30]; g.track[20 * W + 30] |= 2; a.cx = 29; a.cy = 20; a.go = false; a.k = 0; drive(g, a, 'r', 1);
+  const rival = b.dead;
+  const ok = open && loop && trim && cut && kind && steal && rival;
+  return ok ? 'ok' : JSON.stringify({ open, loop, trim, cut, kind, steal, rival, mown: g.mown, four });
+});
+
 // The archive: archived games leave the main game list but stay playable from ARCHIVE.
 await check('archive', () => {
   const w = window.__w2600;

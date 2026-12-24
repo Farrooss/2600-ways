@@ -244,8 +244,8 @@ class PotholeParty extends Game {
     if (p.full > 0) p.full -= dt;
     const v = (122 - p.size * 4) * (p.full > 0 ? 0.45 : 1), k = Math.min(1, dt * 11);
     p.vx += (x * v - p.vx) * k; p.vy += (y * v - p.vy) * k;
-    const r = this.radius(p) * 0.6;
-    p.x = clamp(p.x + p.vx * dt, X0 + r - 5, X1 - r + 5); p.y = clamp(p.y + p.vy * dt, Y0 + r - 5, Y1 - r + 5);
+    const r = this.radius(p) * 0.85 - 4;
+    p.x = clamp(p.x + p.vx * dt, X0 + r, X1 - r); p.y = clamp(p.y + p.vy * dt, Y0 + r - 8, Y1 - r);
     if (m > 0.2) p.look = Math.atan2(y, x);
   }
   // Two holes never sit exactly on one spot: the overlap that joins them stops at half a hole.

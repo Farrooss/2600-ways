@@ -54,9 +54,8 @@ class LeafLeapers extends Game {
       const up = a / this.height;
       a += r.range(40, 48 + 14 * Math.min(1, up * 0.7 + prog * 0.6));
       // the sure way up: a sound leaf an easy jump from the last one
-      let x = wrap(px + r.range(35, 135) * r.sign(), 640);
-      x = clamp(x, 40, 600);
-      if (Math.abs(x - px) < 25) x = clamp(x + (x < 320 ? 90 : -90), 40, 600);
+      let x = px + (px < 320 ? 60 : -60);
+      for (let t = 0; t < 12; t++) { const c = wrap(px + r.range(35, 135) * r.sign(), 640); if (c >= 40 && c <= 600) { x = c; break; } }
       const main = { x, a, w: LEAFW, kind: 'leaf' };
       const odds = up * 0.5 + prog * 0.5;
       if (row > 6 && r() < (0.1 + 0.2 * odds) * hard) { main.kind = 'glide'; main.x0 = x; main.amp = Math.min(60, x - 34, 606 - x); main.ph = r() * 6.28; main.sp = r.range(0.7, 1.1) * Math.sqrt(this.diff.speed); }

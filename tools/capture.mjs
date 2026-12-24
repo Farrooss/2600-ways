@@ -68,6 +68,7 @@ window.__botFor = {
   'hive-breaker': null,
   // Squid Dive too: its computer players plan every jet
   'squid-dive': null,
+  'pothole-party': null, 'leaf-leapers': null, 'lawn-loop': null,
 };
 const prev = {};
 window.__w2600.bot = (i, g, p) => {
@@ -88,7 +89,7 @@ window.__w2600.bot = (i, g, p) => {
 `;
 
 // Frames to play before the still is taken (lets each game get going).
-const WARM = { 'vine-runners': 200, 'firefly-hedge': 300, 'brick-rain': 900, 'skyguard': 420, 'fuse-catch': 360, 'four-walls': 200, 'crossing-rush': 300, 'floe-builder': 420, 'night-drive': 420, 'apex-gp': 300, 'rink-rally': 200, 'hive-breaker': 300, 'maze-dash': 200 };
+const WARM = { 'vine-runners': 200, 'firefly-hedge': 300, 'brick-rain': 900, 'skyguard': 420, 'fuse-catch': 360, 'four-walls': 200, 'crossing-rush': 300, 'floe-builder': 420, 'night-drive': 420, 'apex-gp': 300, 'rink-rally': 200, 'hive-breaker': 300, 'maze-dash': 200, 'pothole-party': 420, 'leaf-leapers': 540, 'lawn-loop': 900 };
 const DEVICES = ['k1', 'k2', 'k3', 'k4'];
 // Staged stills: games whose best moment doesn't come up by itself. Instead of warming up, the page sets
 // the scene by hand. Vine Runners: P1 swings on the vine over the tar pit while P2 and P3 wait their turn at
@@ -122,7 +123,7 @@ async function newPage(scale) {
 }
 const step = (page, n) => page.evaluate((n) => window.__w2600.step(n), n);
 // Games filmed with their real computer players instead of a scripted bot.
-const REAL = new Set(['hive-breaker', 'squid-dive']);
+const REAL = new Set(['hive-breaker', 'squid-dive', 'pothole-party', 'leaf-leapers', 'lawn-loop']);
 async function startGame(page, id, players = 4) {
   const devs = REAL.has(id) ? ['cpu1', 'cpu2', 'cpu3', 'cpu4'].slice(0, players) : DEVICES.slice(0, players);
   await page.evaluate(([id, devs]) => { window.__botId = id; window.__w2600.start(id, devs); }, [id, devs]);
@@ -169,7 +170,7 @@ if (!only || only === 'menus') {
   const p = still;
   await p.reload(); await p.waitForFunction(() => window.__w2600);
   await p.evaluate(BOTS);
-  await p.evaluate(() => { window.__botId = 'fuel-river'; window.__w2600.manual = true; window.__w2600.setTheme(0); window.__w2600.setDiff(2); });
+  await p.evaluate(() => { window.__botId = 'drift-field'; window.__w2600.manual = true; window.__w2600.setTheme(0); window.__w2600.setDiff(2); });
   const press = async (code, frames = 6) => { await p.keyboard.down(code); await step(p, 3); await p.keyboard.up(code); await step(p, frames); };
   await step(p, 40);
   await p.screenshot({ path: media + 'title.png' });
@@ -179,7 +180,7 @@ if (!only || only === 'menus') {
   await step(p, 30);
   await p.screenshot({ path: media + 'join.png' });
   await press('KeyF', 20);
-  for (const k of ['KeyD', 'KeyD']) await press(k, 8); // Fuel River
+  for (const k of ['KeyD', 'KeyD']) await press(k, 8); // Drift Field
   await step(p, 20);
   await step(p, 200); // let the live preview get going
   await p.screenshot({ path: media + 'hub.png' });
@@ -246,7 +247,7 @@ if (!only || only === 'menus') {
   await step(anim, 600);
   for (let k = 0; k < 36; k++) { await step(anim, 5); await anim.screenshot({ path: `${sdir}${String(k).padStart(4, '0')}.png` }); }
   let h = 0;
-  for (const id of ['fuel-river', 'four-walls', 'jungle-strike', 'night-drive-split', 'skyguard', 'brick-rain', 'drift-field', 'apex-gp', 'rink-rally', 'shaft-rescue', 'crossing-rush', 'volt-maze']) {
+  for (const id of ['pothole-party', 'four-walls', 'jungle-strike', 'night-drive-split', 'leaf-leapers', 'brick-rain', 'drift-field', 'apex-gp', 'rink-rally', 'lawn-loop', 'crossing-rush', 'volt-maze']) {
     for (let k = 16; k < 36; k++) execFileSync('cp', [`${tmp}${id}/${String(k).padStart(4, '0')}.png`, `${hdir}${String(h++).padStart(4, '0')}.png`]);
   }
   gif(hdir, media + 'highlights.gif', 12, 640);
