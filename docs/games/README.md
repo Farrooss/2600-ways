@@ -1,14 +1,14 @@
 # The games
 
-24 games for 1 to 4 people. Every game can be played together in **co-op**; 23 also have a **competitive** mode: **Versus** (everyone at once), **Take turns** (one full game each, best score wins) or **Split screen** (a view for each player, in the driving games). Click a game for its full guide, with a step-by-step *How to play*.
+25 games for 1 to 4 people. Every game can be played together in **co-op**; 24 also have a **competitive** mode: **Versus** (everyone at once), **Take turns** (one full game each, best score wins) or **Split screen** (a view for each player, in the driving games). Click a game for its full guide, with a step-by-step *How to play*.
 
 | Mode | Games |
 |---|---|
-| Co-op (1–4 players) | All 24 |
-| Versus (2–4 players, at the same time) | [Descent Wave](descent-wave.md), [Drift Field](drift-field.md), [Iron Yard](iron-yard.md), [Four Walls](four-walls.md), [Maze Dash](maze-dash.md), [Brick Rain](brick-rain.md), [Rink Rally](rink-rally.md), [Squid Dive](squid-dive.md), [Pothole Party](pothole-party.md), [Leaf Leapers](leaf-leapers.md), [Lawn Loop](lawn-loop.md), [Jelly Jumble](jelly-jumble.md), [Lantern Bay](lantern-bay.md), [Bubble Patrol](bubble-patrol.md), [Sundown Slide](sundown-slide.md) |
-| Take turns (2–4 players, one after another) | [Firefly Hedge](firefly-hedge.md), [Fuse Catch](fuse-catch.md), [Floe Builder](floe-builder.md), [Brick Rain](brick-rain.md), [Crossing Rush](crossing-rush.md), [Volt Maze](volt-maze.md), [Hive Breaker](hive-breaker.md), [Squid Dive](squid-dive.md), [Pothole Party](pothole-party.md), [Leaf Leapers](leaf-leapers.md), [Lawn Loop](lawn-loop.md), [Jelly Jumble](jelly-jumble.md), [Lantern Bay](lantern-bay.md), [Bubble Patrol](bubble-patrol.md), [Sundown Slide](sundown-slide.md) |
+| Co-op (1–4 players) | All 25 |
+| Versus (2–4 players, at the same time) | [Descent Wave](descent-wave.md), [Drift Field](drift-field.md), [Iron Yard](iron-yard.md), [Four Walls](four-walls.md), [Maze Dash](maze-dash.md), [Brick Rain](brick-rain.md), [Rink Rally](rink-rally.md), [Squid Dive](squid-dive.md), [Pothole Party](pothole-party.md), [Leaf Leapers](leaf-leapers.md), [Lawn Loop](lawn-loop.md), [Jelly Jumble](jelly-jumble.md), [Lantern Bay](lantern-bay.md), [Bubble Patrol](bubble-patrol.md), [Sundown Slide](sundown-slide.md), [High Five Garden](high-five-garden.md) |
+| Take turns (2–4 players, one after another) | [Firefly Hedge](firefly-hedge.md), [Fuse Catch](fuse-catch.md), [Floe Builder](floe-builder.md), [Brick Rain](brick-rain.md), [Crossing Rush](crossing-rush.md), [Volt Maze](volt-maze.md), [Hive Breaker](hive-breaker.md), [Squid Dive](squid-dive.md), [Pothole Party](pothole-party.md), [Leaf Leapers](leaf-leapers.md), [Lawn Loop](lawn-loop.md), [Jelly Jumble](jelly-jumble.md), [Lantern Bay](lantern-bay.md), [Bubble Patrol](bubble-patrol.md), [Sundown Slide](sundown-slide.md), [High Five Garden](high-five-garden.md) |
 | Split screen (2–4 players, a view each) | [Apex Grand Prix](apex-gp.md), [Night Drive](night-drive.md) |
-| With computer players (team-mates or rivals) | [Firefly Hedge](firefly-hedge.md), [Descent Wave](descent-wave.md), [Drift Field](drift-field.md), [Iron Yard](iron-yard.md), [Fuse Catch](fuse-catch.md), [Four Walls](four-walls.md), [Maze Dash](maze-dash.md), [Floe Builder](floe-builder.md), [Jungle Strike](jungle-strike.md), [Brick Rain](brick-rain.md), [Apex Grand Prix](apex-gp.md), [Night Drive](night-drive.md), [Crossing Rush](crossing-rush.md), [Volt Maze](volt-maze.md), [Rink Rally](rink-rally.md), [Hive Breaker](hive-breaker.md), [Squid Dive](squid-dive.md), [Pothole Party](pothole-party.md), [Leaf Leapers](leaf-leapers.md), [Lawn Loop](lawn-loop.md), [Jelly Jumble](jelly-jumble.md), [Lantern Bay](lantern-bay.md), [Bubble Patrol](bubble-patrol.md), [Sundown Slide](sundown-slide.md) |
+| With computer players (team-mates or rivals) | [Firefly Hedge](firefly-hedge.md), [Descent Wave](descent-wave.md), [Drift Field](drift-field.md), [Iron Yard](iron-yard.md), [Fuse Catch](fuse-catch.md), [Four Walls](four-walls.md), [Maze Dash](maze-dash.md), [Floe Builder](floe-builder.md), [Jungle Strike](jungle-strike.md), [Brick Rain](brick-rain.md), [Apex Grand Prix](apex-gp.md), [Night Drive](night-drive.md), [Crossing Rush](crossing-rush.md), [Volt Maze](volt-maze.md), [Rink Rally](rink-rally.md), [Hive Breaker](hive-breaker.md), [Squid Dive](squid-dive.md), [Pothole Party](pothole-party.md), [Leaf Leapers](leaf-leapers.md), [Lawn Loop](lawn-loop.md), [Jelly Jumble](jelly-jumble.md), [Lantern Bay](lantern-bay.md), [Bubble Patrol](bubble-patrol.md), [Sundown Slide](sundown-slide.md), [High Five Garden](high-five-garden.md) |
 
 <table>
 <tr>
@@ -58,6 +58,9 @@
 <tr>
 <td width="50%" valign="top"><a href="bubble-patrol.md"><img src="../media/games/bubble-patrol.png" alt="Bubble Patrol"></a><br><b>23. <a href="bubble-patrol.md">Bubble Patrol</a></b> · <i>Garden bath time</i><br>Muddy critters want to stomp on the flowers. Give them all a bath!<br><sub>Modes: Co-op · Versus · Take turns · computer players</sub></td>
 <td width="50%" valign="top"><a href="sundown-slide.md"><img src="../media/games/sundown-slide.png" alt="Sundown Slide"></a><br><b>24. <a href="sundown-slide.md">Sundown Slide</a></b> · <i>Hill glider</i><br>Roll down the hills, fly off the tops and race the sun to the next nest.<br><sub>Modes: Co-op · Versus · Take turns · computer players</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="high-five-garden.md"><img src="../media/games/high-five-garden.png" alt="High Five Garden"></a><br><b>25. <a href="high-five-garden.md">High Five Garden</a></b> · <i>Two-hand flower slapper</i><br>Two sticks, two hands: high five the flying flowers before they get away.<br><sub>Modes: Co-op · Versus · Take turns · computer players</sub></td>
 </tr>
 </table>
 

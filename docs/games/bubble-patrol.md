@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/bubble-patrol.gif" alt="Bubble Patrol being played by four players" width="640"></p>
 
-**Garden bath time** · Game 23 of 24 · 1–4 players · Co-op · Versus · Take turns
+**Garden bath time** · Game 23 of 25 · 1–4 players · Co-op · Versus · Take turns
 
 > Muddy critters want to stomp on the flowers. Give them all a bath!
 

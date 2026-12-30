@@ -1,6 +1,6 @@
 // Unit test for src/gamepads.js: Steam Input virtual pads replace the physical ones. Usage: node tests/gamepads.mjs
 import assert from 'node:assert';
-import { padInfo, usablePads, isSteamVirtual, padKind, steamInputActive, TwinFilter } from '../src/gamepads.js';
+import { padInfo, usablePads, isSteamVirtual, padKind, steamInputActive, TwinFilter, handStick, rightAxes } from '../src/gamepads.js';
 
 const pad = (index, id) => ({ index, id, connected: true, buttons: new Array(17).fill({ pressed: false }), axes: [0, 0, 0, 0] });
 
@@ -68,5 +68,16 @@ assert.strictEqual(isSteamVirtual(padInfo('Microsoft X-Box 360 pad 0 (STANDARD G
   // c pressing alone never makes it a twin
   for (let k = 0; k < 4; k++) { set(c, 1, true); step(); set(c, 1, false); step(8); }
   assert.deepStrictEqual(step().map((x) => x.pad.index), [0, 2]);
+}
+
+// Two hands on one pad: a round dead zone that starts from 0, full at the rim; the right stick is on axes 2 and 3, or
+// on 3 and 4 when a pad without the standard layout has a trigger (resting at -1) on axis 2.
+{
+  assert.deepStrictEqual(handStick(0.1, 0.1), [0, 0]);
+  assert.ok(handStick(0.3, 0)[0] < 0.2 && Math.abs(handStick(0, -0.95)[1] + 1) < 0.02);
+  const [x, y] = handStick(1, 1, 0); assert.ok(Math.abs(Math.hypot(x, y) - 1) < 1e-9);
+  assert.deepStrictEqual(rightAxes({ mapping: 'standard', axes: [0, 0, 0, 0] }), [2, 3]);
+  assert.deepStrictEqual(rightAxes({ mapping: '', axes: [0, 0, -1, 0, 0, -1] }), [3, 4]);
+  assert.deepStrictEqual(rightAxes({ mapping: '', axes: [0, 0, 1, 0, 0, -1] }, [0, 0, 0, 0, 0, -1]), [2, 3]);
 }
 console.log('gamepad tests passed');

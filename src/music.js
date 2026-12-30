@@ -71,6 +71,8 @@ const STYLES = {
   'bubble-patrol': { bpm: 126, key: 'A', scale: 'major', prog: [0, 5, 3, 4], bass: 'octave', arp: 'updown', drums: 'shuffle', lead: 0.5, wave: 'triangle' },
   // rolling home in the evening sun: warm and easy, the arpeggio goes over the hills
   'sundown-slide': { bpm: 108, key: 'D', scale: 'major', prog: [0, 5, 3, 4], bass: 'walk', arp: 'updown', drums: 'shuffle', lead: 0.38, wave: 'triangle' },
+  // clap along: a skipping major tune with a bouncy bass, quicker in the flower party (musicRate)
+  'high-five-garden': { bpm: 130, key: 'F', scale: 'major', prog: [0, 3, 1, 4], bass: 'octave', arp: 'none', drums: 'disco', lead: 0.55, wave: 'square', stab: true },
   'hive-breaker': { bpm: 116, key: 'A#', scale: 'phrygian', prog: [0, 1, 4, 1], bass: 'drone', arp: 'updown', drums: 'half', lead: 0.3, wave: 'sawtooth' },
 };
 

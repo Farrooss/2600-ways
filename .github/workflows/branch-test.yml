@@ -1,8 +1,8 @@
-# Temporary: tests, a build and guide pictures for the three-new-games branch. Remove before merging.
+# Temporary: tests, a build and guide pictures for the high-five-garden branch. Remove before merging.
 name: Branch test
 on:
   push:
-    branches: [three-new-games]
+    branches: [high-five-garden]
 concurrency:
   group: branch-test
   cancel-in-progress: true
@@ -42,12 +42,12 @@ jobs:
       - run: npm i --no-save playwright && npx playwright install --with-deps chromium && sudo apt-get install -y -q ffmpeg imagemagick
       - run: |
           (cd dist && python3 -m http.server 8123 &) ; sleep 1
-          for g in jelly-jumble lantern-bay bubble-patrol sundown-slide; do node tools/capture.mjs $g; node tools/howto.mjs $g; done
+          for g in high-five-garden; do node tools/capture.mjs $g; node tools/howto.mjs $g; done
           node tools/howto.mjs screens
           node tools/capture.mjs menus
           python3 tools/gen_game_docs.py
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs tools/howto.json
-          git commit -m "Guide pictures and pages for the new games"
-          git pull --rebase origin three-new-games && git push origin HEAD:three-new-games
+          git commit -m "Guide pictures and page for High Five Garden"
+          git pull --rebase origin high-five-garden && git push origin HEAD:high-five-garden

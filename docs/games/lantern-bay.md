@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/lantern-bay.gif" alt="Lantern Bay being played by four players" width="640"></p>
 
-**Deep-sea fishing** · Game 22 of 24 · 1–4 players · Co-op · Versus · Take turns
+**Deep-sea fishing** · Game 22 of 25 · 1–4 players · Co-op · Versus · Take turns
 
 > Lower a glowing lantern into the night bay, dodge the fish, then turn round and catch them all.
 

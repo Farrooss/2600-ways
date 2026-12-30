@@ -440,7 +440,7 @@ step('lawn-loop', 'Drive over presents in the grass or loop round them: a clock 
 const padBot = (i, g, p) => {
   const m = ((window.H.mem ||= {})[i] ||= (() => { let s = 7 + i * 991; return { rnd: () => (s = (s * 16807) % 2147483647) / 2147483647, skill: 0.92, r: {}, next: 0, lift: false }; })());
   if (g.t >= m.next) { m.next = g.t + 0.07 * (0.7 + 0.6 * m.rnd()); m.r = g.constructor.bot(g, p, m, m.skill) || {}; m.lift = false; } else if (m.r.tap) m.lift = true;
-  return m.lift ? { x: m.r.holdDir ? m.r.x : 0, y: m.r.holdDir ? m.r.y : 0 } : { x: m.r.x, y: m.r.y, a: m.r.a, b: m.r.b };
+  return m.lift ? { x: m.r.holdDir ? m.r.x : 0, y: m.r.holdDir ? m.r.y : 0 } : { x: m.r.x, y: m.r.y, a: m.r.a, b: m.r.b, hands: m.r.hands };
 };
 step('jelly-jumble', 'Move over a jelly of the same kind and press A to drop yours on it, because two of a kind pop into a bigger one.', { players: 1, bot: padBot, warm: 100, rec: 260 });
 step('jelly-jumble', 'Press B to swap your jelly for the next one in the bubble when that fits better, and aim for chains, because each pop that sets off another scores more.', {
@@ -469,6 +469,17 @@ step('sundown-slide', 'Hold A to roll fast down a slope and let go when the hill
 step('sundown-slide', 'Dive onto a downhill slope, or let go right at the bottom, to earn a star, because three stars in a row start rainbow time with more speed and double coins.', { players: 1, seed: 7728, bot: padBot, warm: 20, rec: 360 });
 step('sundown-slide', 'Reach the nest on the last hill before the sun goes down, because the nest gives back daylight and a night costs a life.', {
   players: 1, setup: (g) => { const p = g.players[0], q = g.isles[0]; p.wx = q.nest - 1100; p.wy = q.ground(p.wx) - 30; p.air = true; p.vx = 260; g.sun = 7; g.camX = p.wx - 200; g.word = null; g.view(1 / 60, true); }, bot: padBot, warm: 10, rec: 368 });
+
+// ---------------- High Five Garden ----------------
+step('high-five-garden', 'Move your left glove with the left stick and your right glove with the right stick, and touch the flowers before they get away.', { players: 1, bot: padBot, seed: 2025, warm: 150, rec: 300 });
+step('high-five-garden', 'Pop flowers quickly one after another for a combo, and keep your hands off the dark spiky burrs, because they cost sun and end the combo.', {
+  players: 1, setup: (g) => { g.newGarden(3); g.wait = 0; g.plan = []; g.burrT = 1; g.rain = 6; }, bot: padBot, seed: 77, warm: 60, rec: 300 });
+step('high-five-garden', 'Slap a big bloom with two hands at the same time, because it takes every flower on the screen with it.', {
+  players: 1, setup: (g) => { g.newGarden(3); g.wait = 0; g.burrT = 99; g.plan = [{ at: g.time - 1.6, kind: 'bloom' }]; g.rain = 1.6; },
+  // (the gloves wait on either side until the bloom is well up, then close in on it together)
+  bot: (i, g, p, t) => { const b = g.things.find((q) => q.kind === 'bloom'); if (!b) return p.waited ? padBot(i, g, p) : {}; p.waited = true; const go = b.y < 200 && b.vy > -70, o = []; for (const h of p.hands) { const x = b.x + (h.k ? 1 : -1) * (go ? 16 : 92) - h.x, y = b.y - h.y, d = Math.hypot(x, y) || 1, m = Math.min(1, d / 26); o.push((x / d) * m, (y / d) * m); } return { hands: o }; }, seed: 31, warm: 30, rec: 300 });
+step('high-five-garden', 'When the time is up, the flower party begins: flowers everywhere, no burrs, and nothing to lose.', {
+  players: 2, setup: (g) => { g.newGarden(5); g.wait = 0; g.time = 0.5; g.plan = []; }, bot: padBot, seed: 5, warm: 60, rec: 400 });
 
 // ---------------- Rink Rally ----------------
 const rinkBot = (i, g, p) => {
@@ -523,6 +534,7 @@ const VERSUS = {
   'lantern-bay': { players: 3, bot: padBot, seed: 28183, warm: 850, still: true },
   'bubble-patrol': { players: 4, bot: padBot, seed: 67778, warm: 1500, still: true },
   'sundown-slide': { players: 4, bot: padBot, seed: 162806, warm: 700, still: true },
+  'high-five-garden': { players: 4, bot: padBot, seed: 4711, warm: 900, still: true },
   'maze-dash': { players: 3, bot: '(() => { const run = mazeBot(toExit); return (i, g, p, t) => (i > 0 && t < 40 * i ? {} : run(i, g, p)); })()', warm: 60, still: true },
   'rink-rally': { players: 4, bot: rinkBot, warm: 60 },
   'descent-wave': { players: 2, bot: waveBot, warm: 60 },
@@ -594,6 +606,7 @@ async function run(id, sc, mode, out) {
       const q = prev[i] || {};
       st.ap = st.a && !q.a; st.bp = st.b && !q.b; st.startP = false;
       st.leftP = st.left && !q.left; st.rightP = st.right && !q.right; st.upP = st.up && !q.up; st.downP = st.down && !q.down;
+      if (r.hands) [st.lx, st.ly, st.rx, st.ry] = r.hands; // a game for two hands
       prev[i] = st;
       return st;
     };

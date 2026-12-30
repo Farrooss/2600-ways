@@ -146,3 +146,17 @@ export class TwinFilter {
     return true;
   }
 }
+
+// ---------- two hands on one pad ----------
+// A stick with a round dead zone, stretched so that it starts from 0 at the zone's edge: [x, y], length at most 1.
+export function handStick(x, y, zone = 0.22) {
+  const d = Math.hypot(x, y);
+  if (d <= zone || !d) return [0, 0];
+  const k = Math.min(1, (d - zone) / (1 - zone) / 0.92) / d; // (many worn sticks never quite reach the rim)
+  return [x * k, y * k];
+}
+// Which axes are the right stick. The standard layout says 2 and 3. Without it some systems put a trigger on
+// axis 2, which rests at -1: then the stick is 3 and 4. rest: the axes as they were when the pad was first seen.
+export function rightAxes(pad, rest = pad.axes) {
+  return pad.mapping !== 'standard' && pad.axes.length >= 5 && rest[2] < -0.9 ? [3, 4] : [2, 3];
+}

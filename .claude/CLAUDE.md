@@ -20,6 +20,7 @@ For graphics work, follow `dev/GRAPHICS-PLAN.md` (review findings and a phased p
   `foe(P, [...])` in `src/gfx.js` (or check it with `playerGap` against `FOE_GAP`) in all 9 themes.
 - Give every game a computer player (`bot(g, p, m)` in its def, see dev/BUILDING.md "Computer players")
   unless its genre can't sensibly have one (the adventure games don't); tests/bots.mjs lists those.
+- Games for two hands (High Five Garden) read `lx/ly` and `rx/ry`, see dev/BUILDING.md "Two hands".
 - Gamepads go through `src/gamepads.js` (Steam Input: use only Steam's virtual pads when present).
   The desktop app is Tauri (`src-tauri/`, see dev/TAURI.md); Add to Steam lives in `src-tauri/src/steam.rs`.
   Keep tests/gamepads.mjs and the Rust tests (`cargo test --manifest-path src-tauri/Cargo.toml`) passing.

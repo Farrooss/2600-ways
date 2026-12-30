@@ -872,7 +872,7 @@ await check('archive', () => {
   w.hubArchive(true); const shown = w.hubList;
   w.pick(arch[0]); const plays = w.scene === 'play' || w.scene === 'hub';
   w.hub(); w.hubArchive(false);
-  const ok = main.length === 24 && arch.length >= 1 && !main.includes(arch[0]) && JSON.stringify(shown) === JSON.stringify(arch) && plays && w.games.length === main.length + arch.length;
+  const ok = main.length === 25 && arch.length >= 1 && !main.includes(arch[0]) && JSON.stringify(shown) === JSON.stringify(arch) && plays && w.games.length === main.length + arch.length;
   return ok ? 'ok' : JSON.stringify({ main: main.length, arch, shown, plays, all: w.games.length });
 });
 
@@ -1093,6 +1093,43 @@ await check('sundown-slide', () => {
   put(c, isle.pts[5][0] + 700, 300, 0); put(d, isle.pts[5][0] + 390, 200, 0); d.gust = -2; d.tail = 0.9; g.camX = d.wx - 60; run(g, 3, idle(g)); const gust = d.gust > 0.5;
   const ok = dive && perfect && jump && ease && purse && gust && flip && tumble && things && night && sea && bird && race;
   return ok ? 'ok' : JSON.stringify({ slow, fast, jump, early, tardy, purse, gust, stars, pts: s1 - s0, flip, tumble, wet, stone, bonk, fling, asleep, night, lives: [l0, g.lives], sea, wetFeet, bird, race, sc: [c.score, d.score] });
+});
+
+// High Five Garden: each stick moves its own glove; a glove nobody steers joins the other after four seconds, and A
+// spreads the pair; a touched flower pops, scores and gives sun back, one that gets away and a burr cost sun, but a glove
+// held still is safe from burrs; the third slap in a row pays a bonus; a big bloom wants two gloves; a snail slows and a
+// cloud brings a shower; two players' gloves meeting is a high five; the garden ends in a party without burrs or losses,
+// then the next garden; no sun left is the end; in versus a burr costs 10 points and whoever is far behind gets big gloves.
+await check('high-five-garden', () => {
+  const w = window.__w2600, hands = (l, r) => ({ ...inp(), lx: l[0], ly: l[1], rx: r[0], ry: r[1], one: false }), O = [0, 0];
+  w.setDiff(2); w.start('high-five-garden', ['k1']);
+  let g = w.game, p = g.players[0], [a, b] = p.hands;
+  const quiet = () => { g.things = []; g.plan = []; g.next = 99; g.burrT = 99; };
+  const go = (n, l = O, r = O) => run(g, n, () => { quiet2(); p.input = hands(l, r); }), quiet2 = () => { g.plan = []; g.next = 99; g.burrT = 99; };
+  const put = (kind, x, y) => { const q = g.launch(kind, 'toss', x); q.y = y; q.vx = q.vy = q.g = q.sway = 0; q.seen = true; return q; };
+  const at = (h, x, y) => { h.x = h.px = x; h.y = h.py = y; h.vx = h.vy = 0; h.calm = 0; };
+  go(170); quiet();
+  at(a, 200, 200); at(b, 440, 200); go(20, [-1, 0], [0, -1]);
+  const sticks = a.x < 130 && Math.abs(a.y - 200) < 2 && b.y < 130 && Math.abs(b.x - 440) < 2;
+  a.idle = b.idle = 0; at(a, 100, 200); at(b, 500, 200); run(g, 270, (i) => { quiet2(); p.input = hands([i % 60 < 30 ? 0.4 : -0.4, 0], O); });
+  const joined = b.off && Math.abs(b.x - a.x - 46) < 20; run(g, 40, (i) => { quiet2(); p.input = { ...hands([i % 20 < 10 ? 0.2 : -0.2, 0], O), a: true }; }); const spread = Math.abs(b.x - a.x - 150) < 20;
+  go(3, O, [1, 0]); const pair = joined && spread && !b.off;
+  quiet(); g.sun = 0.5; g.combo = 0; g.comboT = 0; at(a, 200, 200); at(b, 500, 200); let s = g.score; put('daisy', 200, 200); go(1, [0.1, 0]);
+  const pop = g.score === s + 1 && g.sun > 0.5 && !g.things.length;
+  put('daisy', 200, 200); go(1, [0.1, 0]); s = g.score; put('daisy', 200, 200); go(1, [0.1, 0]); const combo = g.score === s + 11 && g.combo === 3;
+  g.sun = 0.5; const q1 = put('daisy', 60, 330); q1.vy = 400; go(20, [0.01, 0]); const miss = g.sun < 0.5 && g.sun > 0.4;
+  g.sun = 1; at(a, 200, 200); go(20); const b1 = put('burr', 200, 200); go(5); const still = g.sun === 1 && !b1.gone; quiet(); at(a, 150, 200); put('burr', 200, 200); go(12, [1, 0]); const burr = Math.abs(g.sun - 0.8) < 0.03 && !g.combo && still;
+  quiet(); go(60); s = g.score; at(a, 300, 200); at(b, 500, 200); const B = put('bloom', 300, 200); go(30, [0.05, 0]); const one = !B.gone && g.score === s; at(b, 320, 200); go(1, [0.05, 0], [0.05, 0]); const bloom = one && B.gone && g.score >= s + 15;
+  quiet(); g.wave = null; at(a, 200, 200); put('snail', 200, 200); go(1, [0.1, 0]); const f = put('star', 400, 100); f.vy = 100; const y0 = f.y; go(10); const slow = g.slow > 0 && f.y - y0 < 9;
+  quiet(); g.slow = 0; put('cloud', a.x, a.y); go(1, [0.1, 0]); const shower = g.rain > 4;
+  g.time = 0.01; g.rain = 0; quiet(); g.sun = 0.5; go(5); const cheer = g.phase === 'cheer'; run(g, 100, () => { p.input = hands(O, O); }); let burrs = 0; const party = g.phase === 'party'; run(g, 620, () => { p.input = hands(O, O); burrs += g.things.filter((q) => q.kind === 'burr').length; });
+  const free = cheer && party && !burrs && g.sun >= 0.5; run(g, 200, () => { p.input = hands(O, O); }); const next = g.level === 2;
+  g.sun = 0.001; g.phase = 'play'; g.time = 9; const q2 = put('daisy', 60, 330); q2.vy = 500; go(20, [0.01, 0]); const end = g.over;
+  w.start('high-five-garden', ['k1', 'k2']); g = w.game; run(g, 170, () => { quiet(); for (const q of g.players) q.input = inp(); }); const [c, d] = g.players; quiet(); s = g.score; at(c.hands[1], 300, 200); at(d.hands[0], 340, 200); run(g, 20, () => { quiet2(); c.input = hands(O, [1, 0]); d.input = hands([-1, 0], O); }); const five = g.high5 === 1 && g.score === s + 10;
+  w.start('high-five-garden', ['k1', 'k2'], 'versus'); g = w.game; run(g, 170, () => { quiet(); for (const q of g.players) q.input = inp(); }); const [e, h] = g.players; quiet(); e.score = 100; h.score = 30; g.score = 130; at(e.hands[0], 150, 200); put('burr', 200, 200);
+  run(g, 60, () => { quiet2(); e.input = hands([1, 0], O); h.input = hands(O, O); }); const versus = e.score === 90 && h.boost > 0.7 && !e.boost;
+  const res = { sticks, pair, pop, combo, miss, burr, bloom, slow, shower, free, next, end, five, versus };
+  return Object.values(res).every(Boolean) ? 'ok' : JSON.stringify(res);
 });
 
 console.log(JSON.stringify(results, null, 1));

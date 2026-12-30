@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/jelly-jumble.gif" alt="Jelly Jumble being played by four players" width="640"></p>
 
-**Drop and merge** · Game 21 of 24 · 1–4 players · Co-op · Versus · Take turns
+**Drop and merge** · Game 21 of 25 · 1–4 players · Co-op · Versus · Take turns
 
 > Drop wobbly jellies into one big glass bowl. Two of a kind pop into a bigger one, and one pop often sets off the next.
 

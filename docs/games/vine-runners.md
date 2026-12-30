@@ -103,4 +103,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-← [Sundown Slide](sundown-slide.md) · [All games](README.md) · [Fuel River](fuel-river.md) →
+← [High Five Garden](high-five-garden.md) · [All games](README.md) · [Fuel River](fuel-river.md) →

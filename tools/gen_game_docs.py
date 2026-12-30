@@ -590,6 +590,29 @@ dict(id='sundown-slide', title='Sundown Slide', genre='Hill glider',
  tips=['Watch the ground, not your glider: press A when the hill under you starts to go down.', 'A small label shows when to hold A and when to let go, until you have the knack.', 'Let go near the bottom of the valley, not halfway up the next hill.', 'Somersault only when you are high up.'],
  faq=[('I am so slow.', 'You are probably holding A up the hill as well. Hold it only on the way down.'),
       ('What if I can\'t do it yet?', 'You always keep rolling, even without a button, and your team-mates and the bird bring you along.')]),
+dict(id='high-five-garden', title='High Five Garden', genre='Two-hand flower slapper',
+ tag='Two sticks, two hands: high five the flying flowers before they get away.',
+ goal='You have **two gloves, one for each hand**. Flowers with funny faces fly up out of the garden: high five as many as you can. Play for the highest score.',
+ how=['The **left stick** moves your left glove and the **right stick** your right glove, both at the same time. Touch a flower and it pops.',
+      'Pop flowers quickly one after another for a **combo**: from the third on, each one pays a bonus that keeps growing.',
+      'The **sun bar** at the bottom belongs to the whole team. Flowers that get away and burrs take some of it, and every flower you pop gives a little back.',
+      'Keep your hands off the dark, spiky **burrs** (from the second garden). They cost a good bit of sun and end your combo. A glove that you hold **still** is safe from them.',
+      'A **cloud** with a ring of lights brings a flower shower. A **snail** with a ring of lights (from the second garden) makes everything fly slowly for a while.',
+      'A **big bloom** (from the third garden) wants two hands at the same time: both of yours, or one of yours and one of a friend\'s. It takes every flower on the screen with it.',
+      'Slap a fluffy **puff** and its seeds fly off, ready to be slapped too.',
+      'When the time is up the **flower party** begins: a few seconds of flowers everywhere, with no burrs and nothing to lose.',
+      'There are five gardens to see, by day and by night. From the sixth on each brings a twist, such as giants, little ones or everything upside down.'],
+ controls=[('Left hand', 'Left stick or D-pad'), ('Right hand', 'Right stick, or the four face buttons'), ('Alone at the keyboard', 'WASD and the arrow keys'), ('Two at the keyboard', 'WASD and IJKL, arrows and numpad'), ('Touch', 'One finger for each hand'), ('One stick only', 'Both hands fly together; hold A to spread them')],
+ score=[('Daisy, seed', '1'), ('Poppy, whirl, puff', '2'), ('Star flower, snail, cloud', '3'), ('Big bloom', '15'), ('Combo', '+10 for the third flower in a row, then 5 more each time, up to +50'), ('High five with a team-mate', '10')],
+ winlose='Gardens keep coming, each a little brisker than the last: play for score. The game ends when the sun bar is empty. After every garden you get some sun back.',
+ coop=['There is **one sun bar** and **one combo** for the whole team, so everybody\'s flowers count for everybody.',
+       'Touch a team-mate\'s glove with yours for a **high five**: 10 points, a bit of sun, and the flowers around you pop.',
+       'A big bloom can be opened by two friends, one hand each.'],
+ more='More players also means more flowers, and each one that gets away costs less.',
+ diff=['**Story** and **Easy**: slower and fewer flowers, bigger reach, more time for a combo, and mistakes cost less.', 'Higher difficulties: faster and more flowers, more burrs, and mistakes cost more.'],
+ tips=['Give each hand its own half of the screen.', 'Is a burr coming at a hand? Let go of that stick.', 'Go for flowers that fly in a row: one sweep is a combo.', 'Save the big bloom until the screen is full.'],
+ faq=[('My second glove follows the first.', 'That happens when you don\'t steer it for a few seconds. Move its stick and it is yours again.'),
+      ('My gloves went pale and flowers fly past them.', 'They dozed off, because nobody was steering. Move a stick.')]),
 ]
 
 # Archived games: older games that are no longer updated. They stay in the game (under ARCHIVE in
@@ -600,6 +623,11 @@ ACTIVE = [g for g in G if g['id'] not in ARCHIVED]
 
 # Competitive modes. Versus = everyone at once; turns = one full solo game each, best score wins.
 VERSUS = {
+ 'high-five-garden': ('Flower rush', [
+   'Three gardens, one sky, and everyone plays for themselves. Whoever slaps a flower gets its points, plus a small bonus for a combo.',
+   'A burr costs you **10 points**. There is no sun bar, and flowers that get away cost nothing.',
+   'Fallen well behind? Your gloves grow until you have caught up a bit.',
+   'The last flower party counts **double**. Most points wins.']),
  'squid-dive': ('Trench race', [
    'Everyone dives the same trench at once, with the net behind you. No pearls: it is a pure race.',
    'First into the grotto scores **3**, second **2**, third **1**. After the first squid gets there, the others have 15 seconds.',
@@ -743,6 +771,7 @@ BOTS = {
  'jelly-jumble': 'It weighs up a few dozen places for its jelly and the next one, likes to drop on a twin or beside a jelly one size bigger, swaps when the next one fits better, and keeps mostly to its own part of the bowl.',
  'lantern-bay': 'On the way down it looks for the clearest path between the fish and picks up pearls. On the way up it goes for the best fish nearby that nobody else is after, helps with a big one, and swings the net when two or more are close. In the air it stands under the next catch that no one is nearer to.',
  'bubble-patrol': 'It runs to the side of the flower bed with the most mud, leaves room for team-mates, picks up stars on the way, slides through crowds and saves the big burst for when it is worth it.',
+ 'high-five-garden': 'Each glove picks the flower that is worth the most for the way it has to go, meets it where it will be, and leaves alone what somebody else is about to slap. On lower difficulties it minds one hand at a time.',
  'sundown-slide': 'It rolls heavy down every slope, dives when it would land on the next one, hops over rocks and puddles, and tries a somersault when there is time. On lower difficulties it often lets go too late.',
  'hive-breaker': 'It never touches the hive: it waits a little way off and shoots open the core\'s row, glides away from the mine and the swirl, and fires the cannon when the row lines up with where the core will be.',
 }
@@ -756,7 +785,7 @@ COOP_DETAIL = {
   'Co-op is a friendly run: **no hunters and no darkness** in any maze. For those, pick the Versus races **Hunters** or **Lights out**.',
  ],
 }
-TURNS = {'fuel-river', 'skyguard', 'fuse-catch', 'floe-builder', 'crossing-rush', 'volt-maze', 'hive-breaker', 'firefly-hedge', 'brick-rain', 'squid-dive', 'pothole-party', 'leaf-leapers', 'lawn-loop',
+TURNS = {'high-five-garden', 'fuel-river', 'skyguard', 'fuse-catch', 'floe-builder', 'crossing-rush', 'volt-maze', 'hive-breaker', 'firefly-hedge', 'brick-rain', 'squid-dive', 'pothole-party', 'leaf-leapers', 'lawn-loop',
          'jelly-jumble', 'lantern-bay', 'bubble-patrol', 'sundown-slide'}
 
 def modes_of(g):

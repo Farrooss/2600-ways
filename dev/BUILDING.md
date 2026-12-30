@@ -164,6 +164,16 @@ coordinates (`[{ id, x, y }]`, the corner buttons left out; `null` otherwise). T
 Fuse Catch's `dragTo(p)` grabs the buckets with a finger that lands within `GRAB` px of them and keeps
 the finger's offset, so they slide with it and never jump to it. tests/modes.mjs drags with CDP touch events.
 
+## Two hands
+
+Every device state also has two "hands": `lx/ly` and `rx/ry` (round dead zone, length at most 1), next to `x/y`. High Five
+Garden is the first game to use them. On a pad they are the two sticks; the D-pad stands in for the left one and the four
+face buttons for the right one (`handStick`, `rightAxes` in `src/gamepads.js`). One person at the keyboard has WASD and the
+arrows, IJKL or numpad; with more people P1 borrows IJKL and P2 the numpad while those zones are free. `one: true` says that a
+device has nothing for a second hand. `twoHands: true` in a game's definition turns the right half of the touchscreen into a
+second stick when `touchDrag` doesn't apply. A bot returns `hands: [lx, ly, rx, ry]`; the test hook `w.bot` may return
+`lx..ry` or leave them out (then `x/y` is the left hand and the right one follows).
+
 ## Computer players
 
 A game gets computer players by adding `bot(g, p, m)` to its definition (next to `Game:`). It is

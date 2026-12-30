@@ -37,7 +37,7 @@ settings, difficulty, lives, scores and themes. For buttons see the [controls gu
 
 ![The game list](media/hub.png)
 
-All 24 games are in a grid, five in a row. Move with the arrows or stick; the panel on the right **plays the
+All 25 games are in a grid, five in a row. Move with the arrows or stick; the panel on the right **plays the
 selected game by itself** (a silent preview with two computer players), and shows its description, its controls, whether it has **computer players**, the **modes** it offers, and your **best score** at the
 current difficulty. Press **A** to play. On a touchscreen, tap a game to select it, then tap it again or tap its preview.
 
@@ -99,13 +99,13 @@ Each difficulty has its own best-score table, so a Story score never competes wi
 
 ## Game modes
 
-Every game can be played **together** (co-op). Twenty-three of the twenty-four can also be played **against each other**:
+Every game can be played **together** (co-op). Twenty-four of the twenty-five can also be played **against each other**:
 
 | Mode | Players | How it works | Games |
 |---|---|---|---|
-| **Co-op** | 1–4 | One team, one score, one pool of lives. | All 24 |
-| **Versus** | 2–4 | Everyone plays **at the same time**, against each other. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain, Squid Dive, Pothole Party, Leaf Leapers, Lawn Loop, Jelly Jumble, Lantern Bay, Bubble Patrol, Sundown Slide |
-| **Take turns** | 2–4 | **One full game each**, one after another. Highest score wins. | Firefly Hedge, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain, Squid Dive, Pothole Party, Leaf Leapers, Lawn Loop, Jelly Jumble, Lantern Bay, Bubble Patrol, Sundown Slide |
+| **Co-op** | 1–4 | One team, one score, one pool of lives. | All 25 |
+| **Versus** | 2–4 | Everyone plays **at the same time**, against each other. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain, Squid Dive, Pothole Party, Leaf Leapers, Lawn Loop, Jelly Jumble, Lantern Bay, Bubble Patrol, Sundown Slide, High Five Garden |
+| **Take turns** | 2–4 | **One full game each**, one after another. Highest score wins. | Firefly Hedge, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain, Squid Dive, Pothole Party, Leaf Leapers, Lawn Loop, Jelly Jumble, Lantern Bay, Bubble Patrol, Sundown Slide, High Five Garden |
 | **Split screen** | 2–4 | The screen splits into **a view for each player**; everyone races on their own. | Apex Grand Prix, Night Drive |
 
 When two or more players have joined and you pick a game with a competitive mode, the game asks
@@ -127,7 +127,7 @@ All players are on the same team.
   markers are drawn in that colour so you can tell who is who.
 
 Some games share more than lives: one convoy speed (Night Drive), one igloo
-(Floe Builder), one energy meter (Hive Breaker), one big bowl (Jelly Jumble), one sun (Sundown Slide), one power gauge (Shaft Rescue, in the archive). The game pages explain
+(Floe Builder), one energy meter (Hive Breaker), one big bowl (Jelly Jumble), one sun (Sundown Slide), one sun bar (High Five Garden), one power gauge (Shaft Rescue, in the archive). The game pages explain
 how.
 
 ### Versus
@@ -149,6 +149,7 @@ Everyone plays at once, each for themselves (or, in Rink Rally, left team agains
 | [Lantern Bay](games/lantern-bay.md) | **Big catch.** Three trips, everyone fishes for themselves. A flying fish pays whoever catches it in their basket. Most coins wins. |
 | [Bubble Patrol](games/bubble-patrol.md) | **Clean-up contest.** Two minutes in the same garden. Whoever washes the last bit of mud off a critter gets the points. The last 25 seconds count double. |
 | [Sundown Slide](games/sundown-slide.md) | **Race to bed.** Four islands. First to each nest scores 40, then 25, 15 and 10, and the last nest counts double. |
+| [High Five Garden](games/high-five-garden.md) | **Flower rush.** Three gardens, one sky: whoever slaps a flower gets its points, a burr costs 10, and the last flower party counts double. |
 | [Drift Field](games/drift-field.md) | **Score battle with friendly fire.** Your shots hit rivals too (+300). Own lives. Highest score wins. |
 
 - The top bar shows **each player in their own colour**: their score (or hits, shields or team) and
@@ -194,7 +195,7 @@ Computer players get their own view too, so one person can race up to three comp
 
 ## Computer players
 
-No one to play with? All 24 games in the main list have **computer players** who play with you or
+No one to play with? All 25 games in the main list have **computer players** who play with you or
 against you, in every mode.
 
 - **Adding them.** On *Who is playing?*, press **right** to add a computer player and **left** to take
@@ -217,7 +218,7 @@ against you, in every mode.
 
 | Has computer players | No computer players |
 |---|---|
-| All 24 games in the main list, and Fuel River and Skyguard in the archive | Vine Runners and Shaft Rescue (archive) |
+| All 25 games in the main list, and Fuel River and Skyguard in the archive | Vine Runners and Shaft Rescue (archive) |
 
 ---
 

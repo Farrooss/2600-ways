@@ -1,7 +1,8 @@
 // Computer players. GPL-3.0-or-later.
 //
 // A game supports bots by exporting `bot(g, p, m, s)` in its definition. It is called for each
-// computer player and returns the buttons it wants: { x, y, a, b } (x/y from -1 to 1).
+// computer player and returns the buttons it wants: { x, y, a, b } (x/y from -1 to 1). In a game for two
+// hands it adds `hands: [lx, ly, rx, ry]`.
 //   g: the running game, p: the bot's player, m: the bot's own memory (an object it may write),
 //   s: skill from 0 (clumsy) to 1 (sharp), set by the difficulty.
 // The driver below turns that into a normal controller state and makes the bot human: it only
@@ -19,6 +20,7 @@ function blank() {
     ap: false, bp: false, startP: false, backP: false,
     upP: false, downP: false, leftP: false, rightP: false,
     left: false, right: false, up: false, down: false,
+    lx: 0, ly: 0, rx: 0, ry: 0,
   };
 }
 
@@ -47,6 +49,7 @@ export function makeBot(def, diffIndex, seed = 1) {
           let o = {};
           try { o = def.bot(g, p, m, s) || {}; } catch (e) { o = {}; }
           want = { x: Math.max(-1, Math.min(1, o.x || 0)), y: Math.max(-1, Math.min(1, o.y || 0)), a: !!o.a, b: !!o.b, tap: !!o.tap, holdDir: !!o.holdDir };
+          if (o.hands) want.hands = o.hands; // a game for two hands: [lx, ly, rx, ry]
         }
         lift = false;
       } else if (want.tap) lift = true; // tap: one press per look, then let go until the next look
@@ -54,6 +57,7 @@ export function makeBot(def, diffIndex, seed = 1) {
       const w = lift ? { x: want.holdDir ? want.x : 0, y: want.holdDir ? want.y : 0, a: false, b: false } : want;
       const st = blank();
       st.x = w.x; st.y = w.y; st.a = w.a; st.b = w.b;
+      [st.lx, st.ly, st.rx, st.ry] = w.hands || [w.x, w.y, 0, 0];
       st.left = w.x < -0.5; st.right = w.x > 0.5; st.up = w.y < -0.5; st.down = w.y > 0.5;
       st.ap = st.a && !prev.a; st.bp = st.b && !prev.b;
       st.leftP = st.left && !prev.left; st.rightP = st.right && !prev.right;

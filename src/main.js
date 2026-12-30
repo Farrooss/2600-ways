@@ -967,7 +967,7 @@ window.addEventListener('wheel', () => { pointerMoved = true; }, { passive: true
 // Did anyone touch anything since the last tick?
 function inputActivity() {
   const used = input.anyKey || pointerMoved || input.touch.points.length > 0 || input.touch.taps.length > 0
-    || Object.values(input.devices).some((d) => d && (d.x || d.y || d.a || d.b || d.start || d.esc || d.back));
+    || Object.values(input.devices).some((d) => d && (d.x || d.y || d.rx || d.ry || d.a || d.b || d.start || d.esc || d.back));
   pointerMoved = false;
   return used;
 }
@@ -1259,7 +1259,7 @@ const Help = {
       ['Alone?', 'Any of these keys work, and Z = A, X = B (grey keys).'],
       ['Esc', 'Pause a game (Esc again resumes). Game list: back to the players; there Esc ' + (CAN_QUIT() ? 'asks to quit.' : 'clears the players, then goes to the title.')],
       ['F11  H', 'F11: fullscreen.  H or F1: this screen (purple keys).'],
-      ['Gamepad', 'Stick or D-pad: move. Bottom button: A. Right button: B. Start: pause. Up to four.'],
+      ['Gamepad', 'Stick or D-pad: move. Bottom button: A. Right button: B. Start: pause. High Five Garden: the right stick is your right hand.'],
       ['Touch', 'Menus: tap. In a game: left half = stick, lower right = A, upper right = B; a button or key press hides them. Fuse Catch on your own: drag your buckets.'],
     ];
     for (const [k, t] of lines) {
@@ -1275,6 +1275,8 @@ function mergeInput(a, b) {
   const o = { ...a };
   for (const k of Object.keys(b)) if (typeof b[k] === 'boolean') o[k] = !!(a[k] || b[k]);
   o.x = a.x || b.x; o.y = a.y || b.y;
+  for (const [x, y] of [['lx', 'ly'], ['rx', 'ry']]) { const k = a[x] || a[y] ? a : b; o[x] = k[x]; o[y] = k[y]; }
+  o.one = !!a.one && !!b.one;
   return o;
 }
 
@@ -1298,6 +1300,12 @@ function drawTouch(p) {
     g.ring(lx(t.sx), ly(t.sy), 30, p.fg, 2);
     g.circle(lx(t.x), ly(t.y), 12, p.fg);
   } else g.ring(90, 290, 30, p.fg, 2);
+  if (t.twin) { // a stick for each hand
+    const lx = (v) => (v * window.innerWidth - ox) / scale, ly = (v) => (v * window.innerHeight - oy) / scale;
+    if (t.rId != null) { g.ring(lx(t.rsx), ly(t.rsy), 30, p.fg, 2); g.circle(lx(t.rx), ly(t.ry), 12, p.fg); } else g.ring(W - 90, 290, 30, p.fg, 2);
+    g.alpha(1);
+    return;
+  }
   g.circle(560, 300, 24, t.a ? p.green : p.fg);
   g.circle(590, 210, 18, t.b ? p.red : p.fg);
   g.alpha(1);
@@ -1346,7 +1354,8 @@ function tick(dt) {
   const hs = humans();
   const solo = scene !== Join && scene !== Title && hs.length === 1 && /^k\d$/.test(hs[0].device) ? hs[0].device : null;
   input.touch.pad = scene === Play && !Play.paused && !!game && !game.over && !dragPlay();
-  input.poll(solo);
+  input.touch.twin = input.touch.pad && !!currentDef && !!currentDef.twoHands; // (its right half is a second stick)
+  input.poll(solo, slots.map((s) => s.device));
   if (!audio.running && Object.keys(input.devices).some((id) => id.startsWith('gp') && input.devices[id] && (input.devices[id].ap || input.devices[id].startP))) audio.unlock();
   // music: a lively loop on the title and join screens, a calmer one in the game list, each game's own tune in play
   // (the options screen keeps the music of the screen it was opened from)

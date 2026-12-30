@@ -57,6 +57,12 @@ whatever is comfortable:
 - **A:** Space, Z, F, Enter, U or numpad 0
 - **B:** X, G, Right Shift, O or numpad `.`
 
+### Two hands on the keyboard
+
+In **High Five Garden** each player has two gloves. Alone, use **WASD** for the left one and the **arrow keys** for the
+right one. With two people, P1 has WASD and IJKL, and P2 has the arrow keys and the numpad. With three or four people (or
+without a numpad) the gloves of a player with one set of keys fly together, and that player's **A** spreads them.
+
 ### Four players on one keyboard
 
 Many keyboards can't register more than a few keys at the same moment (this is called *ghosting*).
@@ -78,6 +84,9 @@ controls, and most other USB or Bluetooth controllers.
 | **A** | A (also RB, RT) | ✕ Cross (also R1, R2) | B, the bottom button (also R, ZR) |
 | **B** | B, X or Y (also LB, LT) | ○ Circle, □ Square, △ Triangle (also L1, L2) | A, Y or X (also L, ZL) |
 | Pause | Menu / View | Options / Share | + / − |
+
+**High Five Garden** is played with two hands: the left stick (or D-pad) moves your left glove and the **right stick** your
+right one. On a pad without a right stick the four face buttons move the right glove.
 
 The game uses positions, not labels: **A is always the bottom face button**, and the other three face
 buttons are all B.
@@ -134,6 +143,9 @@ stick and press A or B at the same time.
 team-mates are fine). Put a finger on your buckets, or just next to them, and slide it left and right:
 the buckets move with your finger. They never jump to where you touch, so keep your finger on them.
 There is no stick or A/B in this game.
+
+**High Five Garden** wants two fingers: each finger moves one glove. When other people play along on controllers or keys,
+the right half of the screen is a second stick instead of A and B.
 
 Choosing a mode (Co-op, Versus, Take turns, Split screen), the pause menu and the game-over menu are
 tapped too.
@@ -228,6 +240,7 @@ Each game's page has the full details. In short:
 | 22 | [Lantern Bay](games/lantern-bay.md) | Steer your lantern or basket | Dash under water, hop in the air part | Swing the net on the way up |
 | 23 | [Bubble Patrol](games/bubble-patrol.md) | Run (the blaster sprays by itself) | Slide, pick a card | Big bubble burst when the ring is full |
 | 24 | [Sundown Slide](games/sundown-slide.md) | Left/right a gentle push | Hold on the way down, let go on the way up | Somersault in the air, hop on the ground |
+| 25 | [High Five Garden](games/high-five-garden.md) | Left stick: left hand. Right stick or face buttons: right hand. Touch: a finger for each | With one stick: hold to spread your hands | — |
 | Archived | [Vine Runners](games/vine-runners.md) | Run, up jumps, down lets go of a vine | Jump / let go | — |
 | Archived | [Fuel River](games/fuel-river.md) | Steer; up/down vote on speed | Fire | — |
 | Archived | [Skyguard](games/skyguard.md) | Move crosshair | Fire interceptor | — |

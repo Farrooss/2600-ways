@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/sundown-slide.gif" alt="Sundown Slide being played by four players" width="640"></p>
 
-**Hill glider** · Game 24 of 24 · 1–4 players · Co-op · Versus · Take turns
+**Hill glider** · Game 24 of 25 · 1–4 players · Co-op · Versus · Take turns
 
 > Roll down the hills, fly off the tops and race the sun to the next nest.
 
@@ -130,4 +130,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-← [Bubble Patrol](bubble-patrol.md) · [All games](README.md) · [Vine Runners](vine-runners.md) →
+← [Bubble Patrol](bubble-patrol.md) · [All games](README.md) · [High Five Garden](high-five-garden.md) →

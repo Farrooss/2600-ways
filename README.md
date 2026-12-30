@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/media/banner.png" alt="2600 Ways to Feel Nostalgic: 24 arcade classics for 1 to 4 players, together or against each other" width="100%">
+  <img src="docs/media/banner.png" alt="2600 Ways to Feel Nostalgic: 25 arcade classics for 1 to 4 players, together or against each other" width="100%">
 </p>
 
 <p align="center">
@@ -51,7 +51,7 @@ system step by step, including the one-time security prompts on Windows, macOS a
 
 ## The games
 
-All twenty-four are playable alone or together. Click a game for its guide: a step-by-step *how to play* with
+All twenty-five are playable alone or together. Click a game for its guide: a step-by-step *how to play* with
 animated clips, rules, controls, scoring, modes, tips and FAQ. ⚔️ marks games with a **Versus** mode, 🔁 games
 you can play **in turns**, 📺 games with **split screen**.
 
@@ -92,6 +92,9 @@ you can play **in turns**, 📺 games with **split screen**.
 <td align="center" width="25%"><a href="docs/games/bubble-patrol.md"><img src="docs/media/games/bubble-patrol.png" alt="Bubble Patrol"></a><br><b><a href="docs/games/bubble-patrol.md">Bubble Patrol</a></b> ⚔️ 🔁<br><sub>Garden bath time</sub></td>
 <td align="center" width="25%"><a href="docs/games/sundown-slide.md"><img src="docs/media/games/sundown-slide.png" alt="Sundown Slide"></a><br><b><a href="docs/games/sundown-slide.md">Sundown Slide</a></b> ⚔️ 🔁<br><sub>Hill glider</sub></td>
 </tr>
+<tr>
+<td align="center" width="25%"><a href="docs/games/high-five-garden.md"><img src="docs/media/games/high-five-garden.png" alt="High Five Garden"></a><br><b><a href="docs/games/high-five-garden.md">High Five Garden</a></b> ⚔️ 🔁<br><sub>Two-hand flower slapper</sub></td>
+</tr>
 </table>
 
 **Archived games** (older, no longer updated; still in the game under **ARCHIVE** in the game list):
@@ -111,13 +114,13 @@ With two or more players, choosing a game asks how you want to play:
 
 | Mode | How it works | Games |
 |---|---|---|
-| 🤝 **Co-op** | Everyone on the **same team**: one score, one pool of lives. More players means more enemies, so a full team gets a busier screen, not an easier one. | all 24 |
-| ⚔️ **Versus** | Everyone **at the same time, against each other**: a tank duel, last wall standing, maze races (four kinds: plain, in the dark, with walls to drop behind you, or catching runaway sparks), 2-on-2 air hockey, score battles, side-by-side brick wells, turf battles, a jelly rush, a fishing contest, a big clean-up and races up a beanstalk, down a trench or over the hills. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain, Squid Dive, Pothole Party, Leaf Leapers, Lawn Loop, Jelly Jumble, Lantern Bay, Bubble Patrol, Sundown Slide |
-| 🔁 **Take turns** | **One full game each**, handing over the controls in between. Highest score wins. | Firefly Hedge, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain, Squid Dive, Pothole Party, Leaf Leapers, Lawn Loop, Jelly Jumble, Lantern Bay, Bubble Patrol, Sundown Slide |
+| 🤝 **Co-op** | Everyone on the **same team**: one score, one pool of lives. More players means more enemies, so a full team gets a busier screen, not an easier one. | all 25 |
+| ⚔️ **Versus** | Everyone **at the same time, against each other**: a tank duel, last wall standing, maze races (four kinds: plain, in the dark, with walls to drop behind you, or catching runaway sparks), 2-on-2 air hockey, score battles, side-by-side brick wells, turf battles, a jelly rush, a fishing contest, a big clean-up and races up a beanstalk, down a trench or over the hills. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain, Squid Dive, Pothole Party, Leaf Leapers, Lawn Loop, Jelly Jumble, Lantern Bay, Bubble Patrol, Sundown Slide, High Five Garden |
+| 🔁 **Take turns** | **One full game each**, handing over the controls in between. Highest score wins. | Firefly Hedge, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain, Squid Dive, Pothole Party, Leaf Leapers, Lawn Loop, Jelly Jumble, Lantern Bay, Bubble Patrol, Sundown Slide, High Five Garden |
 | 📺 **Split screen** | The screen splits into **a view for each player** (up to four), all in the same race and seeing the same cars from their own car: first to the flag, or the most cars passed in three days. | Apex Grand Prix, Night Drive |
 
 🤖 **Playing alone?** Add **computer players** (press **right** when joining) as team-mates or rivals in
-all 24 games, in every mode. They get sharper as you raise the difficulty.
+all 25 games, in every mode. They get sharper as you raise the difficulty.
 [More about computer players](docs/guide.md#computer-players).
 
 <p align="center">
@@ -167,7 +170,7 @@ recolour every menu, game and player.
 | 📦 **[Install guide](docs/install.md)** | Step-by-step for Windows, macOS, every major Linux family, Steam Deck, Android and the browser |
 | 🎮 **[How to play](docs/guide.md)** | Menus, game modes, settings, difficulty, lives, scores and themes |
 | 🕹️ **[Controls](docs/controls.md)** | Keyboard zones, gamepads, touch, and every game's buttons |
-| 📖 **[The games](docs/games/README.md)** | A full guide to each of the twenty-four games, with step-by-step clips |
+| 📖 **[The games](docs/games/README.md)** | A full guide to each of the twenty-five games, with step-by-step clips |
 | ❓ **[FAQ](docs/faq.md)** | Answers to common questions and fixes for common problems |
 | 🕹️ **[Join the crew](https://tomotiki.app/2600-ways/join/)** | Playtest with friends and tell us how it felt, or help with code, art, guides and ideas ([CONTRIBUTING](CONTRIBUTING.md)) |
 | 🐞 **[Report a problem](https://github.com/Farrooss/2600-ways/issues/new/choose)** | Something broken, too hard, or an idea? Tell us |
