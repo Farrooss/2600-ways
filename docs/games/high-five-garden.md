@@ -10,6 +10,24 @@
 
 You have **two gloves, one for each hand**. Flowers with funny faces fly up out of the garden: high five as many as you can. Play for the highest score.
 
+## How to play, step by step
+
+**1. Move your left glove with the left stick and your right glove with the right stick, and touch the flowers before they get away.**
+
+<img src="../media/howto/high-five-garden-1.gif" alt="Step 1: Move your left glove with the left stick and your right glove with the right stick, and touch the flowers before they get away" width="400">
+
+**2. Pop flowers quickly one after another for a combo, and keep your hands off the dark spiky burrs, because they cost sun and end the combo.**
+
+<img src="../media/howto/high-five-garden-2.gif" alt="Step 2: Pop flowers quickly one after another for a combo, and keep your hands off the dark spiky burrs, because they cost sun and end the combo" width="400">
+
+**3. Slap a big bloom with two hands at the same time, because it takes every flower on the screen with it.**
+
+<img src="../media/howto/high-five-garden-3.gif" alt="Step 3: Slap a big bloom with two hands at the same time, because it takes every flower on the screen with it" width="400">
+
+**4. When the time is up, the flower party begins: flowers everywhere, no burrs, and nothing to lose.**
+
+<img src="../media/howto/high-five-garden-4.gif" alt="Step 4: When the time is up, the flower party begins: flowers everywhere, no burrs, and nothing to lose" width="400">
+
 ## The rules in detail
 
 - The **left stick** moves your left glove and the **right stick** your right glove, both at the same time. Touch a flower and it pops.
@@ -65,6 +83,8 @@ Everyone is on one team, with one score and one pool of lives.
 - A big bloom can be opened by two friends, one hand each.
 
 ### Versus (2–4 players): Flower rush
+
+<img src="../media/versus/high-five-garden.gif" alt="High Five Garden in versus mode" width="400"> <img src="../media/versus/high-five-garden.png" alt="High Five Garden in versus mode: screenshot" width="400">
 
 - Three gardens, one sky, and everyone plays for themselves. Whoever slaps a flower gets its points, plus a small bonus for a combo.
 - A burr costs you **10 points**. There is no sun bar, and flowers that get away cost nothing.
