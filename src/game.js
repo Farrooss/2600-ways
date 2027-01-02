@@ -206,6 +206,25 @@ export class Game {
     }
   }
 
+  // Computer players make room: one that covers a team-mate or rival (closer than gx across and gy down) eases
+  // aside at `speed` px/s. Between two computers the later one moves; a person is never moved. ok(x, y) says
+  // whether a spot is free; along 'x' or 'y' keeps the move on one line; kx and ky name the position fields.
+  makeRoom({ gx, gy = Infinity, speed, dt, ok = null, along = 'xy', kx = 'x', ky = 'y' }) {
+    const on = (p) => !p.dead && !p.out && !p.done;
+    for (const p of this.players) {
+      if (!p.bot || !on(p)) continue;
+      for (const q of this.players) {
+        if (q === p || !on(q) || (q.bot && q.i > p.i)) continue;
+        const dx = p[kx] - q[kx], dy = p[ky] - q[ky], ox = gx - Math.abs(dx), oy = gy - Math.abs(dy);
+        if (ox <= 0 || oy <= 0) continue;
+        const flip = p.i % 2 ? 1 : -1, d = speed * dt;
+        const across = [p[kx] + (Math.sign(dx) || flip) * Math.min(d, ox), p[ky]], down = [p[kx], p[ky] + (Math.sign(dy) || flip) * Math.min(d, oy)];
+        const tries = along === 'x' ? [across] : along === 'y' ? [down] : ox <= oy ? [across, down] : [down, across];
+        for (const [x, y] of tries) if (!ok || ok(x, y)) { p[kx] = x; p[ky] = y; break; }
+      }
+    }
+  }
+
   // Overridables
   spawn(p) {}
   update(dt) {}

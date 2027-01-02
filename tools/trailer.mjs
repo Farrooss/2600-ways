@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { SPACING, REHEARSE } from './spacing.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -126,18 +127,41 @@ async function renderWav(page) {
   return Buffer.from(b64, 'base64');
 }
 
+// Every clip is rehearsed off camera with a few seeds; the one where players and enemies keep apart best is filmed.
+const startShot = (page, shot, seed) => page.evaluate(([id, devs, mode, seed]) => {
+  window.__curId = id; window.__splitToo = true; window.__w2600.setTheme(0);
+  window.__seeded(seed, () => window.__w2600.start(id, devs, mode));
+}, [shot.id, CPU.slice(0, shot.players || 4), shot.mode || 'coop', seed]);
+async function cast(page, shot) {
+  let best = null;
+  for (let seed = 1; seed <= 24; seed++) {
+    await startShot(page, shot, seed);
+    const r = await page.evaluate(([warm, clip]) => window.__rehearse(() => {}, warm, clip, 2), [shot.warm || 200, Math.round(shot.secs * 60)]);
+    if (!best || r.bad < best.bad) best = { seed, ...r };
+    if (best.bad < 0.15) break;
+  }
+  console.log(`  ${shot.id}: seed ${best.seed}`, JSON.stringify(best));
+  return best.seed;
+}
+
 rmSync(tmp, { recursive: true, force: true });
 mkdirSync(tmp + 'f', { recursive: true });
 const browser = await chromium.launch();
 
 // Pass 1: pictures and sound effects (no sound while warming up off camera).
 const page = await newPage(browser, { music: false, sound: true, theme: 0, screensaver: false });
+await page.evaluate(SPACING); await page.evaluate(REHEARSE);
+const quiet = await newPage(browser, { music: false, sound: true, theme: 0, screensaver: false });
+await quiet.evaluate(() => { window.__mute = true; window.__w2600.screensaver = false; });
+await quiet.evaluate(SPACING); await quiet.evaluate(REHEARSE);
+const seeds = new Map();
+for (const shot of SHOTS) if (shot.id) seeds.set(shot, await cast(quiet, shot));
+await quiet.close();
 let frame = 0;
 for (const shot of SHOTS) {
   await page.evaluate(() => { window.__mute = true; });
   if (shot.id) {
-    await page.evaluate(([id, devs, mode]) => { window.__w2600.setTheme(0); window.__w2600.start(id, devs, mode); },
-      [shot.id, CPU.slice(0, shot.players || 4), shot.mode || 'coop']);
+    await startShot(page, shot, seeds.get(shot));
     await page.evaluate((n) => window.__w2600.step(n), shot.warm || 200);
   } else if (shot.title) {
     await page.evaluate(() => window.__w2600.step(30));

@@ -516,15 +516,19 @@ export default {
   // the gas down unless a car right ahead can't be dodged (the convoy shares one speed).
   bot(g, p, m) {
     const R = p.road;
+    // in a convoy each car has a lane of its own and sways across it by its own beat, so they don't move as one block
+    const nc = R.players.length, lane = nc > 1 ? -0.6 + (1.2 * R.players.indexOf(p)) / (nc - 1) + 0.13 * Math.sin(g.t * (0.8 + 0.27 * p.i) + p.i * 2.2) : 0;
     const near = R.traffic.filter((c) => c.z > -4 && c.z < 140 + 160 * m.skill);
     const cost = (lat) => near.reduce((s, c) => s + (Math.abs(c.lat - lat) < 0.3 ? 60 / (c.z + 20) : 0), 0)
       + R.players.filter((q) => q !== p && !q.dead).reduce((s, q) => s + (Math.abs(q.lat - lat) < 0.22 ? 0.3 : 0), 0)
-      + Math.abs(lat - p.lat) * 0.4 + (Math.abs(lat) > 0.8 ? 2 : 0);
+      + Math.abs(lat - p.lat) * 0.4 + (Math.abs(lat) > 0.8 ? 2 : 0) + (nc > 1 && !near.length ? Math.abs(lat - lane) * 0.5 : 0);
     let best = p.lat, bc = cost(p.lat);
+    if (nc > 1 && Math.abs(best - lane) < 0.3 && cost(lane) <= bc + 0.12 && !near.some((c) => c.z < 120 && Math.abs(c.lat - lane) < 0.36)) best = lane;
     for (let lat = -0.85; lat <= 0.851; lat += 0.05) { const c = cost(lat); if (c < bc) { bc = c; best = lat; } }
     const grip = g.phase() === 'snow' ? 0.55 : 1;
     const hold = (R.curve * (R.speed / 300) * 0.45) / (1.3 * grip);
-    const x = (best - p.lat) * 6 + hold;
+    const sway = nc > 1 && !near.some((c) => c.z < 100 && Math.abs(c.lat - p.lat) < 0.42) ? 0.17 * Math.sin(g.t * (1.1 + 0.33 * p.i) + p.i * 2.2) : 0;
+    const x = (best - p.lat) * 6 + hold + sway;
     const stuck = near.some((c) => c.z < 50 && Math.abs(c.lat - p.lat) < 0.24) && bc > 1;
     return { x: Math.abs(x) < 0.08 ? 0 : x, a: !stuck };
   },

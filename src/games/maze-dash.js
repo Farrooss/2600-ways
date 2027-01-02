@@ -134,11 +134,14 @@ class MazeDash extends Game {
       for (const k of Object.keys(DIRS)) {
         const nx = cx + DIRS[k][0], ny = cy + DIRS[k][1];
         if (!this.open(nx, ny)) continue;
-        const dd = (dist[ny * this.tw + nx] ?? 99) + this.r() * 0.5;
+        // ...and away from the other sparks, so they scatter instead of hiding in one corner together
+        let crowd = 0;
+        for (const o of this.sparks) { if (o === sp) break; crowd += Math.max(0, 9 - Math.abs(o.x - nx) - Math.abs(o.y - ny)) * 3; }
+        const dd = (dist[ny * this.tw + nx] ?? 99) - crowd + this.r() * 0.5;
         if (dd > bestD) { bestD = dd; want = k; }
       }
     }
-    this.stepMover(sp, want, sp.speed, dt);
+    this.stepMover(sp, want, sp.speed * (1 - 0.05 * this.sparks.indexOf(sp)), dt);
   }
   distMap() {
     const W = this.tw, dist = new Array(W * this.th).fill(undefined), q = [];
@@ -209,6 +212,13 @@ class MazeDash extends Game {
         p.stun -= dt;
         speed = p.stun > STUN_SLOW ? 0 : RUN * (0.2 + 0.8 * (1 - Math.max(0, p.stun) / STUN_SLOW));
       }
+      // computer players don't run on top of whoever is just ahead
+      // (in a race they also string out along the corridor instead of running nose to tail)
+      if (p.bot && speed > 0) {
+        const on = this.players.filter((q) => !q.dead && !q.done);
+        speed *= Bot.queue(p, on, DIRS);
+        if (this.versus && speed === RUN && Bot.queue(p, on.filter((q) => q.bot), DIRS, 'x', 'y', 5) < 1) speed *= 0.82;
+      }
       if (speed > 0) this.stepMover(p, (cx, cy) => this.playerTurn(p, ws, cx, cy), speed, dt);
       for (const sp of this.sparks) if (!sp.got && Math.abs(sp.x - p.x) < 0.7 && Math.abs(sp.y - p.y) < 0.7) {
         sp.got = true; this.add(1, p); this.sfx('pick');
@@ -229,7 +239,7 @@ class MazeDash extends Game {
     }
     const targets = this.alive().filter((p) => !p.done);
     for (const h of this.hunters) {
-      this.stepMover(h, (cx, cy) => this.hunterDir(h, cx, cy), h.speed, dt);
+      this.stepMover(h, (cx, cy) => this.hunterDir(h, cx, cy), h.speed * Bot.queue(h, this.hunters, DIRS, 'x', 'y', 2.2), dt); // one never walks on top of another
       // a touch stuns the player where they stand (no life lost); stunned players can't be stunned again
       for (const p of targets) if (!(p.stun > 0) && !(p.inv > 0) && Math.abs(p.x - h.x) < 0.7 && Math.abs(p.y - h.y) < 0.7) {
         p.stun = STUN_STILL + STUN_SLOW; this.sfx('hit'); this.shake = 0.15;
@@ -451,10 +461,17 @@ export default {
     const cx = Math.round(p.x), cy = Math.round(p.y);
     let goal = { x: g.tw - 1, y: g.exitRow };
     if (g.sparks.length) {
-      const sp = Bot.near(p, g.sparks.filter((k) => !k.got));
+      // the nearest spark that no other computer player is after, if there is one
+      const left = g.sparks.filter((k) => !k.got), own = left.filter((k) => !Bot.mates(g, p).some((q) => q.bot && q.i < p.i && q.gem === k));
+      const near = Bot.near(p, own.length ? own : left);
+      const sp = own.includes(p.gem) && Bot.dist(p, p.gem) < Bot.dist(p, near) + 3 ? p.gem : near;
+      p.gem = sp;
       if (sp) goal = { x: Math.round(sp.x), y: Math.round(sp.y) };
     } else if (!g.versus) {
-      const gem = g.gems.filter((k) => !k.got && Math.abs(k.x - p.x) + Math.abs(k.y - p.y) < 10 && g.timeLeft > 25).sort((a, b) => Math.abs(a.x - p.x) + Math.abs(a.y - p.y) - Math.abs(b.x - p.x) - Math.abs(b.y - p.y))[0];
+      // a gem nearby that no team-mate has set out for; it keeps going for the one it picked
+      const far = (k) => Math.abs(k.x - p.x) + Math.abs(k.y - p.y), ok = (k) => k && !k.got && g.gems.includes(k) && g.timeLeft > 25;
+      const gem = ok(p.gem) && far(p.gem) < 16 ? p.gem : g.gems.filter((k) => ok(k) && far(k) < 10 && !Bot.mates(g, p).some((q) => q.gem === k)).sort((a, b) => far(a) - far(b))[0];
+      p.gem = gem || null; // (team-mates read it)
       if (gem) goal = gem;
     }
     // how many steps each square is from the nearest hunter (along the corridors)
@@ -469,19 +486,38 @@ export default {
     const me = Bot.bfs(W, g.th, (x, y) => g.open(x, y), cx, cy);
     const rate = (g.hunters[0] ? g.hunters[0].speed : 4) / 6.5;
     const danger = (x, y) => hD[y * W + x] <= care + Math.min(2, me[y * W + x] * rate * 0.5);
-    let D = Bot.bfs(g.tw, g.th, (x, y) => g.open(x, y) && !danger(x, y), goal.x, goal.y);
-    if (D[cy * g.tw + cx] >= 1e9) D = Bot.bfs(g.tw, g.th, (x, y) => g.open(x, y), goal.x, goal.y);
+    // Not everyone takes the same way: each has its own taste for some corridors over others (fixed for a maze),
+    // and squares close to a team-mate it gives way to count as longer.
+    const lead = Bot.mates(g, p).filter((q) => !q.bot || q.i < p.i);
+    const extra = (x, y) => {
+      const h = Math.sin(x * 12.99 + y * 78.23 + p.i * 37.7 + g.level * 5.1) * 43758.55;
+      let c = 0.5 * (h - Math.floor(h));
+      for (const q of lead) { const d = Math.abs(q.x - x) + Math.abs(q.y - y); if (d < 3) c += (3 - d) * 0.9; }
+      return c;
+    };
+    let D = Bot.ways(g.tw, g.th, (x, y) => g.open(x, y) && !danger(x, y), goal.x, goal.y, extra);
+    if (D[cy * g.tw + cx] >= 1e9) D = Bot.ways(g.tw, g.th, (x, y) => g.open(x, y), goal.x, goal.y, extra);
     const dirs = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] };
-    let best = null, bd = D[cy * g.tw + cx];
+    const at = Bot.from(p, dirs, (x, y) => D[y * W + x] ?? 1e9);
+    let best = null, bd = D[at.y * W + at.x];
     for (const [k, [dx, dy]] of Object.entries(dirs)) {
-      const v = D[(cy + dy) * g.tw + cx + dx];
-      if (g.open(cx + dx, cy + dy) && v < bd && !danger(cx + dx, cy + dy)) { bd = v; best = k; }
+      const v = D[(at.y + dy) * g.tw + at.x + dx];
+      if (g.open(at.x + dx, at.y + dy) && v < bd && !danger(at.x + dx, at.y + dy)) { bd = v; best = k; }
+    }
+    // shut in behind a dropped wall with company: pace up and down instead of standing on top of each other
+    if (D[at.y * W + at.x] >= 1e9 && !hD.some((v) => v < 1e9)) {
+      const by = Bot.mates(g, p).some((q) => Math.abs(q.x - p.x) + Math.abs(q.y - p.y) < 2);
+      if (!(m.paceT > g.t)) {
+        const opts = Object.keys(dirs).filter((k) => g.open(at.x + dirs[k][0], at.y + dirs[k][1]));
+        if (by && opts.length) { m.pace = opts[Math.floor(m.rnd() * opts.length)]; m.paceT = g.t + 0.4 + 0.5 * m.rnd() + 0.25 * p.i; } else m.pace = null;
+      }
+      if (m.pace) best = m.pace;
     }
     // nowhere good: step to the neighbour furthest from any hunter
     if (!best && hD[cy * W + cx] <= care + 4) {
       best = Object.keys(dirs).filter((k) => g.open(cx + dirs[k][0], cy + dirs[k][1])).sort((a, b) => hD[(cy + dirs[b][1]) * W + cx + dirs[b][0]] - hD[(cy + dirs[a][1]) * W + cx + dirs[a][0]])[0];
     }
-    const out = best ? { x: dirs[best][0], y: dirs[best][1] } : {};
+    const out = best && at.back ? at.back : best ? Bot.corner(at.x, at.y, best, dirs, (x, y) => D[y * W + x] ?? 1e9, (x, y) => g.open(x, y)) : {};
     if (g.variant === 'blockers' && p.blocksLeft > 0 && g.players.some((q) => q !== p && !q.done && !q.dead && Math.abs(q.x - p.x) + Math.abs(q.y - p.y) < 3.2 && Math.abs(q.x - p.x) + Math.abs(q.y - p.y) > 1.6)) { out.a = true; out.tap = true; out.holdDir = true; }
     return out;
   },

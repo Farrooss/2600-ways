@@ -97,6 +97,11 @@
   "Hold A to stop and fire the way you face. Robots also blow up on walls and on each other.",
   "Leave through any open door to enter the next room. Clear the room first for a bonus, and don't dawdle: the grinner comes for slowpokes."
  ],
+ "squid-dive": [
+  "Press a direction and your squid jets that way until it hits rock. You can't stop halfway, so plan each jet.",
+  "Urchins in the shafts push their spines out on a slow beat: jet past while they're in. Sit still for a moment and an arrow shows the way on.",
+  "A net follows you down, faster near the bottom. Pearls and anchors store net holds that slow it when it gets close. In co-op, touch a stung team-mate's bubble to free them."
+ ],
  "rink-rally": [
   "Move your striker anywhere in your half of the rink (the left half).",
   "Hit the puck by moving into it. Next to the puck, A gives a power shot at the goal.",
@@ -106,10 +111,5 @@
   "Fly in any direction (the screen wraps top to bottom). Fly into the shield on the right to chew cells and build ENERGY.",
   "A shoots small holes in the shield. In the grey neutral zone you can't fire, but the mine can't reach you either.",
   "With 5 energy, press B to call the cannon, line it up with the core, and press B again to fire. Hit the core to break the hive."
- ],
- "squid-dive": [
-  "Press a direction and your squid jets that way until it hits rock. You can't stop halfway, so plan each jet.",
-  "Urchins in the shafts push their spines out on a slow beat: jet past while they're in. Sit still for a moment and an arrow shows the way on.",
-  "A net follows you down, faster near the bottom. Pearls and anchors store net holds that slow it when it gets close. In co-op, touch a stung team-mate's bubble to free them."
  ]
 }

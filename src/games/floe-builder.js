@@ -425,6 +425,10 @@ export default {
     const hop = (y, x = 0) => {
       if (m.hopAt == null) m.hopAt = g.t + (p.i ? m.rnd() * 0.06 : 0);
       const busy = g.players.some((q) => q !== p && q.jump && q.jump.t * 0.38 < m.gap);
+      // nor onto a team-mate standing (or about to land) where it would come down: wait, but not for ever
+      const ri = p.row + y, vx = ri >= 0 ? g.rowVel(g.rows[ri]) * 0.4 : 0;
+      const taken = ri >= 0 && Bot.mates(g, p).some((q) => (q.jump ? q.jump.to : q.row) === ri && Math.abs(q.x + (q.jump ? 0 : vx) - p.x) < 20);
+      if (taken && g.t - m.hopAt < 1.6) return { x };
       return g.t >= m.hopAt && !busy ? (m.hopAt = null, { y, tap: true }) : { x };
     };
     const lands = (ri, x) => {
@@ -447,7 +451,10 @@ export default {
       const mids = g.floeSpans(fut).map(([a, b]) => (a + b) / 2).filter((x) => x > 20 && x < 620 && (!g.bear || Math.abs(x - g.bear.x) > 50));
       const was = m.tx != null ? m.tx + g.rowVel(row) * (g.t - m.txT) : null;
       let tx = was != null ? mids.find((x) => Math.abs(x - was) < 20) : undefined;
-      if (tx == null) tx = mids.sort((a, b) => Math.abs(a - p.x) - Math.abs(b - p.x))[0];
+      // the nearest floe, or the next one along when a team-mate is already making for it
+      const others = Bot.mates(g, p).filter((q) => q.row <= 0 && q.i < p.i);
+      const far = (x) => Math.abs(x - p.x) + others.filter((q) => Math.abs(q.x - x) < 45).length * 90;
+      if (tx == null) tx = mids.sort((a, b) => far(a) - far(b))[0];
       m.tx = tx ?? null; m.txT = g.t;
       return tx == null ? {} : { x: walk(tx) };
     }
@@ -456,13 +463,22 @@ export default {
     let target = -1;
     if (g.blocks < g.need) {
       const white = [0, 1, 2, 3].filter((r) => r !== p.row && !g.rows[r].visited);
-      target = white.sort((a, b) => Math.abs(a - p.row) - Math.abs(b - p.row) || b - a)[0];
+      // (one that a team-mate is about to land on is as good as done)
+      const theirs = (r) => Bot.mates(g, p).some((q) => q.goalRow === r && (!q.bot || q.i < p.i));
+      target = white.sort((a, b) => Math.abs(a - p.row) + (theirs(a) ? 2.5 : 0) - Math.abs(b - p.row) - (theirs(b) ? 2.5 : 0) || b - a)[0];
       if (target == null) target = p.row === 3 ? 2 : p.row + 1;
     }
+    p.goalRow = target; // (team-mates read it)
     const to = p.row + Math.sign(target - p.row);
     // stay near a spot on the floe, chosen once per landing (each player a little to its own side)
     if (m.aimRow !== p.row) { m.aimRow = p.row; m.backRow = null; m.aim = (p.i % 2 ? 5 : -5) + Bot.miss(m, 6); m.still = false; }
     const row = g.rows[p.row], span = g.floeSpans(row).find(([a, b]) => p.x > a && p.x < b);
+    // sharing a floe: line up along it, in the order they stand
+    if (span) {
+      const here = [...Bot.mates(g, p).filter((q) => q.row === p.row && !q.jump && !q.swim && q.x > span[0] - 4 && q.x < span[1] + 4), p].sort((a, b) => a.x - b.x || a.i - b.i);
+      if (here.length > 1) { const w = span[1] - span[0] - 16, s = Math.min(24, w / (here.length - 1)); m.aim = (here.indexOf(p) - (here.length - 1) / 2) * s; m.crowded = true; }
+      else if (m.crowded) { m.crowded = false; m.aim = p.i % 2 ? 5 : -5; }
+    }
     const v = g.rowVel(row), edge = (v < 0 ? p.x - 6 : 634 - p.x) / Math.max(1, Math.abs(v)); // seconds until carried off screen
     // near the screen's edge: walk to the back of the floe, against the drift
     // (once it starts, it keeps at it until it hops: no turning back and forth)

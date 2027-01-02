@@ -3,6 +3,16 @@
 A log of bugs found in playtests and how they were fixed: what the player saw, the cause, and the fix.
 Newest first. Add an entry for every bug fix.
 
+## 2026-12-22 — Players and enemies on top of each other (branch `guide-spacing`)
+
+### Computer players piled up and moved as one in most games
+- **Seen:** the owner: in the guide's pictures and GIFs players overlap for a long time or move in step.
+- **Cause:** every computer player ran the same logic on the same target (nearest gem, lowest bomb, middle of the road),
+  so they ended up in the same spot doing the same thing. Some capture scripts also gave every player the same input.
+- **Fix:** computer players share out targets, lanes and rows, and ease apart when they get close (`Game.makeRoom`,
+  the `Bot` helpers); soldiers, robots, spiders, sparks and tanks keep apart too. The capture tools film real computer
+  players and pick a run where nobody overlaps. `tests/spacing.mjs` guards it.
+
 ## 2026-12-14 — Hive Breaker computer players (laptop session)
 
 ### The Hive Breaker computer players flew like crazy and crowded the hive

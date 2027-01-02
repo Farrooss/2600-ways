@@ -199,7 +199,8 @@ class JungleStrike extends Game {
         e.think = 0.5 + this.r();
         if (tgt) {
           const a = Math.atan2(tgt.wy - e.wy, tgt.x - e.x) + this.r.range(-0.8, 0.8);
-          const sp = (bd > 120 ? 55 : this.r() < 0.5 ? 0 : 30) * D.speed * (e.heavy ? 0.6 : 1);
+          e.gait ||= 0.85 + 0.3 * this.r(); // no two soldiers march in step
+          const sp = e.gait * (bd > 120 ? 55 : this.r() < 0.5 ? 0 : 30) * D.speed * (e.heavy ? 0.6 : 1);
           e.vx = Math.cos(a) * sp; e.vy = Math.sin(a) * sp;
         }
       }
@@ -228,6 +229,15 @@ class JungleStrike extends Game {
         if (armored && !e.heavy) this.hurtFoe(e, 1, p); // armor flattens a soldier who runs into you
       }
     }
+    // soldiers keep off each other
+    for (let i = 0; i < this.enemies.length; i++) for (let j = i + 1; j < this.enemies.length; j++) {
+      const a = this.enemies[i], b2 = this.enemies[j], dx = b2.x - a.x, dy = b2.wy - a.wy, d = Math.hypot(dx, dy);
+      if (d > 22) continue;
+      const ux = d > 0.1 ? dx / d : 1, uy = d > 0.1 ? dy / d : 0, k = 40 * dt;
+      if (!this.blocked(b2.x + ux * k, b2.wy + uy * k)) { b2.x += ux * k; b2.wy += uy * k; }
+      if (!this.blocked(a.x - ux * k, a.wy - uy * k)) { a.x -= ux * k; a.wy -= uy * k; }
+    }
+    this.makeRoom({ gx: 22, gy: 24, speed: 70, dt, ky: 'wy', ok: (x, wy) => x > 10 && x < 630 && wy > this.cam + 10 && wy < this.cam + 330 && !this.blocked(x, wy) });
     for (const t of this.turrets) {
       const y = this.sy(t.wy);
       if (y < 30 || y > 360 || t.hp <= 0) continue;
@@ -698,8 +708,10 @@ export default {
       const rock = g.rocks.some((k) => Math.abs(k.x + k.w / 2 - p.x) < k.w / 2 + 12 && k.wy + k.h > p.wy - 40 && k.wy < p.wy);
       if (rock && p.nades > 1 && p.ay < -0.8) return { x: 0, y: -0.3, b: true, tap: true, holdDir: true };
       // hold a lane in the lower middle of the screen, facing north and firing ahead
-      const lane = g.n === 1 ? 320 : 140 + (360 * p.i) / (g.n - 1);
-      const dx = clamp((lane - p.x) / 80, -0.6, 0.6), dy = clamp((240 - sy) / 60, -1, 1);
+      // (a squad in staggered order, each one roaming a little by its own beat: not a row marching in step)
+      const team = g.n > 1, lane = team ? 140 + (360 * p.i) / (g.n - 1) + 26 * Math.sin(g.t * (0.5 + 0.14 * p.i) + p.i * 2) : 320;
+      const deep = team ? 236 + [18, -34, 30, -14][p.i & 3] + 14 * Math.sin(g.t * (0.7 - 0.11 * p.i) + p.i) : 240;
+      const dx = clamp((lane - p.x) / 80, -0.6, 0.6), dy = clamp((deep - sy) / 60, -1, 1);
       if (Math.abs(dx) < 0.1 && Math.abs(dy) < 0.15) return { x: 0, y: -0.3, a: true }; // a nudge north to aim up
       return { x: dx, y: dy, a: p.ay < -0.5 };
     };
