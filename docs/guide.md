@@ -58,7 +58,7 @@ You can also open the options from the **pause menu** during a game. Picture and
 | **Players** | Back to *Who is playing?* to add or remove players. |
 | **Computer players** | How many computer players join you (0 to 3, up to four players in all). Left and right take one away or add one. See [Computer players](#computer-players). |
 | **Difficulty** | Story, Easy, Normal, Hard or Arcade. See [Difficulty](#difficulty). |
-| **Theme** | Changes every colour in the game. Nine themes, including a light one. While you're on this line, the box on the right plays the games in the chosen colours, a different one every few seconds. See [Themes](#themes). |
+| **Theme** | Changes every colour in the game. Ten themes, including three light ones. While you're on this line, the box on the right plays the games in the chosen colours, a different one every few seconds. See [Themes](#themes). |
 | **Glow** | Soft neon glow around players and effects. Turn it off on slow computers or if you prefer a crisper look. |
 | **Fullscreen** | Switch fullscreen on or off (F11 also works in the desktop app). |
 | **Volume** | How loud everything is, in ten steps. |
@@ -86,8 +86,8 @@ There are five levels. They change the same things in every game:
 | **Assists** | Yes | Yes | — | — | — |
 
 **Assists** are small, game-specific helps on Story and Easy, such as longer paddles in Four Walls,
-more time in Vine Runners and Crossing Rush, safe hyperspace in Drift Field, and a cannon that can't
-hit teammates in Hive Breaker. Each game's page lists its own.
+more time in Vine Runners and Crossing Rush, and safe hyperspace in Drift Field. Each game's page
+lists its own.
 
 - **Story** is for younger players, newcomers, or a relaxed evening.
 - **Normal** is the game as designed.
@@ -104,8 +104,8 @@ Every game can be played **together** (co-op). Seventeen games can also be playe
 | Mode | Players | How it works | Games |
 |---|---|---|---|
 | **Co-op** | 1–4 | One team, one score, one pool of lives. | All 20 |
-| **Versus** | 2–4 | Everyone plays **at the same time**, against each other. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain |
-| **Take turns** | 2–4 | **One full game each**, one after another. Highest score wins. | Firefly Hedge, Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain |
+| **Versus** | 2–4 | Everyone plays **at the same time**, against each other. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain, Squid Dive |
+| **Take turns** | 2–4 | **One full game each**, one after another. Highest score wins. | Firefly Hedge, Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain, Squid Dive |
 | **Split screen** | 2–4 | The screen splits into **a view for each player**; everyone races on their own. | Apex Grand Prix, Night Drive |
 
 When two or more players have joined and you pick a game with a competitive mode, the game asks
@@ -127,7 +127,7 @@ All players are on the same team.
   markers are drawn in that colour so you can tell who is who.
 
 Some games share more than lives: one fuel tank (Fuel River), one convoy speed (Night Drive), one igloo
-(Floe Builder), one energy meter (Hive Breaker), one power gauge (Shaft Rescue). The game pages explain
+(Floe Builder), one energy meter (Hive Breaker), one power gauge (Shaft Rescue, in the archive). The game pages explain
 how.
 
 ### Versus
@@ -141,6 +141,7 @@ Everyone plays at once, each for themselves (or, in Rink Rally, left team agains
 | [Maze Dash](games/maze-dash.md) | **Maze race.** Five mazes, no hunters, no darkness. First out scores 3, second 2, third 1. Four more kinds of race are separate choices: **Hunters** (hunters on their rounds stun you), **Lights out** (the maze is dark and flashes into view every 5 seconds), **Blockers** (A drops a wall behind you) and **Catch** (catch the runaway sparks before the exit opens). |
 | [Rink Rally](games/rink-rally.md) | **Left against right.** P1 and P3 play left, P2 and P4 right (with three players the machine joins P2). First team to 7 goals. |
 | [Descent Wave](games/descent-wave.md) | **Score battle.** Same formation, own lives. Highest score wins. |
+| [Squid Dive](games/squid-dive.md) | **Trench race.** Three trenches with the net behind you. First into the grotto scores 3, second 2, third 1; the others then have 15 seconds. A sting only costs time. |
 | [Drift Field](games/drift-field.md) | **Score battle with friendly fire.** Your shots hit rivals too (+300). Own lives. Highest score wins. |
 
 - The top bar shows **each player in their own colour**: their score (or hits, shields or team) and
@@ -203,7 +204,7 @@ against you, in every mode.
   one computer is a proper match.
 - **Take turns:** a computer's turn starts by itself after a moment (press **A** to start it at once),
   so you can watch it play. Its score counts in the standings, but never as a best score.
-- **The two adventure games** (Vine Runners and Shaft Rescue) have no computer players: their
+- **The two adventure games** (Vine Runners, and Shaft Rescue in the archive) have no computer players: their
   treasure hunts and rescues are for people. If you have added computer
   players they sit those games out, and the game list says so.
 
@@ -290,12 +291,12 @@ Best scores are stored separately for each device and, in the browser version, f
 
 ## Themes
 
-Nine colour themes change the whole game: menus, every game's art and every player colour.
+Ten colour themes change the whole game: menus, every game's art and every player colour.
 
-![All nine themes](media/themes.png)
+![All ten themes](media/themes.png)
 
-**Tokyo Night** (default), **Catppuccin**, **Gruvbox**, **Nord**, **Rose Pine**, **Everforest**,
-**Kanagawa**, **Matrix**, and **Latte**, a light theme for bright rooms.
+**Arcade Night** (default), **Synthwave**, **Amber Terminal**, **Deep Sea**, **Royal Blue**, **Phosphor**
+and **Tokyo Night** are dark. **Desert Day**, **Paper Comic** and **Snow** are light themes for bright rooms.
 
 Change the theme in the **Options**. The screen changes as you go, and you can even change it during a game from the pause menu.
 

@@ -1,0 +1,24 @@
+// The Android app: a full-screen web view (Capacitor) that plays the game from files inside the app.
+// Built with Gradle alone, from source, with no Node step, so F-Droid can build it too.
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:9.4.1'
+    }
+}
+
+apply from: "variables.gradle"
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+tasks.register('clean', Delete) {
+    delete rootProject.layout.buildDirectory
+}

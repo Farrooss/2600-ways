@@ -1,0 +1,15 @@
+Twenty arcade classics, rebuilt from scratch for up to four players on one screen: as a team, or against each other.
+
+<b>What's inside</b>
+<ul>
+<li>Platformers, shooters, racers, maze chases, air hockey, tank duels and more</li>
+<li>Co-op on every game, plus versus, take turns and split screen on many of them</li>
+<li>Computer players who join as team-mates or rivals when you play alone</li>
+<li>Five difficulty levels and ten colour themes</li>
+<li>Touch controls, and up to four gamepads (Xbox, PlayStation, Switch Pro and others)</li>
+</ul>
+
+<b>Fair by design</b>
+No ads, no accounts, no tracking and no in-app purchases. The whole game is inside the app, so it plays offline and asks for no permissions.
+
+2600 Ways is free software under the GPL-3.0. The same game runs on Windows, macOS, Linux and in the browser.

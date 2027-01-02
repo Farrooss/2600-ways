@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/apex-gp.gif" alt="Apex Grand Prix being played by four players" width="640"></p>
 
-**Overhead racer** · Game 15 of 20 · 1–4 players · Co-op · Split screen
+**Overhead racer** · Game 14 of 20 · 1–4 players · Co-op · Split screen
 
 > Race flat out along a side-scrolling circuit and beat the clock to every checkpoint.
 
@@ -26,7 +26,7 @@ Reach each **checkpoint** before the clock runs out, and finish the race. The te
 
 ## The rules in detail
 
-- The road scrolls from left to right. Dodge slower traffic.
+- The road scrolls from left to right. Dodge slower traffic. A quick car behind a slow one pulls out to pass it.
 - Hitting a car makes you crash, which costs time.
 - **Oil slicks** spin you around.
 - Narrow **bridges** squeeze the road: line up before you get there.
@@ -80,7 +80,7 @@ Everyone is on one team, with one score and one pool of lives.
 
 Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in split screen, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It keeps the gas down and picks the line through the next stretch with the fewest cars and oil slicks, inside the bridge rails.
+- It keeps the gas down and picks the line through the next stretch with the fewest cars and oil slicks, inside the bridge rails. In co-op the computer cars drive as a loose convoy and leave each other room.
 
 ## Difficulty
 

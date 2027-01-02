@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { SPACING, REHEARSE } from './spacing.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -18,7 +19,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const url = process.env.URL || 'http://localhost:8123/';
 const media = root + 'docs/media/';
 const tmp = root + '.trailer/';
-const FPS = 30, RATE = 48000, THEMES = 9;
+const FPS = 30, RATE = 48000, THEMES = 10;
 const CPU = ['cpu1', 'cpu2', 'cpu3', 'cpu4'];
 const TITLES = Object.fromEntries(JSON.parse(readFileSync(root + 'docs/.games.json', 'utf8')).map((g) => [g.id, g.title]));
 
@@ -40,7 +41,7 @@ const SHOTS = [
   { id: 'apex-gp', mode: 'versus:split', secs: 3, head: 'Split-screen racing', warm: 300 },
   { id: 'night-drive', mode: 'versus:split', secs: 2.6, head: 'Split-screen racing', warm: 420 },
   { id: 'fuse-catch', players: 2, secs: 2.4, head: 'Computer players when the couch is empty', warm: 360 },
-  { id: 'drift-field', secs: 3, text: 'Five difficulties', sub: 'nine colour themes', theme: 'cycle', warm: 200 },
+  { id: 'drift-field', secs: 3, text: 'Five difficulties', sub: 'ten colour themes', theme: 'cycle', warm: 200 },
   { id: 'crossing-rush', secs: 2.2, head: 'Free. No ads. No accounts.', warm: 300 },
   { id: 'volt-maze', secs: 2.2, head: 'Free. No ads. No accounts.', warm: 200 },
   { end: true, secs: 4.5 },
@@ -63,25 +64,25 @@ const AUDIO_HOOK = `(() => {
 const OVERLAY_CSS = `
   #tr { position: fixed; inset: 0; pointer-events: none; font-family: 'DejaVu Sans Mono', 'JetBrains Mono', monospace; z-index: 9; }
   #tr .lt { position: absolute; left: 22px; bottom: 20px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
-  #tr .h { background: rgba(26,27,38,.88); color: #fff; font-size: 21px; font-weight: 800; line-height: 1.1; padding: 7px 12px; border-radius: 6px; border-left: 4px solid #bb9af7; }
-  #tr .g { background: rgba(26,27,38,.82); color: #e0af68; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 4px 9px; border-radius: 4px; }
-  #tr .g.s { color: #c0caf5; }
-  #tr .card { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; background: rgba(26,27,38,.6); }
-  #tr .card b { color: #fff; font-size: 38px; font-weight: 800; text-shadow: 0 0 18px #bb9af7aa; }
-  #tr .card span { color: #c0caf5; font-size: 16px; letter-spacing: 3px; text-transform: uppercase; margin-top: 8px; }
-  #tr .end { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 6px; background: #1a1b26;
-    background-image: radial-gradient(#3b4261 1px, transparent 1px); background-size: 20px 20px; }
-  #tr .end .n { color: #bb9af7; font-size: 96px; font-weight: 900; line-height: .9; text-shadow: 0 0 22px #bb9af7aa; letter-spacing: -3px; }
+  #tr .h { background: rgba(12,12,30,.88); color: #fff; font-size: 21px; font-weight: 800; line-height: 1.1; padding: 7px 12px; border-radius: 6px; border-left: 4px solid #ffe23b; }
+  #tr .g { background: rgba(12,12,30,.82); color: #ffe23b; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 4px 9px; border-radius: 4px; }
+  #tr .g.s { color: #ffffff; }
+  #tr .card { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; background: rgba(12,12,30,.6); }
+  #tr .card b { color: #fff; font-size: 38px; font-weight: 800; text-shadow: 0 0 18px #ffe23baa; }
+  #tr .card span { color: #ffffff; font-size: 16px; letter-spacing: 3px; text-transform: uppercase; margin-top: 8px; }
+  #tr .end { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 6px; background: #0c0c1e;
+    background-image: radial-gradient(#3a3a80 1px, transparent 1px); background-size: 20px 20px; }
+  #tr .end .n { color: #ffe23b; font-size: 96px; font-weight: 900; line-height: .9; text-shadow: 0 0 22px #ffe23baa; letter-spacing: -3px; }
   #tr .end .s { color: #fff; font-size: 17px; font-weight: 800; letter-spacing: 4px; text-transform: uppercase; }
-  #tr .end .p { margin-top: 14px; color: #a9b1d6; font-size: 12px; letter-spacing: 1px; }
-  #tr .end .u { margin-top: 10px; color: #1a1b26; background: #9ece6a; font-size: 16px; font-weight: 800; padding: 6px 14px; border-radius: 6px; justify-self: center; }
+  #tr .end .p { margin-top: 14px; color: #c8c8f0; font-size: 12px; letter-spacing: 1px; }
+  #tr .end .u { margin-top: 10px; color: #0c0c1e; background: #3bdc5a; font-size: 16px; font-weight: 800; padding: 6px 14px; border-radius: 6px; justify-self: center; }
   #tr .pl { display: flex; gap: 5px; justify-content: center; margin-bottom: 10px; }
-  #tr .pl i { font-style: normal; font-size: 10px; font-weight: 800; color: #1a1b26; padding: 2px 6px; border-radius: 3px; }
+  #tr .pl i { font-style: normal; font-size: 10px; font-weight: 800; color: #0c0c1e; padding: 2px 6px; border-radius: 3px; }
 `;
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function overlay(shot) {
-  if (shot.end) return `<div class="end"><div class="pl"><i style="background:#7aa2f7">P1</i><i style="background:#f7768e">P2</i><i style="background:#9ece6a">P3</i><i style="background:#e0af68">P4</i></div>
+  if (shot.end) return `<div class="end"><div class="pl"><i style="background:#4a7dff">P1</i><i style="background:#ff3b3b">P2</i><i style="background:#3bdc5a">P3</i><i style="background:#ffe23b">P4</i></div>
     <div class="n">2600</div><div class="s">ways to feel nostalgic</div>
     <div class="p">Free · Windows · macOS · Linux · Steam Deck · Android · Browser</div><div class="u">tomotiki.app/2600-ways</div></div>`;
   if (shot.title) return '';
@@ -126,18 +127,41 @@ async function renderWav(page) {
   return Buffer.from(b64, 'base64');
 }
 
+// Every clip is rehearsed off camera with a few seeds; the one where players and enemies keep apart best is filmed.
+const startShot = (page, shot, seed) => page.evaluate(([id, devs, mode, seed]) => {
+  window.__curId = id; window.__splitToo = true; window.__w2600.setTheme(0);
+  window.__seeded(seed, () => window.__w2600.start(id, devs, mode));
+}, [shot.id, CPU.slice(0, shot.players || 4), shot.mode || 'coop', seed]);
+async function cast(page, shot) {
+  let best = null;
+  for (let seed = 1; seed <= 24; seed++) {
+    await startShot(page, shot, seed);
+    const r = await page.evaluate(([warm, clip]) => window.__rehearse(() => {}, warm, clip, 2), [shot.warm || 200, Math.round(shot.secs * 60)]);
+    if (!best || r.bad < best.bad) best = { seed, ...r };
+    if (best.bad < 0.15) break;
+  }
+  console.log(`  ${shot.id}: seed ${best.seed}`, JSON.stringify(best));
+  return best.seed;
+}
+
 rmSync(tmp, { recursive: true, force: true });
 mkdirSync(tmp + 'f', { recursive: true });
 const browser = await chromium.launch();
 
 // Pass 1: pictures and sound effects (no sound while warming up off camera).
 const page = await newPage(browser, { music: false, sound: true, theme: 0, screensaver: false });
+await page.evaluate(SPACING); await page.evaluate(REHEARSE);
+const quiet = await newPage(browser, { music: false, sound: true, theme: 0, screensaver: false });
+await quiet.evaluate(() => { window.__mute = true; window.__w2600.screensaver = false; });
+await quiet.evaluate(SPACING); await quiet.evaluate(REHEARSE);
+const seeds = new Map();
+for (const shot of SHOTS) if (shot.id) seeds.set(shot, await cast(quiet, shot));
+await quiet.close();
 let frame = 0;
 for (const shot of SHOTS) {
   await page.evaluate(() => { window.__mute = true; });
   if (shot.id) {
-    await page.evaluate(([id, devs, mode]) => { window.__w2600.setTheme(0); window.__w2600.start(id, devs, mode); },
-      [shot.id, CPU.slice(0, shot.players || 4), shot.mode || 'coop']);
+    await startShot(page, shot, seeds.get(shot));
     await page.evaluate((n) => window.__w2600.step(n), shot.warm || 200);
   } else if (shot.title) {
     await page.evaluate(() => window.__w2600.step(30));

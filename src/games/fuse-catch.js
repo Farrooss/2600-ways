@@ -87,6 +87,7 @@ class FuseCatch extends Game {
       const dx = this.dragTo(p);
       p.x = clamp(dx ?? p.x + p.input.x * SPEED * dt, BW / 2, 640 - BW / 2);
     }
+    this.makeRoom({ gx: BW + 3, speed: SPEED, dt, along: 'x', ok: (x) => x >= BW / 2 && x <= 640 - BW / 2 });
     const b = this.bomber;
     for (const f of this.fx) f.t += dt;
     this.fx = this.fx.filter((f) => f.t < f.life);
@@ -331,14 +332,27 @@ export default {
       const t = last(p, bm), gap = Math.abs(p.x - bm.x) - reach;
       return t < Math.max(RESCUE, Math.max(0, gap) / SPEED + 0.4 - 0.25 * m.skill) && gap < SPEED * t + 6 && !saved(bm) && will(bm);
     }).sort((a, b) => b.y - a.y)[0];
-    const mine = g.bombs.filter((bm) => !handed.includes(bm)
-      && !live.some((q) => q.bot && Math.abs(q.x - bm.x) < Math.abs(p.x - bm.x) - 10))
-      .sort((a, b) => b.y - a.y)[0];
+    // The computer players share out the rest, lowest bomb first: each goes to the nearest one with nothing lower to
+    // catch (or whose lower bomb falls so close by, or so much earlier, that it gets both).
+    const jobs = new Map();
+    for (const bm of g.bombs.filter((b) => !handed.includes(b)).sort((a, b) => b.y - a.y)) {
+      const can = g.players.filter((q) => q.bot && !q.out).map((q) => {
+        const had = jobs.get(q), from = had ? had[had.length - 1] : null;
+        const go = from ? Math.abs(from.x - bm.x) : Math.abs(q.x - bm.x), time = from ? (from.y - bm.y) / g.fall : lands(q, bm);
+        return { q, go: go + (from && go - reach > SPEED * 0.8 * time ? 2000 : from ? 60 : 0) };
+      }).sort((a, b) => a.go - b.go || a.q.i - b.q.i)[0];
+      if (can) jobs.set(can.q, [...(jobs.get(can.q) || []), bm]);
+    }
+    const mine = (jobs.get(p) || [])[0];
     if (rescue && (!mine || rescue.y >= mine.y - 20)) {
       const rx = rescue.x + Bot.miss(m, 12);
       return { x: Math.abs(rx - p.x) < 4 ? 0 : Math.sign(rx - p.x) };
     }
-    let tx = (mine ? mine.x : g.bomber.x) + Bot.miss(m, 26);
+    // nothing to catch: with other computer players about, each waits over its own stretch of the street and leans
+    // toward the bomber; alone it shadows the bomber
+    const bots = g.players.filter((q) => q.bot && !q.out).sort((a, b) => a.x - b.x || a.i - b.i), nb = bots.length;
+    const home = (640 * (bots.indexOf(p) + 0.5)) / nb, lean = nb > 1 ? 0.25 + 0.5 / nb + 0.06 * (p.i % 3) : 1;
+    let tx = (mine ? mine.x : home + (g.bomber.x - home) * lean) + Bot.miss(m, 26);
     // The lowest handed-off bomb falling before its own target that is over (or about to be over) its buckets,
     // or that the person isn't heading for: it waits beside that one, out of the person's way (on the far
     // side from them when it's standing by), ready to step in.
@@ -351,6 +365,9 @@ export default {
       if (near.x + side * (BW + 16) < BW / 2 || near.x + side * (BW + 16) > 640 - BW / 2) side = -side;
       tx = near.x + side * (BW + 16);
     }
+    // never on top of another computer player: they keep their order along the street
+    const [lo, hi] = Bot.room(g, p, BW + 6);
+    tx = clamp(tx, lo, hi);
     return { x: Math.abs(tx - p.x) < 5 ? 0 : Math.sign(tx - p.x) * Math.min(1, Math.abs(tx - p.x) / 30) };
   },
   Game: FuseCatch,

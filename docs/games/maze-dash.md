@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/maze-dash.gif" alt="Maze Dash being played by four players" width="640"></p>
 
-**Maze race** · Game 11 of 20 · 1–4 players · Co-op · Versus (5 kinds)
+**Maze race** · Game 10 of 20 · 1–4 players · Co-op · Versus (5 kinds)
 
 > Get the whole team through a new maze every round. No enemies in co-op: it is a friendly run against the clock.
 
@@ -127,7 +127,7 @@ There are 5 kinds of versus game, each a separate choice when you pick the game:
 
 Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in versus, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It takes the shortest way to the exit (a gem nearby in co-op, the nearest spark in Catch), keeps its distance from hunters in the Hunters race, and in Blockers drops a wall on a rival right behind it.
+- It takes a short way to the exit (a gem nearby in co-op, the nearest spark in Catch, one no other computer player is after), keeps its distance from hunters in the Hunters race, and in Blockers drops a wall on a rival right behind it.
 
 ## Difficulty
 
@@ -151,4 +151,4 @@ On the game's info panel in the game list, one for each difficulty.
 
 ---
 
-← [Shaft Rescue](shaft-rescue.md) · [All games](README.md) · [Floe Builder](floe-builder.md) →
+← [Four Walls](four-walls.md) · [All games](README.md) · [Floe Builder](floe-builder.md) →

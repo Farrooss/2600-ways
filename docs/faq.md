@@ -178,7 +178,7 @@ in versus and take turns, and they get better as you raise the difficulty. See
 [Computer players](guide.md#computer-players).
 
 **Why don't the computer players join Vine Runners?**
-The two adventure games (Vine Runners and Shaft Rescue) are about exploring and rescues, so they have
+The two adventure games (Vine Runners, and Shaft Rescue in the archive) are about exploring and rescues, so they have
 no computer players. Any you have added sit those games out.
 
 **What happens when I die?**
@@ -219,7 +219,7 @@ Turn **Glow** off in the **Options**. That helps a lot on older laptops and on R
 other browser tabs helps too.
 
 **Is there a light mode?**
-Yes: choose the **Latte** theme.
+Yes: choose **Snow**, **Paper Comic** or **Desert Day**.
 
 **Is it colour-blind friendly?**
 Players are told apart mainly by colour. Each theme uses different shades, so if two players look

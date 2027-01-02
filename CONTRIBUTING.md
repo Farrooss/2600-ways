@@ -31,7 +31,7 @@ Sprites are drawn in code from each theme's palette and the music is composed in
 - **Original only.** Every game is an original take on a genre. Never use the names, characters, art,
   sounds, music or level layouts of real existing games, and never name the old console brand.
 - Every game works for 1 to 4 players in co-op at all five difficulties.
-- Colours come from the theme palette, and player colours must stay visible in all nine themes.
+- Colours come from the theme palette, and player colours must stay visible in every theme.
 - `README.md` and `docs/` are written for players: no build or code instructions there. Developer notes go in `dev/`.
 - By contributing you agree that your work is released under the GPL-3.0-or-later, like the rest of the project.
 

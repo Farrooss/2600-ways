@@ -9,13 +9,58 @@ pushes adds its branch and commits here, and removes a line only once the owner 
 
 | Branch | Commit | What | Pushed |
 | --- | --- | --- | --- |
-| `graphics-phase-1` | (see branch) | Graphics plan phase 1 (owner's request 2026-12-10): HUD figures in neutral colours (LIVES and the extra field no longer red/yellow, level cyan only where cyan can't pass for a player); every text size 8 or more (Fuel River depot, Jungle Strike 1UP crate, Four Walls power-up marks, mode-picker tags, help keyboard); hub cards put long titles on two lines; controls screen keyboard (owner's request): A/B drawn as round gamepad buttons, move keys carry a little direction pad with their direction lit; smoke test fails on text under size 8 (`Gfx.tooSmall`, hook `tooSmall`). Website part of phase 1 not done here (see dev/GRAPHICS-PLAN.md). Docs media not re-made | 2026-12-10 |
+| (merged) | | 2027-01-02 (owner's request, after trying it): `guide-spacing` (computer players and enemies keep apart, strikers and tanks push apart, guide media filmed again; see "Keeping players apart" below) merged to main, not released | |
+| `slide-maze` | (see branch) | 2026-12-22 (owner's request): new game **Squid Dive** (slide-until-rock maze, 1–4 co-op, trench race, take turns, computer players, swipe on touch), the 21st game. Second pass the same day at the owner's request: made very easy and relaxed (slow net, shorter trenches, urchins only from trench 2, hint arrow, the net sweeps a squid along to the team, longer bubbles; jellyfish, eels and currents removed); then pearls store net holds (50 pearls or an anchor = 1 hold, up to 3, used by itself when the net comes close, slowing it to a quarter speed for 5 s near the top down to 2 s by the grotto; the net starts at once; from Normal up it is faster; 5% faster each trench; pearls 1 point, shells 5, extra life every 400 points). Also an **archive**: ARCHIVE button in the game list header (src/games/index.js ARCHIVED_IDS) for older games the owner no longer wants in the main list (owner's rule: when games exceed 20, the ones they like least go there). Shaft Rescue was chosen as the weakest and archived; guide pages list archived games last, marked archived, the net lowers faster the deeper the team is, and a time-attack tune plays while the net is on screen and pearls sit only where a jet can reach; the owner plans to swap out one older game later. Game page, how-to clips (made headless) and docs on the branch. Temporary `.github/workflows/branch-test.yml` runs the browser tests on this branch: remove it before merging. Test page: a private Claude artifact | 2026-12-22 Later pass: net 5% faster again, holds and the pearl count start again each trench, a pearl on every reachable square. Final pass: net 10% faster, hurries while well off screen and slows back before it shows, gauge bottom reads GOAL, a hold takes 100 pearls on Normal (50/75/120/150 on the others). Art pass: nautilus shells, slightly rounded rock corners, scenery (coral, sea life, fossils) in thick rock and on the side walls. Last pass: one anchor a trench in the first four, then two; net holds last half as long. |
+| `graphics-phase-1` | (see branch) | dev/GRAPHICS-PLAN.md phase 1: HUD lives and extra field in neutral colours, no text under size 8 (smoke test checks it), two-line hub titles; controls screen with gamepad-style A/B buttons and direction pads. Brought up to date with main 2027-01-02 (owner's request) and put on the test page https://g2.farrooss.workers.dev for the owner to try. Not merged. Guide pictures still show the old score bar and controls screen: re-make them after merging | 2026-12-10, updated 2027-01-02 |
+| (merged) | | 2026-12-19 (owner's request): `night-drive-fair-crashes` (Night Drive: crash only when the cars touch on screen; test `drive-fair-crash`) merged to main, not released. Tests: smoke, mechanics, flow, modes pass; bots only fails the known Four Walls check | |
+| (merged) | | 2026-12-18 (owner's request): `fdroid` (android/ is now a committed plain Gradle project that F-Droid can build from source: Capacitor core from Maven Central, no Node step, no permissions; fastlane store text and pictures; recipe dev/fdroid/io.github.farrooss.w2600.yml; check workflow fdroid-check.yml) merged to main and released as v0.7.1. Still open: the owner sends the fdroiddata merge request from their GitLab account | |
+| (merged) | | 2026-12-15 (owner's request): `theme-overhaul` (nine new themes, old Tokyo Night kept as the 10th; land, water, wall and title colours) and `claude/hive-breaker-calm-bots` merged to main with all media re-made in the new themes, released as v0.7.0 | |
 | (merged) | | 2026-12-10 (owner's request): `claude/eloquent-franklin-nlnywk` (website download button: Android tablets get the APK; detection by User-Agent Client Hints first, the link by the button names the guessed system) fast-forwarded into main, not released (website only; the site deploys from main) | |
 | (merged) | | 2026-12-09 (owner's request): `ccr-68924d86-44w7fr` (screensaver in a game nobody plays; Jungle Strike aim assist, prisoners or supply caches, players seen by the enemies' camera) merged to main and released as v0.6.10. The owner skipped 0.6.9 | |
 
 `ccr-c2ac651c-2h17mp` and `size-check` also have commits that aren't on main, but they come from before
 main's history was rewritten (no common ancestor). Their work (v0.4.x, Tauri) was released long ago, so
 they aren't listed.
+
+## Keeping players apart (owner's request, 2026-12-22, branch `guide-spacing`)
+
+The owner: no prolonged overlap and no synchronized movement between players or enemies in the guide's pictures and
+GIFs; change the game's logic where it keeps happening.
+
+- **Shared helpers:** `Game.makeRoom()` eases computer players off team-mates and rivals (a person is never moved), and
+  `Bot` has `mates`, `room`, `shy`, `queue`, `from`, `corner` and `ways` for picking different targets and routes.
+- **Per game:** each computer player gets its own lane, row, target or slot (sticky, so they do not swap back and forth);
+  in the mazes they queue instead of walking on top of each other. Enemies that walked in step have their own gait.
+  Strikers in Rink Rally are solid. Squid Dive players still pass through each other (the owner's rule).
+- **Left alone on purpose:** drones in formation, lanes of traffic, two riders side by side on one log, the night convoy.
+- **Media:** `tools/capture.mjs` and `tools/howto.mjs` rehearse up to 24 seeds per clip and film the one with the least
+  overlap (`tools/spacing.mjs` does the measuring), always with the real computer players.
+- **Test:** `node tests/spacing.mjs [url]` plays every game with computer players and fails on long overlaps.
+
+## Theme overhaul (owner's request, 2026-12-15)
+
+The owner found the old themes washed out and too alike, then turned down a recolour (`theme-colours`, not merged:
+"like a colored glass in front of the screen"). The overhaul gives each theme its own background, text colour and
+scene colours: Arcade Night (default), Synthwave, Amber Terminal, Deep Sea, Royal Blue, Desert Day, Paper Comic,
+Phosphor, Snow, and the old Tokyo Night as the 10th (the owner asked to keep it). Themes may set `land`, `water`,
+`wall` and `title`; Fuel River, Maze Dash, the logo and the HUD use them, other games still mix with the background.
+Saved settings are an index, so a saved Tokyo Night (0) now opens Arcade Night. All media were re-made in a real
+browser by a temporary workflow on the `media-refresh` branch (not merged), since this cloud session can't install
+Playwright's browser; the banner, trailer overlays and theme grid now use Arcade Night's colours.
+
+## Hive Breaker: calmer computer players, jet flies backwards (owner's request, 2026-12-14, laptop)
+
+The owner found the computer players crazy and too close to the hive, and the back-and-forth turning
+unnatural. Their choices (asked with concept images, https://claude.ai/artifact/DxZFvbB9MNKiQaA8Y86Z6H):
+keep the original jet but let it **fly backwards** instead of turning (it always faces the hive, shots
+always go right; a turret pod and a backward-firing tail gun were drawn and turned down), and the
+**cannon never hurts team-mates** (they had mistaken a team-mate's cannon for an enemy firing from the left).
+After the owner asked a fourth time not to go close, **shot cells give energy too** (1 per 2 cells;
+chewing stays 1 per cell), so the bot never touches the hive: it shoots from one of two spots (near, or by
+the grey zone, switching when the mine settles near it), keeps a gap from the mine, spreads team-mates
+over rows, and opens the core's row before calling the cannon. This rule change also applies to people:
+check it in a playtest. Details and numbers in dev/fixed-bugs.md. Game page, guide and controls updated; media
+re-made. Before/after clips: https://claude.ai/artifact/YFX6iUDS9gqKhKUszWCiYh. Needs a playtest by hand.
 
 ## State (2026-12-09)
 
@@ -515,6 +560,8 @@ they aren't listed.
   Machine (SteamOS) with a Steam Controller: Add to Steam and Steam Input work. Not yet tried on a Steam Deck.
 
 ## Not done yet
+
+- **F-Droid (2026-12-18):** v0.7.1 is ready for F-Droid. **On hold until 2027-06-06 (owner's choice):** F-Droid's inclusion policy asks for 6 months of public, maintained history and the repo went public 2026-12-06. The recipe's `commit:` is now the full hash, as fdroiddata requires (no tags). At send time, update the recipe to the latest release. Left: the owner forks gitlab.com/fdroid/fdroiddata, adds `metadata/io.github.farrooss.w2600.yml` (copy of dev/fdroid/), commits "New App: io.github.farrooss.w2600" and opens the merge request. For later releases: `npm version x.y.z` (sets versionCode = major*1000000 + minor*1000 + patch), add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, then `git push --follow-tags`; F-Droid picks up `v*` tags by itself once listed. F-Droid signs with its own key, so a GitHub APK must be uninstalled first.
 
 - **Owner's to-do, website search setup (2026-12-09, owner will do it later):** in Cloudflare, make the apex
   redirect rule skip `/robots.txt` (exact expression in dev/WEBSITE.md); merge `ccr-baa1ecae-skagwx`; add the site

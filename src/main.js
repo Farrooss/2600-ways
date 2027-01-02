@@ -4,7 +4,7 @@ import { input, deviceLabel } from './input.js';
 import { audio } from './audio.js';
 import { THEMES, PLAYER_KEYS } from './themes.js';
 import { DIFFICULTIES } from './game.js';
-import { GAMES } from './games/index.js';
+import { GAMES, ARCHIVED, ALL_GAMES } from './games/index.js';
 import { makeBot } from './bots.js';
 import { W, H, TOP, clamp } from './util.js';
 
@@ -133,7 +133,7 @@ const Title = {
     g.clear();
     drawStars(p);
     g.glow(p.purple, 14);
-    g.text('2600', W / 2, 70, { size: 72, color: p.purple, align: 'center', bold: true });
+    g.text('2600', W / 2, 70, { size: 72, color: p.title || p.purple, align: 'center', bold: true });
     g.noGlow();
     g.text('WAYS TO FEEL NOSTALGIC', W / 2, 152, { size: 20, color: p.fg, align: 'center', bold: true });
     g.text('20 arcade classics for 1-4 players: co-op, versus and take turns', W / 2, 184, { size: 11, color: p.dim, align: 'center' });
@@ -258,10 +258,16 @@ function continuePressed() {
 }
 
 const COLS = 5;
+// Grid rows: four rows of 62 px; with more than 20 games they squeeze to fit five rows above the hint line.
+const ROW_H = () => (Math.ceil(Hub.list().length / COLS) > 4 ? 56 : 62);
 const Hub = {
   sel: 0,
   row: 1, // 0 = header buttons (OPTIONS, Quit), 1 = grid
   setSel: 0,
+  archive: false, // true while the list shows the archived games
+  list() { return this.archive ? ARCHIVED : GAMES; },
+  // Switch between the main list and the archive (the selection starts at the first game).
+  openArchive(on) { this.archive = on && ARCHIVED.length > 0; this.sel = 0; this.row = 1; this.pv = null; audio.play(on ? 'select' : 'back'); },
   picker: null, // { def, modes, sel } while choosing co-op / versus / turns
   enter() { this.picker = null; series = null; }, // back in the game list: a new match starts at round 1
   choose(def) {
@@ -298,14 +304,16 @@ const Hub = {
   },
   // The header's buttons (the same boxes draw() uses): OPTIONS, and Quit in the apps that can close.
   headButtons() {
-    const q = CAN_QUIT(), ow = 64, ox = W - 8 - (q ? 58 : 0) - ow;
-    return [{ x: ox, y: 10, w: ow, h: 20, id: 'options' }, ...(q ? [{ x: W - 60, y: 10, w: 52, h: 20, id: 'quit' }] : [])];
+    const q = CAN_QUIT(), ow = 64, ox = W - 8 - (q ? 58 : 0) - ow, aw = 64;
+    const arch = ARCHIVED.length ? [{ x: ox - 6 - aw, y: 10, w: aw, h: 20, id: 'archive' }] : [];
+    return [...arch, { x: ox, y: 10, w: ow, h: 20, id: 'options' }, ...(q ? [{ x: W - 60, y: 10, w: 52, h: 20, id: 'quit' }] : [])];
   },
+  optIdx() { return this.headButtons().findIndex((b) => b.id === 'options'); },
   playBtn() { return PREVIEW; },
   // The live preview: the selected game playing itself, silently, in the info panel. Computer
   // players drive it; the people-only games get a wandering demo player instead.
   // hold: the object that keeps the demo (the game list, or the options screen's theme preview)
-  stepPreview(def = GAMES[this.sel], hold = this) {
+  stepPreview(def = this.list()[this.sel], hold = this) {
     let v = hold.pv;
     if (!v || v.def !== def || v.theme !== settings.theme || v.game.over || v.game.t > 45) {
       const P = pal();
@@ -324,7 +332,7 @@ const Hub = {
     });
     gm.step(1 / 60);
   },
-  drawPreview(p, R = PREVIEW, hold = this, def = GAMES[this.sel]) {
+  drawPreview(p, R = PREVIEW, hold = this, def = this.list()[this.sel]) {
     const v = hold.pv;
     g.rect(R.x, R.y, R.w, R.h, p.bg);
     if (v && v.def === def) {
@@ -388,88 +396,94 @@ const Hub = {
     this.stepPreview();
     if (this.picker) { this.updatePicker(a, taps); return; }
     const onGames = this.row === 1; // one press moves one step: up from the games stops on OPTIONS
-    // Esc: back to the players (Esc there clears them, then asks to quit)
-    if (a.escP) { audio.play('back'); go(Join); return; }
+    // Esc: back to the players (Esc there clears them, then asks to quit); in the archive, back to the main list
+    if (a.escP) { if (this.archive) { this.openArchive(false); return; } audio.play('back'); go(Join); return; }
     const hb = this.headButtons();
+    const GL = this.list();
     for (const t of taps) {
       const b = hb.find((r) => t.x > r.x - 2 && t.x < r.x + r.w + 2 && t.y < r.y + r.h + 4);
       if (b && b.id === 'quit') { askQuit(); return; }
-      if (b) { this.row = 0; this.setSel = 0; Opts.open(Hub); return; }
+      if (b && b.id === 'archive') { this.openArchive(!this.archive); return; }
+      if (b) { this.row = 0; this.setSel = hb.indexOf(b); Opts.open(Hub); return; }
     }
     if (this.row === 1) {
       const c = this.sel % COLS, r = Math.floor(this.sel / COLS);
       if (a.leftP) { this.sel = r * COLS + ((c + COLS - 1) % COLS); audio.play('blip'); }
       if (a.rightP) { this.sel = r * COLS + ((c + 1) % COLS); audio.play('blip'); }
-      if (a.downP) { this.sel = Math.min(GAMES.length - 1, this.sel + COLS); audio.play('blip'); }
+      if (a.downP) { this.sel = Math.min(GL.length - 1, this.sel + COLS); audio.play('blip'); }
       if (a.upP) {
-        if (r === 0) { this.row = 0; this.setSel = 0; }
+        if (r === 0) { this.row = 0; this.setSel = this.optIdx(); }
         else this.sel -= COLS;
         audio.play('blip');
       }
-      this.sel = Math.min(this.sel, GAMES.length - 1);
-      if (a.ap) { audio.play('select'); this.choose(GAMES[this.sel]); return; }
-      if (a.bp || a.backP) { audio.play('back'); go(Join); }
+      this.sel = Math.min(this.sel, GL.length - 1);
+      if (a.ap) { audio.play('select'); this.choose(GL[this.sel]); return; }
+      if (a.bp || a.backP) { if (this.archive) { this.openArchive(false); return; } audio.play('back'); go(Join); }
     }
     // Touch: tap a game to select it, tap it again (or PLAY under the info panel) to play.
     for (const t of taps) {
-      const c = Math.floor((t.x - 10) / 76), r = Math.floor((t.y - 52) / 62), i = r * COLS + c;
-      if (c >= 0 && c < COLS && r >= 0 && t.x <= 390 && i < GAMES.length) {
-        if (i === this.sel && this.row === 1 && this.tapped === i) { audio.play('select'); this.choose(GAMES[i]); return; }
+      const c = Math.floor((t.x - 10) / 76), r = Math.floor((t.y - 52) / ROW_H()), i = r * COLS + c;
+      if (c >= 0 && c < COLS && r >= 0 && t.x <= 390 && i < GL.length) {
+        if (i === this.sel && this.row === 1 && this.tapped === i) { audio.play('select'); this.choose(GL[i]); return; }
         this.sel = i; this.row = 1; this.tapped = i; audio.play('blip'); continue;
       }
       const b = this.playBtn();
-      if (t.x > b.x && t.x < b.x + b.w && t.y > b.y - 4 && t.y < b.y + b.h + 4) { audio.play('select'); this.choose(GAMES[this.sel]); return; }
+      if (t.x > b.x && t.x < b.x + b.w && t.y > b.y - 4 && t.y < b.y + b.h + 4) { audio.play('select'); this.choose(GL[this.sel]); return; }
     }
     if (this.row !== 1 && !onGames) {
       // The header: OPTIONS, then (in the apps) Quit to its right.
       const n = hb.length;
       if (this.setSel >= n) this.setSel = n - 1;
-      if (a.leftP || a.rightP) { this.setSel = (this.setSel + 1) % n; audio.play('blip'); }
+      if (a.leftP) { this.setSel = (this.setSel + n - 1) % n; audio.play('blip'); }
+      if (a.rightP) { this.setSel = (this.setSel + 1) % n; audio.play('blip'); }
       if (a.downP || a.bp) { this.row = 1; audio.play('blip'); }
       if (a.ap || a.startP) {
         if (hb[this.setSel].id === 'quit') { askQuit(); return; }
+        if (hb[this.setSel].id === 'archive') { this.openArchive(!this.archive); return; }
         Opts.open(Hub); return;
       }
     }
-    if (a.startP && this.row === 1) { audio.play('select'); this.choose(GAMES[this.sel]); }
+    if (a.startP && this.row === 1) { audio.play('select'); this.choose(GL[this.sel]); }
   },
   draw() {
     const p = pal();
     g.clear();
     // header: the title, who plays and how hard, OPTIONS (every setting) and, in the apps, Quit
     const hx = input.touchUsed() ? 36 : 10; // room for the touch back button
-    g.text('2600', hx, 11, { size: 18, color: p.purple, bold: true });
+    g.text('2600', hx, 11, { size: 18, color: p.title || p.purple, bold: true });
     g.text('WAYS TO FEEL NOSTALGIC', hx + 54, 16, { size: 11, color: p.fg, bold: true });
     const hb = this.headButtons();
     hb.forEach((r, i) => {
       const on = this.row === 0 && this.setSel === i;
       g.rect(r.x, r.y, r.w, r.h, on ? p.purple : p.bg2);
       g.frame(r.x, r.y, r.w, r.h, on ? p.purple : p.line, 1);
-      g.text(r.id === 'quit' ? 'Quit \u2715' : 'OPTIONS', r.x + r.w / 2, r.y + 6, { size: 9, color: on ? p.bg : r.id === 'quit' ? p.red : p.fg, align: 'center', bold: true });
+      g.text(r.id === 'quit' ? 'Quit \u2715' : r.id === 'archive' ? (this.archive ? '\u2190 GAMES' : 'ARCHIVE') : 'OPTIONS', r.x + r.w / 2, r.y + 6, { size: 9, color: on ? p.bg : r.id === 'quit' ? p.red : p.fg, align: 'center', bold: true });
     });
     g.text(playSummary(), hb[0].x - 10, 16, { size: 9, color: p.dim, align: 'right' });
-    // grid
-    const gx = 10, gy = 52, cw = 72, ch = 58, gap = 4;
-    GAMES.forEach((gm, i) => {
+    // grid (in the archive, a line above it says what the archive is)
+    if (this.archive) g.text('ARCHIVED GAMES: older games that are no longer updated, still here to play', 10, 38, { size: 9, color: p.dim });
+    const gx = 10, gy = 52, cw = 72, ch = ROW_H() - 4, gap = 4, iy = ch > 54 ? 22 : 19, tty = ch > 54 ? 44 : 40;
+    this.list().forEach((gm, i) => {
       const c = i % COLS, r = Math.floor(i / COLS);
       const bx = gx + c * (cw + gap), by = gy + r * (ch + gap);
       const on = this.row === 1 && this.sel === i;
       g.rect(bx, by, cw, ch, p.bg2);
       if (on) { g.glow(p.yellow, 10); g.frame(bx, by, cw, ch, p.yellow, 2); g.noGlow(); }
       else g.frame(bx, by, cw, ch, p.line, 1);
-      g.sprite(gm.icon, bx + cw / 2, by + 22, 3, iconMap(p, i));
+      g.sprite(gm.icon, bx + cw / 2, by + iy, 3, iconMap(p, i));
       // a title too wide for the card goes on two lines (split at the last space that fits), never cut short
       const tcol = on ? p.yellow : p.fg, words = gm.title.split(' ');
       let cut = words.length;
       while (cut > 1 && g.textWidth(words.slice(0, cut).join(' '), 8) > cw - 6) cut--;
-      if (cut === words.length) g.text(gm.title, bx + cw / 2, by + 44, { size: 8, color: tcol, align: 'center' });
+      if (cut === words.length) g.text(gm.title, bx + cw / 2, by + tty, { size: 8, color: tcol, align: 'center' });
       else {
-        g.text(words.slice(0, cut).join(' '), bx + cw / 2, by + 39, { size: 8, color: tcol, align: 'center' });
-        g.text(words.slice(cut).join(' '), bx + cw / 2, by + 48, { size: 8, color: tcol, align: 'center' });
+        const y1 = by + Math.min(tty - 5, ch - 18);
+        g.text(words.slice(0, cut).join(' '), bx + cw / 2, y1, { size: 8, color: tcol, align: 'center' });
+        g.text(words.slice(cut).join(' '), bx + cw / 2, y1 + 9, { size: 8, color: tcol, align: 'center' });
       }
     });
     // info panel
-    const gm = GAMES[this.sel];
+    const gm = this.list()[this.sel];
     const px = 396, py = 52, pw = 234, ph = 284;
     g.rect(px, py, pw, ph, p.bg2);
     g.frame(px, py, pw, ph, p.line);
@@ -480,7 +494,7 @@ const Hub = {
     // if even the smallest doesn't, leave the controls out (the pause menu shows them too).
     const tw = pw - 20, top = py + 158, room = ph - 158 - 53;
     let fit = null;
-    for (const [bs, bl, cs, cl, ctl] of [[9, 11, 8, 10, 1], [8, 10, 8, 10, 1], [8, 10, 7, 9, 1], [9, 11, 0, 0, 0], [8, 10, 0, 0, 0], [7, 9, 0, 0, 0]]) {
+    for (const [bs, bl, cs, cl, ctl] of [[9, 11, 8, 10, 1], [8, 10, 8, 10, 1], [8, 9, 8, 9, 1], [9, 11, 0, 0, 0], [8, 10, 0, 0, 0], [8, 9, 0, 0, 0]]) {
       const b = wrapLines(gm.blurb, tw, bs), c = ctl ? wrapLines(gm.controls, tw, cs) : [];
       fit = { b, c, bs, bl, cs, cl };
       if (b.length * bl + (ctl ? 15 + c.length * cl : 0) <= room) break;
@@ -503,7 +517,8 @@ const Hub = {
     drawToast(p);
     if (input.touchUsed()) {
       g.text('Tap a game to choose it, then tap it again or tap its picture to play  ·  OPTIONS: all settings', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
-    } else g.text('Arrows / stick: choose  ·  A: play  ·  Up: options  ·  B: players  ·  H: controls  ·  Esc: players', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
+    } else if (this.archive) g.text('Arrows / stick: choose  ·  A: play  ·  B / Esc: back to all games', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
+    else g.text('Arrows / stick: choose  ·  A: play  ·  Up: options  ·  B: players  ·  H: controls  ·  Esc: players', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
     if (this.picker) this.drawPicker(p);
   },
 };
@@ -586,7 +601,7 @@ const Play = {
         audio.play('select');
         this.paused = false;
         // Restart goes back to the choice of mode for the same game (straight into it when there's no choice)
-        if (it === 'Restart') { Hub.sel = GAMES.indexOf(currentDef); Hub.row = 1; go(Hub); Hub.choose(currentDef); return; }
+        if (it === 'Restart') { Hub.archive = ARCHIVED.includes(currentDef); Hub.sel = Hub.list().indexOf(currentDef); Hub.row = 1; go(Hub); Hub.choose(currentDef); return; }
         if (it === 'Options') { this.paused = true; Opts.open(Play); }
         if (it === 'Main menu') go(Hub);
         if (it === 'Quit the game') { this.paused = true; askQuit(); }
@@ -655,7 +670,7 @@ function drawHud(p) {
   g.rect(0, -padT, W, TOP - 2 + padT, p.bg2);
   g.alpha(1);
   g.rect(0, TOP - 2, W, 1, p.line);
-  g.text(currentDef.title.toUpperCase(), 8, hudY(), { size: 10, color: p.purple, bold: true });
+  g.text(currentDef.title.toUpperCase(), 8, hudY(), { size: 10, color: p.title || p.purple, bold: true });
   if (game.versus) { drawVersusHud(p); return; }
   if (match.mode === 'turns') {
     const col = p[PLAYER_KEYS[match.turn]];
@@ -791,7 +806,7 @@ const Opts = {
     if (this.steamFirst()) settings.steamFirst = false;
     persist();
     if (this.from === Play) { Play.paused = true; Play.pauseSel = pauseItems().indexOf('Options'); go(Play); }
-    else { Hub.row = 0; Hub.setSel = 0; go(Hub); }
+    else { Hub.row = 0; Hub.setSel = Hub.optIdx(); go(Hub); }
   },
   // The lines: { group } headings, and settings with a value to change (change(d)) or an action to open (act).
   items() {
@@ -885,7 +900,7 @@ const Opts = {
     const p = pal();
     g.clear();
     const hx = input.touchUsed() ? 36 : 10;
-    g.text('2600', hx, 11, { size: 18, color: p.purple, bold: true });
+    g.text('2600', hx, 11, { size: 18, color: p.title || p.purple, bold: true });
     g.text('WAYS TO FEEL NOSTALGIC', hx + 54, 16, { size: 11, color: p.dim, bold: true });
     g.text('OPTIONS', W - 12, 10, { size: 18, color: p.yellow, align: 'right', bold: true });
     if (this.from === Play && currentDef) g.text('Game paused: ' + currentDef.title, W - 112, 16, { size: 9, color: p.dim, align: 'right' });
@@ -1134,7 +1149,7 @@ function toggleFullscreen() {
 // Quitting. The desktop app and the Android app can close themselves: Esc or B on the title or on the
 // join screen, the game list's Quit button and the pause menu's "Quit the game" ask first. A web page
 // can't close its tab, so there Esc just goes back a screen.
-// The Android app (Capacitor) closes through its own small native plugin (android-src/MainActivity.java).
+// The Android app (Capacitor) closes through its own small native plugin (android/app/src/main/java/io/github/farrooss/w2600/MainActivity.java).
 const ANDROID = typeof window !== 'undefined' && !!window.Capacitor && typeof window.Capacitor.getPlatform === 'function'
   && window.Capacitor.getPlatform() === 'android' && typeof window.Capacitor.nativePromise === 'function';
 const CAN_QUIT = () => !!(DESKTOP && DESKTOP.quit) || ANDROID;
@@ -1436,16 +1451,19 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.W26
 
 // Hooks for automated tests.
 window.__w2600 = {
-  games: GAMES.map((d) => d.id),
+  games: ALL_GAMES.map((d) => d.id),
+  archived: ARCHIVED.map((d) => d.id),
+  hubArchive(on) { Hub.openArchive(on); },
+  get hubList() { return Hub.list().map((d) => d.id); },
   start(id, devices = ['k1'], mode = 'coop') {
     slots = devices.map((d) => ({ device: d, ...(/^cpu/.test(d) ? { bot: true } : {}) }));
-    startGame(GAMES.find((d) => d.id === id), mode);
+    startGame(ALL_GAMES.find((d) => d.id === id), mode);
   },
   get match() { return match; },
   get slots() { return slots; },
-  modes: Object.fromEntries(GAMES.map((d) => [d.id, gameModes(d)])),
-  bots: GAMES.filter((d) => d.bot).map((d) => d.id), // games with computer players
-  pick(id) { Hub.sel = GAMES.findIndex((d) => d.id === id); Hub.row = 1; Hub.choose(GAMES[Hub.sel]); },
+  modes: Object.fromEntries(ALL_GAMES.map((d) => [d.id, gameModes(d)])),
+  bots: ALL_GAMES.filter((d) => d.bot).map((d) => d.id), // games with computer players
+  pick(id) { Hub.archive = ARCHIVED.some((d) => d.id === id); Hub.sel = Hub.list().findIndex((d) => d.id === id); Hub.row = 1; Hub.choose(Hub.list()[Hub.sel]); },
   get picker() { return Hub.picker ? { sel: Hub.picker.sel, mode: Hub.picker.modes[Hub.picker.sel] } : null; },
   step(frames = 60) { for (let i = 0; i < frames; i++) tick(STEP); render(); },
   get game() { return game; },

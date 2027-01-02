@@ -157,7 +157,8 @@ class VoltMaze extends Game {
           if (Math.abs(dx) > Math.abs(dy)) { r.vx = Math.sign(dx); r.vy = 0; } else { r.vx = 0; r.vy = Math.sign(dy); }
         } else { r.vx = 0; r.vy = 0; }
       }
-      const sp = (18 + this.level * 2) * this.diff.speed;
+      r.gait ||= 0.8 + 0.4 * this.r(); // each robot shuffles at its own pace
+      const sp = (18 + this.level * 2) * this.diff.speed * r.gait;
       r.x += r.vx * sp * dt; r.y += r.vy * sp * dt;
       if (this.hitWall(r.x, r.y, 8)) { r.dead = true; this.boom(r.x, r.y); this.lastBy = tgt || this.nearest(r.x, r.y); this.add(50, this.lastBy); this.burst(r.x, r.y, this.C.bot, 10); this.sfx('smallboom'); continue; }
       r.cool -= dt;
@@ -426,6 +427,13 @@ export default {
       }
     }
     const clear = (a, b) => { for (let k = 1; k < 16; k++) { const x = a.x + ((b.x - a.x) * k) / 16, y = a.y + ((b.y - a.y) * k) / 16; if (g.hitWall(x, y, 1)) return false; } return true; };
+    // almost on top of a team-mate: step aside first (never toward a wall)
+    const by = Bot.shy(g, p, 24);
+    if (by) {
+      const ways = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, y]) => [x, y, (x * by.x + y * by.y) / Math.hypot(x, y)])
+        .filter(([x, y, k]) => k > 0.3 && [8, 16].every((d) => safeAt(p.x + x * d, p.y + y * d))).sort((a, b) => b[2] - a[2])[0];
+      if (ways) return { x: ways[0], y: ways[1] };
+    }
     // shoot a lined-up robot
     for (const r of g.robots) {
       const dx = r.x - p.x, dy = r.y - p.y, ax = Math.abs(dx), ay = Math.abs(dy);
@@ -460,7 +468,9 @@ export default {
     }
     const leave = !goal && (!g.robots.length || hurry);
     if (!leave && !goal) {
-      const r = Bot.near(p, g.robots);
+      // the nearest robot no team-mate is after (robots shared only when there are fewer of them than players)
+      const after = (o) => Bot.mates(g, p).filter((q) => q.bot && q.prey === o).length;
+      const r = p.prey = g.robots.map((o) => [o, Bot.dist(p, o) + after(o) * 260 - (o === p.prey ? 40 : 0)]).sort((a, b) => a[1] - b[1])[0][0];
       // aim for a square level with the robot, a safe distance away
       const opts = [[r.x, p.y], [p.x, r.y], [r.x - 90, r.y], [r.x + 90, r.y], [r.x, r.y - 90], [r.x, r.y + 90]];
       goal = opts.map(([x, y]) => cell(x, y)).filter(([x, y]) => open(x, y)).sort((a, b) => Math.hypot(a[0] * C - p.x, a[1] * C - p.y) - Math.hypot(b[0] * C - p.x, b[1] * C - p.y))[0];
@@ -475,6 +485,11 @@ export default {
       if (goal && leave) { const [gx, gy] = goal; if (gx <= 1) goal = [0, gy]; }
     }
     if (!goal) return {};
+    // through a door one after the other: wait while a team-mate just ahead is on its way out
+    if (leave && !hurry) {
+      const to = (q) => Math.hypot(goal[0] * C + 5 - q.x, Y + goal[1] * C + 5 - q.y);
+      if (Bot.mates(g, p).some((q) => Bot.dist(q, p) < 30 && to(q) < to(p))) return {};
+    }
     const key = goal.join(',');
     if (m.goal !== key || g.t - (m.dT || 0) > 0.5) { m.goal = key; m.dT = g.t; m.D = Bot.bfs(GW, GH, open, goal[0], goal[1]); }
     const [px, py] = cell(p.x, p.y);

@@ -295,7 +295,7 @@ dict(id='brick-rain', title='Brick Rain', genre='Falling blocks',
 dict(id='apex-gp', title='Apex Grand Prix', genre='Overhead racer',
  tag='Race flat out along a side-scrolling circuit and beat the clock to every checkpoint.',
  goal='Reach each **checkpoint** before the clock runs out, and finish the race. The team finishes when its **last car** crosses the line.',
- how=['The road scrolls from left to right. Dodge slower traffic.',
+ how=['The road scrolls from left to right. Dodge slower traffic. A quick car behind a slow one pulls out to pass it.',
       'Hitting a car makes you crash, which costs time.',
       '**Oil slicks** spin you around.',
       'Narrow **bridges** squeeze the road: line up before you get there.',
@@ -365,7 +365,7 @@ dict(id='volt-maze', title='Volt Maze', genre='Maze shooter',
 dict(id='rink-rally', title='Rink Rally', genre='Air hockey',
  tag='Your team against the machine on an air-hockey rink. First to seven wins.',
  goal='Score **7 goals** in the right-hand goal before the machine scores 7 in yours.',
- how=['Your team guards the left half of the rink. Each player has a striker.',
+ how=['Your team guards the left half of the rink. Each player has a striker. Strikers are solid: team-mates push each other aside.',
       'The machine plays one skater for each of you.',
       'Hit the puck by moving into it. The faster you move, the harder you hit.',
       'Press A next to the puck for a power shot straight at the goal.',
@@ -382,24 +382,63 @@ dict(id='hive-breaker', title='Hive Breaker', genre='Shield-chewing shooter',
  tag='Chew through a living shield, charge your cannon and blast the hive core.',
  goal='Destroy the **hive core** behind its shield with your cannon, hive after hive.',
  how=['Fly into the shield to chew away cells. Each eaten cell gives the team **1 energy**. Bumping the core directly gives 2.',
-      'You can also shoot cells away, for points but no energy.',
+      'You can also shoot cells away from a distance: every second cell you shoot gives 1 energy too.',
       'With 5 energy, press B to call the **cannon** to the left edge of the screen. It follows your height. Press B again to fire it across.',
-      'The cannon shot destroys the core if it reaches it through a hole in the shield. It also hits anyone in its path, so dodge!',
+      'The cannon shot destroys the core if it reaches it through a hole in the shield. It flies straight through your team.',
       'The core sometimes spits a **swirl** that flies at you. Hitting it with the cannon in mid-flight is worth a lot.',
       'A **mine** hunts you everywhere except the shimmering **neutral zone**. Inside the zone you are safe, but you can\'t shoot.',
+      'Your jet always faces the hive: push left to fly backwards, still shooting at the shield.',
       'The screen wraps from top to bottom.'],
- controls=[('Fly', 'Stick or arrows (8 directions)'), ('Shoot', 'A'), ('Call cannon (5 energy)', 'B'), ('Fire cannon', 'B again')],
- score=[('Shield cell shot', '10'), ('Shield cell eaten', '50 + 1 energy'), ('Bumping the core', '100 + 2 energy'), ('Core destroyed', '1,000 (2,000 while it spins)'), ('Swirl hit in flight', '6,000')],
+ controls=[('Fly (left = backwards)', 'Stick or arrows (8 directions)'), ('Shoot', 'A'), ('Call cannon (5 energy)', 'B'), ('Fire cannon', 'B again')],
+ score=[('Shield cell shot', '10 (+1 energy every second cell)'), ('Shield cell eaten', '50 + 1 energy'), ('Bumping the core', '100 + 2 energy'), ('Core destroyed', '1,000 (2,000 while it spins)'), ('Swirl hit in flight', '6,000')],
  winlose='Hives keep coming: play for score. The game ends when the team runs out of lives. ' + LIVES,
  coop=['Energy is shared. Anyone can call the cannon, and whoever called it aims it.',
-       'Call out before firing: on Normal and harder the cannon shot hits teammates too.'],
- diff=['**Story, Easy:** the cannon shot never hurts teammates.', 'Higher levels: faster swirl and mine.'],
+       'The cannon shot never hurts teammates.'],
+ diff=['Higher levels: faster swirl and mine.'],
  tips=['Chew a tunnel straight toward the core, then line the cannon up with it.', 'Duck into the neutral zone when the mine gets close.'],
- faq=[('B does nothing.', 'The cannon needs 5 energy (the ENERGY dots in the HUD). Eat more shield cells.')]),
+ faq=[('B does nothing.', 'The cannon needs 5 energy (the ENERGY dots in the HUD). Eat or shoot more shield cells.')]),
+
+dict(id='squid-dive', title='Squid Dive', genre='Slide maze',
+ tag='Jet down a reef trench, rock to rock, ahead of a slow fishing net. A relaxed one to play together.',
+ goal='Get the team down the trench to the **grotto** at the bottom. A slow **fishing net** follows you down. Every trench is new and a little longer; play for the highest score.',
+ how=['Press a direction and your squid **jets** that way until it hits rock. It can\'t stop or turn halfway.',
+      'Squids **pass through each other**: nobody blocks anybody.',
+      'The **net** starts lowering as soon as the trench begins. It lowers faster the deeper the team gets (twice as fast by the grotto), and also hurries when everyone is far ahead.',
+      'While the net is on screen the music turns into a fast **time-attack** tune.',
+      '**Pearls** slow the net: every 100 pearls the team picks up store one **net hold** (50 on Story, 75 on Easy, 120 on Hard, 150 on Arcade), and so does every **anchor** (one in each of the first four trenches, then two). You can keep three. When the net comes close to the team, a stored hold slows it to a quarter of its speed by itself: for 2½ seconds near the top of the trench, down to 1 second near the grotto. Holds and pearls start again from nothing in each new trench. The panel on the right shows your holds and the pearls toward the next one.',
+      '**Shells** (striped nautilus shells) hide in short dead ends: 5 points, against 1 for a pearl. Every **400 points** brings the team an extra life. Every square a jet can reach has a pearl on it.',
+      '**Urchins** sit in some shafts (from the second trench on Story and Easy). Their spines come out on a slow, steady beat: jet past while they are in.',
+      'Sit still for a moment and an **arrow** in your colour shows the jet that leads on to the grotto (after 1½ seconds on Story, 3 on Normal, 5 on Hard, never on Arcade).',
+      'Every trench is checked before you play: wherever you stop, there is always a way on to the grotto.',
+      'The gauge on the left shows the trench from the top down to the goal, with the net and every squid. Coral, crabs, starfish and fossils in the rock are only scenery.'],
+ controls=[('Jet', 'Stick, arrows or keys of your zone (touch: swipe the way you want to go)')],
+ score=[('Pearl', '1'), ('Shell', '5'), ('Anchor', '2 + a net hold'), ('A full set of pearls with three holds stored', '5'), ('Freeing a team-mate', '5'), ('Reaching the grotto', '10 each'), ('Trench cleared', '20 × trench + 5 a squid'), ('Every pearl in the trench', '50 more'), ('Every 400 points', 'An extra life for the team (co-op)')],
+ winlose='Trenches keep coming: play for score. The game ends when the team runs out of lives. ' + LIVES,
+ coop=['A squid stung by an urchin floats up in a **bubble** with a 10-second countdown (14 on Story and Easy). A team-mate who touches the bubble frees it, and no life is lost. If the countdown runs out or the net gets there first, it costs a life.',
+       'If the net reaches a squid while a team-mate is still well ahead of it, that squid is **swept along** to the team and loses nothing.',
+       'A trench is cleared when every squid still in the game has reached the grotto. Squids that are already there wait safely.'],
+ diff=['**Story** and **Easy** are gentle: a slower net and no urchins in the first trench. From **Normal** up the net presses harder, and higher difficulties make it faster still and add more urchins. Each trench is a little longer than the last, and the net is 5% faster in each new trench. When the team gets far ahead, the net hurries to catch up while it is still off screen, then slows back to its own speed before it comes into view.'],
+ tips=['Look at where a jet ends before you press: a wrong jet can take you back up toward the net.',
+       'Stuck? Wait a moment for the arrow.',
+       'Sweep up long rows of pearls early in each trench: the holds they store slow the net later, when it is close.',
+       'Dive together: if one of you gets stung, the other is right there to pop the bubble.'],
+ faq=[('My squid won\'t move.', 'There is rock right next to you that way. Try another direction.'),
+      ('How do I play on a phone?', 'Swipe the way you want to jet. Keep your finger down and swipe again for the next jet.')]),
 ]
+
+# Archived games: older games that are no longer updated. They stay in the game (under ARCHIVE in
+# the game list) and get pages, but come last and are marked archived. Keep in step with src/games/index.js.
+ARCHIVED = {'shaft-rescue'}
+G = [g for g in G if g['id'] not in ARCHIVED] + [g for g in G if g['id'] in ARCHIVED]
+ACTIVE = [g for g in G if g['id'] not in ARCHIVED]
 
 # Competitive modes. Versus = everyone at once; turns = one full solo game each, best score wins.
 VERSUS = {
+ 'squid-dive': ('Trench race', [
+   'Everyone dives the same trench at once, with the net behind you. No pearls: it is a pure race.',
+   'First into the grotto scores **3**, second **2**, third **1**. After the first squid gets there, the others have 15 seconds.',
+   'An urchin sting or the net only sends you back to a stop ahead of the net, so you lose time, not the race.',
+   'Three trenches. Most points wins.']),
  'iron-yard': ('Tank duel', [
    'No enemy squads: it is you against each other, in a random yard. Each player starts in a corner.',
    'Every hit on a rival scores **1**. You always come back after being hit, with 2 seconds of safety.',
@@ -474,24 +513,25 @@ SPLIT = {
 }
 # How each game's computer players play (games missing here have none). Keep in step with each game's bot().
 BOTS = {
- 'firefly-hedge': 'It flies to the nearest dew it can reach safely, keeps clear of hunting spiders, heads for a moonflower when a spider gets close, and chases scared spiders while the moonlight lasts.',
+ 'firefly-hedge': 'It flies to the nearest dew it can reach safely, keeps clear of hunting spiders, heads for a moonflower when a spider gets close, leaves dew near a team-mate to them, and chases scared spiders while the moonlight lasts.',
  'brick-rain': 'It tries every way to turn and place its brick and picks the one that leaves the stack lowest and flattest with the fewest covered gaps. In co-op it works its own part of the well and leaves room for where team-mates\' bricks are headed.',
- 'fuel-river': 'It keeps to the middle of the channel, picks a side round islands, shoots ships and helicopters lined up ahead, and flies over fuel depots when the tank runs low (it never shoots them).',
- 'descent-wave': 'It dodges falling bombs, leads its shots at the lowest invaders and the saucer, and keeps some room from its team-mates.',
+ 'fuel-river': 'It keeps its own lane in the channel, picks a side round islands, shoots ships and helicopters lined up ahead, and flies over fuel depots when the tank runs low (it never shoots them).',
+ 'descent-wave': 'It dodges falling bombs, leads its shots at the lowest invaders and the saucer, and picks a drone no team-mate is after.',
  'skyguard': 'It picks the missile closest to the ground and puts the crosshair where its shot will meet it, skipping missiles a blast already covers.',
  'drift-field': 'It turns away from rocks on a collision course, brakes before it gets too fast, and shoots the nearest rock or saucer (in versus, rivals too).',
  'iron-yard': 'It finds its way round walls to the nearest enemy, turns and fires once it has a clear line, drives out of the way of incoming shells, and backs out when it gets stuck.',
- 'fuse-catch': 'It catches the lowest bomb it can reach in time, and otherwise shadows the bomber. Bombs falling near a person are left to them: it steps out from under them and lets you make the catch.',
+ 'fuse-catch': 'It catches the lowest bomb it can reach in time, and otherwise shadows the bomber. Several computer players share out the bombs and each keeps its own stretch of the street. Bombs falling near a person are left to them: it steps out from under them and lets you make the catch.',
  'four-walls': 'It works out where the next ball will cross its wall, bounces off the side walls included, meets it with the part of the paddle that sends it at the nearest brick (or the gem once it glows), and lets a ball go only when it can\'t reach it in time. When no ball needs it, it fetches falling power-ups.',
- 'maze-dash': 'It takes the shortest way to the exit (a gem nearby in co-op, the nearest spark in Catch), keeps its distance from hunters in the Hunters race, and in Blockers drops a wall on a rival right behind it.',
- 'floe-builder': 'It hops to the nearest row of white floes, waits on the shore for a floe to come, keeps clear of the bear and the crabs, and walks into the igloo once it is built.',
- 'jungle-strike': 'It grabs power-ups near it, shoots the nearest soldier, cage, supply cache or bunker, throws grenades at bunkers, rocks and the fort, and otherwise holds its own lane low on the screen. Before every move it checks the bullets and soldiers around it and steps to the safest spot if it would be hit.',
- 'apex-gp': 'It keeps the gas down and picks the line through the next stretch with the fewest cars and oil slicks, inside the bridge rails.',
- 'night-drive': 'It moves to the clearest part of the road ahead, steers against the bends, and lifts off the gas only when a car ahead can\'t be dodged.',
- 'crossing-rush': 'It hops forward when the square ahead stays safe for a moment, slides toward an empty dock, and steps aside or back when its square is about to be hit.',
- 'volt-maze': 'It sidesteps robot shots, fires at robots lined up with it, picks up the power cell, stuns the grinner when it comes close, and leaves by the safest door when the room is clear or time is short.',
- 'rink-rally': 'The team-mate nearest the puck gets behind it, lined up with the goal, and shoots; the other guards the goal.',
- 'hive-breaker': 'It chews the shield round the core\'s row, runs from the mine and the swirl, calls the cannon at 5 energy and fires it when the channel lines up with where the core will be.',
+ 'maze-dash': 'It takes a short way to the exit (a gem nearby in co-op, the nearest spark in Catch, one no other computer player is after), keeps its distance from hunters in the Hunters race, and in Blockers drops a wall on a rival right behind it.',
+ 'floe-builder': 'It hops to the nearest row of white floes that no team-mate is heading for, waits on the shore for a floe to come, keeps clear of the bear and the crabs, and walks into the igloo once it is built.',
+ 'jungle-strike': 'It grabs power-ups near it, shoots the nearest soldier, cage, supply cache or bunker, throws grenades at bunkers, rocks and the fort, and otherwise roams its own lane low on the screen. Before every move it checks the bullets and soldiers around it and steps to the safest spot if it would be hit.',
+ 'apex-gp': 'It keeps the gas down and picks the line through the next stretch with the fewest cars and oil slicks, inside the bridge rails. In co-op the computer cars drive as a loose convoy and leave each other room.',
+ 'night-drive': 'It keeps a lane of its own in the convoy, moves to the clearest part of the road ahead, steers against the bends, and lifts off the gas only when a car ahead can\'t be dodged.',
+ 'crossing-rush': 'It hops forward when the square ahead stays safe for a moment, slides toward an empty dock of its own, waits for a team-mate to leave a square before it hops there, and steps aside or back when its square is about to be hit.',
+ 'volt-maze': 'It sidesteps robot shots, fires at robots lined up with it, goes after a robot no team-mate has picked, picks up the power cell, stuns the grinner when it comes close, and leaves by the safest door when the room is clear or time is short.',
+ 'rink-rally': 'The team-mate nearest the puck gets behind it, lined up with the goal, and shoots; one guards the goal and the others wait for the puck on either side.',
+ 'squid-dive': 'It works out the fewest jets to the grotto, waits its turn behind a team-mate, waits at a stop until the urchins on its way have their spines in (unless the net is close), and in co-op swims to a team-mate\'s bubble first.',
+ 'hive-breaker': 'It never touches the hive: it waits a little way off, each one in its own row, and shoots open the core\'s row, glides away from the mine and the swirl, and fires the cannon when the row lines up with where the core will be.',
 }
 # Extra detail for a game's co-op section (shown before its co-op tips).
 COOP_DETAIL = {
@@ -503,7 +543,7 @@ COOP_DETAIL = {
   'Co-op is a friendly run: **no hunters and no darkness** in any maze. For those, pick the Versus races **Hunters** or **Lights out**.',
  ],
 }
-TURNS = {'fuel-river', 'skyguard', 'fuse-catch', 'floe-builder', 'crossing-rush', 'volt-maze', 'hive-breaker', 'firefly-hedge', 'brick-rain'}
+TURNS = {'fuel-river', 'skyguard', 'fuse-catch', 'floe-builder', 'crossing-rush', 'volt-maze', 'hive-breaker', 'firefly-hedge', 'brick-rain', 'squid-dive'}
 
 def modes_of(g):
     m = ['Co-op']
@@ -528,7 +568,12 @@ for n, g in enumerate(G):
     L = []
     L.append(f"# {g['title']}\n")
     L.append(f"<p align=\"center\"><img src=\"../media/games/{g['id']}.gif\" alt=\"{g['title']} being played by four players\" width=\"640\"></p>\n")
-    L.append(f"**{g['genre']}** · Game {n + 1} of 20 · 1–4 players · " + " · ".join(modes_of(g)) + "\n")
+    if g['id'] in ARCHIVED:
+        L.append(f"> **Archived game.** {g['title']} is an older game that is no longer updated. It is still there to play: "
+                 "choose **ARCHIVE** at the top of the game list.\n")
+        L.append(f"**{g['genre']}** · Archived · 1–4 players · " + " · ".join(modes_of(g)) + "\n")
+    else:
+        L.append(f"**{g['genre']}** · Game {n + 1} of {len(ACTIVE)} · 1–4 players · " + " · ".join(modes_of(g)) + "\n")
     L.append(f"> {g['tag']}\n")
     L.append("## The goal\n")
     L.append(g['goal'] + "\n")
@@ -619,18 +664,19 @@ for n, g in enumerate(G):
     open(os.path.join(OUT, g['id'] + '.md'), 'w').write("\n".join(L))
 
 # Index page with a picture grid.
-I = ["# The games\n", "Twenty games for 1 to 4 people. Every game can be played together in **co-op**; seventeen also have a "
+COMP = sum(1 for g in ACTIVE if modes_of(g)[1:])
+I = ["# The games\n", f"{len(ACTIVE)} games for 1 to 4 people. Every game can be played together in **co-op**; {COMP} also have a "
      "**competitive** mode: **Versus** (everyone at once), **Take turns** (one full game each, best score wins) "
      "or **Split screen** (a view for each player, in the driving games). "
      "Click a game for its full guide, with a step-by-step *How to play*.\n",
      "| Mode | Games |\n|---|---|",
-     "| Co-op (1–4 players) | All 20 |",
-     "| Versus (2–4 players, at the same time) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in G if g['id'] in VERSUS) + " |",
-     "| Take turns (2–4 players, one after another) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in G if g['id'] in TURNS) + " |",
-     "| Split screen (2–4 players, a view each) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in G if g['id'] in SPLIT) + " |",
-     "| With computer players (team-mates or rivals) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in G if g['id'] in BOTS) + " |",
+     f"| Co-op (1–4 players) | All {len(ACTIVE)} |",
+     "| Versus (2–4 players, at the same time) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in ACTIVE if g['id'] in VERSUS) + " |",
+     "| Take turns (2–4 players, one after another) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in ACTIVE if g['id'] in TURNS) + " |",
+     "| Split screen (2–4 players, a view each) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in ACTIVE if g['id'] in SPLIT) + " |",
+     "| With computer players (team-mates or rivals) | " + ", ".join(f"[{g['title']}]({g['id']}.md)" for g in ACTIVE if g['id'] in BOTS) + " |",
      ""]
-rows = [G[i:i + 2] for i in range(0, len(G), 2)]
+rows = [ACTIVE[i:i + 2] for i in range(0, len(ACTIVE), 2)]
 I.append("<table>")
 for r in rows:
     I.append("<tr>")
@@ -639,10 +685,21 @@ for r in rows:
         I.append(f"<td width=\"50%\" valign=\"top\"><a href=\"{g['id']}.md\"><img src=\"../media/games/{g['id']}.png\" alt=\"{g['title']}\"></a><br><b>{n}. <a href=\"{g['id']}.md\">{g['title']}</a></b> · <i>{g['genre']}</i><br>{g['tag']}<br><sub>Modes: {' · '.join(modes_of(g))}{' · computer players' if g['id'] in BOTS else ''}</sub></td>")
     I.append("</tr>")
 I.append("</table>\n")
+ARCH = [g for g in G if g['id'] in ARCHIVED]
+if ARCH:
+    I.append("## Archived games\n")
+    I.append("Older games that are no longer updated. They are still in the game: choose **ARCHIVE** at the top of the game list.\n")
+    I.append("<table>")
+    for r in [ARCH[i:i + 2] for i in range(0, len(ARCH), 2)]:
+        I.append("<tr>")
+        for g in r:
+            I.append(f"<td width=\"50%\" valign=\"top\"><a href=\"{g['id']}.md\"><img src=\"../media/games/{g['id']}.png\" alt=\"{g['title']}\"></a><br><b><a href=\"{g['id']}.md\">{g['title']}</a></b> · <i>{g['genre']}</i> · archived<br>{g['tag']}<br><sub>Modes: {' · '.join(modes_of(g))}{' · computer players' if g['id'] in BOTS else ''}</sub></td>")
+        I.append("</tr>")
+    I.append("</table>\n")
 I.append("Back to the [main page](../../README.md) · [How to play](../guide.md) · [Controls](../controls.md) · [FAQ](../faq.md)\n")
 open(os.path.join(OUT, 'README.md'), 'w').write("\n".join(I))
 
 # Machine-readable list for the main README.
 import json
-json.dump([{**{k: g[k] for k in ('id', 'title', 'genre', 'tag')}, 'modes': modes_of(g)} for g in G], open(os.path.join(OUT, '..', '.games.json'), 'w'))
+json.dump([{**{k: g[k] for k in ('id', 'title', 'genre', 'tag')}, 'modes': modes_of(g), **({'archived': True} if g['id'] in ARCHIVED else {})} for g in G], open(os.path.join(OUT, '..', '.games.json'), 'w'))
 print('wrote', len(G), 'game pages')

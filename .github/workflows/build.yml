@@ -215,24 +215,15 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
-        with: { node-version: 24, cache: npm }
+        with: { node-version: 24 }
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '21' }
-      - run: npm ci
-      - run: npm version --no-git-tag-version --allow-same-version ${{ needs.version.outputs.version }}
-      - run: npm run build
-      - name: Create the Android project
+      # The Android app is a plain Gradle project in android/ (the same one F-Droid builds).
+      # Only the version comes from here: npm version runs scripts/sync-version.mjs.
+      - name: Set the version
         run: |
-          npx cap add android
-          # Always landscape, one way round: turning the device does not flip the screen.
-          sed -i 's/android:name="\.MainActivity"/& android:screenOrientation="landscape"/' android/app/src/main/AndroidManifest.xml
-          grep -q 'screenOrientation="landscape"' android/app/src/main/AndroidManifest.xml
-          # Full screen with no system bars (android-src/MainActivity.java).
-          cp android-src/MainActivity.java android/app/src/main/java/io/github/farrooss/w2600/MainActivity.java
-          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"${{ needs.version.outputs.version }}\"/" android/app/build.gradle
-          grep -E 'versionCode|versionName' android/app/build.gradle
-          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#1a1b26'
-          npx cap sync android
+          npm version --no-git-tag-version --allow-same-version --ignore-scripts ${{ needs.version.outputs.version }}
+          node scripts/sync-version.mjs
       # With the ANDROID_KEYSTORE secrets set, the APK is signed with your own key, so new
       # versions install over old ones. Without them it is signed with a throwaway debug key.
       - name: Build the APK

@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/jungle-strike.gif" alt="Jungle Strike being played by four players" width="640"></p>
 
-**Run-and-gun commando** · Game 13 of 20 · 1–4 players · Co-op
+**Run-and-gun commando** · Game 12 of 20 · 1–4 players · Co-op
 
 > Push north through enemy jungle, free prisoners, raid supply caches and destroy the fort at the end of each stage.
 
@@ -78,7 +78,7 @@ Jungle Strike is co-op only: there's no competitive mode.
 
 Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as your team-mates, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It grabs power-ups near it, shoots the nearest soldier, cage, supply cache or bunker, throws grenades at bunkers, rocks and the fort, and otherwise holds its own lane low on the screen. Before every move it checks the bullets and soldiers around it and steps to the safest spot if it would be hit.
+- It grabs power-ups near it, shoots the nearest soldier, cage, supply cache or bunker, throws grenades at bunkers, rocks and the fort, and otherwise roams its own lane low on the screen. Before every move it checks the bullets and soldiers around it and steps to the safest spot if it would be hit.
 
 ## Difficulty
 

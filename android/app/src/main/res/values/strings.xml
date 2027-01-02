@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">2600 Ways</string>
+    <string name="title_activity_main">2600 Ways</string>
+    <string name="package_name">io.github.farrooss.w2600</string>
+    <string name="custom_url_scheme">io.github.farrooss.w2600</string>
+</resources>

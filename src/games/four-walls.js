@@ -595,7 +595,7 @@ export default {
   id: 'four-walls',
   title: 'Four Walls',
   genre: 'Paddle and bricks',
-  blurb: 'A hollow brick fortress sits in the middle of the arena with a gem at its heart. Each player guards one wall with a paddle. Crystals blow up the bricks round them, special bricks split the ball or drop power-ups (extra balls, guns, laser, wide paddle, fireball), and faint dots show where each ball will go. Once only a few bricks are left the gem glows: hit it to bring the fortress down.',
+  blurb: 'A hollow brick fortress sits in the middle of the arena with a gem at its heart. Each player guards one wall with a paddle. Crystals blow up the bricks round them, special bricks split the ball or drop power-ups, and faint dots show where each ball will go. When few bricks are left the gem glows: hit it to win.',
   controls: 'Left/right (or up/down on side walls): move paddle.  A: serve.  Where you hit the ball on the paddle sets its angle.',
   versus: 'Last wall standing: each wall has 5 shields. Every ball past your paddle breaks one.',
   icon: ['........', '.XXXXXX.', '.X....X.', '.X.yy.X.', '.X....X.', '.XXXXXX.', '....o...', '..oooo..'],

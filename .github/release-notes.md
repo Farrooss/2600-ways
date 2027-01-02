@@ -2,6 +2,8 @@
 
 ### What's new
 
-**The screensaver also starts in a game nobody is playing.** Leave a game running and walk away, and the screensaver takes over as it does on the menus; when you come back, your game waits for you, paused.
+**Game archive.** The game list has a new Archive for older games, and Shaft Rescue is the first one there.
 
-**Jungle Strike:** your squad now faces the way it aims, cages hold either a prisoner or a supply cache, and a light aim assist helps near misses hit.
+**Squid Dive:** a new co-op maze game for one to four squids who jet down a deep-sea trench ahead of a net, with a race mode and computer players.
+
+**Night Drive:** crashes now happen only when the cars really touch.

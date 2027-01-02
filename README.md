@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>Twenty arcade classics, rebuilt from scratch for 1 to 4 players on one screen: as a team, or against each other.</b><br>
-  Five difficulty levels · nine colour themes · keyboard, gamepad and touch · no ads, no accounts, no internet needed<br>
+  Five difficulty levels · ten colour themes · keyboard, gamepad and touch · no ads, no accounts, no internet needed<br>
   🌐 <a href="https://tomotiki.app/2600-ways/"><b>Official website</b></a> · ▶ <a href="https://tomotiki.app/2600-ways/play/"><b>Play in your browser</b></a> · 🕹️ <a href="https://tomotiki.app/2600-ways/join/"><b>Become a playtester</b></a>
 </p>
 
@@ -70,21 +70,29 @@ you can play **in turns**, 📺 games with **split screen**.
 </tr>
 <tr>
 <td align="center" width="25%"><a href="docs/games/four-walls.md"><img src="docs/media/games/four-walls.png" alt="Four Walls"></a><br><b><a href="docs/games/four-walls.md">Four Walls</a></b> ⚔️<br><sub>Paddle and bricks</sub></td>
-<td align="center" width="25%"><a href="docs/games/shaft-rescue.md"><img src="docs/media/games/shaft-rescue.png" alt="Shaft Rescue"></a><br><b><a href="docs/games/shaft-rescue.md">Shaft Rescue</a></b><br><sub>Cave flyer</sub></td>
 <td align="center" width="25%"><a href="docs/games/maze-dash.md"><img src="docs/media/games/maze-dash.png" alt="Maze Dash"></a><br><b><a href="docs/games/maze-dash.md">Maze Dash</a></b> ⚔️<br><sub>Maze race</sub></td>
 <td align="center" width="25%"><a href="docs/games/floe-builder.md"><img src="docs/media/games/floe-builder.png" alt="Floe Builder"></a><br><b><a href="docs/games/floe-builder.md">Floe Builder</a></b> 🔁<br><sub>Arctic hopper</sub></td>
+<td align="center" width="25%"><a href="docs/games/jungle-strike.md"><img src="docs/media/games/jungle-strike.png" alt="Jungle Strike"></a><br><b><a href="docs/games/jungle-strike.md">Jungle Strike</a></b><br><sub>Run-and-gun commando</sub></td>
 </tr>
 <tr>
-<td align="center" width="25%"><a href="docs/games/jungle-strike.md"><img src="docs/media/games/jungle-strike.png" alt="Jungle Strike"></a><br><b><a href="docs/games/jungle-strike.md">Jungle Strike</a></b><br><sub>Run-and-gun commando</sub></td>
 <td align="center" width="25%"><a href="docs/games/brick-rain.md"><img src="docs/media/games/brick-rain.png" alt="Brick Rain"></a><br><b><a href="docs/games/brick-rain.md">Brick Rain</a></b> ⚔️ 🔁<br><sub>Falling blocks</sub></td>
 <td align="center" width="25%"><a href="docs/games/apex-gp.md"><img src="docs/media/games/apex-gp.png" alt="Apex Grand Prix"></a><br><b><a href="docs/games/apex-gp.md">Apex Grand Prix</a></b> 📺<br><sub>Overhead racer</sub></td>
 <td align="center" width="25%"><a href="docs/games/night-drive.md"><img src="docs/media/games/night-drive.png" alt="Night Drive"></a><br><b><a href="docs/games/night-drive.md">Night Drive</a></b> 📺<br><sub>Endurance racer</sub></td>
+<td align="center" width="25%"><a href="docs/games/crossing-rush.md"><img src="docs/media/games/crossing-rush.png" alt="Crossing Rush"></a><br><b><a href="docs/games/crossing-rush.md">Crossing Rush</a></b> 🔁<br><sub>Lane crosser</sub></td>
 </tr>
 <tr>
-<td align="center" width="25%"><a href="docs/games/crossing-rush.md"><img src="docs/media/games/crossing-rush.png" alt="Crossing Rush"></a><br><b><a href="docs/games/crossing-rush.md">Crossing Rush</a></b> 🔁<br><sub>Lane crosser</sub></td>
 <td align="center" width="25%"><a href="docs/games/volt-maze.md"><img src="docs/media/games/volt-maze.png" alt="Volt Maze"></a><br><b><a href="docs/games/volt-maze.md">Volt Maze</a></b> 🔁<br><sub>Maze shooter</sub></td>
 <td align="center" width="25%"><a href="docs/games/rink-rally.md"><img src="docs/media/games/rink-rally.png" alt="Rink Rally"></a><br><b><a href="docs/games/rink-rally.md">Rink Rally</a></b> ⚔️<br><sub>Air hockey</sub></td>
 <td align="center" width="25%"><a href="docs/games/hive-breaker.md"><img src="docs/media/games/hive-breaker.png" alt="Hive Breaker"></a><br><b><a href="docs/games/hive-breaker.md">Hive Breaker</a></b> 🔁<br><sub>Shield-chewing shooter</sub></td>
+<td align="center" width="25%"><a href="docs/games/squid-dive.md"><img src="docs/media/games/squid-dive.png" alt="Squid Dive"></a><br><b><a href="docs/games/squid-dive.md">Squid Dive</a></b> ⚔️ 🔁<br><sub>Slide maze</sub></td>
+</tr>
+</table>
+
+**Archived games** (older, no longer updated; still in the game under **ARCHIVE** in the game list):
+
+<table>
+<tr>
+<td align="center" width="25%"><a href="docs/games/shaft-rescue.md"><img src="docs/media/games/shaft-rescue.png" alt="Shaft Rescue"></a><br><b><a href="docs/games/shaft-rescue.md">Shaft Rescue</a></b><br><sub>Cave flyer · archived</sub></td>
 </tr>
 </table>
 
@@ -95,12 +103,12 @@ With two or more players, choosing a game asks how you want to play:
 | Mode | How it works | Games |
 |---|---|---|
 | 🤝 **Co-op** | Everyone on the **same team**: one score, one pool of lives. More players means more enemies, so a full team gets a busier screen, not an easier one. | all 20 |
-| ⚔️ **Versus** | Everyone **at the same time, against each other**: a tank duel, last wall standing, maze races (four kinds: plain, in the dark, with walls to drop behind you, or catching runaway sparks), 2-on-2 air hockey, score battles and side-by-side brick wells. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain |
-| 🔁 **Take turns** | **One full game each**, handing over the controls in between. Highest score wins. | Firefly Hedge, Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain |
+| ⚔️ **Versus** | Everyone **at the same time, against each other**: a tank duel, last wall standing, maze races (four kinds: plain, in the dark, with walls to drop behind you, or catching runaway sparks), 2-on-2 air hockey, score battles, side-by-side brick wells and a trench race. | Iron Yard, Four Walls, Maze Dash, Rink Rally, Descent Wave, Drift Field, Brick Rain, Squid Dive |
+| 🔁 **Take turns** | **One full game each**, handing over the controls in between. Highest score wins. | Firefly Hedge, Fuel River, Skyguard, Fuse Catch, Floe Builder, Crossing Rush, Volt Maze, Hive Breaker, Brick Rain, Squid Dive |
 | 📺 **Split screen** | The screen splits into **a view for each player** (up to four), all in the same race and seeing the same cars from their own car: first to the flag, or the most cars passed in three days. | Apex Grand Prix, Night Drive |
 
 🤖 **Playing alone?** Add **computer players** (press **right** when joining) as team-mates or rivals in
-18 of the 20 games, in every mode. They get sharper as you raise the difficulty.
+19 of the 20 games, in every mode. They get sharper as you raise the difficulty.
 [More about computer players](docs/guide.md#computer-players).
 
 <p align="center">
@@ -136,11 +144,11 @@ Every game keeps a separate best score for each difficulty.
 
 ## Make it yours
 
-Nine colour themes, from the default **Tokyo Night** to **Matrix** green and the light **Latte**,
+Ten colour themes, from the default **Arcade Night** to green **Phosphor** and the light **Snow**,
 recolour every menu, game and player.
 
 <p align="center">
-  <img src="docs/media/themes.png" alt="The game list in all nine colour themes" width="720">
+  <img src="docs/media/themes.png" alt="The game list in all ten colour themes" width="720">
 </p>
 
 ## Help

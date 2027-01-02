@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../media/games/night-drive.gif" alt="Night Drive being played by four players" width="640"></p>
 
-**Endurance racer** · Game 16 of 20 · 1–4 players · Co-op · Split screen
+**Endurance racer** · Game 15 of 20 · 1–4 players · Co-op · Split screen
 
 > Drive as a convoy from morning, through snow and dusk, into the night.
 
@@ -80,7 +80,7 @@ Everyone is on one team, with one score and one pool of lives.
 
 Short of players? Add **computer players** when joining (press right) or with the **Computer** setting. They play as team-mates in co-op and as rivals in split screen, and the difficulty sets how sharp they are. See [Computer players](../guide.md#computer-players).
 
-- It moves to the clearest part of the road ahead, steers against the bends, and lifts off the gas only when a car ahead can't be dodged.
+- It keeps a lane of its own in the convoy, moves to the clearest part of the road ahead, steers against the bends, and lifts off the gas only when a car ahead can't be dodged.
 
 ## Difficulty
 

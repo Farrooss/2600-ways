@@ -19,10 +19,19 @@ import crossingRush from './crossing-rush.js';
 import voltMaze from './volt-maze.js';
 import rinkRally from './rink-rally.js';
 import hiveBreaker from './hive-breaker.js';
+import squidDive from './squid-dive.js';
 
-export const GAMES = [
+// Every game, in hub order.
+export const ALL_GAMES = [
   vineRunners, fireflyHedge, fuelRiver, descentWave, skyguard,
   driftField, ironYard, fuseCatch, fourWalls, shaftRescue,
   mazeDash, floeBuilder, jungleStrike, brickRain, apexGP,
   nightDrive, crossingRush, voltMaze, rinkRally, hiveBreaker,
+  squidDive,
 ];
+// Archived games: older games that are no longer updated. They stay playable from the ARCHIVE
+// button on the game list, but leave the main list, the title screen and the screensaver. The
+// owner's rule (2026-12-22): when there are more than 20 games, the ones they like least go here.
+export const ARCHIVED_IDS = ['shaft-rescue'];
+export const ARCHIVED = ALL_GAMES.filter((d) => ARCHIVED_IDS.includes(d.id));
+export const GAMES = ALL_GAMES.filter((d) => !ARCHIVED_IDS.includes(d.id));

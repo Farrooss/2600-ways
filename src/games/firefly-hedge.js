@@ -188,7 +188,8 @@ export class HedgeGame extends Game {
     this.say('GARDEN ' + level + (this.variant2 ? (this.tunnelCols.size ? ' — TOP AND BOTTOM MEET' : gates ? ' — THORN GATES' : '') : ''), 1.8);
   }
   spawn(p) {
-    const xs = [this.starts[0], this.starts[1], this.starts[0] + 1, this.starts[1] - 1];
+    const [a, b] = this.starts, free = (x, y) => (this.open(x, this.startRow) ? x : y);
+    const xs = [a, b, free(a - 2, a + 1), free(b + 2, b - 1)]; // two squares apart, so nobody covers anybody
     p.gx = xs[p.i % 4]; p.gy = this.startRow; p.dir = null; p.want = p.i % 2 ? 'r' : 'l';
     this.sync(p);
   }
@@ -297,6 +298,8 @@ export class HedgeGame extends Game {
     if (s.state === 'scared') speed *= 0.55;
     if (s.state === 'home') speed = 12;
     if (this.inTunnel(s) && s.state !== 'home') speed *= 0.6;
+    // two spiders on the same path: the one behind hangs back instead of crawling on top of the other
+    if (s.state !== 'home') speed *= Bot.queue(s, this.spiders.filter((o) => o.state === s.state), DIRS, 'gx', 'gy', 2);
     if (s.webT > 0 && s.state === 'out') s.webT -= dt;
     const cx = Math.round(s.gx), cy = Math.round(s.gy);
     const atC = Math.abs(s.gx - cx) < 1e-6 && Math.abs(s.gy - cy) < 1e-6;
@@ -398,7 +401,9 @@ export class HedgeGame extends Game {
       if (ws.length === 1) p.want = ws[0];
       p.rev = ws.length === 1 ? ws[0] : null;
       const webbed = this.webs.some((w) => w.x === this.wrapX(Math.round(p.gx)) && w.y === Math.round(p.gy));
-      if (this.freeze <= 0) this.stepMover(p, (cx, cy) => this.playerTurn(p, ws, cx, cy), (this.variant2 ? 7.6 : 7) * (webbed ? 0.5 : 1), dt);
+      // computer players don't fly on top of whoever is just ahead
+      const pace = p.bot ? Bot.queue(p, this.players.filter((q) => !q.dead), DIRS, 'gx', 'gy') : 1;
+      if (this.freeze <= 0) this.stepMover(p, (cx, cy) => this.playerTurn(p, ws, cx, cy), (this.variant2 ? 7.6 : 7) * (webbed ? 0.5 : 1) * pace, dt);
       // after a diagonal, letting go keeps flying the way it was going
       if (ws.length === 2) p.want = p.dir || p.want;
       this.sync(p);
@@ -742,18 +747,24 @@ export function hedgeBot(g, p, m) {
   const scared = g.scareT > 1.5 ? g.spiders.filter((s) => s.state === 'scared') : [];
   for (const s of scared) { const d = me[Math.round(s.gy) * W + g.wrapX(Math.round(s.gx))]; if (d < 10 && d < bd) { bd = d; goal = { x: g.wrapX(Math.round(s.gx)), y: Math.round(s.gy) }; } }
   const close = hD[cy * W + cx] < 6;
+  // team-mates share out the garden: dew near someone else counts as further away
+  const mates = Bot.mates(g, p), apart = (x, y) => mates.reduce((s, o) => { const d = Math.abs(o.gx - x) + Math.abs(o.gy - y); return s + (d < 7 ? (7 - d) * (o.bot && o.i > p.i ? 0.5 : 1.3) : 0); }, 0);
+  const lead = mates.filter((o) => !o.bot || o.i < p.i);
+  const extra = (x, y) => lead.reduce((s, o) => { const d = Math.abs(o.gx - x) + Math.abs(o.gy - y); return s + (d < 3 ? (3 - d) * 0.9 : 0); }, 0);
   if (!goal) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const d = g.dew[y][x];
     if (!d) continue;
-    const v = me[y * W + x] - (d === 2 && close ? 8 : 0) + (d === 2 && !close && g.dewLeft > 12 ? 6 : 0);
+    const v = me[y * W + x] + apart(x, y) - (d === 2 && close ? 8 : 0) + (d === 2 && !close && g.dewLeft > 12 ? 6 : 0);
     if (v < bd) { bd = v; goal = { x, y }; }
   }
   if (!goal) return {};
-  let D = Bot.bfs(W, H, (x, y) => open(x, y) && !danger(x, y), goal.x, goal.y);
-  if (D[cy * W + cx] >= 1e9) D = Bot.bfs(W, H, open, goal.x, goal.y);
-  let best = null, bv = D[cy * W + cx];
+  let D = Bot.ways(W, H, (x, y) => open(x, y) && !danger(x, y), goal.x, goal.y, extra);
+  if (D[cy * W + cx] >= 1e9) D = Bot.ways(W, H, open, goal.x, goal.y, extra);
+  const at = Bot.from(p, DIRS, (x, y) => D[y * W + g.wrapX(x)] ?? 1e9, 'gx', 'gy');
+  at.x = g.wrapX(at.x);
+  let best = null, bv = D[at.y * W + at.x];
   for (const [k, [dx, dy]] of Object.entries(DIRS)) {
-    const nx = cx + dx, ny = cy + dy;
+    const nx = at.x + dx, ny = at.y + dy;
     if (nx < 0 || nx >= W || !open(nx, ny)) continue;
     const v = D[ny * W + nx];
     if (v < bv && !danger(nx, ny)) { bv = v; best = k; }
@@ -762,7 +773,7 @@ export function hedgeBot(g, p, m) {
     best = Object.keys(DIRS).filter((k) => { const nx = cx + DIRS[k][0], ny = cy + DIRS[k][1]; return nx >= 0 && nx < W && open(nx, ny); })
       .sort((a, b) => hD[(cy + DIRS[b][1]) * W + cx + DIRS[b][0]] - hD[(cy + DIRS[a][1]) * W + cx + DIRS[a][0]])[0];
   }
-  return best ? { x: DIRS[best][0], y: DIRS[best][1] } : {};
+  return best && at.back ? at.back : best ? Bot.corner(at.x, at.y, best, DIRS, (x, y) => D[y * W + g.wrapX(x)] ?? 1e9, (x, y) => x >= 0 && x < W && open(x, y) && !danger(x, y)) : {};
 }
 
 export default {
