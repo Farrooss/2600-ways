@@ -585,7 +585,7 @@ class FourWalls extends Game {
       if (!on.length) continue;
       const r = this.paddleRect(p), str = on.join(' ');
       const [x, y] = [[p.pos, r.y - 13], [p.pos, r.y + r.h + 4], [r.x + r.w + 6, p.pos - 4], [r.x - 6, p.pos - 4]][p.side];
-      g.text(str, x, y, { size: 7, color: P.dim, align: p.side === 2 ? 'left' : p.side === 3 ? 'right' : 'center' });
+      g.text(str, x, y, { size: 8, color: P.dim, align: p.side === 2 ? 'left' : p.side === 3 ? 'right' : 'center' });
     }
     if (this.balls.some((b) => b.held)) g.text('A: serve', 320, 300, { size: 9, color: P.dim, align: 'center' });
   }
@@ -595,7 +595,7 @@ export default {
   id: 'four-walls',
   title: 'Four Walls',
   genre: 'Paddle and bricks',
-  blurb: 'A hollow brick fortress sits in the middle of the arena with a gem at its heart. Each player guards one wall with a paddle. Crystals blow up the bricks round them, special bricks split the ball or drop power-ups (extra balls, guns, laser, wide paddle, fireball), and faint dots show where each ball will go. Once only a few bricks are left the gem glows: hit it to bring the fortress down.',
+  blurb: 'A hollow brick fortress sits in the middle of the arena with a gem at its heart. Each player guards one wall with a paddle. Crystals blow up the bricks round them, special bricks split the ball or drop power-ups, and faint dots show where each ball will go. When few bricks are left the gem glows: hit it to win.',
   controls: 'Left/right (or up/down on side walls): move paddle.  A: serve.  Where you hit the ball on the paddle sets its angle.',
   versus: 'Last wall standing: each wall has 5 shields. Every ball past your paddle breaks one.',
   icon: ['........', '.XXXXXX.', '.X....X.', '.X.yy.X.', '.X....X.', '.XXXXXX.', '....o...', '..oooo..'],

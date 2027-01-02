@@ -114,6 +114,12 @@ buttons go down together are one controller seen twice; the copy can't join and 
 **Archive:** `ARCHIVED_IDS` in `src/games/index.js` moves a game out of the main list (and the title screen
 and screensaver) into the ARCHIVE screen of the game list, where it still plays. Add the same id to
 `ARCHIVED` in `tools/gen_game_docs.py` so its page comes last and says it is archived.
+**The main list always shows exactly 20 games** (owner's rule, 2027-01-02; the `archive` check in
+tests/mechanics.mjs fails otherwise). Every game added to the main list sends one to the archive: the least tested,
+played and worked-on older game. Next to go, in this order (picked 2027-01-02 from commits, fixes, tests, owner
+playtests and dev/GAMEPLAY-REVIEW.md): Skyguard, Vine Runners, Fuel River, Drift Field, Descent Wave, Crossing Rush,
+Rink Rally, Iron Yard. A game just added for the owner to play isn't a candidate. Update the order when a game on it
+gets real work or playtime.
 
 To add a game, add a file to `src/games/` that exports `{ id, title, genre, blurb, controls, icon, Game }`,
 register it in `src/games/index.js`, add a bot in `tools/capture.mjs`, how-to steps in `tools/howto.mjs`,

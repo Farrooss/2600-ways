@@ -23,6 +23,8 @@ For graphics work, follow `dev/GRAPHICS-PLAN.md` (review findings and a phased p
 - Gamepads go through `src/gamepads.js` (Steam Input: use only Steam's virtual pads when present).
   The desktop app is Tauri (`src-tauri/`, see dev/TAURI.md); Add to Steam lives in `src-tauri/src/steam.rs`.
   Keep tests/gamepads.mjs and the Rust tests (`cargo test --manifest-path src-tauri/Cargo.toml`) passing.
+- The main menu always shows exactly 20 games; extra games go to the archive, the least tested, played and
+  worked-on first (order and steps: dev/BUILDING.md "Archive"). Owner's rule, 2027-01-02.
 - Logical screen is 640x360; the HUD takes the top 22 px (`TOP`).
 - Dev: `npm run serve` (source, ES modules). Build: `npm run build` → `dist/`.
 - Test before pushing: serve `dist/` on :8123 and run

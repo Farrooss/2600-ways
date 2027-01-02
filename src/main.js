@@ -1,5 +1,5 @@
 // 2600 Ways to Feel Nostalgic — shell: title, join, hub, settings, pause, game over. GPL-3.0-or-later.
-import { Gfx, mix } from './gfx.js';
+import { Gfx, mix, playerGap, FOE_GAP } from './gfx.js';
 import { input, deviceLabel } from './input.js';
 import { audio } from './audio.js';
 import { THEMES, PLAYER_KEYS } from './themes.js';
@@ -375,7 +375,7 @@ const Hub = {
         const ix = pk.def.pickIcon ? 66 : 10; // a picture of the mode on the left, when the game draws one
         if (pk.def.pickIcon) pk.def.pickIcon(g, m, c.x + 5, c.y + 5, 54, c.h - 10, p, sceneT);
         g.text(modeName(pk.def, m).replace('Versus: ', ''), c.x + ix, c.y + 9, { size: 12, color: on ? p.yellow : p.fg, bold: true });
-        g.text(m === 'coop' ? 'TEAM' : m === 'turns' ? 'TURNS' : 'VERSUS', c.x + c.w - 6, c.y + 5, { size: 7, color: m === 'coop' ? p.green : p.cyan, align: 'right', bold: true });
+        g.text(m === 'coop' ? 'TEAM' : m === 'turns' ? 'TURNS' : 'VERSUS', c.x + c.w - 6, c.y + 5, { size: 8, color: m === 'coop' ? p.green : p.cyan, align: 'right', bold: true });
         g.text(modeShort(pk.def, m), c.x + ix, c.y + 28, { size: 8, color: on ? p.fg : p.dim });
       });
       g.text('Arrows: choose   ·   A: play   ·   B: back', W / 2, H - 16, { size: 9, color: p.dim, align: 'center' });
@@ -471,7 +471,16 @@ const Hub = {
       if (on) { g.glow(p.yellow, 10); g.frame(bx, by, cw, ch, p.yellow, 2); g.noGlow(); }
       else g.frame(bx, by, cw, ch, p.line, 1);
       g.sprite(gm.icon, bx + cw / 2, by + iy, 3, iconMap(p, i));
-      g.text(gm.title.length > 13 ? gm.title.slice(0, 12) + '…' : gm.title, bx + cw / 2, by + tty, { size: 8, color: on ? p.yellow : p.fg, align: 'center' });
+      // a title too wide for the card goes on two lines (split at the last space that fits), never cut short
+      const tcol = on ? p.yellow : p.fg, words = gm.title.split(' ');
+      let cut = words.length;
+      while (cut > 1 && g.textWidth(words.slice(0, cut).join(' '), 8) > cw - 6) cut--;
+      if (cut === words.length) g.text(gm.title, bx + cw / 2, by + tty, { size: 8, color: tcol, align: 'center' });
+      else {
+        const y1 = by + Math.min(tty - 5, ch - 18);
+        g.text(words.slice(0, cut).join(' '), bx + cw / 2, y1, { size: 8, color: tcol, align: 'center' });
+        g.text(words.slice(cut).join(' '), bx + cw / 2, y1 + 9, { size: 8, color: tcol, align: 'center' });
+      }
     });
     // info panel
     const gm = this.list()[this.sel];
@@ -485,7 +494,7 @@ const Hub = {
     // if even the smallest doesn't, leave the controls out (the pause menu shows them too).
     const tw = pw - 20, top = py + 158, room = ph - 158 - 53;
     let fit = null;
-    for (const [bs, bl, cs, cl, ctl] of [[9, 11, 8, 10, 1], [8, 10, 8, 10, 1], [8, 10, 7, 9, 1], [9, 11, 0, 0, 0], [8, 10, 0, 0, 0], [7, 9, 0, 0, 0]]) {
+    for (const [bs, bl, cs, cl, ctl] of [[9, 11, 8, 10, 1], [8, 10, 8, 10, 1], [8, 9, 8, 9, 1], [9, 11, 0, 0, 0], [8, 10, 0, 0, 0], [8, 9, 0, 0, 0]]) {
       const b = wrapLines(gm.blurb, tw, bs), c = ctl ? wrapLines(gm.controls, tw, cs) : [];
       fit = { b, c, bs, bl, cs, cl };
       if (b.length * bl + (ctl ? 15 + c.length * cl : 0) <= room) break;
@@ -653,6 +662,9 @@ const Play = {
 
 // HUD text row: centred in the strip, which reaches up into the frame on taller screens.
 const hudY = () => 5 - padT / 2;
+// HUD figures never take a player's colour (red LIVES read as "player 2's"): plain text colour, and cyan for
+// the level where this theme's cyan can't be mistaken for a player (Rose Pine's cyan is its green).
+const hudInfo = (p) => (playerGap(p, p.cyan) >= FOE_GAP ? p.cyan : p.fg);
 function drawHud(p) {
   g.alpha(0.9);
   g.rect(0, -padT, W, TOP - 2 + padT, p.bg2);
@@ -667,11 +679,11 @@ function drawHud(p) {
   g.text('SCORE ' + game.score, 200, hudY(), { size: 10, color: p.fg, bold: true });
   let x = 320;
   if (game.showLives) {
-    g.text(game.livesLabel + ' ' + Math.max(0, game.lives), x, hudY(), { size: 10, color: p.red, bold: true });
+    g.text(game.livesLabel + ' ' + Math.max(0, game.lives), x, hudY(), { size: 10, color: p.fg, bold: true });
     x += 90;
   }
-  if (game.levelLabel) g.text(game.levelLabel + ' ' + game.level + (game.lastLevel ? '/' + game.lastLevel : ''), x, hudY(), { size: 10, color: p.cyan, bold: true });
-  if (game.extra) g.text(game.extra, W - 8, hudY(), { size: 10, color: p.yellow, align: 'right', bold: true });
+  if (game.levelLabel) g.text(game.levelLabel + ' ' + game.level + (game.lastLevel ? '/' + game.lastLevel : ''), x, hudY(), { size: 10, color: hudInfo(p), bold: true });
+  if (game.extra) g.text(game.extra, W - 8, hudY(), { size: 10, color: p.fg, align: 'right', bold: true });
 }
 
 // Versus: one coloured score (and lives) per player instead of the team score.
@@ -685,7 +697,7 @@ function drawVersusHud(p) {
     const label = (game.vsLabel ? game.vsLabel(q) : 'P' + (i + 1) + ' ' + q.score) + lives;
     g.text(label, x, hudY(), { size: per < 80 ? 9 : 10, color: q.out ? p.dim : q.color, bold: true });
   });
-  if (game.extra) g.text(game.extra, W - 8, hudY(), { size: 10, color: p.yellow, align: 'right', bold: true });
+  if (game.extra) g.text(game.extra, W - 8, hudY(), { size: 10, color: p.fg, align: 'right', bold: true });
 }
 
 // Rounds of a versus or take-turns match: "Next round" on the winner screen starts a fresh game (scores back to
@@ -1205,20 +1217,52 @@ const KB_ROLE = {
   Numpad8: [3, ''], Numpad4: [3, ''], Numpad5: [3, ''], Numpad6: [3, ''], Numpad2: [3, ''], Numpad0: [3, 'A'], NumpadDecimal: [3, 'B'], NumpadEnter: [3, 'B'],
   KeyZ: [-2, 'A'], KeyX: [-2, 'B'], Escape: [-1, ''], KeyH: [-1, ''], F1: [-1, ''], F11: [-1, ''],
 };
+// Move keys' directions, drawn as a little direction pad on the key.
+const KB_DIR = {
+  KeyW: 'up', KeyA: 'left', KeyS: 'down', KeyD: 'right',
+  ArrowUp: 'up', ArrowLeft: 'left', ArrowDown: 'down', ArrowRight: 'right',
+  KeyI: 'up', KeyJ: 'left', KeyK: 'down', KeyL: 'right',
+  Numpad8: 'up', Numpad4: 'left', Numpad5: 'down', Numpad6: 'right', Numpad2: 'down',
+};
+// A round gamepad face button (A or B) made of whole pixel rows, the letter in the key's colour.
+function padButton(cx, cy, r, letter, fill, ink) {
+  for (let j = -r; j < r; j++) {
+    const hw = Math.round(Math.sqrt(r * r - (j + 0.5) * (j + 0.5)));
+    g.rect(Math.round(cx) - hw, Math.round(cy) + j, hw * 2, 1, fill);
+  }
+  g.text(letter, Math.round(cx), Math.round(cy) + 0.5, { size: 8, color: ink, align: 'center', base: 'middle', bold: true });
+}
+// A direction pad (a plus of 3x3 cells) with the key's own direction lit; dir null lights every arm.
+function dirPad(cx, cy, c, dir, col) {
+  const x = Math.round(cx - c * 1.5), y = Math.round(cy - c * 1.5);
+  const arms = { up: [1, 0], left: [0, 1], right: [2, 1], down: [1, 2] };
+  g.alpha(0.35);
+  g.rect(x + c, y, c, c * 3, col); g.rect(x, y + c, c * 3, c, col);
+  g.alpha(1);
+  for (const [d, [i, j]] of Object.entries(arms)) if (!dir || d === dir) g.rect(x + i * c, y + j * c, c, c, col);
+}
 function drawKeyboard(p, x0, y0, u) {
   KB_ROWS.forEach((row, r) => {
     let x = x0;
     const h = r === 0 ? u * 0.75 : u, y = y0 + (r === 0 ? 0 : u * 0.75 + 4 + (r - 1) * (u + 2));
     for (const k of row) {
       if (!k) { x += u * 0.5; continue; }
-      const [label, code, kw = 1] = k, w = kw * u - 2;
+      const [label, code, kw = 1] = k, w = kw * u - 2, kh = h - 2;
       const role = code && KB_ROLE[code];
       const col = role ? (role[0] >= 0 ? p[PLAYER_KEYS[role[0]]] : role[0] === -1 ? p.purple : p.dim) : null;
       if (label || code) {
-        g.rect(x, y, w, h - 2, col || p.bg2);
-        if (!col) g.frame(x, y, w, h - 2, p.line);
-        g.text(label, x + w / 2, y + (h - 2) / 2 - (role && role[1] ? 3 : 0), { size: label.length > 3 ? 6 : 8, color: col ? p.bg : p.dim, align: 'center', base: 'middle', bold: !!col });
-        if (role && role[1]) g.text(role[1], x + w / 2, y + h - 7, { size: 6, color: p.bg, align: 'center', base: 'middle', bold: true });
+        g.rect(x, y, w, kh, col || p.bg2);
+        if (!col) g.frame(x, y, w, kh, p.line);
+        const btn = role && role[1], dir = KB_DIR[code], arrow = /^Arrow/.test(code || '');
+        const ink = col ? p.bg : p.dim, cx = x + w / 2;
+        if (arrow) { dirPad(cx, y + kh / 2, 4, dir, ink); }
+        else if (btn || dir) {
+          // wide keys: name on the left, button or pad on the right; 1-wide keys: name above it
+          const side = kw > 1.4, sx = side ? x + w - 9 : cx, sy = side ? y + kh / 2 : y + kh - 6.5;
+          g.text(label, side ? x + (w - 14) / 2 : cx, side ? y + kh / 2 : y + 5, { size: 8, color: ink, align: 'center', base: 'middle', bold: !!col });
+          if (btn) padButton(sx, sy, 5, btn, p.bg, col);
+          else dirPad(sx, sy, 3, dir, ink);
+        } else g.text(label, cx, y + kh / 2, { size: 8, color: ink, align: 'center', base: 'middle', bold: !!col });
       }
       x += kw * u;
     }
@@ -1249,8 +1293,8 @@ const Help = {
       const yy = y + i * 13, col = p[PLAYER_KEYS[i]];
       g.text(l[0], 24, yy, { size: 9, color: col, bold: true });
       g.text('move', 56, yy, { size: 9, color: p.dim }); g.text(l[1], 86, yy, { size: 9, color: p.fg });
-      g.text('A', 220, yy, { size: 9, color: p.dim, bold: true }); g.text(l[2], 234, yy, { size: 9, color: p.fg });
-      g.text('B', 360, yy, { size: 9, color: p.dim, bold: true }); g.text(l[3], 374, yy, { size: 9, color: p.fg });
+      padButton(224, yy + 5, 5, 'A', p.dim, p.bg); g.text(l[2], 234, yy, { size: 9, color: p.fg });
+      padButton(364, yy + 5, 5, 'B', p.dim, p.bg); g.text(l[3], 374, yy, { size: 9, color: p.fg });
     });
     y += 4 * 13 + 6;
     const lines = [
@@ -1446,6 +1490,7 @@ window.__w2600 = {
   attractNext() { if (scene === Attract) Attract.next(); },
   set screensaver(on) { settings.screensaver = on; },
   setDiff(i) { settings.diff = i; },
+  get tooSmall() { const a = [...g.tooSmall]; g.tooSmall.clear(); return a; }, // texts drawn under TEXT_MIN since last read
   bot: null, // (playerIndex, game, player) => input state, for screenshots and GIFs
   manual: false, // true stops the real-time loop so captures can step frames exactly
 };

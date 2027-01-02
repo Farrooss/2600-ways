@@ -31,7 +31,8 @@ export const ALL_GAMES = [
 ];
 // Archived games: older games that are no longer updated. They stay playable from the ARCHIVE
 // button on the game list, but leave the main list, the title screen and the screensaver. The
-// owner's rule (2026-12-22): when there are more than 20 games, the ones they like least go here.
+// owner's rule (2027-01-02): the main list always shows exactly 20 games; extra games go here, the least
+// tested, played and worked-on first (the order is in dev/BUILDING.md "Archive").
 export const ARCHIVED_IDS = ['shaft-rescue'];
 export const ARCHIVED = ALL_GAMES.filter((d) => ARCHIVED_IDS.includes(d.id));
 export const GAMES = ALL_GAMES.filter((d) => !ARCHIVED_IDS.includes(d.id));
